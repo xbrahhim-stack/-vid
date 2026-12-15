@@ -286,3 +286,7 @@ Per unit, the first rule that fits wins:
 | anything else | the host on a set, wide and closeup in turn, 1-2 key words as `labels`, a year as `tag`, a big claim as a `stamp` and a shocked closeup after it |
 Plain units merge into 3-8 s shots; a place word keeps its set for a few shots, then the set rotates; the last shot is a world shot with a `polaroid`.
 
+## Living idle motion (4.8)
+Standing characters are never frozen: they blink at uneven gaps (sometimes a double blink, and once after a pose or emotion change), breathe (the chest rises; faster while talking), shift their weight from foot to foot with the feet planted, and glance aside now and then. Each character has its own rhythm, so a group never moves in step; crowds get the same. Walking, sitting and the stage actions keep their own motion.
+Turn it off with `"idle": false` on the story, a shot, or one actor (`{"id": "host", "idle": false}`), or with `TS_IDLE=0` for a whole render; the frames are then exactly those of 4.7.
+

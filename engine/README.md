@@ -35,6 +35,7 @@ The three `norm` functions (`timing.py`, `story_ai.py`, `context.py`) look alike
 | Shots | `shots.py` (base `Shot`, `camera()`), `shots_extra.py`, `shots_ai.py`, `shots_geo*.py`, `shots_pro.py` (the `stage` shot: events compiled into time segments) |
 | Camera | `cine.py` (angles, headroom, prop framing), `atmos.py` (moves, weather, grades, transitions, captions) |
 | Effects and marks | `fx.py`, `fx_pro.py`, `marks.py` (arrows and signs on any shot) |
+| Idle life | `idle.py` (uneven blinks, breath, weight shift with planted feet, glances; used by `shots.Actor` and the crowd; `TS_IDLE=0` / `"idle": false` turns it off) |
 | Direction from text | `draft.py` (`draft`: timing.json → a story.json built unit by unit), `story_ai.py` (`ai --scenes`: text → stage scenes), `context.py` (scene-logic fixes before render), `suggest.py` (proposes maps and cards) |
 | Maps | `geo.py`, `geo31.py` |
 | Render and sound | `render.py` (parallel segments, contact sheets, concat), `audio.py`, `audio_extra.py`, `audio_pro.py` |

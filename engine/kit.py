@@ -397,7 +397,7 @@ def _turn_nose(c, spec, lw, face, eyy):
 
 def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, brow_tilt=0.0, arms=('down', 'down'),
               tilt=0.0, bob=0.0, squash=0.0, sweat=-1.0, light=-1, rim=None, hat=None, legs=None, pupil=0.0, sparkle=0.0, clock=0.0,
-              extras=None, rot=0.0, hipdrop=0.0, dy=0.0, rear=False, vis=None, legs_front=False):
+              extras=None, rot=0.0, hipdrop=0.0, dy=0.0, rear=False, vis=None, legs_front=False, glance=0.0, shift=0.0):
     """x,y = feet. s=1 -> head radius 100 px (s=1 wide shot, s~2.15 close-up with feet at y~1390).
     face -1..1 = 3/4 turn. light -1 = key from left. eyes: dot/half/wide/closed. mouth: smile/smirk/flat/o/mid/open."""
     lw = max(5.2, 4.0 / s); R = HEAD_R; outfit = spec.get('outfit', 'suit')
@@ -405,8 +405,9 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     bw = spec.get('bw', 84); bk = 1 + (bw / 84 - 1) * .8; hk_ = spec.get('h', 1.0)
     c.save(); c.translate(x, y + dy * s); c.scale(s * hk_, s * hk_)
     if rot: c.translate(0, -130); c.rotate(rot); c.translate(0, 130)
+    if shift and legs is None: legs = ((-24 + shift, -shift, 0), (24 + shift, -shift, 0))   # weight shift: hips move, feet stay planted
     if not legs_front: draw_legs(c, legs or ((-24, 0, 0), (24, 0, 0)), face, hipdrop, lw, spec)
-    m_legs = c.getTotalMatrix(); c.translate(0, -bob); c.scale(1 + squash * .6, 1 - squash)
+    m_legs = c.getTotalMatrix(); c.translate(shift, -bob); c.scale(1 + squash * .6, 1 - squash)
     PRO.back_accessories(c, spec, lw, BODY_TOP, BODY_BOT)
     seated = hipdrop > 30 and outfit in LONG_WEAR   # a long garment on a seated body ends at the knees, so the lap and shins show
     if seated: c.save(); c.clipRect(skia.Rect(-400, -2000, 400, BODY_BOT + 22))
@@ -501,15 +502,16 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         ex = eye_x(ex0, face); far = (face > 0 and ex0 > 0) or (face < 0 and ex0 < 0); sq = 1 - .3 * abs(face) if far else 1.0
         if eyes == 'wide':
             oval(c, ex - 17 * sq, eyy - 17, ex + 17 * sq, eyy + 17, '#FBFBF7', lw * .7)
-            c.drawOval(skia.Rect(ex - 5.5 * sq + pupil * 6, eyy - 5.5, ex + 5.5 * sq + pupil * 6, eyy + 5.5), fp(INK))
+            gx = (pupil + glance) * 6; c.drawOval(skia.Rect(ex - 5.5 * sq + gx, eyy - 5.5, ex + 5.5 * sq + gx, eyy + 5.5), fp(INK))
         elif eyes == 'closed':
             e = skia.Path(); e.moveTo(ex - 11 * sq, eyy); e.quadTo(ex, eyy + 9, ex + 11 * sq, eyy); c.drawPath(e, ink(lw * .8))
         elif eyes == 'half':
-            c.save(); c.clipRect(skia.Rect(ex - 20, eyy - 3, ex + 20, eyy + 20)); c.drawOval(skia.Rect(ex - 6.5 * sq, eyy - 9, ex + 6.5 * sq, eyy + 9), fp(INK)); c.restore()
+            c.save(); c.clipRect(skia.Rect(ex - 20, eyy - 3, ex + 20, eyy + 20)); gx = glance * 4 * sq; c.drawOval(skia.Rect(ex - 6.5 * sq + gx, eyy - 9, ex + 6.5 * sq + gx, eyy + 9), fp(INK)); c.restore()
             c.drawLine(ex - 13 * sq, eyy - 4, ex + 13 * sq, eyy - 4, ink(lw * .8))
         else:
             py = -4 if pupil < 0 and eyes == 'dot' and abs(pupil) > .5 else 0
-            c.drawOval(skia.Rect(ex - 5.5 * sq, eyy - 8 + py, ex + 5.5 * sq, eyy + 8 + py), fp(INK)); c.drawCircle(ex + 1.5, eyy - 3 + py, 1.8, fp((255, 255, 255), 220))
+            gx = glance * 7 * sq   # idle glance: the pupil slides inside the eye
+            c.drawOval(skia.Rect(ex - 5.5 * sq + gx, eyy - 8 + py, ex + 5.5 * sq + gx, eyy + 8 + py), fp(INK)); c.drawCircle(ex + 1.5 + gx, eyy - 3 + py, 1.8, fp((255, 255, 255), 220))
         inner = 1 if ex0 < 0 else -1; by = eyy - 29 - brow * 9
         c.drawLine(ex - 13 * sq, by + (brow_tilt * 7 if inner < 0 else -brow_tilt * 7), ex + 13 * sq, by + (brow_tilt * 7 if inner > 0 else -brow_tilt * 7), ink(lw * .78))
     if spec.get('glasses'):

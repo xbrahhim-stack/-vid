@@ -10,6 +10,7 @@ from . import atmos
 from . import cine
 from . import fx_pro
 from . import typo
+from . import idle as IDLE
 from .scenery import FLOORS
 from .scenes_modern import FLOORS as _MF, DEFAULT_TIME as _MDT
 FLOORS = {**FLOORS, **_MF}
@@ -99,10 +100,19 @@ class Actor:
         m = self.mouth_at(t); vis = self.sh.env.vis_at(t) if (m and self.sh.spec.get("lipsync", "v4") != "v3") else None
         if m and vis: mouth = 'vis'; kw['vis'] = vis; bob += 2.5 * vis[0]
         elif m: mouth = {'open': 'open', 'mid': 'mid', 'closed': mouth if mouth in ('smile', 'smirk', 'flat') else 'flat'}[m]; bob += 3 if m == 'open' else 0
-        if eyes != 'closed' and blink(t, 2.5, self.ph): eyes = 'closed'
+        live = IDLE.LIVE and self.d.get("idle", self.sh.spec.get("idle", getattr(self.sh.tl, "story", {}).get("idle", True))) is not False and not walking and not (ov and ov.get('noidle'))
+        glance = 0.0
+        if live:
+            eyes = IDLE.eyes_at(t, self.ph, eyes, tb if tb > t0 else None)
+            if st["pose"] not in PRO.ACTIONS:
+                lift, stretch = IDLE.breath(t, self.ph, bool(m)); dx, tl = IDLE.weight(t, self.ph)
+                bob = bob - (2 + 2 * math.sin(t * 3 + self.ph)) + lift; tilt = tl; kw['shift'] = dx if legs is None else 0.0; stretch_ = stretch
+            if not gz and not m and not ex.get('pupil'): glance = IDLE.glance(t, self.ph)
+        elif eyes != 'closed' and blink(t, 2.5, self.ph): eyes = 'closed'
         if st["pose"] in ("facepalm",): eyes = 'closed'
         sq = .06 * math.sin(K(t, t0, .26) * math.pi) + (.06 * math.sin(K(t, tb, .26) * math.pi) if tb > t0 else 0)
         if sq_ov is not None: sq = sq_ov
+        elif live and st["pose"] not in PRO.ACTIONS: sq += stretch_
         sweat = (t - t0) * 1.1 if ex.get('sweat') else -1
         sparkle = (t - tb) / .3 if ex.get('sparkle') and t - tb < 1.2 else 0
         al = ov.get('alpha', 1.0) if ov else 1.0
@@ -113,7 +123,7 @@ class Actor:
             if SHADING: c.drawOval(skia.Rect(x - 62 * ss, yy - 9 * ss, x + 62 * ss, yy + 9 * ss), fp((0, 0, 0), 80, blur=3))   # contact: where the feet meet the floor
         draw_char(c, x, yy, ss, look, face=face, eyes=eyes, mouth=mouth, brow=brow, brow_tilt=btilt, arms=arms,
                   tilt=tilt + (-4 if st["emotion"] in ("smug", "sad", "tired") else 0), bob=bob, squash=sq, sweat=sweat,
-                  light=1 if face < 0 else -1, rim='#FFE6B0' if self.sh.night else None, legs=legs, pupil=(gz if gz else ex.get('pupil', 0)), sparkle=sparkle, clock=t, extras=ex, **kw)
+                  light=1 if face < 0 else -1, rim='#FFE6B0' if self.sh.night else None, legs=legs, pupil=(gz if gz else ex.get('pupil', 0)), sparkle=sparkle, clock=t, extras=ex, **(dict(kw, glance=glance) if glance else kw))
         if al < .99: c.restore()
         self.head = (x, yy + HEAD_CY * ss)
 
@@ -755,8 +765,13 @@ class Crowd(Shot):
     def world(self, c, t):
         self.draw_bg(c); em = self.spec.get("emotion", "neutral"); e = EMOTIONS.get(em, EMOTIONS["neutral"])
         for (x, y, s, look, f, ph) in self.people:
-            draw_char(c, x, y, s, look, face=f, eyes='closed' if blink(t, 2.6, ph) else e[0], mouth=e[1], brow=e[2], brow_tilt=e[3],
-                      bob=3 * abs(math.sin(t * 2 + ph)), tilt=2 * math.sin(t * 1.7 + ph), light=-1)
+            if IDLE.LIVE and self.spec.get("idle", getattr(self.tl, "story", {}).get("idle", True)) is not False:   # every head in the crowd keeps its own rhythm
+                lift, st_ = IDLE.breath(t, ph); dx, tl = IDLE.weight(t, ph)
+                draw_char(c, x, y, s, look, shift=dx, face=f, eyes=IDLE.eyes_at(t, ph, e[0]), mouth=e[1], brow=e[2], brow_tilt=e[3],
+                          bob=lift, squash=st_, tilt=tl * 1.4, light=-1, glance=IDLE.glance(t, ph + 1.3) if e[0] in ('dot', 'half') else 0.0)
+            else:
+                draw_char(c, x, y, s, look, face=f, eyes='closed' if blink(t, 2.6, ph) else e[0], mouth=e[1], brow=e[2], brow_tilt=e[3],
+                          bob=3 * abs(math.sin(t * 2 + ph)), tilt=2 * math.sin(t * 1.7 + ph), light=-1)
         if self.hl: ring(c, self.hl["x"], self.hl["y"] - 330 * self.hl["s"], 190 * self.hl["s"] + 40, 330 * self.hl["s"] + 40, (t - self.hl["t"]) / .45)
 
     def light_on(self): return self.time != "day"
