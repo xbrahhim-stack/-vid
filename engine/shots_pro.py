@@ -24,7 +24,9 @@ from .props import ICONS as ICONS_
 
 SPEED = 330.0
 GRAV = 2600.0
-HUMAN_SCALE = dict(door=2.8, bed=1.9)   # minimum s (for actors at s=1) of props that must be taller than a person
+HUMAN_SCALE = dict(door=2.8, bed=1.9, chair=1.1, sofa=1.5)   # minimum s (for actors at s=1) of furniture a person uses: a 0.8 chair hides behind the body
+WIDEN = dict(chair=1.4)   # extra width when enlarged: a chair as tall as a person's knees is narrower than the round body, so it would vanish behind it
+SEAT_TOP = dict(chair=-10, sofa=10)   # y of the seat top in the icon (s=1, icon-centre relative): hips rest there
 BOTTOM = dict(car_sedan=70, car_old=70, car_police=70, taxi=70, ambulance=70, fire_truck=72, truck_box=84, bus=70, chair=100, table=100, bed=90, sofa=62, door=80, window=90, bank=60, hospital=60, school=60,
               house_pro=60, apartment=60, police_station=60, courthouse=60, prison=60, hotel=60, restaurant=60, shop=60, warehouse=60, mansion=60, computer=78, monitor=78, safe=96, suitcase=84,
               cash_case=70, handbag=70, cash_stack=40, banknote=60, gift_box=70, lamp=84, pine=100, tree=150, bush=70, traffic_cone=76, microphone=84, folder=70, book_stack=40, wallet=60, toolbox=70,
@@ -60,7 +62,7 @@ class Stage(Shot):
                 if abs(s) < hs * .85:
                     msg = f"shot {self.sh.get('k', '?')}: prop '{pid}' ({p['icon']}) s={s} is smaller than a person; drawn at s={hs:.2f} (\"free_scale\": true keeps {s})."
                     if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
-                    s = hs if s > 0 else -hs
+                    s = hs if s > 0 else -hs; p = dict(p, sx=p.get("sx", WIDEN.get(p["icon"], 1.0)))
                     if y is not None and p.get("ground", True): y = None   # a hand-set y was for the small door: stand the big one on the floor
             if y is None: y = self.floor - BOTTOM.get(p["icon"], 70) * s if p.get("ground", True) else 700
             self.props[pid] = dict(p, id=pid, x=self.mx(p.get("x", 960)), y=y, s=s, layer=p.get("layer", "front")); self.order.append(pid)
@@ -144,8 +146,15 @@ class Stage(Shot):
                 if p["icon"] == "door": self._pseg(pid, t - .1, "open", a0=0.0, a1=1.0, dur=.4); self.events.append(("door", t - .1))
                 if "x" in e: self._walk(w, t + .1, self.mx(e["x"]), e.get("dur"))
             elif do in ("sit", "type"):
-                p = self.props[pid]; end = self._walk(w, t, p["x"] + e.get("dx", 0), e.get("dur")); face = e.get("face", -.7 if p.get("flip", 1) > 0 else .7); self._set(w, end, pose="sit" if do == "sit" else "type", face=face, y=self.floor); p["layer"] = "back" if do == "sit" else p["layer"]; self.events.append(("pop", end))
-            elif do == "stand": self._set(w, t, pose="idle")
+                p = self.props[pid]; end = self._walk(w, t, p["x"] + e.get("dx", 0), e.get("dur")); face = e.get("face", -.7 if p.get("flip", 1) > 0 else .7)
+                seat = (self.floor - (p["y"] + SEAT_TOP[p["icon"]] * abs(p["s"]))) / self.amap[w].s if p["icon"] in SEAT_TOP else None   # hips on the real seat
+                self._set(w, end, pose="sit" if do == "sit" else "type", face=face, y=self.floor, seat=seat); p["layer"] = "back" if do == "sit" else p["layer"]; self.events.append(("pop", end))
+            elif do == "stand":   # getting up from a seat: stand, then step off it (in front of a chair a standing body still looks seated)
+                st0 = self.actor_state(w, t)
+                if st0["pose"] in ("sit", "type"):
+                    self._set(w, t, pose="stand_up"); self._set(w, t + PRO.SIT_T, pose="idle", seat=None)
+                    if e.get("step", True): d = 1 if st0["face"] >= 0 else -1; self._walk(w, t + PRO.SIT_T + .05, st0["x"] + d * e.get("dx", 170) * self.amap[w].s, .6)
+                else: self._set(w, t, pose="idle", seat=None)
             elif do == "lie":
                 p = self.props[pid]; sc = abs(p["s"]); fl = 1 if p.get("flip", 1) * (1 if p["s"] > 0 else -1) > 0 else -1; asz = self.amap[w].s
                 pil = PILLOW.get(p["icon"])
@@ -196,7 +205,7 @@ class Stage(Shot):
 
     # ------------------------------------------------------------ state replay
     def actor_state(self, aid, t):
-        a = self.amap[aid]; st = dict(x=a.x, y=a.y, s=a.s, pose=a.base["pose"], emotion=a.base["emotion"], face=a.face, tb=self.t0, prev_pose=a.base["pose"], walking=False, alpha=1.0, look={}, inside=None)
+        a = self.amap[aid]; st = dict(x=a.x, y=a.y, s=a.s, pose=a.base["pose"], emotion=a.base["emotion"], face=a.face, tb=self.t0, prev_pose=a.base["pose"], walking=False, alpha=1.0, look={}, inside=None, seat=None)
         for sg in self.aseg[aid]:
             if sg["t0"] > t: break
             k = sg["k"]
@@ -243,7 +252,7 @@ class Stage(Shot):
         if icon == "door" and st["open"] > 0:
             hw = 60 * p["s"]; c.translate(x - hw, y); c.drawRect(skia.Rect(0, -130 * p["s"], 2 * hw, 80 * p["s"]), fp('#1A1A22')); c.scale(max(.1, math.cos(st["open"] * 1.35)), 1); c.translate(hw, 0); c.scale(s, p["s"]); ICONS_[icon](c, t, p.get("opts", {}))
         else:
-            c.translate(x, y); c.rotate(rot); c.scale(s, abs(s)); ICONS_[icon](c, t, p.get("opts", {}))
+            c.translate(x, y); c.rotate(rot); c.scale(s * p.get("sx", 1.0), abs(s)); ICONS_[icon](c, t, p.get("opts", {}))
         c.restore()
 
     def world(self, c, t):
@@ -258,7 +267,7 @@ class Stage(Shot):
         for a in sorted(self.actors, key=lambda a: ast[a.d["id"]]["y"]):
             sa = ast[a.d["id"]]
             if sa["inside"]: a.ov = None; continue
-            a.ov = dict(x=sa["x"], y=sa["y"], s=sa["s"], pose=sa["pose"], prev_pose=sa["prev_pose"], emotion=sa["emotion"], face=sa["face"], tb=sa["tb"], walking=sa["walking"], alpha=sa["alpha"], look={k: v for k, v in sa["look"].items()}, noshadow=sa["pose"] in ("lie", "sit"))
+            a.ov = dict(x=sa["x"], y=sa["y"], s=sa["s"], pose=sa["pose"], prev_pose=sa["prev_pose"], emotion=sa["emotion"], face=sa["face"], tb=sa["tb"], walking=sa["walking"], alpha=sa["alpha"], seat=sa["seat"], look={k: v for k, v in sa["look"].items()}, noshadow=sa["pose"] in ("lie", "sit"))
             if not a.ov["look"]: del a.ov["look"]
             a.draw(c, t)
         for pid in self.order:

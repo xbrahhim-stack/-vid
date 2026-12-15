@@ -92,7 +92,7 @@ class Actor:
                     ox = o.pos_fn(t) if getattr(o, 'pos_fn', None) else o.x; d = 1 if ox > x else -1; w = ease_out(K(t, sp[0][0], .4)); face = lerp(face, .6 * d, w); gz = .9 * d * w; break
         kw = {}; sq_ov = None
         if st["pose"] in PRO.ACTIONS:
-            r = dict(PRO.ACTIONS[st["pose"]](t - (tb if tb > t0 else t0), face))
+            r = dict(PRO.ACTIONS[st["pose"]](t - (tb if tb > t0 else t0), face, **({"seat": ov["seat"]} if ov and ov.get("seat") else {})))
             arms = r.pop('arms', arms); legs = r.pop('legs', legs) if 'legs' in r else legs; bob = r.pop('bob', bob); sq_ov = r.pop('squash', None); kw = r
         if self.sh.angle == 'side_view': face = 1.0 if face >= 0 else -1.0
         if self.sh.angle == 'rear_view': kw['rear'] = True

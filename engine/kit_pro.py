@@ -354,9 +354,39 @@ def A_jump(tt, f, **k):
     return dict(legs=((-24, -12, 36 + h), (24, 12, 36 + h)), bob=h, hipdrop=-h, arms=('cheer', 'cheer'), squash=.1 if u < .1 else 0)
 
 
-def A_sit(tt, f, **k):
-    d = 1 if f >= 0 else -1; hd = 66; hy = -136 + hd
-    return dict(hipdrop=hd, bob=-hd, legs=((-22, d * 150, 0, d * 150, hy + 4), (22, d * 160, 0, d * 160, hy + 4)), arms=('sit_hands', 'sit_hands'))
+SEAT = 72   # default seat height above the floor (actor scale): hips there, thighs level, shins to the floor
+
+
+def sit_legs(f, seat=SEAT):
+    """legs of a seated body whose hips are `seat` above the floor. 3/4 / side view: thighs forward and level, shins down
+    (feet hang if the seat is higher than the shin). Front view: thighs come toward the camera, so the knees sit just
+    under the hips and a little apart."""
+    from .kit import THIGH, SHIN
+    hy = -seat
+    if abs(f) >= .3:   # the thighs reach past the round body so the lap shows; shins hang from the knees
+        d = 1 if f >= 0 else -1; fl = min(0.0, hy + 6 + SHIN * 1.25)
+        return ((-8, d * 124, -fl, d * 112, hy + 6), (8, d * 136, -fl, d * 124, hy + 8))
+    fl = min(0.0, hy + 26 + SHIN * 1.1)
+    return ((-30, -16, -fl, -14, hy + 26), (30, 16, -fl, 14, hy + 26))
+
+
+SIT_T = .35   # seconds to sit down / stand up
+
+
+def _seated(f, seat, u):
+    """u = 0 standing .. 1 seated: the hips go down and the knees come forward together (no pop between the two)."""
+    u = ease(min(max(u, 0.0), 1.0)); hd = (136 - seat) * u; S = sit_legs(f, seat)
+    d = (1 if f >= 0 else -1) if abs(f) >= .3 else 0
+    T = [(lg[0], 0.0, 0.0, d * 9 + (0 if d else lg[3] * .3), -68.0) for lg in S]   # a standing leg as hip / foot / knee
+    legs = tuple(tuple(lerp(a, b, u) for a, b in zip(t_, s_)) for t_, s_ in zip(T, S))
+    arms = ('sit_hands', 'sit_hands') if u > .5 else ('down', 'down')
+    return dict(hipdrop=hd, bob=-hd, legs=legs, arms=arms if u in (0.0, 1.0) else (_raw('down', 'sit_hands', u), _raw('down', 'sit_hands', u)), legs_front=abs(f) >= .3 and u > .5)
+
+
+def A_sit(tt, f, **k): return _seated(f, k.get('seat') or SEAT, K(tt, 0, SIT_T))
+
+
+def A_stand_up(tt, f, **k): return _seated(f, k.get('seat') or SEAT, 1 - K(tt, 0, SIT_T))
 
 
 def A_lie(tt, f, **k):
@@ -388,7 +418,7 @@ def A_type(tt, f, **k): s = .5 + .5 * math.sin(tt * 15); return dict(**A_sit(tt,
 
 
 def A_drive(tt, f, **k):
-    d = A_sit(tt, f); d['arms'] = ('wheel', 'wheel'); d['legs'] = None; return d
+    d = A_sit(tt, f); d['arms'] = ('wheel', 'wheel'); d['legs'] = None; d['legs_front'] = False; return d
 
 
 def A_hug(tt, f, **k): return dict(arms=('hug', 'hug'), squash=.03 * math.sin(tt * 4))
@@ -415,7 +445,7 @@ def A_guard(tt, f, **k): return dict(arms=('guard', 'guard'))
 def A_cry(tt, f, **k): return dict(arms=('head', 'head'), squash=.03 * math.sin(tt * 20))
 
 
-ACTIONS = dict(walk_in_place=A_walk, run=A_run, jump=A_jump, sit=A_sit, lie=A_lie, fall=A_fall, get_up=A_get_up, pick_up=A_pick_up, carry=A_carry, phone_call=A_phone,
+ACTIONS = dict(stand_up=A_stand_up, walk_in_place=A_walk, run=A_run, jump=A_jump, sit=A_sit, lie=A_lie, fall=A_fall, get_up=A_get_up, pick_up=A_pick_up, carry=A_carry, phone_call=A_phone,
                type=A_type, drive=A_drive, hug=A_hug, handshake=A_handshake, give=A_give, receive=A_receive, open_door=A_open_door, cheer=A_cheer, guard=A_guard, sob=A_cry)
 SEATED = ('sit', 'type', 'drive')  # poses that expect a seat under the character
 

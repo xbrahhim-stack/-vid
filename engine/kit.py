@@ -298,9 +298,50 @@ def _hair_cap(c, R, face, colr, lw, fringe=-62):
     shape(c, hp, colr, lw); return hp
 
 
+LONG_WEAR = ('thobe', 'robe', 'judge', 'trench', 'labcoat', 'gown', 'kimono', 'sari', 'overcoat', 'raincoat', 'legion', 'redcoat', 'cloak')   # garments that reach the shins or the floor
+THIGH, SHIN = 68.6, 68.6   # leg bones at s=1: hip (y -136) to floor is 136, so a standing knee bends a little (~9 px)
+SHOE = '#34303A'
+
+
+def LIMB(lw, col=INK):
+    """ink stroke for arms / legs: round joints so knees and elbows read as joints, not kinks"""
+    p = ink(lw, col); p.setStrokeJoin(skia.Paint.kRound_Join); p.setStrokeCap(skia.Paint.kRound_Cap); return p
+
+
+def ik2(hx, hy, fx, fy, l1, l2, bend):
+    """two-bone IK: the knee / elbow between root (hx, hy) and end (fx, fy). bend = +1 / -1: the side (x) the joint points to;
+    |bend| < 1 flattens the joint toward the straight line (a front view hides most of the knee)."""
+    dx, dy = fx - hx, fy - hy; d = math.hypot(dx, dy) or 1e-6
+    if d >= l1 + l2: return hx + dx * l1 / (l1 + l2), hy + dy * l1 / (l1 + l2)
+    a = (l1 * l1 - l2 * l2 + d * d) / (2 * d); h = math.sqrt(max(l1 * l1 - a * a, 0.0))
+    nx, ny = -dy / d, dx / d
+    if (nx > 0) != (bend > 0): nx, ny = -nx, -ny
+    if abs(nx) < 1e-3 and ny > 0: nx, ny = -nx, -ny   # a horizontal limb: the joint goes up
+    k = min(1.0, abs(bend))
+    return hx + a * dx / d + nx * h * k, hy + a * dy / d + ny * h * k
+
+
+def draw_legs(c, legs, face, hipdrop, lw, spec):
+    """legs: (hip x, foot dx, foot lift[, knee dx, knee y]) per leg. Thigh + shin with a knee (IK unless given) and a shoe.
+    In a 3/4 or side view knees bend toward the facing side and shoes point there; seen from the front, knees bend out a little."""
+    side = abs(face) >= .3; fd = 1 if face >= 0 else -1; sc = spec.get('shoe', SHOE); hy = BODY_BOT - 8 + hipdrop
+    for lg in legs:
+        hx = lg[0]; fx, fy = lg[0] + lg[1], -lg[2]
+        if len(lg) >= 5: kx, ky = lg[0] + lg[3], lg[4]
+        else: kx, ky = ik2(hx, hy, fx, fy, THIGH, SHIN, fd if side else (.35 if hx > 0 else -.35))
+        lp = skia.Path(); lp.moveTo(hx, hy); lp.lineTo(kx, ky); lp.lineTo(fx, fy); c.drawPath(lp, LIMB(lw))
+        sp = skia.Path()
+        if side:   # shoe from the heel to the toe, toe on the facing side; a lifted foot tips its toe down
+            c.save(); c.translate(fx, fy); c.rotate(fd * min(lg[2], 40) * .45)
+            sp.addRRect(skia.RRect.MakeRectXY(skia.Rect(-10, -13, 30, 5) if fd > 0 else skia.Rect(-30, -13, 10, 5), 9, 9))
+            shape(c, sp, sc, lw * .8); c.restore()
+        else:
+            o = 6 if hx > 0 else -6; sp.addOval(skia.Rect(fx - 17 + o, fy - 13, fx + 17 + o, fy + 5)); shape(c, sp, sc, lw * .8)
+
+
 def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, brow_tilt=0.0, arms=('down', 'down'),
               tilt=0.0, bob=0.0, squash=0.0, sweat=-1.0, light=-1, rim=None, hat=None, legs=None, pupil=0.0, sparkle=0.0, clock=0.0,
-              extras=None, rot=0.0, hipdrop=0.0, dy=0.0, rear=False, vis=None):
+              extras=None, rot=0.0, hipdrop=0.0, dy=0.0, rear=False, vis=None, legs_front=False):
     """x,y = feet. s=1 -> head radius 100 px (s=1 wide shot, s~2.15 close-up with feet at y~1390).
     face -1..1 = 3/4 turn. light -1 = key from left. eyes: dot/half/wide/closed. mouth: smile/smirk/flat/o/mid/open."""
     lw = max(5.2, 4.0 / s); R = HEAD_R; outfit = spec.get('outfit', 'suit')
@@ -308,17 +349,17 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     bw = spec.get('bw', 84); bk = 1 + (bw / 84 - 1) * .8; hk_ = spec.get('h', 1.0)
     c.save(); c.translate(x, y + dy * s); c.scale(s * hk_, s * hk_)
     if rot: c.translate(0, -130); c.rotate(rot); c.translate(0, 130)
-    for lg in (legs or ((-24, 0, 0), (24, 0, 0))):
-        if len(lg) >= 5:
-            lp = skia.Path(); lp.moveTo(lg[0], BODY_BOT - 8 + hipdrop); lp.lineTo(lg[0] + lg[3], lg[4]); lp.lineTo(lg[0] + lg[1], -lg[2]); c.drawPath(lp, ink(lw))
-        else: c.drawLine(lg[0], BODY_BOT - 8 + hipdrop, lg[0] + lg[1], -lg[2], ink(lw))
-    c.translate(0, -bob); c.scale(1 + squash * .6, 1 - squash)
+    if not legs_front: draw_legs(c, legs or ((-24, 0, 0), (24, 0, 0)), face, hipdrop, lw, spec)
+    m_legs = c.getTotalMatrix(); c.translate(0, -bob); c.scale(1 + squash * .6, 1 - squash)
     PRO.back_accessories(c, spec, lw, BODY_TOP, BODY_BOT)
+    seated = hipdrop > 30 and outfit in LONG_WEAR   # a long garment on a seated body ends at the knees, so the lap and shins show
+    if seated: c.save(); c.clipRect(skia.Rect(-400, -2000, 400, BODY_BOT + 22))
     if outfit in PRO.LONG3: PRO.skirt3(c, spec, lw, BODY_BOT)
     elif outfit in KX.OUTFITS: KX.skirt(c, spec, lw, BODY_BOT)
     if outfit == 'dress':
         sk = skia.Path(); sk.moveTo(-70, BODY_BOT - 70); sk.lineTo(70, BODY_BOT - 70); sk.lineTo(104, BODY_BOT + 30); sk.quadTo(0, BODY_BOT + 46, -104, BODY_BOT + 30); sk.close()
         shape(c, sk, spec['suit'], lw)
+    if seated: c.restore(); c.drawLine(-90, BODY_BOT + 22, 90, BODY_BOT + 22, LIMB(lw))
     if spec.get('hair') == 'long':
         lh = skia.Path(); lh.addRRect(skia.RRect.MakeRectXY(skia.Rect(-R - 14, HEAD_CY - 40, R + 14, HEAD_CY + 150), 60, 60)); shape(c, lh, spec['hair_col'], lw)
     body = skia.Path(); body.addRRect(skia.RRect.MakeRectXY(skia.Rect(-bw, BODY_TOP, bw, BODY_BOT), 66, 72))
@@ -347,10 +388,12 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     if spec.get('rank') or spec.get('stars') or spec.get('straps') or spec.get('chest_patch'): KX.MIL.overlay(c, spec, lw, BODY_TOP, BODY_BOT)   # PRO 3.2: rank bars / webbing / chest patch
     if spec.get('hanky'): poly(c, [(30, BODY_TOP + 96), (52, BODY_TOP + 92), (48, BODY_TOP + 76), (40, BODY_TOP + 86), (33, BODY_TOP + 76)], spec['hanky'], lw * .55)
     c.restore(); c.drawPath(body, ink(lw)); PRO.accessories(c, spec, lw, BODY_TOP, BODY_BOT, SHOULDER)
+    if legs_front: c.save(); c.setMatrix(m_legs); draw_legs(c, legs or ((-24, 0, 0), (24, 0, 0)), face, hipdrop, lw, spec); c.restore()
     for side, a in ((-1, arms[0]), (1, arms[1])):
         e, h, show = _arm(a); m = 1 if side < 0 else -1
         sx, sy = SHOULDER[0] * m * bk, SHOULDER[1]; ex, ey, hx_, hy_ = e[0] * m * bk, e[1], h[0] * m * bk, h[1]
-        ap = skia.Path(); ap.moveTo(sx, sy); ap.quadTo(1.35 * ex - .175 * (sx + hx_), 1.35 * ey - .175 * (sy + hy_), hx_, hy_); c.drawPath(ap, ink(lw))
+        jx, jy = .675 * ex + .1625 * (sx + hx_), .675 * ey + .1625 * (sy + hy_)   # the elbow: where the old single curve bent
+        ap = skia.Path(); ap.moveTo(sx, sy); ap.lineTo(jx, jy); ap.lineTo(hx_, hy_); c.drawPath(ap, LIMB(lw))
         if show: circ(c, hx_, hy_, 13, spec['skin'], lw * .8)
         it_ = spec.get('item') if side > 0 else spec.get('item_l')
         if it_: KX.item(c, it_, hx_, hy_, lw, side, spec, clock)

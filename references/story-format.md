@@ -259,3 +259,9 @@ Per project, same engine. In `story.json` top level: `"aspect": "9:16"` (or `"16
 - In the `home` set, furniture behind a back-layer door (bookshelf, window, sofa, lamp, plant) or a bed (sofa, lamp, plant) is left out instead of showing through.
 - `lie` on a `bed` puts the head on the pillow and the back on the mattress.
 - `plan` warns when one actor gets a new move while still walking (usually an `at` word that comes too early); the camera never jumps when an actor goes through a door.
+
+## Joints and sitting (after PRO 4.0)
+- Every leg is thigh + knee + shin + shoe; knees bend toward the side the character faces (inverse kinematics), arms bend at a real elbow. `"shoe": "#hex"` in a cast look sets the shoe colour.
+- `sit` / `type` on a `chair` or `sofa` puts the hips on that furniture's real seat; the body lowers over 0.35 s. Seen from the side the thighs lie over the lap; seen from the front the knees show under the body. Long garments (thobe, robe, gown, coat...) end at the knees while seated.
+- Chairs are drawn at least `s` 1.1 and a little wider, sofas at least 1.5, so the furniture shows around the round body (`"free_scale": true` keeps your size).
+- `stand` after sitting: the body rises over 0.35 s, then steps 170 px off the seat toward where the character faces (`"dx": 120` changes the step, `"step": false` stays in place).

@@ -82,8 +82,8 @@ def prop_subject(shot, t):
         p = max(props.values(), key=lambda q: (q.get("layer") != "far", abs(q.get("s", .6)) * (icon_bounds(q["icon"])[3] - icon_bounds(q["icon"])[1])))
     def box(q):
         st = shot.prop_state(q["id"], t) if hasattr(shot, "prop_state") else dict(x=q["x"], y=q["y"])
-        s = abs(q.get("s", .6)); x0, y0, x1, y1 = icon_bounds(q["icon"], q.get("opts"))
-        return [st["x"] + x0 * s, st["y"] + y0 * s, st["x"] + x1 * s, st["y"] + y1 * s]
+        s = abs(q.get("s", .6)); x0, y0, x1, y1 = icon_bounds(q["icon"], q.get("opts")); sx = s * q.get("sx", 1.0)
+        return [st["x"] + x0 * sx, st["y"] + y0 * s, st["x"] + x1 * sx, st["y"] + y1 * s]
     b = box(p); vw = VW if "VW" in globals() else W; sb = list(b)
     h0 = max(b[3] - b[1], (b[2] - b[0]) * H / vw)   # the subject alone
     for q in props.values():   # props drawn over the subject (a lock on the door, a letter on the bed) are part of the shot
