@@ -60,20 +60,23 @@ def set_hospital(c, o):
     room(c, wall, '#B9C6CC', 800, plank=False, base='#8FB8B6')
     for i in range(-3, 16): c.drawLine(i * 140, 800, i * 140, H + 600, ink(2.5, '#9DAAB0'))
     c.drawRect(skia.Rect(-900, 700, W + 900, 724), fp('#6FA8A4')); line(c, -900, 700, W + 900, 700, LW * .6)
-    window(c, 120, 140, 620, 560, time, frame='#E8EEF0', seed=o.get('seed', 8), curtains='#6FA8A4')
+    with keep(c, o, 120, 620): window(c, 120, 140, 620, 560, time, frame='#E8EEF0', seed=o.get('seed', 8), curtains='#6FA8A4')
     sign(c, 1000, 210, 340, 110, o.get('text', T('hospital')), '#FFFFFF', '#2F8F6F', 64)
     rect(c, 836, 170, 896, 250, '#2F8F6F', LW * .6); rect(c, 856, 150, 876, 270, '#2F8F6F', 0); c.drawRect(skia.Rect(842, 200, 890, 220), fp('#FFFFFF')); c.drawRect(skia.Rect(856, 178, 876, 242), fp('#FFFFFF'))
-    # bed
-    rect(c, 1090, 620, 1560, 780, '#E8EEF2', LW, r=10); rect(c, 1090, 700, 1560, 790, '#7FB4D8', LW, r=10); rect(c, 1100, 560, 1230, 660, '#F6F6F6', LW, r=22)
-    rect(c, 1070, 540, 1090, 840, '#9AA4AC', LW * .7); rect(c, 1560, 600, 1580, 840, '#9AA4AC', LW * .7)
-    for x_ in (1090, 1560): circ(c, x_, 850, 18, '#4A4A54', LW * .7)
-    # iv stand + monitor
-    line(c, 920, 330, 920, 840, 10); line(c, 880, 330, 960, 330, 8); rect(c, 888, 350, 952, 450, '#D8ECF6', LW * .8, r=14); c.drawRect(skia.Rect(896, 396, 944, 442), fp('#8FD0F0')); line(c, 920, 450, 1090, 640, 4, '#6A8AA0')
-    for x_ in (880, 960): circ(c, x_, 850, 14, '#4A4A54', LW * .6)
-    rect(c, 1400, 280, 1700, 470, '#2A2E3A', LW, r=12); rect(c, 1416, 296, 1684, 454, '#0E2A22', LW * .6)
-    pts = [(1430 + i * 14, 380 - (46 if i % 12 == 4 else -30 if i % 12 == 5 else 0) + (6 if i % 3 == 0 else 0)) for i in range(0, 19)]
-    c.drawPath(skia.Path.Polygon(pts, False), ink(5, '#5FE08A')); label(c, '72', 1640, 340, 54, '#5FE08A', align='center', skew=0)
-    plant(c, 70, 1020, .8)
+    bed = free(o, 1050, 1600, True)
+    with keep(c, o, 1050, 1600, True):   # bed
+        rect(c, 1090, 620, 1560, 780, '#E8EEF2', LW, r=10); rect(c, 1090, 700, 1560, 790, '#7FB4D8', LW, r=10); rect(c, 1100, 560, 1230, 660, '#F6F6F6', LW, r=22)
+        rect(c, 1070, 540, 1090, 840, '#9AA4AC', LW * .7); rect(c, 1560, 600, 1580, 840, '#9AA4AC', LW * .7)
+        for x_ in (1090, 1560): circ(c, x_, 850, 18, '#4A4A54', LW * .7)
+    with keep(c, o, 860, 980, True):   # iv stand (its line runs to the bed)
+        line(c, 920, 330, 920, 840, 10); line(c, 880, 330, 960, 330, 8); rect(c, 888, 350, 952, 450, '#D8ECF6', LW * .8, r=14); c.drawRect(skia.Rect(896, 396, 944, 442), fp('#8FD0F0'))
+        if bed: line(c, 920, 450, 1090, 640, 4, '#6A8AA0')
+        for x_ in (880, 960): circ(c, x_, 850, 14, '#4A4A54', LW * .6)
+    with keep(c, o, 1400, 1700):   # monitor
+        rect(c, 1400, 280, 1700, 470, '#2A2E3A', LW, r=12); rect(c, 1416, 296, 1684, 454, '#0E2A22', LW * .6)
+        pts = [(1430 + i * 14, 380 - (46 if i % 12 == 4 else -30 if i % 12 == 5 else 0) + (6 if i % 3 == 0 else 0)) for i in range(0, 19)]
+        c.drawPath(skia.Path.Polygon(pts, False), ink(5, '#5FE08A')); label(c, '72', 1640, 340, 54, '#5FE08A', align='center', skew=0)
+    with keep(c, o, 20, 120, True): plant(c, 70, 1020, .8)
     return _info(time, [('pool', 700, 300, 800, .5), ('pool', 1380, 420, 700, .45), ('oval', 960, 1020, 900, 150, .5)])
 
 
@@ -88,12 +91,15 @@ def set_court(c, o):
     for sx in (-1, 1):
         line(c, cx + sx * 150, 280, cx + sx * 150, 360, 4); c.drawPath(skia.Path.Polygon([(cx + sx * 150 - 56, 360), (cx + sx * 150 + 56, 360), (cx + sx * 150 + 40, 392), (cx + sx * 150 - 40, 392)], True), fp('#E8B84A')); c.drawPath(skia.Path.Polygon([(cx + sx * 150 - 56, 360), (cx + sx * 150 + 56, 360), (cx + sx * 150 + 40, 392), (cx + sx * 150 - 40, 392)], True), ink(LW * .7))
     # judge bench (centre, raised)
-    rect(c, 640, 520, 1280, 800, wood, LW, r=6); rect(c, 620, 490, 1300, 530, '#8E6040', LW); c.drawRect(skia.Rect(660, 560, 1260, 590), fp('#6A4228'))
-    for i in range(5): rect(c, 676 + i * 120, 600, 756 + i * 120, 780, '#6A4228', LW * .6)
-    rect(c, 920, 470, 1000, 494, '#C9A04A', LW * .6); circ(c, 1080, 478, 14, '#6A3A24', LW * .6); rect(c, 1060, 486, 1100, 492, '#6A3A24', 0)
+    with keep(c, o, 620, 1300, True):
+        rect(c, 640, 520, 1280, 800, wood, LW, r=6); rect(c, 620, 490, 1300, 530, '#8E6040', LW); c.drawRect(skia.Rect(660, 560, 1260, 590), fp('#6A4228'))
+        for i in range(5): rect(c, 676 + i * 120, 600, 756 + i * 120, 780, '#6A4228', LW * .6)
+        rect(c, 920, 470, 1000, 494, '#C9A04A', LW * .6); circ(c, 1080, 478, 14, '#6A3A24', LW * .6); rect(c, 1060, 486, 1100, 492, '#6A3A24', 0)
     # witness stand right, clerk desk left
-    rect(c, 1420, 580, 1740, 800, wood, LW); rect(c, 1400, 560, 1760, 596, '#8E6040', LW); rect(c, 100, 640, 460, 800, wood, LW); rect(c, 84, 620, 476, 650, '#8E6040', LW)
-    for k in range(3): rect(c, 130 + k * 14, 600 - k * 8, 270 + k * 14, 618 - k * 8, '#F4F0E4', LW * .5)
+    with keep(c, o, 1400, 1760, True): rect(c, 1420, 580, 1740, 800, wood, LW); rect(c, 1400, 560, 1760, 596, '#8E6040', LW)
+    with keep(c, o, 84, 476, True):
+        rect(c, 100, 640, 460, 800, wood, LW); rect(c, 84, 620, 476, 650, '#8E6040', LW)
+        for k in range(3): rect(c, 130 + k * 14, 600 - k * 8, 270 + k * 14, 618 - k * 8, '#F4F0E4', LW * .5)
     rect(c, 1500, 130, 1640, 210, '#F4F0E4', LW * .6); label(c, T('court'), 1570, 186, fit_size(T('court'), 40, 120), INK, align='center', skew=0)
     return _info(time, [('pool', 960, 300, 900, .5), ('pool', 960, 900, 900, .35)], [(960, 120, 340, '#FFD98A', 40)], day='#E8DCCC')
 
@@ -105,18 +111,18 @@ def set_police_station(c, o):
     c.drawRect(skia.Rect(-900, 460, W + 900, 520), fp('#27406E')); line(c, -900, 460, W + 900, 460, LW * .6); line(c, -900, 520, W + 900, 520, LW * .6)
     sign(c, 960, 180, 520, 120, o.get('text', T('police')), '#27406E', '#E8E8F0', 78)
     wall_clock(c, 1500, 220, 60)
-    # board with notes
-    rect(c, 140, 160, 700, 440, '#B58A55', LW); rect(c, 160, 180, 680, 420, '#D8B27C', LW * .5)
-    for i, (x_, y_, col) in enumerate(((190, 200, '#F6F0DA'), (330, 205, '#F6F0DA'), (480, 200, '#E8E0F4'), (210, 310, '#F6F0DA'), (400, 320, '#DDEEDB'), (550, 306, '#F6F0DA'))):
-        rect(c, x_, y_, x_ + 110, y_ + 96, col, LW * .5); circ(c, x_ + 55, y_ + 10, 6, '#C8242C', LW * .3)
-        circ(c, x_ + 55, y_ + 42, 16, '#B0B0B8', LW * .4); c.drawRect(skia.Rect(x_ + 30, y_ + 60, x_ + 80, y_ + 82), fp('#B0B0B8'))
-    c.drawLine(250, 296, 380, 330, ink(4, '#C8242C', 200)); c.drawLine(380, 330, 520, 306, ink(4, '#C8242C', 200))
-    # counter
-    rect(c, 1000, 640, 1860, 800, '#4A5266', LW, r=6); rect(c, 980, 610, 1880, 644, '#8A93A6', LW); rect(c, 1040, 680, 1820, 760, '#3A4256', LW * .5)
-    rect(c, 1300, 520, 1500, 612, '#2A2A34', LW * .8, r=6); rect(c, 1312, 532, 1488, 600, '#7FD0FF', LW * .5, r=4); c.drawRect(skia.Rect(1328, 548, 1440, 556), fp('#FFFFFF', 160)); c.drawRect(skia.Rect(1328, 568, 1400, 576), fp('#FFFFFF', 160))
-    # door + lamp (blue) + bench
-    rect(c, 80, 470, 340, 800, '#59627A', LW); rect(c, 120, 520, 300, 700, '#9FB7D2', LW * .6); circ(c, 300, 650, 10, '#D0A548', LW * .5)
-    rect(c, 520, 700, 880, 740, '#8A5A3A', LW); rect(c, 540, 740, 570, 800, '#8A5A3A', LW * .6); rect(c, 830, 740, 860, 800, '#8A5A3A', LW * .6)
+    with keep(c, o, 140, 700):   # board with notes
+        rect(c, 140, 160, 700, 440, '#B58A55', LW); rect(c, 160, 180, 680, 420, '#D8B27C', LW * .5)
+        for i, (x_, y_, col) in enumerate(((190, 200, '#F6F0DA'), (330, 205, '#F6F0DA'), (480, 200, '#E8E0F4'), (210, 310, '#F6F0DA'), (400, 320, '#DDEEDB'), (550, 306, '#F6F0DA'))):
+            rect(c, x_, y_, x_ + 110, y_ + 96, col, LW * .5); circ(c, x_ + 55, y_ + 10, 6, '#C8242C', LW * .3)
+            circ(c, x_ + 55, y_ + 42, 16, '#B0B0B8', LW * .4); c.drawRect(skia.Rect(x_ + 30, y_ + 60, x_ + 80, y_ + 82), fp('#B0B0B8'))
+        c.drawLine(250, 296, 380, 330, ink(4, '#C8242C', 200)); c.drawLine(380, 330, 520, 306, ink(4, '#C8242C', 200))
+    with keep(c, o, 980, 1880, True):   # counter
+        rect(c, 1000, 640, 1860, 800, '#4A5266', LW, r=6); rect(c, 980, 610, 1880, 644, '#8A93A6', LW); rect(c, 1040, 680, 1820, 760, '#3A4256', LW * .5)
+        rect(c, 1300, 520, 1500, 612, '#2A2A34', LW * .8, r=6); rect(c, 1312, 532, 1488, 600, '#7FD0FF', LW * .5, r=4); c.drawRect(skia.Rect(1328, 548, 1440, 556), fp('#FFFFFF', 160)); c.drawRect(skia.Rect(1328, 568, 1400, 576), fp('#FFFFFF', 160))
+    # door + bench
+    with keep(c, o, 80, 340): rect(c, 80, 470, 340, 800, '#59627A', LW); rect(c, 120, 520, 300, 700, '#9FB7D2', LW * .6); circ(c, 300, 650, 10, '#D0A548', LW * .5)
+    with keep(c, o, 520, 880, True): rect(c, 520, 700, 880, 740, '#8A5A3A', LW); rect(c, 540, 740, 570, 800, '#8A5A3A', LW * .6); rect(c, 830, 740, 860, 800, '#8A5A3A', LW * .6)
     circ(c, 960, 50, 0, '#FFFFFF', 0)
     return _info(time, [('pool', 700, 300, 800, .5), ('pool', 1400, 420, 700, .45), ('oval', 960, 1020, 900, 150, .5)], day='#EAEAF0')
 
@@ -143,15 +149,16 @@ def set_airport(c, o):
     c.restore()
     for (a, b, cc, d) in ((gx0 - 18, gy0 - 18, gx1 + 18, gy0), (gx0 - 18, gy1, gx1 + 18, gy1 + 18), (gx0 - 18, gy0, gx0, gy1), (gx1, gy0, gx1 + 18, gy1), (690, gy0, 706, gy1)): rect(c, a, b, cc, d, '#8E9AAC', LW * .7)
     # departures board
-    rect(c, 1320, 120, 1860, 470, '#1A2030', LW, r=10); label(c, T('departures'), 1590, 176, fit_size(T('departures'), 46, 440), '#FFD54A', align='center', skew=0)
-    for i, (code, gt) in enumerate((('TK 201', 'A1'), ('SV 114', 'B4'), ('EK 702', 'C2'), ('QR 530', 'A7'))):
-        yy = 232 + i * 54; label(c, code, 1350, yy, 36, '#EDEDED', skew=0); label(c, gt, 1760, yy, 36, '#7FE08A', align='right', skew=0); c.drawLine(1340, yy + 14, 1840, yy + 14, ink(2, '#3A4256'))
-    # seats + desk
-    for i in range(5): rect(c, 1330 + i * 100, 770, 1420 + i * 100, 830, '#3A5A8A', LW * .7, r=8); rect(c, 1336 + i * 100, 720, 1414 + i * 100, 776, '#3A5A8A', LW * .7, r=8)
-    rect(c, 1310, 830, 1850, 846, '#6A7488', LW * .7)
-    rect(c, 90, 770, 640, 800, '#C9CED8', LW * .7); rect(c, 120, 800, 610, 860, '#7A8498', LW * .7)
-    # suitcase
-    rect(c, 700, 840, 820, 980, '#C8242C', LW, r=10); rect(c, 740, 810, 780, 842, '#8E1A22', LW * .6); circ(c, 730, 996, 10, '#2A2A34', LW * .5); circ(c, 790, 996, 10, '#2A2A34', LW * .5)
+    with keep(c, o, 1320, 1860):   # departures board
+        rect(c, 1320, 120, 1860, 470, '#1A2030', LW, r=10); label(c, T('departures'), 1590, 176, fit_size(T('departures'), 46, 440), '#FFD54A', align='center', skew=0)
+        for i, (code, gt) in enumerate((('TK 201', 'A1'), ('SV 114', 'B4'), ('EK 702', 'C2'), ('QR 530', 'A7'))):
+            yy = 232 + i * 54; label(c, code, 1350, yy, 36, '#EDEDED', skew=0); label(c, gt, 1760, yy, 36, '#7FE08A', align='right', skew=0); c.drawLine(1340, yy + 14, 1840, yy + 14, ink(2, '#3A4256'))
+    with keep(c, o, 1310, 1850, True):   # seats
+        for i in range(5): rect(c, 1330 + i * 100, 770, 1420 + i * 100, 830, '#3A5A8A', LW * .7, r=8); rect(c, 1336 + i * 100, 720, 1414 + i * 100, 776, '#3A5A8A', LW * .7, r=8)
+        rect(c, 1310, 830, 1850, 846, '#6A7488', LW * .7)
+    with keep(c, o, 90, 640, True): rect(c, 90, 770, 640, 800, '#C9CED8', LW * .7); rect(c, 120, 800, 610, 860, '#7A8498', LW * .7)
+    with keep(c, o, 700, 820, True):   # suitcase
+        rect(c, 700, 840, 820, 980, '#C8242C', LW, r=10); rect(c, 740, 810, 780, 842, '#8E1A22', LW * .6); circ(c, 730, 996, 10, '#2A2A34', LW * .5); circ(c, 790, 996, 10, '#2A2A34', LW * .5)
     return _info(time, [('pool', 640, 400, 900, .5), ('pool', 1580, 300, 600, .5), ('oval', 960, 1020, 900, 150, .5)], day='#EEF0F6')
 
 
@@ -165,27 +172,29 @@ def set_kitchen(c, o):
     for k in range(-1, 14): c.drawLine(-900, k * 70 + 10, W + 900, k * 70 + 10, ink(2.5, '#CFCABB'))
     # extractor hood + stove
     poly(c, [(300, 150), (860, 150), (960, 300), (200, 300)], '#B8BEC8', LW); rect(c, 520, -200, 640, 150, '#B8BEC8', LW)
-    rect(c, 220, 540, 940, 800, '#9AA2AE', LW); rect(c, 220, 520, 940, 560, '#6A727E', LW)
-    for x_ in (360, 580, 800): oval(c, x_ - 70, 500, x_ + 70, 530, '#2A2A34', LW * .7)
-    # pot + flame + pan
-    rect(c, 330, 410, 470, 505, '#8A929E', LW, r=8); rect(c, 316, 400, 484, 416, '#6A727E', LW * .7); line(c, 470, 440, 520, 440, 8)
-    for x_ in (580, 800):
-        for dx in (-30, 0, 30): fl = skia.Path(); fl.moveTo(x_ + dx - 10, 506); fl.quadTo(x_ + dx - 14, 470, x_ + dx, 456); fl.quadTo(x_ + dx + 14, 470, x_ + dx + 10, 506); fl.close(); shape(c, fl, '#FF9A3C', LW * .5)
-    oval(c, 730, 440, 880, 476, '#2A2A34', LW * .8); line(c, 880, 458, 970, 440, 10)
+    stove = free(o, 220, 970, True)
+    with keep(c, o, 220, 970, True):   # stove, pot, flames, pan
+        rect(c, 220, 540, 940, 800, '#9AA2AE', LW); rect(c, 220, 520, 940, 560, '#6A727E', LW)
+        for x_ in (360, 580, 800): oval(c, x_ - 70, 500, x_ + 70, 530, '#2A2A34', LW * .7)
+        rect(c, 330, 410, 470, 505, '#8A929E', LW, r=8); rect(c, 316, 400, 484, 416, '#6A727E', LW * .7); line(c, 470, 440, 520, 440, 8)
+        for x_ in (580, 800):
+            for dx in (-30, 0, 30): fl = skia.Path(); fl.moveTo(x_ + dx - 10, 506); fl.quadTo(x_ + dx - 14, 470, x_ + dx, 456); fl.quadTo(x_ + dx + 14, 470, x_ + dx + 10, 506); fl.close(); shape(c, fl, '#FF9A3C', LW * .5)
+        oval(c, 730, 440, 880, 476, '#2A2A34', LW * .8); line(c, 880, 458, 970, 440, 10)
     # hanging utensils + shelf
     line(c, 1050, 160, 1750, 160, 8)
     for i, x_ in enumerate((1100, 1210, 1330, 1450, 1580, 1690)):
         line(c, x_, 160, x_, 220, 4)
         if i % 2 == 0: circ(c, x_, 270, 46, '#9AA2AE', LW * .8); circ(c, x_, 270, 24, '#6A727E', LW * .4)
         else: rect(c, x_ - 12, 220, x_ + 12, 360, '#B8BEC8', LW * .7, r=8); oval(c, x_ - 40, 330, x_ + 40, 392, '#B8BEC8', LW * .7)
-    rect(c, 1060, 470, 1850, 500, '#8A5A3A', LW);
-    for i, col in enumerate(('#C8242C', '#E8B84A', '#4E9A56', '#E8E0D0', '#5AB4E8', '#C8242C')): rect(c, 1090 + i * 120, 400, 1160 + i * 120, 470, col, LW * .7, r=6); rect(c, 1100 + i * 120, 384, 1150 + i * 120, 402, '#E8E8E8', LW * .5)
-    # steel prep table
-    rect(c, 1000, 660, 1860, 800, '#B8BEC8', LW); rect(c, 980, 630, 1880, 668, '#D8DCE4', LW)
-    oval(c, 1180, 590, 1420, 640, '#F4F0E4', LW * .8); oval(c, 1230, 575, 1370, 600, '#E8503A', LW * .6)
-    rect(c, 1560, 570, 1700, 630, '#8A5A3A', LW * .8, r=4); line(c, 1560, 600, 1500, 570, 8)
+    with keep(c, o, 1060, 1850):   # shelf with jars
+        rect(c, 1060, 470, 1850, 500, '#8A5A3A', LW)
+        for i, col in enumerate(('#C8242C', '#E8B84A', '#4E9A56', '#E8E0D0', '#5AB4E8', '#C8242C')): rect(c, 1090 + i * 120, 400, 1160 + i * 120, 470, col, LW * .7, r=6); rect(c, 1100 + i * 120, 384, 1150 + i * 120, 402, '#E8E8E8', LW * .5)
+    with keep(c, o, 980, 1880, True):   # steel prep table
+        rect(c, 1000, 660, 1860, 800, '#B8BEC8', LW); rect(c, 980, 630, 1880, 668, '#D8DCE4', LW)
+        oval(c, 1180, 590, 1420, 640, '#F4F0E4', LW * .8); oval(c, 1230, 575, 1370, 600, '#E8503A', LW * .6)
+        rect(c, 1560, 570, 1700, 630, '#8A5A3A', LW * .8, r=4); line(c, 1560, 600, 1500, 570, 8)
     sign(c, 700, 90, 300, 70, o.get('text', T('kitchen')), '#2A2A34', '#FFD54A', 46)
-    return _info(time, [('pool', 580, 400, 700, .5), ('pool', 1400, 450, 800, .5), ('oval', 960, 1020, 900, 150, .5)], [(580, 470, 260, '#FF9A3C', 60)])
+    return _info(time, [('pool', 580, 400, 700, .5), ('pool', 1400, 450, 800, .5), ('oval', 960, 1020, 900, 150, .5)], [(580, 470, 260, '#FF9A3C', 60)] if stove else [])
 
 
 # ---------------------------------------------------------------- classroom
@@ -196,12 +205,13 @@ def set_classroom(c, o):
     label(c, o.get('text', '2 + 3 = 5' if True else ''), 960, 330, fit_size(o.get('text', '2 + 3 = 5'), 100, 1000), '#F2F2E8', align='center', skew=0)
     c.drawPath(skia.Path.Polygon([(470, 480), (700, 470), (900, 484)], False), ink(5, '#F2F2E8', 190)); rect(c, 380, 536, 1540, 552, '#8A5A32', LW * .6)
     rect(c, 1260, 520, 1300, 534, '#F2F2E8', LW * .4); rect(c, 1320, 520, 1350, 534, '#E8B84A', LW * .4)
-    window(c, 1650, 150, 1860, 620, time, frame='#8A6A44', seed=o.get('seed', 3), curtains='#C8242C')
+    with keep(c, o, 1650, 1860): window(c, 1650, 150, 1860, 620, time, frame='#8A6A44', seed=o.get('seed', 3), curtains='#C8242C')
     wall_clock(c, 180, 240, 64)
-    rect(c, 80, 360, 300, 520, '#F4EFE2', LW * .8); c.drawPath(skia.Path.Polygon([(100, 500), (150, 430), (190, 480), (240, 410), (290, 500)], True), fp('#9DB7A6')); c.drawPath(skia.Path.Polygon([(100, 500), (150, 430), (190, 480), (240, 410), (290, 500)], True), ink(LW * .5))
+    if free(o, 80, 300): rect(c, 80, 360, 300, 520, '#F4EFE2', LW * .8); c.drawPath(skia.Path.Polygon([(100, 500), (150, 430), (190, 480), (240, 410), (290, 500)], True), fp('#9DB7A6')); c.drawPath(skia.Path.Polygon([(100, 500), (150, 430), (190, 480), (240, 410), (290, 500)], True), ink(LW * .5))
     # teacher desk + desks
-    rect(c, 1380, 660, 1760, 800, '#7A4E2E', LW); rect(c, 1360, 636, 1780, 666, '#9A6A40', LW); rect(c, 1500, 600, 1560, 640, '#C8242C', LW * .6); rect(c, 1580, 590, 1660, 638, '#F4EFE2', LW * .6)
+    with keep(c, o, 1360, 1780, True): rect(c, 1380, 660, 1760, 800, '#7A4E2E', LW); rect(c, 1360, 636, 1780, 666, '#9A6A40', LW); rect(c, 1500, 600, 1560, 640, '#C8242C', LW * .6); rect(c, 1580, 590, 1660, 638, '#F4EFE2', LW * .6)
     for k, x_ in enumerate((200, 560, 920)):
+        if not free(o, x_, x_ + 260, True): continue
         rect(c, x_, 700, x_ + 260, 740, '#C79A62', LW); rect(c, x_ + 20, 740, x_ + 40, 840, '#6A5A4A', LW * .6); rect(c, x_ + 220, 740, x_ + 240, 840, '#6A5A4A', LW * .6)
         rect(c, x_ + 60, 640, x_ + 200, 700, '#F4EFE2', LW * .5) if k != 1 else rect(c, x_ + 70, 660, x_ + 190, 700, '#C8242C', LW * .5)
     return _info(time, [('pool', 960, 400, 900, .5), ('oval', 960, 1020, 900, 150, .5)], day='#F4EEDC')
@@ -213,7 +223,7 @@ def set_lab(c, o):
     room(c, '#E4EEF2', '#A0AAB4', 800, plank=False, base='#8FA0AA')
     for i in range(-3, 16): c.drawLine(i * 140, 800, i * 140, H + 600, ink(2.5, '#8E98A2'))
     # wall shelves with flasks
-    for sy in (260, 440):
+    for sy in (260, 440) if free(o, 100, 760) else ():
         rect(c, 100, sy, 760, sy + 18, '#8A9AA4', LW * .8)
         for i, col in enumerate(('#7FD08A', '#E8B84A', '#E8503A', '#5AB4E8', '#B07AE0', '#7FD08A')):
             fx = 150 + i * 105
@@ -222,7 +232,7 @@ def set_lab(c, o):
     sign(c, 1120, 190, 300, 90, o.get('text', T('lab')), '#FFFFFF', '#2F6A9A', 56)
     # hazard-style generic warning sign
     poly(c, [(1500, 130), (1590, 290), (1410, 290)], '#FFD54A', LW); label(c, '!', 1500, 262, 100, INK, align='center', skew=0)
-    # benches
+    bench = keep(c, o, 120, 1020, True); bench.__enter__()   # left bench with microscope and beakers
     rect(c, 140, 640, 1000, 800, '#6A7A86', LW); rect(c, 120, 610, 1020, 646, '#D0D8DE', LW)
     # microscope
     rect(c, 700, 596, 800, 612, '#3A3A46', LW * .8); line(c, 780, 598, 780, 500, 20, INK); line(c, 780, 598, 780, 500, 10, '#3A3A46'); line(c, 770, 504, 720, 560, 28, INK); line(c, 770, 504, 720, 560, 18, '#E8E8F0'); rect(c, 700, 566, 740, 578, '#8A8A96', LW * .6)
@@ -230,11 +240,12 @@ def set_lab(c, o):
     for i, (x_, col) in enumerate(((220, '#7FD08A'), (330, '#E8503A'), (440, '#5AB4E8'), (550, '#E8B84A'))):
         rect(c, x_ - 34, 530, x_ + 34, 610, '#E8F6FF', LW * .7, r=8); rect(c, x_ - 34, 560 + (i % 2) * 14, x_ + 34, 610, col, 0, r=8)
         c.drawRect(skia.Rect(x_ - 30, 566 + (i % 2) * 14, x_ + 30, 606), fp(col)); c.drawRect(skia.Rect(x_ - 34, 530, x_ + 34, 610), ink(LW * .7))
-    # right: computer + fume cabinet
-    rect(c, 1180, 560, 1860, 800, '#6A7A86', LW); rect(c, 1160, 534, 1880, 566, '#D0D8DE', LW)
-    rect(c, 1260, 300, 1560, 534, '#2A2E3A', LW, r=10); rect(c, 1280, 320, 1540, 514, '#0E2A22', LW * .6)
-    c.drawPath(skia.Path.Polygon([(1290, 470), (1340, 400), (1380, 450), (1440, 360), (1520, 440)], False), ink(5, '#5FE08A'))
-    rect(c, 1620, 400, 1820, 534, '#E8F0F4', LW * .8, r=8); rect(c, 1640, 420, 1800, 514, '#BFE8F8', LW * .6)
+    bench.__exit__()
+    with keep(c, o, 1160, 1880, True):   # right: computer + fume cabinet on a bench
+        rect(c, 1180, 560, 1860, 800, '#6A7A86', LW); rect(c, 1160, 534, 1880, 566, '#D0D8DE', LW)
+        rect(c, 1260, 300, 1560, 534, '#2A2E3A', LW, r=10); rect(c, 1280, 320, 1540, 514, '#0E2A22', LW * .6)
+        c.drawPath(skia.Path.Polygon([(1290, 470), (1340, 400), (1380, 450), (1440, 360), (1520, 440)], False), ink(5, '#5FE08A'))
+        rect(c, 1620, 400, 1820, 534, '#E8F0F4', LW * .8, r=8); rect(c, 1640, 420, 1800, 514, '#BFE8F8', LW * .6)
     return _info(time, [('pool', 480, 400, 800, .5), ('pool', 1450, 400, 800, .5), ('oval', 960, 1020, 900, 150, .5)], day='#F0F4F8')
 
 
@@ -243,30 +254,34 @@ def set_newsroom(c, o):
     time = o.get('time', 'night')
     c.drawRect(skia.Rect(-900, -600, W + 900, 800), fp('#0E1A44')); c.drawRect(skia.Rect(-900, -600, W + 900, 800), sp(linear(0, -100, 0, 800, [hx('#16286A'), hx('#0A1236')])))
     for i in range(-6, 30): c.drawLine(i * 110, -600, i * 110 - 220, 800, ink(3, '#2A3E8A', 120))
-    for (x0, y0, x1, y1, col) in ((140, 130, 620, 430, '#1B2A5A'), (700, 130, 1220, 430, '#1B2A5A'), (1300, 130, 1780, 430, '#1B2A5A')):
-        rect(c, x0, y0, x1, y1, col, LW, r=8)
-    # screens: world blob, chart, skyline
-    c.save(); c.clipRect(skia.Rect(160, 150, 600, 410)); c.drawRect(skia.Rect(160, 150, 600, 410), fp('#102A60'))
-    for (cx_, cy_, r_) in ((300, 260, 70), (420, 300, 90), (510, 220, 50)): c.drawCircle(cx_, cy_, r_, fp('#2F6AB0'))
-    c.restore()
-    c.save(); c.clipRect(skia.Rect(720, 150, 1200, 410)); c.drawRect(skia.Rect(720, 150, 1200, 410), fp('#102A60'))
-    for i, h in enumerate((90, 140, 110, 190, 150, 220)): c.drawRect(skia.Rect(760 + i * 70, 390 - h, 810 + i * 70, 390), fp('#F2B84A' if i % 2 else '#4AA8E8'))
-    c.restore()
-    c.save(); c.clipRect(skia.Rect(1320, 150, 1760, 410)); c.drawRect(skia.Rect(1320, 150, 1760, 410), fp('#102A60'))
-    for i, h in enumerate((120, 190, 90, 220, 160, 130)): c.drawRect(skia.Rect(1340 + i * 70, 400 - h, 1390 + i * 70, 400), fp('#5A7AC0'))
-    c.restore()
-    rect(c, 140, 450, 620, 500, '#C8242C', LW, r=6); label(c, o.get('text', T('news')), 380, 490, fit_size(o.get('text', T('news')), 44, 440), '#FFFFFF', align='center', skew=-.06)
+    with keep(c, o, 140, 620):   # screen 1: world blob + the news banner under it
+        rect(c, 140, 130, 620, 430, '#1B2A5A', LW, r=8)
+        c.save(); c.clipRect(skia.Rect(160, 150, 600, 410)); c.drawRect(skia.Rect(160, 150, 600, 410), fp('#102A60'))
+        for (cx_, cy_, r_) in ((300, 260, 70), (420, 300, 90), (510, 220, 50)): c.drawCircle(cx_, cy_, r_, fp('#2F6AB0'))
+        c.restore()
+        rect(c, 140, 450, 620, 500, '#C8242C', LW, r=6); label(c, o.get('text', T('news')), 380, 490, fit_size(o.get('text', T('news')), 44, 440), '#FFFFFF', align='center', skew=-.06)
+    with keep(c, o, 700, 1220):   # screen 2: chart
+        rect(c, 700, 130, 1220, 430, '#1B2A5A', LW, r=8)
+        c.save(); c.clipRect(skia.Rect(720, 150, 1200, 410)); c.drawRect(skia.Rect(720, 150, 1200, 410), fp('#102A60'))
+        for i, h in enumerate((90, 140, 110, 190, 150, 220)): c.drawRect(skia.Rect(760 + i * 70, 390 - h, 810 + i * 70, 390), fp('#F2B84A' if i % 2 else '#4AA8E8'))
+        c.restore()
+    with keep(c, o, 1300, 1780):   # screen 3: skyline
+        rect(c, 1300, 130, 1780, 430, '#1B2A5A', LW, r=8)
+        c.save(); c.clipRect(skia.Rect(1320, 150, 1760, 410)); c.drawRect(skia.Rect(1320, 150, 1760, 410), fp('#102A60'))
+        for i, h in enumerate((120, 190, 90, 220, 160, 130)): c.drawRect(skia.Rect(1340 + i * 70, 400 - h, 1390 + i * 70, 400), fp('#5A7AC0'))
+        c.restore()
     rect(c, 1580, 40, 1800, 110, '#C8242C', LW, r=10); circ(c, 1620, 75, 10, '#FFFFFF', 0); label(c, T('live'), 1720, 98, fit_size(T('live'), 50, 120), '#FFFFFF', align='center', skew=0)
     c.drawRect(skia.Rect(-900, 800, W + 900, H + 600), fp('#1A1F34')); line(c, -900, 800, W + 900, 800, LW)
     for i in range(1, 9): c.drawLine(-900, 800 + i * i * 6, W + 900, 800 + i * i * 6, ink(3, '#2A3050'))
     c.drawOval(skia.Rect(300, 960, 1620, 1060), fp('#2A3A8A', 90, blur=14))
     # desk
-    rect(c, 420, 640, 1500, 800, '#2B3A8A', LW); rect(c, 400, 612, 1520, 646, '#4A5CC0', LW); rect(c, 440, 700, 1480, 740, '#1E2A64', LW * .6)
-    for x_ in (780, 1100): rect(c, x_ - 6, 560, x_ + 6, 612, '#2A2A34', LW * .6); circ(c, x_, 550, 14, '#2A2A34', LW * .7)
-    # camera on tripod (left) + studio light
-    rect(c, 90, 800, 320, 840, '#2A2A34', 0); line(c, 200, 700, 120, 900, 10); line(c, 200, 700, 280, 900, 10); line(c, 200, 700, 200, 920, 10)
-    rect(c, 110, 560, 320, 700, '#2A2A34', LW, r=10); circ(c, 330, 630, 40, '#3A5A8A', LW); circ(c, 330, 630, 22, '#9AD0F0', LW * .5); circ(c, 150, 590, 8, '#C8242C', 0)
-    rect(c, 1620, 450, 1790, 560, '#E8E4D6', LW * .8, r=8); line(c, 1705, 560, 1705, 900, 10); c.drawPath(skia.Path.Polygon([(1620, 520), (1250, 700), (1250, 560), (1620, 450)], True), fp('#FFF6C8', 26))
+    with keep(c, o, 400, 1520, True):   # anchor desk
+        rect(c, 420, 640, 1500, 800, '#2B3A8A', LW); rect(c, 400, 612, 1520, 646, '#4A5CC0', LW); rect(c, 440, 700, 1480, 740, '#1E2A64', LW * .6)
+        for x_ in (780, 1100): rect(c, x_ - 6, 560, x_ + 6, 612, '#2A2A34', LW * .6); circ(c, x_, 550, 14, '#2A2A34', LW * .7)
+    with keep(c, o, 90, 370, True):   # camera on tripod
+        rect(c, 90, 800, 320, 840, '#2A2A34', 0); line(c, 200, 700, 120, 900, 10); line(c, 200, 700, 280, 900, 10); line(c, 200, 700, 200, 920, 10)
+        rect(c, 110, 560, 320, 700, '#2A2A34', LW, r=10); circ(c, 330, 630, 40, '#3A5A8A', LW); circ(c, 330, 630, 22, '#9AD0F0', LW * .5); circ(c, 150, 590, 8, '#C8242C', 0)
+    with keep(c, o, 1620, 1790, True): rect(c, 1620, 450, 1790, 560, '#E8E4D6', LW * .8, r=8); line(c, 1705, 560, 1705, 900, 10); c.drawPath(skia.Path.Polygon([(1620, 520), (1250, 700), (1250, 560), (1620, 450)], True), fp('#FFF6C8', 26))
     return _info(time, [('pool', 960, 520, 900, .75), ('oval', 960, 1020, 1100, 160, .6)], [(960, 520, 420, '#4A6AE0', 50)], day='#C0C8E8')
 
 
@@ -286,16 +301,18 @@ def set_factory(c, o):
     rect(c, 1380, 220, 1900, 262, '#7A828E', LW); rect(c, 1380, 440, 1900, 480, '#7A828E', LW)
     for x_ in (1560, 1500): circ(c, x_, 241, 20, '#C8242C', LW * .8)
     # robot arm
-    rect(c, 900, 640, 1100, 780, '#E8B84A', LW, r=8); line(c, 1000, 640, 1090, 460, 40, INK); line(c, 1000, 640, 1090, 460, 28, '#E8B84A'); circ(c, 1090, 460, 26, '#6A727E', LW * .8)
-    line(c, 1090, 460, 1010, 360, 32, INK); line(c, 1090, 460, 1010, 360, 20, '#E8B84A'); poly(c, [(990, 336), (1034, 336), (1050, 296), (974, 296)], '#6A727E', LW * .8)
-    # conveyor belt + boxes
-    rect(c, 80, 700, 860, 760, '#3A3E48', LW);
-    for i in range(14): c.drawLine(100 + i * 56, 704, 100 + i * 56, 756, ink(3, '#5A5F6C'))
-    for x_ in (180, 440, 700): circ(c, x_, 796, 22, '#4A4E5A', LW * .7); line(c, x_ - 40, 762, x_, 796, 6)
-    for x_, col in ((150, '#C79A62'), (410, '#B88A54'), (660, '#C79A62')): rect(c, x_, 600, x_ + 110, 700, col, LW * .8); c.drawLine(x_ + 55, 600, x_ + 55, 700, ink(LW * .5, '#8A6A3A')); rect(c, x_ + 36, 616, x_ + 76, 650, '#F4F0E4', LW * .3)
-    rect(c, 1230, 560, 1420, 790, '#59627A', LW, r=6); rect(c, 1250, 580, 1400, 640, '#7FD0FF', LW * .5)
-    for k in range(3): circ(c, 1280 + k * 50, 690, 14, ['#C8242C', '#E8B84A', '#5FCB72'][k], LW * .5)
-    sign(c, 700, 410, 300, 80, o.get('text', T('factory')), '#2A2A34', '#FFD54A', 52)
+    with keep(c, o, 900, 1110, True):   # robot arm
+        rect(c, 900, 640, 1100, 780, '#E8B84A', LW, r=8); line(c, 1000, 640, 1090, 460, 40, INK); line(c, 1000, 640, 1090, 460, 28, '#E8B84A'); circ(c, 1090, 460, 26, '#6A727E', LW * .8)
+        line(c, 1090, 460, 1010, 360, 32, INK); line(c, 1090, 460, 1010, 360, 20, '#E8B84A'); poly(c, [(990, 336), (1034, 336), (1050, 296), (974, 296)], '#6A727E', LW * .8)
+    with keep(c, o, 80, 860, True):   # conveyor belt + boxes
+        rect(c, 80, 700, 860, 760, '#3A3E48', LW)
+        for i in range(14): c.drawLine(100 + i * 56, 704, 100 + i * 56, 756, ink(3, '#5A5F6C'))
+        for x_ in (180, 440, 700): circ(c, x_, 796, 22, '#4A4E5A', LW * .7); line(c, x_ - 40, 762, x_, 796, 6)
+        for x_, col in ((150, '#C79A62'), (410, '#B88A54'), (660, '#C79A62')): rect(c, x_, 600, x_ + 110, 700, col, LW * .8); c.drawLine(x_ + 55, 600, x_ + 55, 700, ink(LW * .5, '#8A6A3A')); rect(c, x_ + 36, 616, x_ + 76, 650, '#F4F0E4', LW * .3)
+    with keep(c, o, 1230, 1420, True):   # control panel
+        rect(c, 1230, 560, 1420, 790, '#59627A', LW, r=6); rect(c, 1250, 580, 1400, 640, '#7FD0FF', LW * .5)
+        for k in range(3): circ(c, 1280 + k * 50, 690, 14, ['#C8242C', '#E8B84A', '#5FCB72'][k], LW * .5)
+    with keep(c, o, 550, 850): sign(c, 700, 410, 300, 80, o.get('text', T('factory')), '#2A2A34', '#FFD54A', 52)
     return _info(time, [('pool', 480, 380, 800, .5), ('pool', 1300, 420, 800, .5), ('oval', 960, 1020, 900, 150, .5)], day='#E8E8EE')
 
 

@@ -338,6 +338,27 @@ def draw_legs(c, legs, face, hipdrop, lw, spec):
             o = 6 if hx > 0 else -6; sp.addOval(skia.Rect(fx - 17 + o, fy - 13, fx + 17 + o, fy + 5)); shape(c, sp, sc, lw * .8)
 
 
+def free(o, x0, x1, floor=False):
+    """Is the x span x0..x1 of a set free? A stage passes the spans its doors stand in (`_clear`) and, for floor pieces only,
+    the spans of its back-layer beds / sofas (`_clear_floor`). A piece mostly behind one of them is left out; a piece it only
+    touches at the edge stays (a sofa in front of a long counter is normal, a door half over a desk is not)."""
+    w = max(1.0, x1 - x0); ov = lambda a, b: max(0.0, min(x1, b) - max(x0, a))
+    if any(ov(a, b) >= .5 * min(w, b - a) for a, b in o.get('_clear') or []): return False        # a door over half the piece (or the piece over half the door)
+    if floor and any(ov(a, b) >= .6 * w for a, b in o.get('_clear_floor') or []): return False    # a bed / sofa mostly in front of a floor piece
+    return True
+
+
+class keep:
+    """with keep(c, o, x0, x1, floor): <draw one piece of furniture>   -- the piece is drawn only if its span is free (see free())."""
+    def __init__(self, c, o, x0, x1, floor=False): self.c = c; self.on = free(o, x0, x1, floor)
+    def __enter__(self):
+        if not self.on: self.c.save(); self.c.clipRect(skia.Rect(0, 0, 0, 0))   # draw into nothing
+        return self.on
+    def __exit__(self, *a):
+        if not self.on: self.c.restore()
+        return False
+
+
 SHADING = os.environ.get('TS_FLAT') != '1'   # cel shading extras (head shadow on the chest, hair shine); TS_FLAT=1 turns them off
 FACE_SHIFT = 40   # how far the features slide across the head at a full 3/4 turn (face=+-1)
 EAR_HATS = ('ghutra', 'shemagh', 'hood', 'astro_helmet', 'dive_hood', 'flight_helmet', 'tanker_helmet', 'fire_helmet', 'mp_helmet', 'helmet', 'beanie', 'wizard')

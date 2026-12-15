@@ -80,11 +80,16 @@ def set_mall(c, o):
     time = o.get('time', 'day'); room(c, '#EDE6DC', '#D8D0C8', 800, base='#C8BFB4')
     c.drawRect(skia.Rect(-900, -600, W + 900, 80), fp('#CFE6F4')); [line(c, i * 200, -600, i * 200 - 60, 80, 6) for i in range(-4, 14)]
     for i, (col, nm) in enumerate((('#C8242C', T('shop')), ('#2F6ACB', 'MART'), ('#4FA86A', 'CAFE'), ('#E8761E', 'GAMES'))):
-        x = 60 + i * 470; rect(c, x, 330, x + 400, 790, '#F8F4EC', LW); rect(c, x + 14, 420, x + 386, 780, '#BFE3F2', LW * .6)
+        x = 60 + i * 470
+        if not free(o, x - 10, x + 410): continue
+        rect(c, x, 330, x + 400, 790, '#F8F4EC', LW); rect(c, x + 14, 420, x + 386, 780, '#BFE3F2', LW * .6)
         poly(c, [(x - 10, 330), (x + 410, 330), (x + 390, 410), (x + 10, 410)], col, LW); label(c, nm, x + 200, 392, 56, '#FFFFFF', align='center', stroke=6)
         ico(c, ('suitcase', 'monitor', 'cup', 'gift_box')[i], x + 200, 620, .75)
-    for x in (340, 1280): ico(c, 'bush', x, 760, .5)
-    for x in (780, 1600): rect(c, x, 760, x + 140, 800, '#8A5A32', LW); rect(c, x - 6, 726, x + 146, 744, '#B07A4A', LW)
+    for x in (340, 1280):
+        with keep(c, o, x - 80, x + 80, True): ico(c, 'bush', x, 760, .5)
+    for x in (780, 1600):
+        if not free(o, x - 6, x + 146, True): continue
+        rect(c, x, 760, x + 140, 800, '#8A5A32', LW); rect(c, x - 6, 726, x + 146, 744, '#B07A4A', LW)
     ceiling_lamp(c, 480, 40, 220); ceiling_lamp(c, 1440, 40, 220)
     return _info(time, [('pool', 480, 480, 600, .7), ('pool', 1440, 480, 600, .7)], floor=1024)
 
@@ -93,19 +98,24 @@ def set_mall(c, o):
 def set_bank(c, o):
     time = o.get('time', 'day'); room(c, '#E4DCC8', '#C8BFA8', 800, base='#B8AE98'); c.drawRect(skia.Rect(-900, 760, W + 900, 800), fp('#B8AE98'))
     for x in (150, 700, 1220, 1770): rect(c, x - 40, -200, x + 40, 800, '#F2EEE4', LW); rect(c, x - 54, 740, x + 54, 800, '#D8D0C0', LW * .7); rect(c, x - 54, -210, x + 54, -170, '#D8D0C0', LW * .7)
-    rect(c, 820, 280, 1100, 760, '#8A8E9A', LW); Cc = circ; Cc(c, 960, 520, 112, '#6A6E7C', LW); Cc(c, 960, 520, 70, '#B8BCC8', LW); [line(c, 960 + 62 * math.cos(i * 1.047), 520 + 62 * math.sin(i * 1.047), 960 + 100 * math.cos(i * 1.047), 520 + 100 * math.sin(i * 1.047), 8, INK) for i in range(6)]
+    vault = keep(c, o, 820, 1100); vault.__enter__(); rect(c, 820, 280, 1100, 760, '#8A8E9A', LW); Cc = circ; Cc(c, 960, 520, 112, '#6A6E7C', LW); Cc(c, 960, 520, 70, '#B8BCC8', LW); [line(c, 960 + 62 * math.cos(i * 1.047), 520 + 62 * math.sin(i * 1.047), 960 + 100 * math.cos(i * 1.047), 520 + 100 * math.sin(i * 1.047), 8, INK) for i in range(6)]
+    vault.__exit__()
     sign(c, 960, 150, 400, 80, o.get('text', 'BANK'), '#1E3A6A', CREAM, 60)
-    rect(c, 1240, 600, 1780, 800, '#8A5A32', LW); rect(c, 1240, 580, 1780, 610, '#B07A4A', LW); rect(c, 1280, 400, 1740, 590, (200, 230, 250), LW * .8); [line(c, 1280 + i * 115, 400, 1280 + i * 115, 590, LW * .6) for i in range(1, 4)]
-    for x in (220, 400): line(c, x, 800, x, 700, LW * 1.4); line(c, x, 720, x + 140, 720, LW)
+    counter = free(o, 1240, 1780, True)
+    if counter: rect(c, 1240, 600, 1780, 800, '#8A5A32', LW); rect(c, 1240, 580, 1780, 610, '#B07A4A', LW); rect(c, 1280, 400, 1740, 590, (200, 230, 250), LW * .8); [line(c, 1280 + i * 115, 400, 1280 + i * 115, 590, LW * .6) for i in range(1, 4)]
+    for x in (220, 400):
+        if free(o, x - 10, x + 150, True): line(c, x, 800, x, 700, LW * 1.4); line(c, x, 720, x + 140, 720, LW)
     ceiling_lamp(c, 960, 40, 300); ceiling_lamp(c, 480, 40, 200); ceiling_lamp(c, 1440, 40, 200)
-    return _info(time, [('pool', 960, 460, 700, .7), ('pool', 1500, 500, 420, .5)], floor=1024)
+    return _info(time, [('pool', 960, 460, 700, .7)] + ([('pool', 1500, 500, 420, .5)] if counter else []), floor=1024)
 
 
 # ------------------------------------------------------------------ prison
 def set_prison(c, o):
     time = o.get('time', 'night'); room(c, '#7C8290', '#5A5E6A', 790, plank=False, base='#6A6E7A'); _wall_texture(c, -100, -100, 2100, 770, '#7C8290', 9, 14)
     for i in range(4):
-        x = 80 + i * 470; rect(c, x, 260, x + 340, 780, '#2A2E3A', LW)
+        x = 80 + i * 470
+        if not free(o, x, x + 340): continue
+        rect(c, x, 260, x + 340, 780, '#2A2E3A', LW)
         for k in range(8): line(c, x + 20 + k * 43, 260, x + 20 + k * 43, 780, 9); line(c, x + 20 + k * 43, 260, x + 20 + k * 43, 780, 4, '#9AA0B0')
         line(c, x, 420, x + 340, 420, 9); line(c, x, 420, x + 340, 420, 4, '#9AA0B0'); rect(c, x + 60, 640, x + 280, 740, '#8A6A4A', LW * .8); rect(c, x + 60, 610, x + 280, 650, '#E8E4D6', LW * .7)
         rect(c, x + 130, 120, x + 210, 190, '#EDEAD8', LW * .7); label(c, str(101 + i), x + 170, 172, 46, INK, align='center', skew=0)
@@ -117,13 +127,16 @@ def set_prison(c, o):
 def set_warehouse(c, o):
     time = o.get('time', 'day'); room(c, '#9AA0AE', '#6A6E7A', 800, plank=False, base='#7A808E'); _wall_texture(c, -100, -100, 2100, 780, '#9AA0AE', 4, 10)
     for x in (200, 960, 1720): line(c, x, -200, x, 800, 14); line(c, x - 240, -200, x, 40, 10)
-    rect(c, 740, 300, 1180, 790, '#7A808E', LW)
-    for i in range(14): c.drawLine(740, 316 + i * 34, 1180, 316 + i * 34, ink(5, '#B8BCC8'))
+    with keep(c, o, 740, 1180):   # roller shutter
+        rect(c, 740, 300, 1180, 790, '#7A808E', LW)
+        for i in range(14): c.drawLine(740, 316 + i * 34, 1180, 316 + i * 34, ink(5, '#B8BCC8'))
     for (x, w) in ((40, 560), (1330, 560)):
+        if not free(o, x, x + w, True): continue
         for lv in range(3):
             y = 340 + lv * 150; rect(c, x, y + 120, x + w, y + 136, '#E8761E', LW); [rect(c, x + 14 + k * 100, y + 20, x + 100 + k * 100, y + 120, '#C9A06A' if (k + lv) % 2 else '#B88850', LW * .8) for k in range(w // 100 - 1)]
         rect(c, x, 330, x + 14, 800, '#2F6ACB', LW); rect(c, x + w - 14, 330, x + w, 800, '#2F6ACB', LW)
-    for x in (680, 1250): rect(c, x, 700, x + 110, 800, '#B88850', LW); rect(c, x + 8, 640, x + 100, 700, '#C9A06A', LW)
+    for x in (680, 1250):
+        if free(o, x, x + 110, True): rect(c, x, 700, x + 110, 800, '#B88850', LW); rect(c, x + 8, 640, x + 100, 700, '#C9A06A', LW)
     ceiling_lamp(c, 480, 40, 220); ceiling_lamp(c, 1440, 40, 220)
     return _info(time, [('pool', 480, 500, 600, .6), ('pool', 1440, 500, 600, .6)], floor=1030)
 
@@ -141,7 +154,9 @@ def set_train_station(c, o):
     c.drawRect(skia.Rect(-900, -300, W + 900, 80), fp('#5A6A7A')); [line(c, i * 260, -300, i * 260 + 100, 80, 14) for i in range(-3, 10)]; c.drawRect(skia.Rect(-900, 60, W + 900, 92), fp('#3A4250')); line(c, -900, 92, W + 900, 92, LW)
     for x in (260, 1000, 1740): line(c, x, 92, x, 780, 20); line(c, x, 92, x, 780, 10, '#8A8E9A')
     rect(c, 860, 150, 1060, 250, '#1E1C24', LW); Cc = circ; Cc(c, 960, 200, 44, '#F4EFE2', LW); line(c, 960, 200, 960, 172, 5); line(c, 960, 200, 982, 210, 5)
-    for x in (500, 1400): rect(c, x, 880, x + 240, 910, '#8A5A32', LW); rect(c, x, 850, x + 240, 866, '#B07A4A', LW); line(c, x + 20, 910, x + 20, 950, LW); line(c, x + 220, 910, x + 220, 950, LW)
+    for x in (500, 1400):
+        if not free(o, x, x + 240, True): continue
+        rect(c, x, 880, x + 240, 910, '#8A5A32', LW); rect(c, x, 850, x + 240, 866, '#B07A4A', LW); line(c, x + 20, 910, x + 20, 950, LW); line(c, x + 220, 910, x + 220, 950, LW)
     return _info(time, [('pool', 960, 300, 700, .6), ('pool', 300, 300, 400, .4), ('pool', 1650, 300, 400, .4)], bulbs=[(960, 100, 150, '#FFF0B4', 60)], floor=1040)
 
 

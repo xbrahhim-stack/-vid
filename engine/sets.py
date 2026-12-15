@@ -160,23 +160,26 @@ def set_office(c, o):
     line(c, -900, 650, W + 900, 650, LW); c.drawRect(skia.Rect(-900, 820, W + 900, H + 600), fp('#6A4429'))
     for i in range(1, 9): c.drawLine(-900, 820 + i * i * 6.5, W + 900, 820 + i * i * 6.5, ink(3, '#553520'))
     line(c, -900, 820, W + 900, 820, LW)
-    win = window(c, 150, 96, 800, 640, time, seed=o.get('seed', 5))
+    win = window(c, 150, 96, 800, 640, time, seed=o.get('seed', 5)) if free(o, 150, 800) else None
     frame_pic(c, 990, 190); wall_clock(c, 1330, 250); calendar(c, 1500, 170, *(o.get('calendar', T('calendar')).split(' ', 1) + ['12'])[:2])
-    rect(c, 1430, 560, 1610, 800, '#7A2228', LW, r=26)
-    c.drawOval(skia.Rect(1160, 1030, 1900, 1090), fp((0, 0, 0), 70, blur=14)); rect(c, 1230, 800, 1850, 1062, '#6E4426', LW)
-    for (dx0, dx1) in ((1262, 1520), (1560, 1818)):
-        rect(c, dx0, 836, dx1, 930, '#7C4E2C', LW * .7); circ(c, (dx0 + dx1) / 2, 883, 9, '#D0A548', LW * .6)
-        rect(c, dx0, 956, dx1, 1040, '#7C4E2C', LW * .7); circ(c, (dx0 + dx1) / 2, 998, 9, '#D0A548', LW * .6)
-    rect(c, 1196, 770, 1884, 802, '#8E5C36', LW); c.drawRect(skia.Rect(1250, 773, 1830, 782), fp('#2F6B45'))
-    banker_lamp(c, 1740, 770)
-    if o.get('era', 'modern') == 'old': old_phone(c, 1320, 770)
-    else: monitor(c, 1440, 770)
-    for k in range(3): rect(c, 1260 + k * 5, 752 - k * 6, 1380 + k * 5, 764 - k * 6, '#F7F3E8', LW * .6)
-    plant(c, 60, 1000, .9); rug(c, 560, 930, 1360, 1070)
+    with keep(c, o, 1430, 1610, True): rect(c, 1430, 560, 1610, 800, '#7A2228', LW, r=26)
+    desk = free(o, 1160, 1900, True)
+    with keep(c, o, 1160, 1900, True):
+        c.drawOval(skia.Rect(1160, 1030, 1900, 1090), fp((0, 0, 0), 70, blur=14)); rect(c, 1230, 800, 1850, 1062, '#6E4426', LW)
+        for (dx0, dx1) in ((1262, 1520), (1560, 1818)):
+            rect(c, dx0, 836, dx1, 930, '#7C4E2C', LW * .7); circ(c, (dx0 + dx1) / 2, 883, 9, '#D0A548', LW * .6)
+            rect(c, dx0, 956, dx1, 1040, '#7C4E2C', LW * .7); circ(c, (dx0 + dx1) / 2, 998, 9, '#D0A548', LW * .6)
+        rect(c, 1196, 770, 1884, 802, '#8E5C36', LW); c.drawRect(skia.Rect(1250, 773, 1830, 782), fp('#2F6B45'))
+        banker_lamp(c, 1740, 770)
+        if o.get('era', 'modern') == 'old': old_phone(c, 1320, 770)
+        else: monitor(c, 1440, 770)
+        for k in range(3): rect(c, 1260 + k * 5, 752 - k * 6, 1380 + k * 5, 764 - k * 6, '#F7F3E8', LW * .6)
+    with keep(c, o, 0, 120, True): plant(c, 60, 1000, .9)
+    rug(c, 560, 930, 1360, 1070)
     spill = skia.Path.Polygon([(190, 700), (760, 700), (1040, 1090), (330, 1090)], True)
     return dict(floor=1024, ambient=AMBIENT[time],
-                lights=[('pool', 1740, 720, 600, .95), ('pool', 1000, 560, 430, .92), ('oval', 1000, 1000, 380, 110, .7), ('path', win, .82, 10), ('path', spill, .36, 34)],
-                bulbs=[(1740, 690, 430, '#FFD98A', 70), (1740, 664, 120, '#FFF3C8', 150)], spots=[(520, 1024), (1000, 1024), (1300, 1024)])
+                lights=([('pool', 1740, 720, 600, .95)] if desk else []) + [('pool', 1000, 560, 430, .92), ('oval', 1000, 1000, 380, 110, .7)] + ([('path', win, .82, 10), ('path', spill, .36, 34)] if win else []),
+                bulbs=[(1740, 690, 430, '#FFD98A', 70), (1740, 664, 120, '#FFF3C8', 150)] if desk else [], spots=[(520, 1024), (1000, 1024), (1300, 1024)])
 
 
 def set_home(c, o):

@@ -312,14 +312,16 @@ def set_hall(c, o):
     for rr in range(11):
         for cc in range(30): bx = -100 + cc * 110 + (rr % 2) * 55; c.drawLine(bx, rr * 80 - 40, bx + 110, rr * 80 - 40, ink(2.5, sd, 160)); c.drawLine(bx, rr * 80 - 40, bx, rr * 80 + 40, ink(2.5, sd, 160))
     for x in (330, 960, 1590): rect(c, x - 40, 130, x + 40, 800, shade(wall, 1.1), LW); c.drawRect(skia.Rect(x - 40, 130, x - 10, 800), fp(shade(wall, 1.2)))
-    for (x, w_) in ((620, 90), (1300, 90)): banner(c, x, 150, 120, 340, '#8A1F2A', 'crescent' if x < 900 else 'sun')
+    for (x, w_) in ((620, 90), (1300, 90)):
+        with keep(c, o, x - 70, x + 70): banner(c, x, 150, 120, 340, '#8A1F2A', 'crescent' if x < 900 else 'sun')
     c.drawRect(skia.Rect(-900, 800, W + 900, H + 600), fp('#6A5A58')); line(c, -900, 800, W + 900, 800, LW)
     for i in range(1, 9): c.drawLine(-900, 800 + i * i * 6, W + 900, 800 + i * i * 6, ink(3, '#52444A'))
     for i in range(-6, 14): c.drawLine(i * 190, 800, i * 190 - 360 + 160, H + 400, ink(2.5, '#52444A'))
     p = skia.Path.Polygon([(800, 800), (1120, 800), (1380, 1100), (540, 1100)], True); shape(c, p, '#8A1F2A', LW); c.drawPath(skia.Path.Polygon([(800, 800), (816, 800), (590, 1100), (540, 1100)], True), fp('#C9A04A'))
-    rect(c, 800, 520, 1120, 800, '#7A5A3A', LW); rect(c, 840, 380, 1080, 640, '#8A6A44', LW, r=18); rect(c, 870, 410, 1050, 610, '#8A1F2A', LW * .7, r=12)
-    poly(c, [(840, 380), (860, 320), (900, 380), (960, 300), (1020, 380), (1060, 320), (1080, 380)], '#E8B84A', LW * .8)
-    xs = (130, 790, 1130, 1790); bulbs = []; lights = []
+    with keep(c, o, 800, 1120, True):   # throne
+        rect(c, 800, 520, 1120, 800, '#7A5A3A', LW); rect(c, 840, 380, 1080, 640, '#8A6A44', LW, r=18); rect(c, 870, 410, 1050, 610, '#8A1F2A', LW * .7, r=12)
+        poly(c, [(840, 380), (860, 320), (900, 380), (960, 300), (1020, 380), (1060, 320), (1080, 380)], '#E8B84A', LW * .8)
+    xs = [x for x in (130, 790, 1130, 1790) if free(o, x - 40, x + 40)]; bulbs = []; lights = []
     for x in xs: torch(c, x, 430, 1.0); bulbs.append((x, 330, 330, '#FFB45A', 90)); lights.append(('pool', x, 380, 520, .85))
     lights += [('pool', 960, 600, 700, .75), ('oval', 960, 1010, 800, 150, .6)]
     return dict(floor=1024, ambient='#5A4A6E' if time != 'day' else '#9A8CA6', lights=lights, bulbs=bulbs, spots=[(520, 1024), (960, 1024), (1400, 1024)])
@@ -381,12 +383,14 @@ def set_cave(c, o):
     c.drawRect(skia.Rect(-900, 900, W + 900, H + 600), fp(shade(bg, .8))); line(c, -900, 900, W + 900, 900, LW)
     crys = o.get('crystals', ['#6AE0FF', '#B58CFF', '#FF8CD8']); cb = []
     for i, (x, y) in enumerate(((240, 930), (1650, 940), (1480, 905), (460, 920))):
+        if not free(o, x - 30, x + 90, True): continue
         cc = crys[i % len(crys)]
         for k in range(3): poly(c, [(x + k * 30 - 22, y), (x + k * 30, y - 130 + k * 18), (x + k * 30 + 22, y)], cc, LW * .8)
         cb.append((x + 30, y - 70, 240, cc, 70))
-    torch(c, 1010, 800, 1.1); cb.append((1010, 640, 400, '#FFB45A', 90))
-    rocks(c, 700, 1030, 1.2, shade(bg, 1.3))
-    return dict(floor=1020, ambient='#585C9A', lights=[('pool', 1010, 640, 640, .95), ('pool', 960, 700, 800, .45)] + [('pool', b[0], b[1], 260, .6) for b in cb[:-1]], bulbs=cb, spots=[(520, 1020), (960, 1020), (1400, 1020)])
+    tor = free(o, 960, 1060)
+    if tor: torch(c, 1010, 800, 1.1)
+    with keep(c, o, 600, 800, True): rocks(c, 700, 1030, 1.2, shade(bg, 1.3))
+    return dict(floor=1020, ambient='#585C9A', lights=([('pool', 1010, 640, 640, .95)] if tor else []) + [('pool', 960, 700, 800, .45)] + [('pool', b[0], b[1], 260, .6) for b in cb], bulbs=cb + ([(1010, 640, 400, '#FFB45A', 90)] if tor else []), spots=[(520, 1020), (960, 1020), (1400, 1020)])
 
 
 def set_space(c, o):
