@@ -1,0 +1,338 @@
+{
+ "title": "Test acceptance",
+ "lang": "ar",
+ "aspect": "9:16",
+ "cast": {
+  "man": {
+   "skin": "tan",
+   "outfit": "striped",
+   "color": "#5A6A9A",
+   "hair": "short",
+   "hair_col": "#2A1A14",
+   "build": "average",
+   "nose": "round",
+   "stubble": true
+  },
+  "wife": {
+   "skin": "fair",
+   "outfit": "robe",
+   "color": "#8A4A6A",
+   "hair": "ponytail",
+   "hair_col": "#3A2216",
+   "build": "slim",
+   "lashes": true,
+   "nose": "button"
+  }
+ },
+ "music": true,
+ "mood": "mystery",
+ "captions": true,
+ "grade": "cold",
+ "grain": 0.12,
+ "shots": [
+  {
+   "kind": "stage",
+   "set": "neighborhood",
+   "time": "night",
+   "s": [
+    0
+   ],
+   "angle": "wide",
+   "actors": [],
+   "decor": [
+    {
+     "icon": "house_pro",
+     "x": 1000,
+     "y": 800,
+     "s": 1.7,
+     "layer": "back"
+    },
+    {
+     "icon": "streetlamp",
+     "x": 450,
+     "y": 930,
+     "s": 1.3,
+     "layer": "back"
+    }
+   ],
+   "cam": {
+    "move": "push"
+   },
+   "ambience": "crickets",
+   "texts": [
+    {
+     "template": "date",
+     "text": "02:00",
+     "text2": "بعد منتصف الليل",
+     "pos": "upper",
+     "at": "الثانية",
+     "font_en": "oswald",
+     "size": 110
+    }
+   ]
+  },
+  {
+   "kind": "stage",
+   "set": "home",
+   "time": "night",
+   "s": [
+    1
+   ],
+   "angle": "medium",
+   "actors": [
+    {
+     "id": "man",
+     "x": 600,
+     "emotion": "calm"
+    }
+   ],
+   "props": [
+    {
+     "id": "door",
+     "icon": "door",
+     "x": 1500,
+     "s": 1.2,
+     "layer": "back"
+    }
+   ],
+   "events": [
+    {
+     "at": "+0.3",
+     "do": "walk_to",
+     "who": "man",
+     "x": 1100
+    },
+    {
+     "at": "اختفى",
+     "do": "enter",
+     "who": "man",
+     "prop": "door"
+    },
+    {
+     "at": "+3.0",
+     "do": "fx",
+     "name": "smoke",
+     "x": 1500,
+     "y": 900,
+     "k": 1.0,
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "kind": "stage",
+   "set": "street",
+   "time": "night",
+   "s": [
+    2
+   ],
+   "angle": "wide",
+   "actors": [],
+   "grade": "cold",
+   "props": [
+    {
+     "id": "cam",
+     "icon": "cctv",
+     "x": 1250,
+     "y": 300,
+     "s": 1.6,
+     "layer": "front"
+    },
+    {
+     "id": "door",
+     "icon": "door",
+     "x": 560,
+     "s": 1.3,
+     "layer": "back"
+    }
+   ],
+   "cam": {
+    "move": "pan_left"
+   }
+  },
+  {
+   "kind": "stage",
+   "set": "home",
+   "time": "night",
+   "s": [
+    3
+   ],
+   "angle": "close_up",
+   "actors": [],
+   "props": [
+    {
+     "id": "door",
+     "icon": "door",
+     "x": 960,
+     "s": 1.5,
+     "layer": "back"
+    },
+    {
+     "id": "lk",
+     "icon": "lock",
+     "x": 1080,
+     "y": 640,
+     "s": 0.8,
+     "layer": "front"
+    }
+   ],
+   "cam": {
+    "move": "push"
+   },
+   "events": [
+    {
+     "at": "+0.6",
+     "do": "sfx",
+     "name": "door_slam"
+    }
+   ]
+  },
+  {
+   "kind": "stage",
+   "set": "home",
+   "time": "night",
+   "s": [
+    4
+   ],
+   "angle": "medium",
+   "actors": [
+    {
+     "id": "wife",
+     "x": 700,
+     "emotion": "worried",
+     "pose": "explain"
+    }
+   ],
+   "events": [
+    {
+     "at": "يمشي",
+     "do": "sfx",
+     "name": "step"
+    },
+    {
+     "at": "+3.2",
+     "do": "emotion",
+     "who": "wife",
+     "emotion": "doubt"
+    }
+   ]
+  },
+  {
+   "kind": "stage",
+   "set": "home",
+   "time": "night",
+   "s": [
+    5
+   ],
+   "angle": "medium",
+   "actors": [
+    {
+     "id": "wife",
+     "x": 500,
+     "emotion": "nervous"
+    }
+   ],
+   "props": [
+    {
+     "id": "door",
+     "icon": "door",
+     "x": 1450,
+     "s": 1.2,
+     "layer": "back"
+    }
+   ],
+   "events": [
+    {
+     "at": "+0.4",
+     "do": "walk_to",
+     "who": "wife",
+     "x": 1100
+    },
+    {
+     "at": "+2.2",
+     "do": "open",
+     "who": "wife",
+     "prop": "door"
+    },
+    {
+     "at": "وجدت",
+     "do": "emotion",
+     "who": "wife",
+     "emotion": "shock"
+    }
+   ]
+  },
+  {
+   "kind": "stage",
+   "set": "home",
+   "time": "night",
+   "s": [
+    6
+   ],
+   "angle": "medium",
+   "actors": [
+    {
+     "id": "wife",
+     "x": 520,
+     "emotion": "shock",
+     "pose": "point"
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "icon": "bed",
+     "x": 1250,
+     "s": 1.0,
+     "layer": "back"
+    },
+    {
+     "id": "ltr",
+     "icon": "contract",
+     "x": 1250,
+     "y": 760,
+     "s": 0.5
+    }
+   ],
+   "cam": {
+    "move": "push"
+   }
+  },
+  {
+   "kind": "stage",
+   "set": "home",
+   "time": "night",
+   "s": [
+    7
+   ],
+   "angle": "extreme_close_up",
+   "actors": [],
+   "props": [],
+   "cam": {
+    "move": "push"
+   },
+   "texts": [
+    {
+     "template": "plain",
+     "text": "لا تبحثوا عني",
+     "pos": "center",
+     "at": "لا",
+     "font_ar": "aref",
+     "color": "#2A1A14",
+     "size": 84,
+     "shadow": false,
+     "bg": {
+      "color": "#F4EBD3",
+      "alpha": 1.0,
+      "pad": 56,
+      "radius": 10
+     },
+     "anim": {
+      "in": "typewriter",
+      "dur": 1.0
+     }
+    }
+   ]
+  }
+ ]
+}

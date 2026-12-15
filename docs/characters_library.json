@@ -1,0 +1,3563 @@
+[
+ {
+  "id": "accountant",
+  "ar": [
+   "محاسب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "sweater",
+  "hat": null,
+  "item": "notebook",
+  "color": "#7A8A6A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "agent",
+  "ar": [
+   "عميل"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "trench",
+  "hat": "none",
+  "item": "badge",
+  "color": "#1F2230",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "agricultural_worker",
+  "ar": [
+   "عامل زراعي",
+   "عامل زراعي"
+  ],
+  "status": "اسم بديل لقالب موجود",
+  "template_of": "farmer",
+  "kind": "farm",
+  "kind_ar": "مزارع",
+  "outfit": "overalls",
+  "hat": "straw",
+  "item": "shovel",
+  "color": "#C9B27A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "village",
+   "oasis",
+   "desert",
+   "park"
+  ],
+  "function": "عامل زراعي (= قالب farmer + مجرفة)"
+ },
+ {
+  "id": "aircraft_technician",
+  "ar": [
+   "فني طائرات",
+   "فني طائرات"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_air",
+  "kind_ar": "عسكري (جوي)",
+  "outfit": "overalls",
+  "hat": "headset",
+  "item": "wrench",
+  "color": "#6B7280",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "airport",
+   "battlefield",
+   "sea",
+   "desert",
+   "void",
+   "black"
+  ],
+  "function": "فني صيانة طائرات (أفرول رمادي، سماعة واقية، مفتاح)"
+ },
+ {
+  "id": "airport_worker",
+  "ar": [
+   "عامل مطار",
+   "عامل مطار"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "aviation_ground",
+  "kind_ar": "مطار (أرضي)",
+  "outfit": "hivis",
+  "hat": "headset",
+  "item": "marshal_wands",
+  "color": "#E8761E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "airport"
+  ],
+  "function": "عامل أرضي بالمطار (سترة برتقالية، واقي أذن، عصَوان توجيه)"
+ },
+ {
+  "id": "anchor",
+  "ar": [
+   "مذيع"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "media",
+  "kind_ar": "إعلامي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "microphone",
+  "color": "#2A3A5A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "ancient_thief",
+  "ar": [
+   "لص قديم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "shemagh",
+  "item": "dagger",
+  "color": "#2A2A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "archer",
+  "ar": [
+   "رامي",
+   "رام"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tunic",
+  "hat": "hood",
+  "item": "bow",
+  "color": "#4A6A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "armored_soldier",
+  "ar": [
+   "جندي مدرعات",
+   "جندي مدرعات"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "jumpsuit",
+  "hat": "tanker_helmet",
+  "item": null,
+  "color": "#6A7448",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "طاقم مدرعات (بدلة طاقم، خوذة مبطنة مع سماعة ونظارات)"
+ },
+ {
+  "id": "armored_vehicle_operator",
+  "ar": [
+   "مشغل مدرعة",
+   "مشغّل مدرعة",
+   "مشغل مدرعة",
+   "مشغّل مدرعة"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "jumpsuit",
+  "hat": "tanker_helmet",
+  "item": "radio",
+  "color": "#6A7448",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "مشغّل مدرعة (خوذة طاقم، جهاز لاسلكي)"
+ },
+ {
+  "id": "artillery_soldier",
+  "ar": [
+   "جندي مدفعية",
+   "جندي مدفعية"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "helmet",
+  "item": "shell",
+  "color": "#6A7A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "جندي مدفعية (خوذة، قذيفة، أحزمة)"
+ },
+ {
+  "id": "artist",
+  "ar": [
+   "فنان",
+   "رسام"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "apron",
+  "hat": "beret",
+  "item": "paintbrush",
+  "color": "#E8E0D0",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "assassin",
+  "ar": [
+   "قاتل",
+   "قاتل مأجور"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "trench",
+  "hat": "fedora",
+  "item": "dagger",
+  "color": "#1A1A22",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "astronaut",
+  "ar": [
+   "رائد"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "aviation",
+  "kind_ar": "طيّار",
+  "outfit": "astro",
+  "hat": "astro_helmet",
+  "item": null,
+  "color": "#EEF0F6",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "athlete",
+  "ar": [
+   "رياضي",
+   "لاعب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tshirt",
+  "hat": "headband",
+  "item": "trophy",
+  "color": "#2F7AC8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "baker",
+  "ar": [
+   "خباز"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "apron",
+  "hat": "chef",
+  "item": "box",
+  "color": "#F4EFE2",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "bandit",
+  "ar": [
+   "قاطع طريق"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tunic",
+  "hat": "cowboy",
+  "item": "pistol",
+  "color": "#6A4A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "bankrobber_victim",
+  "ar": [],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "suit",
+  "hat": null,
+  "item": "briefcase",
+  "color": "#3A4660",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "barista",
+  "ar": [
+   "باريستا"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "apron",
+  "hat": "beret",
+  "item": "cup",
+  "color": "#E8E0D0",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "battalion_commander",
+  "ar": [
+   "قائد كتيبة",
+   "قائد كتيبة"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "uniform",
+  "hat": "officer_cap",
+  "item": "map",
+  "color": "#3E4A32",
+  "rank": null,
+  "stars": 2,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "قائد كتيبة (قبعة ضابط بحبل ذهبي، خريطة، نجمتان)"
+ },
+ {
+  "id": "bedouin",
+  "ar": [
+   "بدوي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "farm",
+  "kind_ar": "مزارع",
+  "outfit": "thobe",
+  "hat": "shemagh",
+  "item": "staff",
+  "color": "#D8C8A4",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "beggar",
+  "ar": [
+   "متسول",
+   "شحات"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tunic",
+  "hat": "flat_cap",
+  "item": "cup",
+  "color": "#6A5A48",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "bodyguard",
+  "ar": [
+   "حارس شخصي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "suit",
+  "hat": null,
+  "item": null,
+  "color": "#16141A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "border_guard",
+  "ar": [
+   "حرس حدود"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "guard",
+  "hat": "peaked_cap",
+  "item": "id_card",
+  "color": "#5A6A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "builder",
+  "ar": [
+   "بناء"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "overalls",
+  "hat": "hardhat",
+  "item": "hammer",
+  "color": "#C9B27A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "burglar",
+  "ar": [
+   "سارق منازل",
+   "مقتحم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "hoodie2",
+  "hat": "beanie",
+  "item": "crowbar",
+  "color": "#2A2A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "butcher",
+  "ar": [
+   "جزار"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "apron",
+  "hat": "flat_cap",
+  "item": "knife",
+  "color": "#F4EFE2",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "caliph",
+  "ar": [
+   "خليفة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "turban",
+  "item": "sceptre",
+  "color": "#F6F2E8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "cameraman",
+  "ar": [
+   "مصور تلفزيوني"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "media",
+  "kind_ar": "إعلامي",
+  "outfit": "jacket",
+  "hat": "cap",
+  "item": "camera",
+  "color": "#2A2A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "captain",
+  "ar": [
+   "قبطان"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "maritime",
+  "kind_ar": "بحّار",
+  "outfit": "uniform",
+  "hat": "peaked_cap",
+  "item": "telescope",
+  "color": "#1E2A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "caravan_man",
+  "ar": [
+   "قافلة",
+   "رجل قافلة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "shemagh",
+  "item": "staff",
+  "color": "#B8A47A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "ceo",
+  "ar": [
+   "مدير",
+   "مدير تنفيذي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "phone",
+  "color": "#2E3446",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "chef",
+  "ar": [
+   "طباخ",
+   "شيف"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "chef",
+  "hat": "chef",
+  "item": null,
+  "color": "#F6F3EC",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "civilian",
+  "ar": [
+   "مواطن",
+   "مواطن"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": null,
+  "item": null,
+  "color": "#5A7A8A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": "مواطن عادي بلا مهنة (جاكيت)"
+ },
+ {
+  "id": "cleaner",
+  "ar": [
+   "عامل نظافة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "hivis",
+  "hat": "flat_cap",
+  "item": "broom",
+  "color": "#2F7AC8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "coach",
+  "ar": [
+   "مدرب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": "cap",
+  "item": "whistle",
+  "color": "#C8242C",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "coffee_server",
+  "ar": [
+   "مقهوي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "thobe",
+  "hat": "ghutra",
+  "item": "dallah",
+  "color": "#F6F2E8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "combat_medic",
+  "ar": [
+   "مسعف عسكري",
+   "مسعف عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_medical",
+  "kind_ar": "طبي عسكري",
+  "outfit": "camo",
+  "hat": "helmet",
+  "item": "medkit",
+  "color": "#6A7A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "hospital",
+   "desert",
+   "mountains"
+  ],
+  "function": "مسعف عسكري (خوذة، حقيبة إسعاف، شارة صليب أبيض على زيتي - ليست شارة محمية)"
+ },
+ {
+  "id": "commander",
+  "ar": [
+   "قائد"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "uniform",
+  "hat": "peaked_cap",
+  "item": "map",
+  "color": "#2F3A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "commando",
+  "ar": [
+   "كوماندوز"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "vest",
+  "hat": "helmet",
+  "item": "rifle",
+  "color": "#2A2E26",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "company_commander",
+  "ar": [
+   "قائد سرية",
+   "قائد سرية"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "uniform",
+  "hat": "beret",
+  "item": "radio",
+  "color": "#4A5A3A",
+  "rank": 3,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "قائد سرية (زي رسمي، بيريه عنابي، لاسلكي، 3 شارات)"
+ },
+ {
+  "id": "construction_worker",
+  "ar": [
+   "عامل بناء",
+   "عامل بناء"
+  ],
+  "status": "اسم بديل لقالب موجود",
+  "template_of": "builder",
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "overalls",
+  "hat": "hardhat",
+  "item": "hammer",
+  "color": "#C9B27A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "construction",
+   "city_modern",
+   "street"
+  ],
+  "function": "عامل بناء (= قالب builder)"
+ },
+ {
+  "id": "consumer",
+  "ar": [
+   "مستهلك",
+   "مستهلك"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tshirt",
+  "hat": null,
+  "item": "bag",
+  "color": "#7A5AA8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "mall",
+   "souq",
+   "street",
+   "neighborhood",
+   "home"
+  ],
+  "function": "مستهلك (قميص، حقيبة تسوق)"
+ },
+ {
+  "id": "convict",
+  "ar": [
+   "محكوم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "striped",
+  "hat": "flat_cap",
+  "item": null,
+  "color": "#F2F2EE",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "cowboy",
+  "ar": [
+   "كاوبوي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": "cowboy",
+  "item": "rope",
+  "color": "#6A4A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "crane_operator",
+  "ar": [
+   "مشغل رافعة",
+   "مشغّل رافعة",
+   "مشغل رافعة",
+   "مشغّل رافعة"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "port",
+  "kind_ar": "ميناء",
+  "outfit": "hivis",
+  "hat": "hardhat",
+  "item": "radio",
+  "color": "#C9B22E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "port",
+   "warehouse",
+   "sea"
+  ],
+  "function": "يشغّل رافعات الميناء (سترة صفراء، خوذة، جهاز لاسلكي)"
+ },
+ {
+  "id": "criminal",
+  "ar": [
+   "مجرم",
+   "مطلوب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jumpsuit",
+  "hat": null,
+  "item": "handcuffs",
+  "color": "#E8761E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "customs_officer",
+  "ar": [
+   "موظف جمارك",
+   "موظف جمارك"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "customs",
+  "kind_ar": "جمارك",
+  "outfit": "uniform",
+  "hat": "police_cap",
+  "item": "stamp",
+  "color": "#5A6A58",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "port",
+   "airport",
+   "highway",
+   "warehouse"
+  ],
+  "function": "يفحص الشحنات والوثائق عند المنفذ/الميناء (زي رمادي-أخضر، ختم)"
+ },
+ {
+  "id": "delivery",
+  "ar": [
+   "مندوب",
+   "توصيل"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "logistics",
+  "kind_ar": "نقل/لوجستي",
+  "outfit": "jacket",
+  "hat": "cap",
+  "item": "box",
+  "color": "#E8761E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "dentist",
+  "ar": [
+   "طبيب اسنان",
+   "طبيب أسنان"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "medical",
+  "kind_ar": "طبي",
+  "outfit": "scrubs",
+  "hat": "scrub_cap",
+  "item": null,
+  "color": "#6AB8D8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "detective",
+  "ar": [
+   "محقق"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "trench",
+  "hat": "fedora",
+  "item": "magnifier",
+  "color": "#8A7458",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "diplomat",
+  "ar": [
+   "دبلوماسي",
+   "دبلوماسي"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "state",
+  "kind_ar": "حكومي/دبلوماسي",
+  "outfit": "tuxedo",
+  "hat": null,
+  "item": "folder",
+  "color": "#1E2A44",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "hall",
+   "office",
+   "airport"
+  ],
+  "function": "دبلوماسي (بدلة رسمية داكنة، ملف)"
+ },
+ {
+  "id": "dispatcher",
+  "ar": [
+   "منسق شحن",
+   "منسّق شحن",
+   "منسق شحن",
+   "منسّق شحن"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "logistics",
+  "kind_ar": "نقل/لوجستي",
+  "outfit": "jacket",
+  "hat": "headset",
+  "item": "tablet",
+  "color": "#2A3A5A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "office",
+   "warehouse",
+   "port",
+   "airport",
+   "train_station"
+  ],
+  "function": "ينسّق حركة الشحن والنقل (سماعة رأس، جهاز لوحي)"
+ },
+ {
+  "id": "dockworker",
+  "ar": [
+   "عامل ميناء",
+   "عامل ميناء"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "port",
+  "kind_ar": "ميناء",
+  "outfit": "hivis",
+  "hat": "hardhat",
+  "item": "cargo_hook",
+  "color": "#2F7A9A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "port",
+   "warehouse",
+   "sea"
+  ],
+  "function": "يحمّل/يفرّغ الحاويات على الرصيف (سترة عاكسة زرقاء، خوذة بيضاء، خطّاف شحن)"
+ },
+ {
+  "id": "doctor",
+  "ar": [
+   "طبيب",
+   "دكتور"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "medical",
+  "kind_ar": "طبي",
+  "outfit": "labcoat",
+  "hat": null,
+  "item": "stethoscope",
+  "color": "#F2F4F8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "doctor_mask",
+  "ar": [],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "labcoat",
+  "hat": null,
+  "item": "stethoscope",
+  "color": "#F2F4F8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "driver",
+  "ar": [
+   "سائق"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "logistics",
+  "kind_ar": "نقل/لوجستي",
+  "outfit": "jacket",
+  "hat": "flat_cap",
+  "item": null,
+  "color": "#3A4A5A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "economist",
+  "ar": [
+   "محلل اقتصادي",
+   "اقتصادي",
+   "محلل اقتصادي",
+   "اقتصادي"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "chart_pad",
+  "color": "#3A4A5E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "office",
+   "newsroom",
+   "bank",
+   "hall",
+   "board",
+   "classroom"
+  ],
+  "function": "يحلل البيانات الاقتصادية (بدلة، نظارة، لوحة رسم بياني)"
+ },
+ {
+  "id": "engineer",
+  "ar": [
+   "مهندس"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "hivis",
+  "hat": "hardhat",
+  "item": "clipboard",
+  "color": "#2F5A9A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "explorer",
+  "ar": [
+   "مستكشف"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": "safari",
+  "item": "telescope",
+  "color": "#B8A47A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "falconer",
+  "ar": [
+   "صقار"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "thobe",
+  "hat": "shemagh",
+  "item": "falcon",
+  "color": "#D8C8A4",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "farmer",
+  "ar": [
+   "مزارع"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "farm",
+  "kind_ar": "مزارع",
+  "outfit": "overalls",
+  "hat": "straw",
+  "item": null,
+  "color": "#C9B27A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "fbi",
+  "ar": [],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "trench",
+  "hat": "none",
+  "item": "badge",
+  "color": "#1F2230",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "field_officer",
+  "ar": [
+   "ضابط ميداني",
+   "ضابط ميداني"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "beret",
+  "item": "map",
+  "color": "#6A7A4A",
+  "rank": 2,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "ضابط ميداني (زي ميداني، بيريه بني، خريطة، شارة رتبة)"
+ },
+ {
+  "id": "fighter_pilot",
+  "ar": [
+   "طيار مقاتلة",
+   "طيار مقاتلة"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_air",
+  "kind_ar": "عسكري (جوي)",
+  "outfit": "jumpsuit",
+  "hat": "flight_helmet",
+  "item": null,
+  "color": "#6B7280",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "airport",
+   "battlefield",
+   "sea",
+   "desert",
+   "void",
+   "black"
+  ],
+  "function": "طيار مقاتلة (بدلة طيران رمادية، خوذة بيضاء بقناع داكن)"
+ },
+ {
+  "id": "firefighter",
+  "ar": [
+   "اطفاء",
+   "إطفاء"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "firefighter",
+  "hat": "fire_helmet",
+  "item": null,
+  "color": "#C8602A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "fisherman",
+  "ar": [
+   "صياد",
+   "صياد سمك"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "maritime",
+  "kind_ar": "بحّار",
+  "outfit": "overalls",
+  "hat": "straw",
+  "item": "fish",
+  "color": "#C9B27A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "gangster",
+  "ar": [
+   "عصابة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "pinstripe",
+  "hat": "fedora",
+  "item": "cash",
+  "color": "#23232E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "gardener",
+  "ar": [
+   "بستاني"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "farm",
+  "kind_ar": "مزارع",
+  "outfit": "overalls",
+  "hat": "straw",
+  "item": "shovel",
+  "color": "#7AA05A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "general",
+  "ar": [
+   "جنرال",
+   "لواء"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "uniform",
+  "hat": "peaked_cap",
+  "item": "map",
+  "color": "#3E4A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "gladiator",
+  "ar": [
+   "مصارع"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "armor",
+  "hat": "helmet",
+  "item": "sword",
+  "color": "#8A6A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "government_official",
+  "ar": [
+   "مسؤول حكومي",
+   "مسؤول حكومي"
+  ],
+  "status": "اسم بديل لقالب موجود",
+  "template_of": "politician",
+  "kind": "state",
+  "kind_ar": "حكومي/دبلوماسي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "clipboard",
+  "color": "#2A2E3E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "hall",
+   "office",
+   "court"
+  ],
+  "function": "مسؤول حكومي (= قالب politician + لوحة)"
+ },
+ {
+  "id": "guard",
+  "ar": [
+   "حارس"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "guard",
+  "hat": "police_cap",
+  "item": null,
+  "color": "#2B2B33",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "gulf_man",
+  "ar": [
+   "خليجي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "thobe",
+  "hat": "ghutra",
+  "item": null,
+  "color": "#F6F2E8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "hacker",
+  "ar": [
+   "هاكر",
+   "مخترق"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "hoodie",
+  "hat": "hood",
+  "item": "laptop",
+  "color": "#2A2A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "hazmat",
+  "ar": [
+   "مواد خطرة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "hazmat",
+  "hat": null,
+  "item": "test_tube",
+  "color": "#E8D030",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "infantry_soldier",
+  "ar": [
+   "جندي مشاة",
+   "جندي مشاة"
+  ],
+  "status": "اسم بديل لقالب موجود",
+  "template_of": "soldier",
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "helmet",
+  "item": "rifle",
+  "color": "#6A7A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "جندي مشاة (= قالب soldier)"
+ },
+ {
+  "id": "insurance_agent",
+  "ar": [
+   "موظف تأمين",
+   "موظف تأمين"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "folder",
+  "color": "#2E5A5A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "office",
+   "bank",
+   "port",
+   "home"
+  ],
+  "function": "موظف تأمين (بدلة خضراء، ملف عقود)"
+ },
+ {
+  "id": "intelligence_analyst",
+  "ar": [
+   "محلل استخبارات",
+   "محلل استخبارات"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_intel",
+  "kind_ar": "استخبارات",
+  "outfit": "jacket",
+  "hat": null,
+  "item": "laptop",
+  "color": "#4A5058",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "office",
+   "newsroom",
+   "hall",
+   "board",
+   "void",
+   "black",
+   "lab"
+  ],
+  "function": "محلل استخبارات (جاكيت رمادي، نظارة، حاسوب)"
+ },
+ {
+  "id": "jailer",
+  "ar": [
+   "سجان",
+   "سجّان"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "guard",
+  "hat": "police_cap",
+  "item": "key",
+  "color": "#4A5260",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "journalist",
+  "ar": [
+   "صحفي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "media",
+  "kind_ar": "إعلامي",
+  "outfit": "press",
+  "hat": null,
+  "item": "camera",
+  "color": "#B8A878",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "judge",
+  "ar": [
+   "قاضي",
+   "قاضٍ"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "judge",
+  "hat": null,
+  "item": "gavel",
+  "color": "#1E1C24",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "kidnapper",
+  "ar": [
+   "خاطف"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": null,
+  "item": null,
+  "color": "#1E1C24",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "king",
+  "ar": [
+   "ملك"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "cloak",
+  "hat": "crown",
+  "item": "sceptre",
+  "color": "#7A1F2A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "knight",
+  "ar": [
+   "فارس"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "armor",
+  "hat": "helmet",
+  "item": "sword",
+  "color": "#A9B0BE",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "lawyer",
+  "ar": [
+   "محامي",
+   "محامٍ"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "briefcase",
+  "color": "#2A2E3E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "mad_scientist",
+  "ar": [
+   "عالم مجنون"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "science",
+  "kind_ar": "علمي",
+  "outfit": "labcoat",
+  "hat": null,
+  "item": "test_tube",
+  "color": "#F2F4F8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "mafia",
+  "ar": [
+   "زعيم عصابة",
+   "مافيا"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "pinstripe",
+  "hat": "fedora",
+  "item": "briefcase",
+  "color": "#1E1C24",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "magician",
+  "ar": [
+   "مشعوذ"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "pinstripe",
+  "hat": "top_hat",
+  "item": "wand",
+  "color": "#1A1A22",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "masked",
+  "ar": [
+   "ملثم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": null,
+  "item": null,
+  "color": "#1E1C24",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "mechanic",
+  "ar": [
+   "ميكانيكي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "overalls",
+  "hat": "flat_cap",
+  "item": "wrench",
+  "color": "#4A5A7A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "merchant",
+  "ar": [
+   "تاجر"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "logistics",
+  "kind_ar": "نقل/لوجستي",
+  "outfit": "robe",
+  "hat": "turban",
+  "item": "moneybag",
+  "color": "#8A5A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "military_air_traffic_controller",
+  "ar": [
+   "مراقب جوي عسكري",
+   "مراقب جوي عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_air",
+  "kind_ar": "عسكري (جوي)",
+  "outfit": "uniform",
+  "hat": "headset",
+  "item": "binoculars",
+  "color": "#4A5560",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "airport",
+   "battlefield",
+   "sea",
+   "desert",
+   "void",
+   "black"
+  ],
+  "function": "مراقب جوي عسكري (زي، سماعة، منظار)"
+ },
+ {
+  "id": "military_commander",
+  "ar": [
+   "قائد عسكري",
+   "قائد عسكري"
+  ],
+  "status": "اسم بديل لقالب موجود",
+  "template_of": "commander",
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "uniform",
+  "hat": "peaked_cap",
+  "item": "map",
+  "color": "#2F3A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "قائد عسكري كبير (= قالب commander)"
+ },
+ {
+  "id": "military_diver",
+  "ar": [
+   "غواص عسكري",
+   "غواص عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_naval",
+  "kind_ar": "عسكري (بحري)",
+  "outfit": "jumpsuit",
+  "hat": "dive_hood",
+  "item": "knife",
+  "color": "#1E2026",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "sea",
+   "port",
+   "battlefield",
+   "void",
+   "black"
+  ],
+  "function": "غواص عسكري (بدلة غوص سوداء، غطاء رأس ونظارة غوص، سكين)"
+ },
+ {
+  "id": "military_engineer",
+  "ar": [
+   "مهندس عسكري",
+   "مهندس عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "hardhat",
+  "item": "blueprint",
+  "color": "#6A7A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "مهندس عسكري (خوذة هندسة، مخططات، أحزمة)"
+ },
+ {
+  "id": "military_guard",
+  "ar": [
+   "حارس عسكري",
+   "حارس عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "guard",
+  "hat": "helmet",
+  "item": "flashlight",
+  "color": "#4A5A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "حارس عسكري (زي حراسة، خوذة، مصباح)"
+ },
+ {
+  "id": "military_intelligence_officer",
+  "ar": [
+   "ضابط استخبارات",
+   "ضابط استخبارات"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_intel",
+  "kind_ar": "استخبارات",
+  "outfit": "uniform",
+  "hat": "beret",
+  "item": "folder",
+  "color": "#2E3438",
+  "rank": 2,
+  "stars": null,
+  "natural_sets": [
+   "office",
+   "newsroom",
+   "hall",
+   "board",
+   "void",
+   "black",
+   "lab"
+  ],
+  "function": "ضابط استخبارات (زي داكن، بيريه أسود، ملف)"
+ },
+ {
+  "id": "military_logistics_soldier",
+  "ar": [
+   "جندي إمدادات",
+   "جندي تموين",
+   "جندي إمدادات",
+   "جندي تموين"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "beret",
+  "item": "box",
+  "color": "#7A8658",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "جندي إمداد وتموين (بيريه، صندوق، لوحة)"
+ },
+ {
+  "id": "military_police",
+  "ar": [
+   "شرطي عسكري",
+   "شرطي عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "uniform",
+  "hat": "mp_helmet",
+  "item": "baton",
+  "color": "#3E4A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "airport",
+   "port",
+   "highway",
+   "street",
+   "desert"
+  ],
+  "function": "شرطي عسكري (خوذة بيضاء بشريط، هراوة، شارة صدر)"
+ },
+ {
+  "id": "military_signal_operator",
+  "ar": [
+   "جندي اتصالات",
+   "جندي اتصالات"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "headset",
+  "item": "radio_pack",
+  "color": "#6A7A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "جندي اتصالات (سماعة، حقيبة لاسلكي بهوائي)"
+ },
+ {
+  "id": "military_transport_pilot",
+  "ar": [
+   "طيار نقل عسكري",
+   "طيار نقل عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_air",
+  "kind_ar": "عسكري (جوي)",
+  "outfit": "jumpsuit",
+  "hat": "headset",
+  "item": "clipboard",
+  "color": "#7A7F5A",
+  "rank": 1,
+  "stars": null,
+  "natural_sets": [
+   "airport",
+   "battlefield",
+   "sea",
+   "desert",
+   "void",
+   "black"
+  ],
+  "function": "طيار نقل عسكري (بدلة طيران، سماعة، لوحة)"
+ },
+ {
+  "id": "miner",
+  "ar": [
+   "عامل منجم",
+   "منجم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "overalls",
+  "hat": "hardhat",
+  "item": "pickaxe",
+  "color": "#6A6A74",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "monk",
+  "ar": [
+   "راهب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "hood",
+  "item": "book",
+  "color": "#8A5A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "musician",
+  "ar": [
+   "موسيقي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": null,
+  "item": "guitar",
+  "color": "#5A2A6A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "naval_officer",
+  "ar": [
+   "ضابط بحري",
+   "ضابط بحري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_naval",
+  "kind_ar": "عسكري (بحري)",
+  "outfit": "uniform",
+  "hat": "naval_cap",
+  "item": "telescope",
+  "color": "#F0F0F4",
+  "rank": 2,
+  "stars": null,
+  "natural_sets": [
+   "sea",
+   "port",
+   "battlefield",
+   "void",
+   "black"
+  ],
+  "function": "ضابط بحري (زي أبيض، قبعة بحرية، منظار مقرّب)"
+ },
+ {
+  "id": "naval_sailor",
+  "ar": [
+   "بحار عسكري",
+   "بحار عسكري"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_naval",
+  "kind_ar": "عسكري (بحري)",
+  "outfit": "uniform",
+  "hat": "sailor_cap",
+  "item": null,
+  "color": "#1E2A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "sea",
+   "port",
+   "battlefield",
+   "void",
+   "black"
+  ],
+  "function": "بحار عسكري (زي كحلي، قبعة بحّار بيضاء)"
+ },
+ {
+  "id": "ninja",
+  "ar": [
+   "نينجا"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "ninja",
+  "hat": null,
+  "item": "dagger",
+  "color": "#1A1A22",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "nurse",
+  "ar": [
+   "ممرضة",
+   "ممرض"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "medical",
+  "kind_ar": "طبي",
+  "outfit": "scrubs",
+  "hat": "nurse_cap",
+  "item": "clipboard",
+  "color": "#4FB3A8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "officer",
+  "ar": [
+   "ضابط"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "uniform",
+  "hat": "peaked_cap",
+  "item": null,
+  "color": "#4A5A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "oil_rig_worker",
+  "ar": [
+   "عامل منصة نفط",
+   "عامل منصة نفط"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "oil",
+  "kind_ar": "نفط",
+  "outfit": "overalls",
+  "hat": "hardhat",
+  "item": "wrench",
+  "color": "#C8381E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "sea",
+   "factory",
+   "desert",
+   "construction"
+  ],
+  "function": "يعمل على منصات النفط (بدلة وخوذة حمراء، مفتاح ربط)"
+ },
+ {
+  "id": "old_man",
+  "ar": [
+   "عجوز",
+   "جد"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "sweater",
+  "hat": null,
+  "item": "cane",
+  "color": "#7A6A5A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "old_woman",
+  "ar": [
+   "جدة",
+   "عجوزة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "dress",
+  "hat": null,
+  "item": "cane",
+  "color": "#8A6A7A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "oud_player",
+  "ar": [
+   "عازف عود"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "thobe",
+  "hat": "ghutra",
+  "item": "oud",
+  "color": "#F6F2E8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "paramedic",
+  "ar": [
+   "مسعف"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "medical",
+  "kind_ar": "طبي",
+  "outfit": "hivis",
+  "hat": null,
+  "item": "radio",
+  "color": "#C8242C",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "pearl_diver",
+  "ar": [
+   "غواص"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "maritime",
+  "kind_ar": "بحّار",
+  "outfit": "tunic",
+  "hat": "headband",
+  "item": "box",
+  "color": "#4A6A8A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "pharaoh",
+  "ar": [
+   "فرعون"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tunic",
+  "hat": "crown",
+  "item": "sceptre",
+  "color": "#F4EFE2",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "pharmacist",
+  "ar": [
+   "صيدلي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "medical",
+  "kind_ar": "طبي",
+  "outfit": "labcoat",
+  "hat": null,
+  "item": "test_tube",
+  "color": "#F2F4F8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "photographer",
+  "ar": [
+   "مصور"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "media",
+  "kind_ar": "إعلامي",
+  "outfit": "jacket",
+  "hat": null,
+  "item": "camera",
+  "color": "#6A6A5A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "pickpocket",
+  "ar": [
+   "نشال"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": "flat_cap",
+  "item": "cash",
+  "color": "#5A4A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "pilot",
+  "ar": [
+   "طيار"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "aviation",
+  "kind_ar": "طيّار",
+  "outfit": "pilot",
+  "hat": "pilot_cap",
+  "item": "briefcase",
+  "color": "#1E2A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "pirate",
+  "ar": [
+   "قرصان"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "maritime",
+  "kind_ar": "بحّار",
+  "outfit": "uniform",
+  "hat": "tricorn",
+  "item": "sword",
+  "color": "#7A2A2A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "plainclothes",
+  "ar": [
+   "مباحث"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "jacket",
+  "hat": null,
+  "item": "id_card",
+  "color": "#3A3E4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "police",
+  "ar": [
+   "شرطي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "police",
+  "hat": "police_cap",
+  "item": null,
+  "color": "#27406E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "politician",
+  "ar": [
+   "سياسي"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "scroll",
+  "color": "#2A2E3E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "president",
+  "ar": [
+   "رئيس"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "pen",
+  "color": "#16141A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "principal",
+  "ar": [
+   "مدير مدرسة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "suit",
+  "hat": null,
+  "item": "ruler",
+  "color": "#4A3A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "prison_guard",
+  "ar": [
+   "حارس سجن"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "guard",
+  "hat": "police_cap",
+  "item": "key",
+  "color": "#4A5260",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "prisoner",
+  "ar": [
+   "سجين"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jumpsuit",
+  "hat": null,
+  "item": null,
+  "color": "#E8761E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "professor",
+  "ar": [
+   "بروفيسور",
+   "استاذ",
+   "أستاذ"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "sweater",
+  "hat": null,
+  "item": "book",
+  "color": "#6A5A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "programmer",
+  "ar": [
+   "مبرمج"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "hoodie",
+  "hat": null,
+  "item": "laptop",
+  "color": "#3A3A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "prophet_era_man",
+  "ar": [
+   "رجل قديم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "shemagh",
+  "item": "staff",
+  "color": "#E8E0C8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "queen",
+  "ar": [
+   "ملكة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "dress",
+  "hat": "crown",
+  "item": "sceptre",
+  "color": "#7A3A8A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "referee",
+  "ar": [
+   "حكم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tshirt",
+  "hat": null,
+  "item": "whistle",
+  "color": "#16141A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "refinery_worker",
+  "ar": [
+   "عامل مصفاة",
+   "عامل مصفاة"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "oil",
+  "kind_ar": "نفط",
+  "outfit": "overalls",
+  "hat": "hardhat",
+  "item": "valve_wheel",
+  "color": "#D9541E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "factory",
+   "construction",
+   "port"
+  ],
+  "function": "يراقب مرافق التكرير والصمامات (بدلة برتقالية، خوذة بيضاء، كمامة، عجلة صمام)"
+ },
+ {
+  "id": "refugee",
+  "ar": [
+   "لاجئ",
+   "لاجئ"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "winter",
+  "hat": "beanie",
+  "item": "bag",
+  "color": "#6A6458",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "street",
+   "desert",
+   "mountains",
+   "snow",
+   "city_old",
+   "abandoned",
+   "battlefield"
+  ],
+  "function": "لاجئ (معطف شتوي مهترئ، قبعة صوف، حقيبة)"
+ },
+ {
+  "id": "reporter",
+  "ar": [
+   "مراسل"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "media",
+  "kind_ar": "إعلامي",
+  "outfit": "press",
+  "hat": null,
+  "item": "microphone",
+  "color": "#B8A878",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "robber",
+  "ar": [
+   "لص مسلح",
+   "سطو"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": null,
+  "item": "pistol",
+  "color": "#2A2A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "roman",
+  "ar": [
+   "روماني"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tunic",
+  "hat": "helmet",
+  "item": "sword",
+  "color": "#F4EFE2",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "sailor",
+  "ar": [
+   "بحار"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "maritime",
+  "kind_ar": "بحّار",
+  "outfit": "tunic",
+  "hat": "beanie",
+  "item": "rope",
+  "color": "#E8E8F0",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "scammer",
+  "ar": [
+   "محتال",
+   "نصاب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "pinstripe",
+  "hat": null,
+  "item": "cash",
+  "color": "#6A2E3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "scholar",
+  "ar": [
+   "عالم دين"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "robe",
+  "hat": "turban",
+  "item": "book",
+  "color": "#2F4A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "schoolboy",
+  "ar": [
+   "تلميذ"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tshirt",
+  "hat": null,
+  "item": "pen",
+  "color": "#4A7AB8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "scientist",
+  "ar": [
+   "عالم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "science",
+  "kind_ar": "علمي",
+  "outfit": "labcoat",
+  "hat": null,
+  "item": "magnifier",
+  "color": "#F2F4F8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "secretary",
+  "ar": [
+   "سكرتيرة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "suit",
+  "hat": null,
+  "item": "clipboard",
+  "color": "#6A5A7A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "sheikh",
+  "ar": [
+   "شيخ"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "thobe",
+  "hat": "ghutra",
+  "item": null,
+  "color": "#F6F2E8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "sheriff",
+  "ar": [
+   "شريف"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "jacket",
+  "hat": "cowboy",
+  "item": "badge",
+  "color": "#8A6A44",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "shopkeeper",
+  "ar": [
+   "صاحب محل"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "sweater",
+  "hat": null,
+  "item": "coin",
+  "color": "#5A6A8A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "singer",
+  "ar": [
+   "مغني"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": null,
+  "item": "microphone",
+  "color": "#C8242C",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "slave_trader",
+  "ar": [
+   "تاجر عبيد"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "turban",
+  "item": null,
+  "color": "#6A4A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "smuggler",
+  "ar": [
+   "مهرب",
+   "مهرّب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": "flat_cap",
+  "item": "box",
+  "color": "#5A4A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "sniper",
+  "ar": [
+   "قناص"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "bandana",
+  "item": "rifle",
+  "color": "#5A6A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "soldier",
+  "ar": [
+   "جندي",
+   "عسكري"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "camo",
+  "hat": "helmet",
+  "item": "rifle",
+  "color": "#6A7A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "spy",
+  "ar": [
+   "جاسوس"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "trench",
+  "hat": "fedora",
+  "item": "phone",
+  "color": "#2A2E3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "student",
+  "ar": [
+   "طالب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "hoodie",
+  "hat": null,
+  "item": "book",
+  "color": "#4A7AB8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "surgeon",
+  "ar": [
+   "جراح"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "medical",
+  "kind_ar": "طبي",
+  "outfit": "scrubs",
+  "hat": "scrub_cap",
+  "item": "syringe",
+  "color": "#4FB3A8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "suspect",
+  "ar": [
+   "متهم",
+   "مشتبه",
+   "مشتبه به"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "hoodie2",
+  "hat": "hood",
+  "item": "handcuffs",
+  "color": "#4A4A56",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "swat",
+  "ar": [
+   "قوات خاصة"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "vest",
+  "hat": "helmet",
+  "item": "rifle",
+  "color": "#22262E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "tank_commander",
+  "ar": [
+   "قائد دبابة",
+   "قائد دبابة"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "jumpsuit",
+  "hat": "tanker_helmet",
+  "item": "binoculars",
+  "color": "#58623C",
+  "rank": 1,
+  "stars": null,
+  "natural_sets": [
+   "battlefield",
+   "desert",
+   "mountains",
+   "city_old",
+   "abandoned",
+   "void",
+   "black",
+   "airport",
+   "castle"
+  ],
+  "function": "قائد دبابة (خوذة طاقم، منظار، شارة)"
+ },
+ {
+  "id": "teacher",
+  "ar": [
+   "معلم",
+   "مدرس"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "office",
+  "kind_ar": "مكتبي",
+  "outfit": "sweater",
+  "hat": null,
+  "item": "pointer",
+  "color": "#7A5A8A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "thief",
+  "ar": [
+   "حرامي",
+   "لص",
+   "سارق",
+   "لصوص"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "striped",
+  "hat": "beanie",
+  "item": "moneybag",
+  "color": "#F2F2EE",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "tourist",
+  "ar": [
+   "سائح"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "tshirt",
+  "hat": "safari",
+  "item": "camera",
+  "color": "#E8761E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "trader",
+  "ar": [
+   "تاجر قديم"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "logistics",
+  "kind_ar": "نقل/لوجستي",
+  "outfit": "robe",
+  "hat": "shemagh",
+  "item": "scroll",
+  "color": "#6A4A3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "traffic_police",
+  "ar": [
+   "شرطي مرور"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "security",
+  "kind_ar": "أمني",
+  "outfit": "police",
+  "hat": "police_cap",
+  "item": "whistle",
+  "color": "#E8E4D6",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "train_driver",
+  "ar": [
+   "سائق قطار",
+   "سائق قطار"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "transport",
+  "kind_ar": "نقل سككي",
+  "outfit": "jacket",
+  "hat": "peaked_cap",
+  "item": "lantern",
+  "color": "#2E4A7A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "train_station"
+  ],
+  "function": "سائق قطار (جاكيت أزرق، قبعة، فانوس)"
+ },
+ {
+  "id": "traveler",
+  "ar": [
+   "مسافر"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "jacket",
+  "hat": "cap",
+  "item": "bag",
+  "color": "#5A7A8A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "vendor",
+  "ar": [
+   "بائع",
+   "بياع"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "apron",
+  "hat": "flat_cap",
+  "item": "box",
+  "color": "#C8A460",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "vet",
+  "ar": [
+   "بيطري"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "medical",
+  "kind_ar": "طبي",
+  "outfit": "labcoat",
+  "hat": null,
+  "item": "stethoscope",
+  "color": "#F2F4F8",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "viking",
+  "ar": [
+   "فايكنغ"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "maritime",
+  "kind_ar": "بحّار",
+  "outfit": "tunic",
+  "hat": "helmet",
+  "item": "axe",
+  "color": "#6A4A32",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "villain",
+  "ar": [
+   "شرير"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "cloak",
+  "hat": null,
+  "item": "dagger",
+  "color": "#2A1E3A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "vizier",
+  "ar": [
+   "وزير"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "turban",
+  "item": "scroll",
+  "color": "#2F4A7A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "waiter",
+  "ar": [
+   "نادل",
+   "جرسون"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "apron",
+  "hat": null,
+  "item": "tray",
+  "color": "#F4EFE2",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "warehouse_worker",
+  "ar": [
+   "عامل مستودع",
+   "عامل مستودع"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "logistics",
+  "kind_ar": "نقل/لوجستي",
+  "outfit": "vest",
+  "hat": "flat_cap",
+  "item": "scanner",
+  "color": "#6A8A2E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": [
+   "warehouse",
+   "port",
+   "factory"
+  ],
+  "function": "يجهّز الشحنات في المستودع (سترة خضراء، ماسح باركود)"
+ },
+ {
+  "id": "warrior",
+  "ar": [
+   "محارب"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "military_land",
+  "kind_ar": "عسكري (بري)",
+  "outfit": "armor",
+  "hat": "helmet",
+  "item": "spear",
+  "color": "#8A6A4A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "warship_captain",
+  "ar": [
+   "قائد سفينة حربية",
+   "قائد سفينة حربية"
+  ],
+  "status": "جديد",
+  "template_of": null,
+  "kind": "military_naval",
+  "kind_ar": "عسكري (بحري)",
+  "outfit": "uniform",
+  "hat": "naval_cap",
+  "item": "binoculars",
+  "color": "#F0F0F4",
+  "rank": 4,
+  "stars": null,
+  "natural_sets": [
+   "sea",
+   "port",
+   "battlefield",
+   "void",
+   "black"
+  ],
+  "function": "قائد سفينة حربية (زي أبيض، قبعة، لحية، منظار، 4 شارات)"
+ },
+ {
+  "id": "wizard",
+  "ar": [
+   "ساحر"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "civilian",
+  "kind_ar": "مدني",
+  "outfit": "robe",
+  "hat": "wizard",
+  "item": "wand",
+  "color": "#3A2F6A",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ },
+ {
+  "id": "worker",
+  "ar": [
+   "عامل"
+  ],
+  "status": "موجود سابقاً",
+  "template_of": null,
+  "kind": "industrial",
+  "kind_ar": "عامل صناعي",
+  "outfit": "hivis",
+  "hat": "hardhat",
+  "item": null,
+  "color": "#E8761E",
+  "rank": null,
+  "stars": null,
+  "natural_sets": null,
+  "function": ""
+ }
+]

@@ -1,0 +1,6277 @@
+{
+ "count": 209,
+ "duplicates": [],
+ "broken": [],
+ "assets": [
+  {
+   "id": "airliner",
+   "name": "airliner",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"airliner\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 166
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "3ad651a651",
+   "error": null
+  },
+  {
+   "id": "airport",
+   "name": "airport",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"airport\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 302,
+    "h": 232
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "0519f99b14",
+   "error": null
+  },
+  {
+   "id": "ambulance",
+   "name": "ambulance",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"ambulance\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 167
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "04da32a779",
+   "error": null
+  },
+  {
+   "id": "anchor",
+   "name": "anchor",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"anchor\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 220,
+    "h": 316
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 160
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "f9a0d29335",
+   "error": null
+  },
+  {
+   "id": "apartment",
+   "name": "apartment",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"apartment\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 216
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "171d633740",
+   "error": null
+  },
+  {
+   "id": "balance",
+   "name": "balance",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"balance\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 366,
+    "h": 276
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 138
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "1169060ddc",
+   "error": null
+  },
+  {
+   "id": "bank",
+   "name": "bank",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bank\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 267,
+    "h": 179
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 91
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "2d3666bcbf",
+   "error": null
+  },
+  {
+   "id": "banknote",
+   "name": "banknote",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"banknote\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 126
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "74489e59a8",
+   "error": null
+  },
+  {
+   "id": "bed",
+   "name": "bed",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bed\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 302,
+    "h": 166
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 82
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "a2f9f23f6b",
+   "error": null
+  },
+  {
+   "id": "bicycle",
+   "name": "bicycle",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bicycle\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 272,
+    "h": 160
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 95
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "34f94d88b5",
+   "error": null
+  },
+  {
+   "id": "biplane",
+   "name": "biplane",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"biplane\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 287,
+    "h": 123
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 49
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "ef4070ea53",
+   "error": null
+  },
+  {
+   "id": "bird",
+   "name": "bird",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bird\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 238,
+    "h": 127
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 52
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "5a9e5bbc5a",
+   "error": null
+  },
+  {
+   "id": "boat",
+   "name": "boat",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"boat\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 136
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 58
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "e2ef308f0c",
+   "error": null
+  },
+  {
+   "id": "book",
+   "name": "book",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"book\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 446,
+    "h": 276
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "3aca1ab670",
+   "error": null
+  },
+  {
+   "id": "book_open",
+   "name": "book open",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"book_open\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 194
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "a3abd39c6f",
+   "error": null
+  },
+  {
+   "id": "book_stack",
+   "name": "book stack",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"book_stack\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 148
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 42
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "b27926e2fb",
+   "error": null
+  },
+  {
+   "id": "brain",
+   "name": "brain",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"brain\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 326,
+    "h": 296
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 122
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "e85fb35a6b",
+   "error": null
+  },
+  {
+   "id": "bulb",
+   "name": "bulb",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bulb\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 520,
+    "h": 520
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 219
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "fd9570d84a",
+   "error": null
+  },
+  {
+   "id": "bus",
+   "name": "bus",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bus\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 146
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "bc50c0431c",
+   "error": null
+  },
+  {
+   "id": "bus_stop",
+   "name": "bus stop",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bus_stop\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 158,
+    "h": 171
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 63
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "3eee0525ef",
+   "error": null
+  },
+  {
+   "id": "bush",
+   "name": "bush",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"bush\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 214,
+    "h": 139
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 69
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "42014fe2de",
+   "error": null
+  },
+  {
+   "id": "cactus",
+   "name": "cactus",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cactus\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 234,
+    "h": 236
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "81720f75bc",
+   "error": null
+  },
+  {
+   "id": "calendar",
+   "name": "calendar",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"calendar\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 316
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 162
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "2f1371de99",
+   "error": null
+  },
+  {
+   "id": "camel",
+   "name": "camel",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"camel\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 385,
+    "h": 335
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 141
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "2a01969b7f",
+   "error": null
+  },
+  {
+   "id": "camera",
+   "name": "camera",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"camera\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 186
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "55ae482c71",
+   "error": null
+  },
+  {
+   "id": "camera_tripod",
+   "name": "camera tripod",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"camera_tripod\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 146,
+    "h": 198
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 104
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "5016ba081a",
+   "error": null
+  },
+  {
+   "id": "campfire",
+   "name": "campfire",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"campfire\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 210,
+    "h": 281
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 177
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "506bb23e82",
+   "error": null
+  },
+  {
+   "id": "car",
+   "name": "car",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"car\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 506,
+    "h": 226
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 112
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "359091f887",
+   "error": null
+  },
+  {
+   "id": "car_old",
+   "name": "car old",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"car_old\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 324,
+    "h": 146
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "87ed44cf59",
+   "error": null
+  },
+  {
+   "id": "car_police",
+   "name": "car police",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"car_police\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 298,
+    "h": 165
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "45c37046c0",
+   "error": null
+  },
+  {
+   "id": "car_sedan",
+   "name": "car sedan",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"car_sedan\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 298,
+    "h": 148
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "d5bbfded1f",
+   "error": null
+  },
+  {
+   "id": "case_file",
+   "name": "case file",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"case_file\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 206
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "594f31e52e",
+   "error": null
+  },
+  {
+   "id": "cash_case",
+   "name": "cash case",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cash_case\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 160
+   },
+   "anchors": {
+    "hold": [
+     0,
+     50
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "106b411c1e",
+   "error": null
+  },
+  {
+   "id": "cash_stack",
+   "name": "cash stack",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cash_stack\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 206,
+    "h": 178
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 75
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "e93f38d214",
+   "error": null
+  },
+  {
+   "id": "castle",
+   "name": "castle",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"castle\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 368,
+    "h": 280
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 145
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "8cd450d631",
+   "error": null
+  },
+  {
+   "id": "cat",
+   "name": "cat",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cat\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 259,
+    "h": 183
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 78
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "1e4e27ffcd",
+   "error": null
+  },
+  {
+   "id": "cctv",
+   "name": "cctv",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cctv\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 264,
+    "h": 134
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 50
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "7d22fe177c",
+   "error": null
+  },
+  {
+   "id": "chair",
+   "name": "chair",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"chair\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 146,
+    "h": 218
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 104
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "60a3b7a1b9",
+   "error": null
+  },
+  {
+   "id": "chart_down",
+   "name": "chart down",
+   "category": "charts",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"chart_down\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 406,
+    "h": 326
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 162
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "a281892f0c",
+   "error": null
+  },
+  {
+   "id": "chart_up",
+   "name": "chart up",
+   "category": "charts",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"chart_up\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 406,
+    "h": 326
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 162
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "b22648c1ce",
+   "error": null
+  },
+  {
+   "id": "check",
+   "name": "check",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"check\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 248,
+    "h": 248
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 123
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "935a33edc4",
+   "error": null
+  },
+  {
+   "id": "chip",
+   "name": "chip",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"chip\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 336,
+    "h": 336
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 167
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "419a984e72",
+   "error": null
+  },
+  {
+   "id": "clipboard",
+   "name": "clipboard",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"clipboard\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 166,
+    "h": 236
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 112
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "2d323adad4",
+   "error": null
+  },
+  {
+   "id": "clock",
+   "name": "clock",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"clock\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 288,
+    "h": 288
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 143
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "b2e5c28537",
+   "error": null
+  },
+  {
+   "id": "cloud",
+   "name": "cloud",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cloud\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 146
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 69
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "916efe5b25",
+   "error": null
+  },
+  {
+   "id": "coins",
+   "name": "coins",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"coins\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 386,
+    "h": 154
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 144
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "0cba6cf626",
+   "error": null
+  },
+  {
+   "id": "compass",
+   "name": "compass",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"compass\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 268,
+    "h": 268
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 133
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "a6f353b4db",
+   "error": null
+  },
+  {
+   "id": "computer",
+   "name": "computer",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"computer\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 249,
+    "h": 176
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "b8600c300f",
+   "error": null
+  },
+  {
+   "id": "container",
+   "name": "container",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"container\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 166
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 82
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "e9b7399188",
+   "error": null
+  },
+  {
+   "id": "container_ship",
+   "name": "container ship",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"container_ship\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 396,
+    "h": 232
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 138
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "6dfae8f63e",
+   "error": null
+  },
+  {
+   "id": "contract",
+   "name": "contract",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"contract\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 166,
+    "h": 226
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 112
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "2dbbd5b8ae",
+   "error": null
+  },
+  {
+   "id": "courthouse",
+   "name": "courthouse",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"courthouse\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 267,
+    "h": 175
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 91
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "05b6176421",
+   "error": null
+  },
+  {
+   "id": "cow",
+   "name": "cow",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cow\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 220,
+    "h": 171
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "059631c552",
+   "error": null
+  },
+  {
+   "id": "crane",
+   "name": "crane",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"crane\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 406,
+    "h": 387
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "300aaa2136",
+   "error": null
+  },
+  {
+   "id": "credit_card",
+   "name": "credit card",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"credit_card\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 158
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 78
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "e706c72080",
+   "error": null
+  },
+  {
+   "id": "cross",
+   "name": "cross",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cross\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 248,
+    "h": 248
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 123
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "3b0fc0fc83",
+   "error": null
+  },
+  {
+   "id": "crown",
+   "name": "crown",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"crown\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 203
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 98
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "91733397c9",
+   "error": null
+  },
+  {
+   "id": "cup",
+   "name": "cup",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cup\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 136,
+    "h": 159
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "87678b4612",
+   "error": null
+  },
+  {
+   "id": "cutlery",
+   "name": "cutlery",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"cutlery\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 157,
+    "h": 209
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 104
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "5e703615f5",
+   "error": null
+  },
+  {
+   "id": "dates",
+   "name": "dates",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"dates\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 180,
+    "h": 178
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 93
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "4e784a8850",
+   "error": null
+  },
+  {
+   "id": "dog",
+   "name": "dog",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"dog\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 260,
+    "h": 197
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "dee182eacb",
+   "error": null
+  },
+  {
+   "id": "dollar",
+   "name": "dollar",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"dollar\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 186
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "4d84ca7103",
+   "error": null
+  },
+  {
+   "id": "dome",
+   "name": "dome",
+   "category": "classic",
+   "description": "Dome-and-minaret skyline (a generic mosque / old-city silhouette).",
+   "usage": "{\"id\":\"x\",\"icon\":\"dome\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 336,
+    "h": 283
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 145
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "04708d3026",
+   "error": null
+  },
+  {
+   "id": "door",
+   "name": "door",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"door\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 126,
+    "h": 216
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 82
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "ace40170fe",
+   "error": null
+  },
+  {
+   "id": "drill",
+   "name": "drill",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"drill\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 235,
+    "h": 146
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "7732a25430",
+   "error": null
+  },
+  {
+   "id": "drum",
+   "name": "drum",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"drum\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 285
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "48c8a9cba4",
+   "error": null
+  },
+  {
+   "id": "duck",
+   "name": "duck",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"duck\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 231,
+    "h": 140
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "333dbf56be",
+   "error": null
+  },
+  {
+   "id": "evidence_bag",
+   "name": "evidence bag",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"evidence_bag\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 166,
+    "h": 186
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "53a1b7dd12",
+   "error": null
+  },
+  {
+   "id": "explosion",
+   "name": "explosion",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"explosion\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 306
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "6885884674",
+   "error": null
+  },
+  {
+   "id": "factory",
+   "name": "factory",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"factory\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 346,
+    "h": 440
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 142
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "0b68b319c8",
+   "error": null
+  },
+  {
+   "id": "falcon",
+   "name": "falcon",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"falcon\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 386,
+    "h": 95
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 32
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "b3c339a8e2",
+   "error": null
+  },
+  {
+   "id": "film_camera",
+   "name": "film camera",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"film_camera\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 180
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "2cc3c6de8a",
+   "error": null
+  },
+  {
+   "id": "fingerprint",
+   "name": "fingerprint",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"fingerprint\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 189,
+    "h": 203
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 91
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "1290400771",
+   "error": null
+  },
+  {
+   "id": "fire",
+   "name": "fire",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"fire\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 178,
+    "h": 286
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "f1bfa35c04",
+   "error": null
+  },
+  {
+   "id": "fire_extinguisher",
+   "name": "fire extinguisher",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"fire_extinguisher\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 104,
+    "h": 196
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "73ea972627",
+   "error": null
+  },
+  {
+   "id": "fire_truck",
+   "name": "fire truck",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"fire_truck\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 136
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "812fde722f",
+   "error": null
+  },
+  {
+   "id": "fish",
+   "name": "fish",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"fish\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 136
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 52
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "716bb066fb",
+   "error": null
+  },
+  {
+   "id": "flag",
+   "name": "flag",
+   "category": "symbols",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"flag\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 206,
+    "h": 310
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 156
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "c675bf7c59",
+   "error": null
+  },
+  {
+   "id": "flag_cn",
+   "name": "flag cn",
+   "category": "symbols",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"flag_cn\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 322,
+    "h": 333
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 163
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "20688a59e1",
+   "error": null
+  },
+  {
+   "id": "flag_us",
+   "name": "flag us",
+   "category": "symbols",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"flag_us\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 321,
+    "h": 334
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 166
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "fe168de556",
+   "error": null
+  },
+  {
+   "id": "flask",
+   "name": "flask",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"flask\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 187,
+    "h": 197
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 82
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "41d63bfaf9",
+   "error": null
+  },
+  {
+   "id": "flower",
+   "name": "flower",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"flower\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 137,
+    "h": 216
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 104
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "0e6baf8129",
+   "error": null
+  },
+  {
+   "id": "folder",
+   "name": "folder",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"folder\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 136
+   },
+   "anchors": {
+    "hold": [
+     0,
+     30
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "1d08db4cc3",
+   "error": null
+  },
+  {
+   "id": "gas_station",
+   "name": "gas station",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"gas_station\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 286,
+    "h": 166
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "87a073e7fa",
+   "error": null
+  },
+  {
+   "id": "gavel",
+   "name": "gavel",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"gavel\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 228,
+    "h": 185
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 120
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "350fd62e07",
+   "error": null
+  },
+  {
+   "id": "gear",
+   "name": "gear",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"gear\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 258
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 128
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "367a2eed7f",
+   "error": null
+  },
+  {
+   "id": "gem",
+   "name": "gem",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"gem\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 217
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 123
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "3a1e256225",
+   "error": null
+  },
+  {
+   "id": "gift",
+   "name": "gift",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"gift\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 346,
+    "h": 326
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "41e1f9967d",
+   "error": null
+  },
+  {
+   "id": "gift_box",
+   "name": "gift box",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"gift_box\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 132
+   },
+   "anchors": {
+    "hold": [
+     0,
+     30
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "7288cbd33f",
+   "error": null
+  },
+  {
+   "id": "glasses",
+   "name": "glasses",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"glasses\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 286,
+    "h": 96
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 47
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "0b02b94bd7",
+   "error": null
+  },
+  {
+   "id": "globe",
+   "name": "globe",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"globe\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 268,
+    "h": 268
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 133
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "268b6820f9",
+   "error": null
+  },
+  {
+   "id": "hammer",
+   "name": "hammer",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"hammer\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 193,
+    "h": 223
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 116
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "cbc4444f68",
+   "error": null
+  },
+  {
+   "id": "handbag",
+   "name": "handbag",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"handbag\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 167
+   },
+   "anchors": {
+    "hold": [
+     0,
+     46
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "d96b2e7ea1",
+   "error": null
+  },
+  {
+   "id": "handcuffs",
+   "name": "handcuffs",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"handcuffs\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 230,
+    "h": 110
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 64
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "c5619efe0a",
+   "error": null
+  },
+  {
+   "id": "handshake",
+   "name": "handshake",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"handshake\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 116
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "37e9682bff",
+   "error": null
+  },
+  {
+   "id": "heart",
+   "name": "heart",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"heart\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 274,
+    "h": 250
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "0dc6bb104e",
+   "error": null
+  },
+  {
+   "id": "helicopter",
+   "name": "helicopter",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"helicopter\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 318,
+    "h": 127
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 65
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "27ff3fa9be",
+   "error": null
+  },
+  {
+   "id": "horse",
+   "name": "horse",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"horse\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 379,
+    "h": 312
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 139
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "a44a377136",
+   "error": null
+  },
+  {
+   "id": "hospital",
+   "name": "hospital",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"hospital\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 258,
+    "h": 186
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "dfdf9cf5f7",
+   "error": null
+  },
+  {
+   "id": "hospital_bed",
+   "name": "hospital bed",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"hospital_bed\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 270,
+    "h": 189
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 106
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "4eadee2bfd",
+   "error": null
+  },
+  {
+   "id": "hotel",
+   "name": "hotel",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"hotel\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 229
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "410d010ab2",
+   "error": null
+  },
+  {
+   "id": "hourglass",
+   "name": "hourglass",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"hourglass\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 346
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 172
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "9a79caf3e0",
+   "error": null
+  },
+  {
+   "id": "house",
+   "name": "house",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"house\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 367,
+    "h": 326
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "6d70b3cb50",
+   "error": null
+  },
+  {
+   "id": "house_pro",
+   "name": "house pro",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"house_pro\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 247,
+    "h": 176
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "f91256eac3",
+   "error": null
+  },
+  {
+   "id": "jet",
+   "name": "jet",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"jet\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 403,
+    "h": 180
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 124
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "ebe7c80366",
+   "error": null
+  },
+  {
+   "id": "key",
+   "name": "key",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"key\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 183,
+    "h": 238
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 112
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "868e57433b",
+   "error": null
+  },
+  {
+   "id": "key_gold",
+   "name": "key gold",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"key_gold\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 86
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 42
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "c82716afd5",
+   "error": null
+  },
+  {
+   "id": "ladder",
+   "name": "ladder",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"ladder\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 90,
+    "h": 240
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 114
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "11c605cf41",
+   "error": null
+  },
+  {
+   "id": "lake",
+   "name": "lake",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"lake\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 286,
+    "h": 126
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "74c7244c73",
+   "error": null
+  },
+  {
+   "id": "lamp",
+   "name": "lamp",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"lamp\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 292,
+    "h": 226
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 86
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "134d10c1c3",
+   "error": null
+  },
+  {
+   "id": "laptop",
+   "name": "laptop",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"laptop\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 547,
+    "h": 306
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "263d1d8886",
+   "error": null
+  },
+  {
+   "id": "lighthouse",
+   "name": "lighthouse",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"lighthouse\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 86,
+    "h": 216
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "c181e3f556",
+   "error": null
+  },
+  {
+   "id": "lightning",
+   "name": "lightning",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"lightning\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 178,
+    "h": 306
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "450752c37b",
+   "error": null
+  },
+  {
+   "id": "lion",
+   "name": "lion",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"lion\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 186
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "6cadcc949f",
+   "error": null
+  },
+  {
+   "id": "lock",
+   "name": "lock",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"lock\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 325
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 122
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "5f6dc81cc1",
+   "error": null
+  },
+  {
+   "id": "magnifier",
+   "name": "magnifier",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"magnifier\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 257,
+    "h": 257
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 142
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "99c49b4f05",
+   "error": null
+  },
+  {
+   "id": "mansion",
+   "name": "mansion",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"mansion\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 286,
+    "h": 219
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 81
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "e43202bcd9",
+   "error": null
+  },
+  {
+   "id": "map_sheet",
+   "name": "map sheet",
+   "category": "maps",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"map_sheet\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 196
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "432ef1bd75",
+   "error": null
+  },
+  {
+   "id": "marshmallow",
+   "name": "marshmallow",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"marshmallow\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 406,
+    "h": 232
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 162
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "baf43c021f",
+   "error": null
+  },
+  {
+   "id": "microphone",
+   "name": "microphone",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"microphone\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 86,
+    "h": 200
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 86
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "32cb37c15d",
+   "error": null
+  },
+  {
+   "id": "microscope",
+   "name": "microscope",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"microscope\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 252
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 108
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "07a8fe01dc",
+   "error": null
+  },
+  {
+   "id": "money",
+   "name": "money",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"money\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 300,
+    "h": 234
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 116
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "1b58700692",
+   "error": null
+  },
+  {
+   "id": "moneybag",
+   "name": "moneybag",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"moneybag\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 300,
+    "h": 317
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "12fe207d24",
+   "error": null
+  },
+  {
+   "id": "monitor",
+   "name": "monitor",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"monitor\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 174
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 80
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "b0160dcd3f",
+   "error": null
+  },
+  {
+   "id": "moon",
+   "name": "moon",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"moon\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 188,
+    "h": 206
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "37af688d4c",
+   "error": null
+  },
+  {
+   "id": "mosque",
+   "name": "mosque",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"mosque\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 212
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "d2ad7ec22f",
+   "error": null
+  },
+  {
+   "id": "motorcycle",
+   "name": "motorcycle",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"motorcycle\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 258,
+    "h": 117
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 74
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "d0283b01cf",
+   "error": null
+  },
+  {
+   "id": "mountain",
+   "name": "mountain",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"mountain\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 356,
+    "h": 257
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 142
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "3bfa02c899",
+   "error": null
+  },
+  {
+   "id": "newspaper",
+   "name": "newspaper",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"newspaper\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 166
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 82
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "cfda9ce3e5",
+   "error": null
+  },
+  {
+   "id": "office_tower",
+   "name": "office tower",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"office_tower\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 150,
+    "h": 236
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "3c5293b455",
+   "error": null
+  },
+  {
+   "id": "oil",
+   "name": "oil",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"oil\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 208,
+    "h": 296
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 142
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "d1fa50e3f6",
+   "error": null
+  },
+  {
+   "id": "palm",
+   "name": "palm",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"palm\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 216,
+    "h": 304
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 161
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "0414c8bb5b",
+   "error": null
+  },
+  {
+   "id": "pan",
+   "name": "pan",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"pan\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 236,
+    "h": 86
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 42
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "67d0e61cc0",
+   "error": null
+  },
+  {
+   "id": "phone",
+   "name": "phone",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"phone\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 203,
+    "h": 373
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 190
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "ca81589d03",
+   "error": null
+  },
+  {
+   "id": "photo",
+   "name": "photo",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"photo\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 206,
+    "h": 176
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "134d6fce2c",
+   "error": null
+  },
+  {
+   "id": "pickaxe",
+   "name": "pickaxe",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"pickaxe\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 207,
+    "h": 232
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 124
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "b29a4ee684",
+   "error": null
+  },
+  {
+   "id": "pine",
+   "name": "pine",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"pine\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 187,
+    "h": 240
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "40c7ce56f6",
+   "error": null
+  },
+  {
+   "id": "police_station",
+   "name": "police station",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"police_station\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 198
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "3e4a470b99",
+   "error": null
+  },
+  {
+   "id": "pot",
+   "name": "pot",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"pot\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 171
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "9e9b8b0444",
+   "error": null
+  },
+  {
+   "id": "prison",
+   "name": "prison",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"prison\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 319,
+    "h": 217
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "5bd3a726a8",
+   "error": null
+  },
+  {
+   "id": "pyramid",
+   "name": "pyramid",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"pyramid\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 327,
+    "h": 257
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "e6cd02ab2a",
+   "error": null
+  },
+  {
+   "id": "question",
+   "name": "question",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"question\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 202,
+    "h": 268
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 117
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "f39b3ffdb9",
+   "error": null
+  },
+  {
+   "id": "rabbit",
+   "name": "rabbit",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"rabbit\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 177,
+    "h": 192
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 68
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "19a2b28cc3",
+   "error": null
+  },
+  {
+   "id": "receipt",
+   "name": "receipt",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"receipt\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 146,
+    "h": 237
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 113
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "25139ef1b7",
+   "error": null
+  },
+  {
+   "id": "restaurant",
+   "name": "restaurant",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"restaurant\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 146
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "db053c3e5d",
+   "error": null
+  },
+  {
+   "id": "river",
+   "name": "river",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"river\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 216,
+    "h": 266
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "28cb89d59e",
+   "error": null
+  },
+  {
+   "id": "robot",
+   "name": "robot",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"robot\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 202,
+    "h": 315
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "f943453898",
+   "error": null
+  },
+  {
+   "id": "rocket",
+   "name": "rocket",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"rocket\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 221,
+    "h": 259
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "28ca3d5bdf",
+   "error": null
+  },
+  {
+   "id": "rocks",
+   "name": "rocks",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"rocks\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 156
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "c00c61d863",
+   "error": null
+  },
+  {
+   "id": "safe",
+   "name": "safe",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"safe\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 206,
+    "h": 199
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 95
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "4452c6cbb6",
+   "error": null
+  },
+  {
+   "id": "sailboat",
+   "name": "sailboat",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"sailboat\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 227,
+    "h": 213
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 68
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "4654628464",
+   "error": null
+  },
+  {
+   "id": "satellite",
+   "name": "satellite",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"satellite\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 366,
+    "h": 250
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 124
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "66ca54d662",
+   "error": null
+  },
+  {
+   "id": "saw",
+   "name": "saw",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"saw\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 121
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 53
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "d335b56e74",
+   "error": null
+  },
+  {
+   "id": "scales",
+   "name": "scales",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"scales\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 298,
+    "h": 202
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 106
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "3706971f40",
+   "error": null
+  },
+  {
+   "id": "school",
+   "name": "school",
+   "category": "buildings",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"school\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 275,
+    "h": 206
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "92328ac294",
+   "error": null
+  },
+  {
+   "id": "scooter",
+   "name": "scooter",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"scooter\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 152
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "e0feb48c09",
+   "error": null
+  },
+  {
+   "id": "scroll",
+   "name": "scroll",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"scroll\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 258,
+    "h": 308
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 153
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "91f5fc6877",
+   "error": null
+  },
+  {
+   "id": "server",
+   "name": "server",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"server\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 286,
+    "h": 294
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 140
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "e58b31170f",
+   "error": null
+  },
+  {
+   "id": "sheep",
+   "name": "sheep",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"sheep\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 214,
+    "h": 164
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "3bb2b85fbf",
+   "error": null
+  },
+  {
+   "id": "shield",
+   "name": "shield",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"shield\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 228,
+    "h": 256
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 142
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "09058b7531",
+   "error": null
+  },
+  {
+   "id": "ship",
+   "name": "ship",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"ship\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 326,
+    "h": 297
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 140
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "773d81d868",
+   "error": null
+  },
+  {
+   "id": "shop",
+   "name": "shop",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"shop\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 227,
+    "h": 142
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "598a3732df",
+   "error": null
+  },
+  {
+   "id": "shopping",
+   "name": "shopping",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"shopping\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 297
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 162
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "56eeb36082",
+   "error": null
+  },
+  {
+   "id": "shovel",
+   "name": "shovel",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"shovel\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 128,
+    "h": 263
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 134
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "6b62ab4d3c",
+   "error": null
+  },
+  {
+   "id": "sign_post",
+   "name": "sign post",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"sign_post\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 137,
+    "h": 178
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 64
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "cd3aadf418",
+   "error": null
+  },
+  {
+   "id": "skull",
+   "name": "skull",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"skull\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 206,
+    "h": 236
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 102
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "779f6ac9eb",
+   "error": null
+  },
+  {
+   "id": "smartphone",
+   "name": "smartphone",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"smartphone\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 106,
+    "h": 226
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 112
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "04ee22f42a",
+   "error": null
+  },
+  {
+   "id": "snowman",
+   "name": "snowman",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"snowman\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 118,
+    "h": 261
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 108
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "23d5b6977b",
+   "error": null
+  },
+  {
+   "id": "sofa",
+   "name": "sofa",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"sofa\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 116
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "3c235abb56",
+   "error": null
+  },
+  {
+   "id": "star",
+   "name": "star",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"star\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 236,
+    "h": 224
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 100
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "8802a29a96",
+   "error": null
+  },
+  {
+   "id": "stethoscope",
+   "name": "stethoscope",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"stethoscope\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 150,
+    "h": 244
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 128
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "7fc6466167",
+   "error": null
+  },
+  {
+   "id": "streetlamp",
+   "name": "streetlamp",
+   "category": "nature_animals",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"streetlamp\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 83,
+    "h": 200
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 64
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "2bd1f96ef0",
+   "error": null
+  },
+  {
+   "id": "suitcase",
+   "name": "suitcase",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"suitcase\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 171
+   },
+   "anchors": {
+    "hold": [
+     0,
+     60
+    ],
+    "ground": 83
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "32b28873d3",
+   "error": null
+  },
+  {
+   "id": "sun",
+   "name": "sun",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"sun\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 310,
+    "h": 310
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 154
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "62f335056d",
+   "error": null
+  },
+  {
+   "id": "sunflower",
+   "name": "sunflower",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"sunflower\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 154,
+    "h": 231
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 114
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "e88ef268f8",
+   "error": null
+  },
+  {
+   "id": "sword",
+   "name": "sword",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"sword\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 164,
+    "h": 268
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 115
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "e7103e5d75",
+   "error": null
+  },
+  {
+   "id": "syringe",
+   "name": "syringe",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"syringe\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 259,
+    "h": 188
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 105
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "4ba5522a15",
+   "error": null
+  },
+  {
+   "id": "table",
+   "name": "table",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"table\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 266,
+    "h": 128
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 104
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "a847491ddb",
+   "error": null
+  },
+  {
+   "id": "target",
+   "name": "target",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"target\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 375,
+    "h": 376
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 172
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "5c2ec2e499",
+   "error": null
+  },
+  {
+   "id": "tariff",
+   "name": "tariff",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"tariff\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 277,
+    "h": 146
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "456c1a26dd",
+   "error": null
+  },
+  {
+   "id": "taxi",
+   "name": "taxi",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"taxi\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 298,
+    "h": 167
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "555d801313",
+   "error": null
+  },
+  {
+   "id": "tent",
+   "name": "tent",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"tent\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 510,
+    "h": 186
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 146
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "65a3f74db8",
+   "error": null
+  },
+  {
+   "id": "toolbox",
+   "name": "toolbox",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"toolbox\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 226,
+    "h": 168
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "336fe04292",
+   "error": null
+  },
+  {
+   "id": "towers",
+   "name": "towers",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"towers\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 356,
+    "h": 306
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "7c5ae9c9a1",
+   "error": null
+  },
+  {
+   "id": "tractor",
+   "name": "tractor",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"tractor\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 232,
+    "h": 216
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 100
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "cbd19be930",
+   "error": null
+  },
+  {
+   "id": "traffic_cone",
+   "name": "traffic cone",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"traffic_cone\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 158,
+    "h": 192
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 78
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "0ca2071998",
+   "error": null
+  },
+  {
+   "id": "traffic_light",
+   "name": "traffic light",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"traffic_light\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 50,
+    "h": 178
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 74
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "1786550c15",
+   "error": null
+  },
+  {
+   "id": "train",
+   "name": "train",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"train\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 128
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 74
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "229bec958a",
+   "error": null
+  },
+  {
+   "id": "train_station",
+   "name": "train station",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"train_station\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 156
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "6abf17457d",
+   "error": null
+  },
+  {
+   "id": "treasure",
+   "name": "treasure",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"treasure\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 214
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 122
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "18b2f18cfb",
+   "error": null
+  },
+  {
+   "id": "tree",
+   "name": "tree",
+   "category": "nature_animals",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"tree\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 258,
+    "h": 305
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 151
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "8cc3ec2680",
+   "error": null
+  },
+  {
+   "id": "trophy",
+   "name": "trophy",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"trophy\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 330,
+    "h": 296
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 152
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "5707d8ba5a",
+   "error": null
+  },
+  {
+   "id": "trophy_gold",
+   "name": "trophy gold",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"trophy_gold\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 206,
+    "h": 170
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 86
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "08678c037e",
+   "error": null
+  },
+  {
+   "id": "truck",
+   "name": "truck",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"truck\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 466,
+    "h": 212
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 98
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "d08d5d4146",
+   "error": null
+  },
+  {
+   "id": "truck_box",
+   "name": "truck box",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"truck_box\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 302,
+    "h": 160
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 76
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "4a5214cc1c",
+   "error": null
+  },
+  {
+   "id": "tv",
+   "name": "tv",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"tv\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 246,
+    "h": 203
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 79
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "b8cd62dbe4",
+   "error": null
+  },
+  {
+   "id": "umbrella",
+   "name": "umbrella",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"umbrella\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 267,
+    "h": 204
+   },
+   "anchors": {
+    "hold": [
+     0,
+     20
+    ],
+    "ground": 117
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "f675c9da31",
+   "error": null
+  },
+  {
+   "id": "university",
+   "name": "university",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"university\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 286,
+    "h": 175
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 91
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "c50cf12ecc",
+   "error": null
+  },
+  {
+   "id": "wallet",
+   "name": "wallet",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"wallet\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 206,
+    "h": 126
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "26b6403735",
+   "error": null
+  },
+  {
+   "id": "warehouse",
+   "name": "warehouse",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"warehouse\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 306,
+    "h": 166
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 62
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro",
+   "_hash": "3341fd89dd",
+   "error": null
+  },
+  {
+   "id": "warning",
+   "name": "warning",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"warning\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 388,
+    "h": 328
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 153
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props",
+   "_hash": "8c7f72e481",
+   "error": null
+  },
+  {
+   "id": "warship",
+   "name": "warship",
+   "category": "vehicles",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"warship\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 406,
+    "h": 267
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_world",
+   "_hash": "606c514685",
+   "error": null
+  },
+  {
+   "id": "watering_can",
+   "name": "watering can",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"watering_can\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 237,
+    "h": 168
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 72
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "44abea180f",
+   "error": null
+  },
+  {
+   "id": "wheat",
+   "name": "wheat",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"wheat\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 56,
+    "h": 263
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 143
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_extra",
+   "_hash": "07746da81c",
+   "error": null
+  },
+  {
+   "id": "wheelbarrow",
+   "name": "wheelbarrow",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"wheelbarrow\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 290,
+    "h": 126
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "3e1bf8714e",
+   "error": null
+  },
+  {
+   "id": "window",
+   "name": "window",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"window\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 166,
+    "h": 186
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 92
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "950864e541",
+   "error": null
+  },
+  {
+   "id": "wrench",
+   "name": "wrench",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"wrench\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 203,
+    "h": 233
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 111
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "c66787e389",
+   "error": null
+  },
+  {
+   "id": "wristwatch",
+   "name": "wristwatch",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"wristwatch\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 130,
+    "h": 266
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 132
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "a641e4d7f2",
+   "error": null
+  },
+  {
+   "id": "xray",
+   "name": "xray",
+   "category": "classic",
+   "description": "",
+   "usage": "{\"id\":\"x\",\"icon\":\"xray\",\"x\":960,\"s\":.6}  (stage props / decor / moving / kind icon)",
+   "default_size": {
+    "w": 186,
+    "h": 226
+   },
+   "anchors": {
+    "hold": [
+     0,
+     40
+    ],
+    "ground": 112
+   },
+   "customization": [
+    "s",
+    "rot",
+    "flip",
+    "opts",
+    "layer",
+    "alpha(actors only)"
+   ],
+   "render_ok": true,
+   "source": "props_pro2",
+   "_hash": "423ad51c40",
+   "error": null
+  }
+ ]
+}

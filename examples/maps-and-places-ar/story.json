@@ -1,0 +1,159 @@
+{
+ "title": "خرائط",
+ "lang": "ar",
+ "captions": true,
+ "cast": {
+  "cop": {
+   "role": "police"
+  }
+ },
+ "shots": [
+  {
+   "kind": "geomap",
+   "s": [
+    0
+   ],
+   "region": "arabia",
+   "style": "modern",
+   "places": [
+    "الرياض",
+    "جدة",
+    "القاهرة"
+   ],
+   "vehicle": "camel",
+   "highlight": [
+    "السعودية"
+   ],
+   "tag": "الجزيرة العربية"
+  },
+  {
+   "kind": "geomap",
+   "s": [
+    1
+   ],
+   "region": "world",
+   "style": "paper",
+   "places": [
+    "مكة",
+    "لندن",
+    "نيويورك"
+   ],
+   "vehicle": "plane",
+   "route_style": "line",
+   "highlight": [
+    {
+     "country": "Saudi Arabia"
+    },
+    {
+     "country": "United Kingdom"
+    }
+   ]
+  },
+  {
+   "kind": "map",
+   "s": [
+    2
+   ],
+   "region": "silk_road",
+   "style": "paper",
+   "places": [
+    "شيآن",
+    "سمرقند",
+    "بغداد",
+    "إسطنبول"
+   ],
+   "vehicle": "camel",
+   "route_style": "dash",
+   "country_labels": "auto"
+  },
+  {
+   "kind": "geomap",
+   "s": [
+    3
+   ],
+   "region": "gulf",
+   "style": "dark",
+   "places": [
+    "الدوحة",
+    "المنامة",
+    "دبي"
+   ],
+   "route": false,
+   "country_labels": true
+  },
+  {
+   "kind": "scene",
+   "s": [
+    4
+   ],
+   "set": "street",
+   "chars": [
+    {
+     "id": "cop",
+     "x": 700,
+     "emotion": "smile",
+     "pose": "present"
+    }
+   ],
+   "arrows": [
+    {
+     "type": "arrow",
+     "from": [
+      300,
+      300
+     ],
+     "to": [
+      620,
+      640
+     ],
+     "bend": 0.25,
+     "text": "هنا",
+     "color": "red"
+    },
+    {
+     "type": "circle",
+     "x": 1300,
+     "y": 600,
+     "r": 120
+    },
+    {
+     "type": "block_arrow",
+     "x": 1500,
+     "y": 300,
+     "rot": 135
+    },
+    {
+     "type": "stop",
+     "x": 1650,
+     "y": 250
+    },
+    {
+     "type": "signpost",
+     "x": 300,
+     "y": 640,
+     "texts": [
+      "الرياض 400",
+      "جدة 800",
+      "دبي 1200"
+     ]
+    },
+    {
+     "type": "check",
+     "x": 1000,
+     "y": 300
+    },
+    {
+     "type": "warning",
+     "x": 1100,
+     "y": 330
+    },
+    {
+     "type": "pin",
+     "x": 900,
+     "y": 400,
+     "text": "هنا"
+    }
+   ]
+  }
+ ]
+}

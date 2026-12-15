@@ -1,0 +1,361 @@
+{
+ "title": "demo40",
+ "lang": "ar",
+ "aspect": "16:9",
+ "mood": "tense",
+ "music": true,
+ "captions": false,
+ "grade": "cold",
+ "grain": 0.04,
+ "cast": {
+  "an": {
+   "skin": "tan",
+   "outfit": "suit",
+   "color": "#2F4A6D",
+   "shirt": "#EDEDED",
+   "tie": "#B03A2E",
+   "hair": "side_part",
+   "hair_col": "#2A211C",
+   "glasses": true,
+   "build": "tall"
+  },
+  "dk": {
+   "role": "dockworker",
+   "skin": "brown"
+  },
+  "off": {
+   "role": "field_officer",
+   "skin": "fair"
+  }
+ },
+ "shots": [
+  {
+   "kind": "stage",
+   "gaze": "auto",
+   "ambient": true,
+   "set": "city_modern",
+   "time": "dusk",
+   "angle": "wide",
+   "weather": "clouds",
+   "cam": {
+    "move": "push",
+    "zoom": [
+     1.0,
+     1.12
+    ]
+   },
+   "actors": [
+    {
+     "id": "an",
+     "x": 900,
+     "enter": "left",
+     "pose": "walk",
+     "talk": [
+      0
+     ],
+     "face": 0.6
+    }
+   ],
+   "events": [
+    {
+     "at": "+3.2",
+     "do": "pose",
+     "who": "an",
+     "pose": "point",
+     "emotion": "worried"
+    }
+   ],
+   "transition": "fade",
+   "s": [
+    0
+   ]
+  },
+  {
+   "kind": "stage",
+   "gaze": "auto",
+   "ambient": true,
+   "set": "office",
+   "time": "night",
+   "angle": "medium",
+   "cam": {
+    "move": "drift"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "x": 640,
+     "face": 0.6,
+     "pose": "idle",
+     "talk": [
+      1
+     ]
+    },
+    {
+     "id": "off",
+     "x": 1280,
+     "face": -0.6,
+     "pose": "arms_crossed",
+     "talk": [
+      2
+     ],
+     "emotion": "neutral"
+    }
+   ],
+   "events": [
+    {
+     "at": "+1.0",
+     "do": "emotion",
+     "who": "off",
+     "emotion": "worried"
+    },
+    {
+     "at": "+2.4",
+     "do": "pose",
+     "who": "an",
+     "pose": "think"
+    }
+   ],
+   "transition": "wipe",
+   "s": [
+    1,
+    2
+   ]
+  },
+  {
+   "kind": "stage",
+   "gaze": "auto",
+   "ambient": true,
+   "set": "street",
+   "time": "day",
+   "angle": "wide",
+   "cam": {
+    "move": "tracking",
+    "who": "off"
+   },
+   "fx": [
+    {
+     "name": "dust_puff",
+     "at": "+1.0",
+     "x": 1100,
+     "y": 1000,
+     "k": 1.0,
+     "dur": 1.0
+    }
+   ],
+   "actors": [
+    {
+     "id": "off",
+     "x": 620,
+     "face": 0.6,
+     "pose": "idle",
+     "talk": [
+      3
+     ],
+     "emotion": "confident"
+    },
+    {
+     "id": "dk",
+     "x": 1500,
+     "face": -0.6,
+     "pose": "idle",
+     "talk": [
+      4
+     ],
+     "enter": "right",
+     "emotion": "neutral"
+    }
+   ],
+   "events": [
+    {
+     "at": "+4.0",
+     "do": "walk_to",
+     "who": "dk",
+     "x": 1080
+    },
+    {
+     "at": "+5.0",
+     "do": "pose",
+     "who": "dk",
+     "pose": "point"
+    }
+   ],
+   "transition": "fade_white",
+   "s": [
+    3,
+    4
+   ]
+  },
+  {
+   "kind": "stage",
+   "gaze": "auto",
+   "ambient": true,
+   "set": "port",
+   "time": "day",
+   "angle": "medium",
+   "cam": {
+    "move": "follow",
+    "who": "dk"
+   },
+   "actors": [
+    {
+     "id": "dk",
+     "x": 700,
+     "face": 0.6,
+     "pose": "idle",
+     "talk": [
+      5,
+      6,
+      7
+     ],
+     "emotion": "worried"
+    }
+   ],
+   "props": [
+    {
+     "id": "box",
+     "icon": "container",
+     "x": 1250,
+     "y": 830,
+     "s": 0.8,
+     "at": "+0.3"
+    }
+   ],
+   "moving": [
+    {
+     "icon": "truck_hd",
+     "from": -400,
+     "to": 2300,
+     "y": 830,
+     "s": 0.8,
+     "at": "+3.0",
+     "dur": 5.0
+    }
+   ],
+   "events": [
+    {
+     "at": "+2.0",
+     "do": "walk_to",
+     "who": "dk",
+     "x": 1050
+    },
+    {
+     "at": "+4.0",
+     "do": "pose",
+     "who": "dk",
+     "pose": "point"
+    }
+   ],
+   "s": [
+    5,
+    7
+   ]
+  },
+  {
+   "kind": "stage",
+   "gaze": "auto",
+   "ambient": true,
+   "set": "sea",
+   "time": "dusk",
+   "angle": "low_angle",
+   "weather": "rain",
+   "shake": [
+    {
+     "at": "+1.5",
+     "power": 1.0
+    }
+   ],
+   "ship": true,
+   "actors": [
+    {
+     "id": "dk",
+     "x": 700,
+     "face": 0.5,
+     "pose": "stressed",
+     "talk": [
+      8
+     ],
+     "emotion": "worried"
+    }
+   ],
+   "transition": "fade",
+   "s": [
+    8
+   ]
+  },
+  {
+   "kind": "closeup",
+   "who": "an",
+   "side": "left",
+   "set": "office",
+   "emotion": "worried",
+   "pose": "think",
+   "talk": [
+    9
+   ],
+   "s": [
+    9
+   ]
+  },
+  {
+   "kind": "stage",
+   "gaze": "auto",
+   "ambient": true,
+   "set": "warehouse",
+   "time": "night",
+   "angle": "wide",
+   "cam": {
+    "move": "pull",
+    "zoom": [
+     1.1,
+     1.0
+    ]
+   },
+   "actors": [
+    {
+     "id": "an",
+     "x": 620,
+     "face": 0.6,
+     "pose": "idle",
+     "emotion": "thinking"
+    },
+    {
+     "id": "dk",
+     "x": 1300,
+     "face": -0.6,
+     "pose": "idle",
+     "talk": [
+      10
+     ],
+     "emotion": "worried"
+    }
+   ],
+   "events": [
+    {
+     "at": "+3.0",
+     "do": "walk_to",
+     "who": "an",
+     "x": 900
+    },
+    {
+     "at": "+3.4",
+     "do": "pose",
+     "who": "an",
+     "pose": "point"
+    }
+   ],
+   "fx": [
+    {
+     "name": "smoke",
+     "at": "+0.5",
+     "x": 1500,
+     "y": 950,
+     "k": 0.8,
+     "dur": 3.5
+    }
+   ],
+   "s": [
+    10
+   ]
+  }
+ ]
+}

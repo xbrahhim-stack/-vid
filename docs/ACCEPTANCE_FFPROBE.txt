@@ -1,0 +1,48 @@
+== Test_PRO31_Stable_1080x1920.mp4
+index=0
+codec_name=h264
+profile=High
+width=1080
+height=1920
+sample_aspect_ratio=N/A
+display_aspect_ratio=N/A
+pix_fmt=yuv420p
+r_frame_rate=30/1
+duration=31.733333
+bit_rate=19623703
+index=1
+codec_name=aac
+profile=LC
+sample_rate=48000
+channels=2
+r_frame_rate=0/0
+duration=31.733000
+bit_rate=256765
+format_name=mov,mp4,m4a,3gp,3g2,mj2
+duration=31.733333
+size=78896100
+    I:         -14.2 LUFS
+== Test_PRO31_Stable_1920x1080.mp4
+index=0
+codec_name=h264
+profile=High
+width=1920
+height=1080
+sample_aspect_ratio=N/A
+display_aspect_ratio=N/A
+pix_fmt=yuv420p
+r_frame_rate=30/1
+duration=31.733333
+bit_rate=20745547
+index=1
+codec_name=aac
+profile=LC
+sample_rate=48000
+channels=2
+r_frame_rate=0/0
+duration=31.733000
+bit_rate=258105
+format_name=mov,mp4,m4a,3gp,3g2,mj2
+duration=31.733333
+size=83351424
+    I:         -14.2 LUFS

@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة تحكم Trickat StickMan PRO 3.1</title>
+<style>
+:root{color-scheme:light dark;--b:#2E7DD7;--bg:#f4f6fa;--c:#fff;--t:#18202c;--m:#6b7686;--l:#d9dfe8}@media(prefers-color-scheme:dark){:root{--bg:#10151d;--c:#19212c;--t:#e8edf5;--m:#8b97a8;--l:#2a3441}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--t);padding:12px;max-width:640px;margin-inline:auto}
+h1{font-size:18px;margin:4px 0 2px}p.s{color:var(--m);font-size:12px;margin:0 0 10px}.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--b)}label{display:block;font-size:12px;color:var(--m);margin:8px 0 3px}input,select,textarea,button{width:100%;font:inherit;font-size:15px;padding:8px;border-radius:8px;border:1px solid var(--l);background:var(--bg);color:var(--t)}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}button{background:var(--b);color:#fff;border:0;font-weight:600;margin-top:8px}button.g{background:var(--bg);color:var(--t);border:1px solid var(--l)}
+canvas{width:100%;border-radius:10px;border:1px solid var(--l);background:#1c2433}pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;background:var(--bg);padding:8px;border-radius:8px;max-height:260px;overflow:auto}
+.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto}.note{font-size:11px;color:var(--m)}
+</style></head><body>
+<h1>لوحة تحكم Trickat StickMan 3.1</h1><p class="s">كل الخيارات هنا حقيقية من المحرك. المعاينة أدناه تقريبية؛ المعاينة الحقيقية يرندرها المحرك من الـJSON (أرسله لي أو شغّل <code dir="ltr">engine panel</code>).</p>
+<div class="card"><h2>1) النص</h2>
+<label>النص الرئيسي</label><textarea id="text" rows="2">حرب الذكاء الاصطناعي</textarea><label>نص ثانوي (اختياري)</label><input id="text2" value="AI WAR · 2026">
+<div class="r"><div><label>القالب</label><select id="tpl"></select></div><div><label>الموضع</label><select id="pos"></select></div></div>
+<div class="r"><div><label>الخط العربي</label><select id="far"></select></div><div><label>الخط الإنجليزي</label><select id="fen"></select></div></div>
+<div class="r3"><div><label>الحجم</label><input id="size" type="number" value="96"></div><div><label>الوزن</label><input id="weight" type="number" step="100" min="200" max="900" value="800"></div><div><label>الشفافية %</label><input id="op" type="number" min="0" max="100" value="100"></div></div>
+<div class="r3"><div><label>اللون</label><input id="color" type="color" value="#ffffff"></div><div><label>تباعد الحروف</label><input id="track" type="number" value="0"></div><div><label>تباعد الأسطر</label><input id="lh" type="number" step="0.05" value="1.25"></div></div>
+<div class="r"><div><label>المحاذاة</label><select id="align"><option>center</option><option>start</option><option>end</option><option>left</option><option>right</option></select></div><div><label>الاتجاه</label><select id="dir"><option value="">تلقائي</option><option>rtl</option><option>ltr</option></select></div></div>
+<div class="r"><label class="chk"><input id="shadow" type="checkbox" checked> ظل</label><label class="chk"><input id="stroke" type="checkbox"> حدّ (stroke)</label></div>
+<div class="r3"><div><label>دخول</label><select id="ain"></select></div><div><label>خروج</label><select id="aout"></select></div><div><label>اتجاه</label><select id="adir"><option>up</option><option>down</option><option>left</option><option>right</option><option>start</option></select></div></div>
+<div class="r3"><div><label>مدة الدخول (ث)</label><input id="adur" type="number" step=".1" value=".8"></div><div><label>السرعة</label><input id="aspd" type="number" step=".1" value="1"></div><div><label>يظهر عند (ث/كلمة)</label><input id="at" value="+0.2"></div></div>
+<label>يختفي عند (ث/كلمة، فاضي = نهاية المشهد)</label><input id="until" placeholder="+4"></div>
+<div class="card"><h2>2) الخلفية / الخريطة</h2><label>النوع</label><select id="bgk"><option value="stage">مشهد ستيكمان</option><option value="geomap">خريطة</option></select>
+<div id="stage"><label>المكان</label><select id="set"></select></div>
+<div id="map" hidden><div class="r"><div><label>نمط الخريطة</label><select id="mst"></select></div><div><label>لغة الأسماء</label><select id="lang"><option value="ar">عربي</option><option value="en">English</option><option value="both">الاثنين</option></select></div></div>
+<div class="r"><div><label>البداية (إقليم/دولة)</label><select id="v0"></select></div><div><label>الوجهة: مدينة (اختياري)</label><select id="v1"></select></div></div>
+<div class="r"><div><label>مدينة الانطلاق (مسار)</label><select id="ra"></select></div><div><label>مدينة الوصول (مسار)</label><select id="rb"></select></div></div>
+<div class="r3"><div><label>المركبة</label><select id="veh"></select></div><div><label>لون المسار</label><input id="rc" type="color" value="#ff5a47"></div><div><label>سمك المسار</label><input id="rw" type="number" value="8"></div></div>
+<div class="r3"><div><label>مدة المسار (ث)</label><input id="rd" type="number" step=".5" value="3"></div><div><label>مدة الكاميرا (ث)</label><input id="cd" type="number" step=".5" value="2.2"></div><div><label>إبراز دولة</label><select id="hi"></select></div></div>
+<div class="r3"><label class="chk"><input id="bord" type="checkbox" checked> حدود</label><label class="chk"><input id="names" type="checkbox" checked> أسماء</label><label class="chk"><input id="sb" type="checkbox"> مقياس</label></div></div></div>
+<div class="card"><h2>3) المقاس</h2><div class="r"><div><label>الأبعاد</label><select id="asp"><option>9:16</option><option>16:9</option></select></div><div><label>مدة المشهد (ث)</label><input id="dur" type="number" value="6"></div></div></div>
+<div class="card"><h2>معاينة تقريبية</h2><canvas id="cv" width="360" height="640"></canvas><p class="note">المعاينة هنا بخطوط الجوال؛ الرندر الحقيقي يستخدم خطوط المحرك المضمّنة وHarfBuzz.</p></div>
+<div class="card"><h2>الناتج (JSON)</h2><pre id="out"></pre><button id="cp">نسخ JSON</button><p class="note">للمعاينة الحقيقية: <code dir="ltr">python3 -m engine panel panel.json</code> ، وللتطبيق على مشهد: <code dir="ltr">--apply مجلد --shot N</code></p></div>
+<script>/*DATA*/
+const $=i=>document.getElementById(i),opt=(el,arr,f)=>{arr.forEach(x=>{const o=document.createElement('option');o.value=typeof x=='string'?x:x[0];o.textContent=typeof x=='string'?x:x[1];el.appendChild(o)});if(f)el.value=f};
+const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);
+opt($('tpl'),D.templates,'title');opt($('pos'),D.pos,'upper');
+const fa=Object.entries(D.fonts).filter(([k,v])=>v.lang=='ar').map(([k,v])=>[k,v.family]),fe=Object.entries(D.fonts).filter(([k,v])=>v.lang!='ar').map(([k,v])=>[k,v.family]);
+opt($('far'),fa,'cairo');opt($('fen'),fe,'montserrat');opt($('ain'),D.ain,'zoom');opt($('aout'),D.aout,'fade');opt($('set'),D.sets);opt($('mst'),D.styles,'realistic');
+opt($('v0'),['world',...D.regions.filter(x=>x!='world'),...D.countries]);opt($('v1'),[['','—'],...D.cities]);opt($('ra'),[['','—'],...D.cities]);opt($('rb'),[['','—'],...D.cities]);opt($('hi'),[['','—'],...D.countries]);opt($('veh'),D.vehicles,'plane');
+function spec(){const t={template:$('tpl').value,text:$('text').value,pos:$('pos').value,font_ar:$('far').value,font_en:$('fen').value,size:+$('size').value,weight:+$('weight').value,color:$('color').value,alpha:+$('op').value/100,tracking:+$('track').value,line_height:+$('lh').value,align:$('align').value,at:$('at').value||'+0.2',anim:{in:$('ain').value,out:$('aout').value,dir:$('adir').value,dur:+$('adur').value,speed:+$('aspd').value}};
+ if($('text2').value)t.text2=$('text2').value;if($('dir').value)t.dir=$('dir').value;if($('until').value)t.until=$('until').value;if(!$('shadow').checked)t.shadow=false;if($('stroke').checked)t.stroke={w:6,color:'#000000'};
+ let bg;if($('bgk').value=='stage')bg={kind:'stage',set:$('set').value};else{bg={kind:'geomap',style:$('mst').value,lang:$('lang').value,layers:{borders:$('bord').checked,country_names:$('names').checked,labels:$('names').checked}};
+  const cam=[{view:$('v0').value}];if($('v1').value)cam.push({view:{city:$('v1').value,span:3},at:'+1',dur:+$('cd').value});if($('ra').value&&$('rb').value&&!$('v1').value)cam[0]={view:{places:[$('ra').value,$('rb').value]}};bg.camera=cam;
+  if($('ra').value&&$('rb').value)bg.routes=[{places:[$('ra').value,$('rb').value],mode:'great_circle',vehicle:$('veh').value,color:$('rc').value,width:+$('rw').value,dur:+$('rd').value,at:'+0.5'}];
+  if($('v1').value)bg.places=[{city:$('v1').value,at:'+2.5'}];if($('hi').value)bg.highlight=[{country:$('hi').value,at:'+0.4'}];if($('sb').checked)bg.scalebar=true}
+ return{aspect:$('asp').value,duration:+$('dur').value,background:bg,texts:[t]}}
+function draw(){const s=spec(),t=s.texts[0],cv=$('cv'),asp=s.aspect=='9:16';cv.width=asp?360:640;cv.height=asp?640:360;const g=cv.getContext('2d');
+ g.fillStyle=s.background.kind=='geomap'?'#12203a':'#25402f';g.fillRect(0,0,cv.width,cv.height);if(s.background.kind=='geomap'){g.strokeStyle='#3c5a8e';for(let i=0;i<12;i++){g.beginPath();g.arc(cv.width*(.2+.06*i),cv.height*.55,30+i*9,0,6.3);g.stroke()}}
+ const P={top:[.5,.09],upper:[.5,.24],center:[.5,.5],lower:[.5,.72],bottom:[.5,.88],top_left:[.06,.09],top_right:[.94,.09],bottom_left:[.06,.86],bottom_right:[.94,.86]}[t.pos]||[.5,.5];
+ g.globalAlpha=t.alpha;g.fillStyle=t.color;g.direction=t.dir||'inherit';g.textAlign=t.align=='left'||t.align=='start'?'left':t.align=='right'||t.align=='end'?'right':'center';const sz=t.size*cv.height/1080*(asp?1.15:1);g.font=`${t.weight} ${sz}px ${D.fonts[t.font_ar].family},${D.fonts[t.font_en].family},sans-serif`;
+ if(t.shadow!==false){g.shadowColor='#000a';g.shadowBlur=10;g.shadowOffsetY=3}if(t.stroke){g.lineWidth=4;g.strokeStyle='#000';g.strokeText(t.text,P[0]*cv.width,P[1]*cv.height)}g.fillText(t.text,P[0]*cv.width,P[1]*cv.height);
+ if(t.text2){g.font=`500 ${sz*.5}px ${D.fonts[t.font_en].family},sans-serif`;g.fillText(t.text2,P[0]*cv.width,P[1]*cv.height+sz*.8)}
+ $('stage').hidden=$('bgk').value!='stage';$('map').hidden=$('bgk').value!='geomap';$('out').textContent=JSON.stringify(s,null,1)}
+document.addEventListener('input',draw);document.addEventListener('change',draw);$('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('out').textContent);$('cp').textContent='تم النسخ'};draw();
+</script></body></html>

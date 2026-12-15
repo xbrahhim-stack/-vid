@@ -1,0 +1,468 @@
+{
+ "title": "طريق البخور",
+ "lang": "ar",
+ "mood": "arabian",
+ "cast": {
+  "tariq": {
+   "skin": "tan",
+   "outfit": "thobe",
+   "color": "#EFE8D6",
+   "hat": "shemagh",
+   "hat_col": "#F6F2E8",
+   "hat_band": "#C8242C",
+   "moustache": true,
+   "hair": "none",
+   "bisht": "#4A3A2A",
+   "trim": "#D9A940",
+   "item": "staff"
+  },
+  "salim": {
+   "skin": "brown",
+   "outfit": "armor",
+   "color": "#7A7F90",
+   "hat": "helmet",
+   "hat_band": "#8A1F2A",
+   "beard": true,
+   "hair": "none",
+   "item": "sword",
+   "item_l": "shield",
+   "shield": "#8A1F2A"
+  },
+  "elder": {
+   "skin": "olive",
+   "outfit": "robe",
+   "color": "#2F5A7A",
+   "hat": "turban",
+   "hat_col": "#E8E0D0",
+   "beard": true,
+   "hair": "none",
+   "item": "staff"
+  },
+  "layla": {
+   "skin": "tan",
+   "outfit": "cloak",
+   "color": "#7A3A4A",
+   "cape": "#5A2A3A",
+   "hat": "hood",
+   "hat_col": "#5A2A3A",
+   "hair": "long",
+   "hair_col": "#2A1E16",
+   "item": "lantern"
+  }
+ },
+ "captions": {
+  "on": true
+ },
+ "letterbox": false,
+ "shots": [
+  {
+   "kind": "caravan",
+   "s": [
+    0
+   ],
+   "set": "desert",
+   "time": "dusk",
+   "count": 3,
+   "riders": [
+    "tariq",
+    "salim"
+   ],
+   "weather": "dust",
+   "flashback": true,
+   "cam": {
+    "move": "push"
+   },
+   "tag": "الجزيرة العربية · قبل 2000 سنة",
+   "transition_in": "fade",
+   "labels": [
+    {
+     "text": "أخطر طريق",
+     "at": "أخطر",
+     "color": "lime",
+     "x": 1400,
+     "y": 330
+    }
+   ]
+  },
+  {
+   "kind": "icon",
+   "s": [
+    1
+   ],
+   "icons": [
+    {
+     "name": "treasure",
+     "label": "بخور",
+     "at": "البخور"
+    },
+    {
+     "name": "gem",
+     "label": "لؤلؤ",
+     "at": "واللؤلؤ"
+    },
+    {
+     "name": "wheat",
+     "label": "توابل",
+     "at": "التوابل"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "coins",
+     "at": "البخور"
+    }
+   ]
+  },
+  {
+   "kind": "map",
+   "s": [
+    2
+   ],
+   "places": [
+    {
+     "name": "جنوب الجزيرة",
+     "x": 560,
+     "y": 820
+    },
+    {
+     "name": "الشام",
+     "x": 1200,
+     "y": 420
+    },
+    {
+     "name": "مصر",
+     "x": 820,
+     "y": 260
+    }
+   ],
+   "vehicle": "camel",
+   "at": "يربط"
+  },
+  {
+   "kind": "title",
+   "text": "الرحلة",
+   "sub": "الفصل الأول"
+  },
+  {
+   "kind": "timeline",
+   "s": [
+    3
+   ],
+   "title": "رحلة القافلة",
+   "events": [
+    {
+     "year": "اليوم 1",
+     "label": "الانطلاق",
+     "at": "الرحلة"
+    },
+    {
+     "year": "اليوم 20",
+     "label": "قلب الصحراء",
+     "at": "شهرين"
+    },
+    {
+     "year": "اليوم 45",
+     "label": "الجبال"
+    },
+    {
+     "year": "اليوم 65",
+     "label": "المدينة"
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "s": [
+    4
+   ],
+   "set": "desert",
+   "time": "day",
+   "chars": [
+    {
+     "id": "tariq",
+     "x": 760,
+     "emotion": "smile",
+     "pose": "present",
+     "face": 0.4
+    }
+   ],
+   "props": [
+    {
+     "icon": "camel",
+     "x": 1340,
+     "y": 800,
+     "s": 0.9,
+     "at": "الجمل"
+    }
+   ],
+   "labels": [
+    {
+     "text": "سفينة الصحراء",
+     "at": "سفينة",
+     "color": "gold",
+     "x": 1300,
+     "y": 250
+    }
+   ],
+   "lower_third": {
+    "name": "طارق",
+    "sub": "تاجر قوافل",
+    "at": "الجمل"
+   },
+   "cam": {
+    "move": "pan_right"
+   },
+   "weather": "clouds"
+  },
+  {
+   "kind": "versus",
+   "s": [
+    5
+   ],
+   "left": {
+    "who": "tariq",
+    "title": "نهارًا: حر",
+    "emotion": "tired",
+    "at": "بالنهار"
+   },
+   "right": {
+    "who": "layla",
+    "title": "ليلاً: برد",
+    "emotion": "nervous",
+    "at": "بالليل"
+   },
+   "colors": [
+    "#F6D9A0",
+    "#9DB2E0"
+   ]
+  },
+  {
+   "kind": "caravan",
+   "s": [
+    6
+   ],
+   "set": "desert",
+   "time": "night",
+   "count": 4,
+   "riders": [
+    "layla",
+    "tariq"
+   ],
+   "weather": "shooting_star",
+   "dir": "right",
+   "grade": "cold",
+   "cam": {
+    "move": "drift"
+   }
+  },
+  {
+   "kind": "scene",
+   "s": [
+    7
+   ],
+   "set": "oasis",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "tariq",
+     "x": 620,
+     "emotion": "happy",
+     "pose": "celebrate",
+     "face": 0.5
+    },
+    {
+     "id": "elder",
+     "x": 1180,
+     "emotion": "calm",
+     "pose": "present_left",
+     "face": -0.5
+    }
+   ],
+   "tag": "الواحة",
+   "labels": [
+    {
+     "text": "ماء · نخيل · أمان",
+     "at": "ماء",
+     "color": "cream",
+     "x": 960,
+     "y": 240
+    }
+   ],
+   "weather": "birds"
+  },
+  {
+   "kind": "crowd",
+   "s": [
+    8
+   ],
+   "set": "village",
+   "time": "day",
+   "count": 18,
+   "style": "arab",
+   "emotion": "happy",
+   "highlight": "tariq",
+   "at": "مدن"
+  },
+  {
+   "kind": "scene",
+   "s": [
+    9
+   ],
+   "set": "desert",
+   "time": "day",
+   "weather": "sandstorm",
+   "chars": [
+    {
+     "id": "tariq",
+     "x": 900,
+     "emotion": "shocked",
+     "pose": "stressed",
+     "face": 0.3,
+     "beats": [
+      {
+       "at": "فجأة",
+       "emotion": "worried"
+      }
+     ]
+    }
+   ],
+   "shake": [
+    {
+     "at": "فجأة"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind_gust",
+     "at": "العواصف"
+    }
+   ],
+   "stamp": {
+    "text": "عاصفة!",
+    "at": "العواصف",
+    "x": 1400,
+    "y": 330
+   }
+  },
+  {
+   "kind": "scene",
+   "s": [
+    10
+   ],
+   "set": "mountains",
+   "snow": false,
+   "time": "dusk",
+   "weather": "fog",
+   "chars": [
+    {
+     "id": "salim",
+     "x": 720,
+     "emotion": "angry",
+     "pose": "hips",
+     "face": 0.5
+    }
+   ],
+   "bubble": {
+    "who": "salim",
+    "icon": "warning",
+    "at": "لصوص"
+   },
+   "tag": "الممرات الجبلية"
+  },
+  {
+   "kind": "battle",
+   "s": [
+    11
+   ],
+   "count": 7,
+   "at": "بالسيوف",
+   "colors": [
+    "#B0262E",
+    "#2F6B9A"
+   ],
+   "time": "dusk",
+   "weather": "embers"
+  },
+  {
+   "kind": "scene",
+   "s": [
+    12
+   ],
+   "set": "village",
+   "time": "day",
+   "chars": [
+    {
+     "id": "tariq",
+     "x": 700,
+     "emotion": "excited",
+     "pose": "point",
+     "face": 0.6
+    },
+    {
+     "id": "layla",
+     "x": 1120,
+     "emotion": "happy",
+     "pose": "wave",
+     "face": -0.4
+    }
+   ],
+   "props": [
+    {
+     "icon": "dome",
+     "x": 1500,
+     "y": 780,
+     "s": 0.9,
+     "at": "المدينة"
+    }
+   ],
+   "transition": "iris"
+  },
+  {
+   "kind": "table",
+   "s": [
+    13
+   ],
+   "hand": "tariq",
+   "items": [
+    {
+     "type": "coin",
+     "text": "1",
+     "at": "الحمولة"
+    },
+    {
+     "type": "scroll",
+     "title": "عقد تجارة",
+     "text": "بيع البخور واللؤلؤ والتوابل"
+    },
+    {
+     "type": "treasure_map",
+     "at": "ثروة"
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "s": [
+    14
+   ],
+   "set": "desert",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "tariq",
+     "x": 960,
+     "s": 1.0,
+     "emotion": "smile",
+     "pose": "idle",
+     "face": 0
+    }
+   ],
+   "weather": "dust",
+   "polaroid": {
+    "at": "خطوة",
+    "who": "tariq",
+    "caption": "خطوة جمل بعد خطوة."
+   }
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "title": "مهن",
+ "lang": "ar",
+ "mood": "tense",
+ "cast": {
+  "cop": {
+   "role": "police",
+   "skin": "brown"
+  },
+  "det": {
+   "role": "detective"
+  },
+  "dr": {
+   "role": "doctor",
+   "skin": "tan"
+  },
+  "nurse": {
+   "role": "nurse",
+   "skin": "light"
+  },
+  "judge": {
+   "role": "judge",
+   "skin": "olive"
+  }
+ },
+ "captions": true,
+ "grain": 0.3,
+ "shots": [
+  {
+   "kind": "scene",
+   "s": [
+    0
+   ],
+   "set": "street",
+   "time": "dusk",
+   "chars": [
+    {
+     "id": "cop",
+     "x": 620,
+     "emotion": "serious",
+     "pose": "present",
+     "face": 0.4
+    },
+    {
+     "id": "det",
+     "x": 1200,
+     "emotion": "serious",
+     "pose": "hips",
+     "face": -0.4
+    }
+   ],
+   "tag": "مكان الحادث"
+  },
+  {
+   "kind": "scene",
+   "s": [
+    1
+   ],
+   "set": "office",
+   "time": "day",
+   "chars": [
+    {
+     "id": "dr",
+     "x": 620,
+     "emotion": "smile",
+     "pose": "present",
+     "face": 0.4
+    },
+    {
+     "id": "nurse",
+     "x": 1200,
+     "emotion": "smile",
+     "pose": "wave",
+     "face": -0.4
+    }
+   ]
+  },
+  {
+   "kind": "scene",
+   "s": [
+    2
+   ],
+   "set": "hall",
+   "time": "day",
+   "chars": [
+    {
+     "id": "judge",
+     "x": 960,
+     "emotion": "serious",
+     "pose": "present",
+     "face": 0
+    }
+   ]
+  }
+ ]
+}

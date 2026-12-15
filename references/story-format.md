@@ -1,0 +1,251 @@
+# story.json reference
+
+`story.json` is the whole video. The engine turns it into frames, timed to the voiceover through the SRT. You never write drawing code for a normal video: you pick shot kinds and fill in their fields.
+
+**On-screen text is in the language of the video** (`"lang": "ar" | "en" | "auto"`; titles, labels, stamps, tags, names, documents, chart text, captions). Arabic is laid out right-to-left, English left-to-right, and mixed lines run by run. Numbers stay as digits. The Arabic examples below are samples: write your own text in the video's language.
+
+```json
+{
+  "title": "الراجل اللي باع برج إيفل",
+  "mood": "mystery",
+  "cast": { "victor": {"skin": "tan", "outfit": "suit", "color": "#3B4660", "hair": "slick", "moustache": true, "hat": "fedora"} },
+  "shots": [ {"kind": "skyline", "s": [0, 1], "time": "night", "tag": "باريس · 1925"}, ... ]
+}
+```
+
+- `title` names the output file (Arabic is fine). `mood` picks the music: `mystery` (sneaky, swing, money and crime stories), `upbeat` (pop, self-improvement and business wins), `dramatic` (slow and heavy, rise and fall, disasters), `calm` (soft, life lessons and psychology), `tense` (pulsing, scams, survival, countdowns).
+- `s` is the unit range a shot covers, using the numbers printed by `python3 -m engine srt <P>` / `sentences <P>` (a unit = one SRT cue, or a piece of a long cue): `[4]` is one unit, `[4, 6]` covers 4, 5 and 6. Shots must cover every unit once, in order. The shot starts just before its first unit and ends just before the next shot's. With short SRT cues (2-5 words each), one shot usually covers 2-4 units.
+- A shot **without** `s` is silent. It inserts a pause of `hold` seconds (default 1.6) into the timeline. Use this only for chapter cards (`title`), at most one every 2-3 minutes. The voice is shifted, never cut.
+
+## Cues: `at`
+
+Anything that happens mid-shot has an `at`:
+- a **word or short phrase** copied from the shot's own units (the SRT text): `"at": "ثروة"` fires when that word is spoken. Matching goes: exact (ignoring tashkeel and أ/إ/آ/ا, ة/ه, ى/ي), then without a leading و/ف/ب/ل/ال (`"فلوس"` finds `والفلوس`), then a prefix match. Pick a distinctive word, not a common one like `في` or `اللي`.
+- a **fraction** of the shot: `"at": 0.5`.
+- **seconds** after the shot start: `"at": "+1.2"`.
+
+Use words wherever you can: that is what makes the picture land on the voice. `plan` warns when a word is not found. Inside a cue, word times are estimated from the voiced part of the cue, so they land close to the word (word-by-word SRTs are exact).
+
+## Cast
+
+Every character is an original round-head puppet. Real people are generic puppets plus a name tag (`lower_third`), never a likeness.
+
+| key | values |
+|---|---|
+| `skin` | `light`, `fair`, `tan`, `olive`, `brown`, `dark` or a hex colour |
+| `outfit` | `suit`, `hoodie`, `tshirt`, `sweater`, `dress` |
+| `color` | main clothing colour (hex) |
+| `shirt`, `tie` | suit shirt and tie colours; `"tie": "none"` for an open collar; `bowtie: true` |
+| `hair` | `short`, `slick`, `bun`, `long`, `curly`, `bald`, `none` |
+| `hair_col` | hex |
+| `glasses`, `moustache`, `beard` | true/false |
+| `hat` | `fedora`, `cap` (with `hat_col`) |
+
+Give every main character a distinct silhouette and colour (hair shape plus outfit colour), so they read at a glance in wide shots. 2-4 recurring characters is the sweet spot. Kids use `"s": 0.75-0.85` in `chars`.
+
+## Characters inside a shot (`chars`, `who`)
+
+```json
+{"id": "victor", "x": 1000, "s": 1.0, "face": -0.7, "emotion": "smug", "pose": "present",
+ "talk": true, "enter": "left", "beats": [{"at": "باعه", "pose": "celebrate", "emotion": "excited"}]}
+```
+- `x` is the feet position (0-1920), `s` the scale (1 = wide shot), `face` runs from -1 (looking left) to 1 (looking right).
+- **emotion**: `neutral calm happy smile smug shocked nervous sad angry thinking excited tired confident worried embarrassed greedy`. Sweat drops and sparkles come with the emotion.
+- **pose**: `idle present present_left explain think pockets celebrate shrug point hips hold tiphat wave arms_crossed facepalm stressed push`.
+- **beats** change pose, emotion or face on a cue, with a snap-and-overshoot plus squash. Two or three beats per shot keep characters alive. Beats can also sit at shot level with `"who"`.
+- **talk**: `true` makes the mouth follow the voiceover during the shot's units; a list of unit numbers limits it to those. Use it for dialogue lines and for a character "telling" the story to camera. Narration over a character usually looks better without it.
+- `enter` / `exit`: `left` or `right` walks the character in or out. `walk: [x0, x1]` walks across the whole shot.
+- Characters always idle-bob, blink and squash on cuts. You don't need to animate that.
+
+## Shared fields (any shot)
+
+| field | what it does |
+|---|---|
+| `labels` | `[{"text": "ثروة!", "at": "ثروة", "color": "lime", "x": 1420, "y": 330, "size": 120, "font": "marker"}]`: hand-lettered pop-in words (Marhey; `"font": "marker"` = Lalezar, bolder). Colours: `lime cream red gold sky pink white green orange` or hex. Positions default to the empty side of frame. Up to 3 per shot, 1-4 words each. |
+| `stamp` | `{"text": "اتباع", "at": "باعه", "x": .., "y": .., "color": "red", "size": 130}`: rubber stamp slam with camera shake and a thud. At most one per shot. |
+| `tag` | `"باريس · 1925"`: location/time tag, lower left, on the first shot in a new place or era. |
+| `lower_third` | `{"name": "فيكتور لوستيج", "sub": "نصّاب محترف", "at": "لوستيج"}`: name card, the first time a person appears. |
+| `props` | `[{"icon": "moneybag", "x": 1500, "y": 760, "s": 0.6, "at": "الكاش"}]`: world props that pop in (icons below). |
+| `bubble` | `{"who": "sam", "text": "طب لو...؟", "icon": "bulb", "at": "فكرة", "thought": true}`: a thought or speech bubble. |
+| `time` | `night` (default, moody), `dusk`, `day`. |
+| `cam` | `{"zoom": [1.0, 1.12], "focus": [[960, 545], [1100, 500]]}`: override the default slow push-in. Avoid `rot` on world shots: a rotated full-frame draw is about 3x slower to render (table shots drift-rotate only the papers, which is cheap). |
+| `whip` | `true`/`false`: force or stop a whip-pan out of this shot. By default whips happen only on a change of place between world shots. |
+| `sfx` | `[{"name": "ding", "at": "فكرة"}]`: extra sounds: `pop thud whoosh tick shutter scribble boom ding paper step sting`. |
+| `polaroid` | `{"at": "مرتين", "who": "victor", "caption": "باعه... مرتين."}`: the ending. Camera flash, frame freezes into a tilted polaroid, red ring around the character, handwritten payoff. Put it on the last shot, cued 1-2 s before the end. |
+
+## Shot kinds
+
+### `wide`: a set with full-body characters
+`set`: `office` (`era`: `modern`/`old`, `wall`, `calendar: "مايو 1925"`: first word on the red strip, the rest big), `home` (living room, `wall`), `street` (`shop: "كافيه"`, `awning`), `board`, `void`.
+`wall` colours: `green blue plum teal sand grey cream brick`. 1-3 characters (default positions spread out). `dialogue` is an alias.
+
+### `closeup`: one character, big, over the blurred set
+`who`, `side` (`left`/`right`), `set`, `time`, `emotion`, `pose`, `beats`, `talk`, `bubble`, `labels` (they go on the open side). Use it for reactions, a line of dialogue, the "you" moments, and after big claims.
+
+### `walk`: a character walks across a set (default `street`)
+`chars` with no `x`; they walk from left to right unless you give `walk: [x0, x1]`. Footsteps come automatically. Use it for transitions in time ("بعد شهر"), journeys and endings.
+
+### `skyline`: establishing city shot
+`time`, `tag`. Use it for the first shot in a city or a time jump.
+
+### `crowd`: many small people
+`count` (9-30), `emotion`, `highlight` (cast id, ringed at `at`), `set` (`void` default, or `street`). Use it for "ملايين الناس", "أغلب الناس", "الكل".
+
+### `table`: top-down desk with documents sliding in
+`items` (1-3): `{"type": "newspaper", "title": "الأهرام اليومي", "text": "خبر عاجل", "ring_at": "كلمة", "at": "كلمة", "stamp": {"text": "مزيف", "at": "كلمة"}}`.
+Types: `newspaper`, `letter` (`title`, `text`), `contract`, `receipt` (`rows: [["إيجار", "$1,200"], ...]`, `text` = total; item on the right, price on the left), `photo` (`text` caption), `cash` (`text`), `phone` (`messages: ["...", "..."]`, Arabic messages are right-aligned). `hand`: cast id whose sleeve pushes the first item. This is the best shot for evidence, documents, bank balances and messages.
+
+### `map`: dotted route between places
+`places: [{"name": "باريس", "x": 520, "y": 640}, {"name": "فيينا"}]` (positions auto-spread if omitted), `vehicle`: `train plane ship car`, `at` starts the route.
+
+### `chart`: chalkboard or whiteboard chart
+`board`: `chalk`/`white`. `chart`: `{"type": "bar" | "line", "values": [..], "labels": [..], "title": "..", "unit": "$", "suffix": "%", "highlight": 1, "trend": "down", "show_values": true, "at": "كلمة"}`. Labels and title in Arabic; bars run left to right in the order given.. `who` adds a presenter pointing at it. Use real numbers or no numbers (`show_values: false`). Never invent data.
+
+### `counter`: a big number counting up
+`value: {"from": 0, "to": 244000, "prefix": "$", "suffix": "", "at": "كلمة", "short": false}`, `caption`, `icon` (left), `compare: {"text": "يعني إيجار 6 سنين", "icon": "house", "at": "كلمة"}`. Every big number in the script gets a counter or a label, ideally with an everyday comparison.
+
+### `icon`: 1-3 big icons popping in on paper
+`icons: [{"name": "bulb", "label": "الفكرة", "at": "فكرة"}]`, optional small `chars` (one character at the side). Icons: `bulb brain clock moneybag coins house trophy heart lock hourglass warning laptop gift book phone chart_up chart_down calendar (top, text) target car money marshmallow shopping (text)`. Icons that take text (`calendar`, `laptop`, `book`, `shopping`) take `text` and `top`.
+
+### `list`: numbered point for listicles
+`number`, `text` (2-6 words), `who`, `emotion`, `badge` colour. One per list item, then show the item with other kinds.
+
+### `versus`: split screen, A vs B
+`left` / `right`: `{"who": "rex", "title": "بيصرف كله", "emotion": "happy", "pose": "..", "at": "بيصرف"}`, `colors: ["#BFD9F2", "#F6C7B6"]`. This shot is the workhorse for psychology and self-improvement comparisons.
+
+### `title`: black card with typed handwriting
+Spoken (`s` given): the words type in with the voice (from the right), which suits punchlines like "وهنا بقى الغريب.". Silent (no `s`): a chapter card, with `text` plus `sub` (for example "الفصل التاني"). Typed in Aref Ruqaa handwriting. The music cuts out under it with a low boom.
+
+## Pacing rules that make long videos watchable
+
+- **Shot length:** 3-8 s (several short SRT units can share one shot). 3 min is about 30-40 shots, 5 min 50-65, 10 min 100-130, 15 min 150-190. If a unit runs longer than about 9 s, give it two beats or labels (or re-run `srt` with `--max-len 6`).
+- **Never more than two of the same kind in a row.** Rotate world shots (wide, closeup, walk) with graphics (icon, counter, chart, table, versus, list).
+- **Every number on screen.** Use a counter, chart or label for each figure.
+- **A reaction closeup after every big claim or twist.**
+- **Re-hook moments** (spoken titles, stamps, versus) every 60-90 s.
+- **Chapters:** a silent `title` card every 2-3 minutes in 10-15 min videos (3-6 in total), 1-2 in 5 min videos, 0-1 in 3 min videos.
+- **Places:** `tag` the first shot in each new place or era. Give a `lower_third` the first time each person appears.
+- **End** on a `polaroid` shot whose caption is the payoff line.
+
+
+---
+
+# Extended edition: more of everything
+
+## Top-level story fields
+
+| field | meaning |
+|---|---|
+| `lang` | `ar`, `en` or `auto` (default). Language of the engine's default texts and of the title typing direction. |
+| `mood` | music: `mystery upbeat dramatic calm tense epic adventure sad action arabian ancient`. A shot with `"mood": "epic"` switches the music from that shot on (1.2 s crossfade). |
+| `music_file` | your own music (`<P>/assets/music/song.mp3`), looped to length. |
+| `captions` | `true` or `{"size": 46, "bottom": 78, "highlight": true, "second": "subs_en.srt"}`. Burned-in captions from the SRT with the spoken words highlighted; `second` adds a translated line from another SRT with the same timing (bilingual). Tags and lower thirds move up to stay clear. A shot can set `"no_captions": true`. |
+| `grade` | a colour look for every shot (`warm cold sepia vintage bw noir dream neon faded`). |
+| `grain` | 0-1 film grain on every shot. `letterbox`: `true` for cinema bars (`letterbox_h`: bar height). |
+
+## Sets (`set`) and `time`
+
+`desert mountains oasis sea forest ancient castle hall village souq cave space battlefield` and the originals. `time`: `night day dusk dawn`; outdoor sets default to `day`, `hall`/`cave`/`space` to `night`, `battlefield` to `dusk`. Set options go in the shot: `snow: true|false` and `lake: true` (mountains); `pyramids palms tent cactus rocks` (desert); `style: "egypt"|"greek"` (ancient); `ship`, `ship_x`, `dock`, `palms` (sea); `roofs` (castle); `crystals` (cave); `planet planet_xy` (space); `seed` (any). Any set works in `wide`, `scene`, `walk`, `closeup`, `crowd`.
+
+## Cast additions
+
+`outfit`: `thobe robe tunic cloak armor`. `bisht` (a hex colour: dark cloak over the thobe, with `trim`), `cape` (cloak colour), `metal` and `belt` (armor). `hat`: `ghutra` (white), `shemagh` (set `hat_col` white and `hat_band` red for the checked cloth), `turban`, `crown`, `helmet` (`plume: false` to drop the plume), `hood`, `safari`, `fez`, `kufi`, `headband`. `item` (right hand) and `item_l` (left hand): `sword spear staff torch scroll shield flag book lantern bow cup map key telescope dagger` (`shield`/`flag` colour keys set their colour). Example: `{"skin": "tan", "outfit": "thobe", "color": "#EFE8D6", "hat": "shemagh", "hat_col": "#F6F2E8", "hat_band": "#C8242C", "moustache": true, "hair": "none", "bisht": "#4A3A2A", "item": "staff"}`.
+
+## New shot kinds
+
+- **`scene`**: same as `wide`, defaults to a desert. `{"kind": "scene", "s": [4], "set": "oasis", "time": "dusk", "chars": [...]}`.
+- **`caravan`**: camels cross the set. `count` (3), `riders` (cast ids placed on the first camels; the others carry cargo), `dir` (`right`|`left`), `speed` (px/s, 150), `gap` (430), `scale` (.85), `camel_col`. Set defaults to `desert`; works in any set (mountains, snow...). Footsteps and bells come with it.
+- **`battle`**: two armies march in and clash at the `at` cue (default 45 % of the shot) with a horn, a clash sound, shake, dust and a flash. `count` per side (7), `colors` (two hex colours). Set defaults to `battlefield`.
+- **`timeline`**: `events: [{"year": "1877", "label": "Named", "at": "word", "color": "red", "icon": "globe"}]`, `title`, `dir` (`rtl` default in Arabic videos, `ltr` otherwise). Up to about 6 events.
+- **`quote`**: `text`, `author`, `sub` (role or source), `size`, `bg`, `color`. The words type in with the voice. Use only quotes you have checked and attribute them honestly ("proverb" when unsure).
+- **`portrait`**: `who` (cast id), `name`, `dates`, `sub`, `wall` (hex), `backdrop` (hex). A framed bust with a name plate: the way to introduce a historical person (a generic puppet, never a likeness).
+- **`image`**: `file` (from `<P>/assets/`), `caption`, `frame` (`polaroid`|`ink`|`none`), `zoom` (1.14), `pan` (`[1, 0]` drifts right), `fit` (`cover`|`contain`), `tilt`. The user's own maps, photos and scans.
+- **`outro`**: silent or spoken end card: `text`, `lines: [...]`, `bg`, `color`. A silent one needs `hold` (seconds).
+- **`map`** `vehicle`: now also `camel` and `horse`. **`crowd`** `style`: `arab|ancient|medieval|modern`. **`table`** item types: `scroll`, `decree`, `treasure_map`, `tablet` (stone tablet), `coin` (`text` = what is stamped on it), `postcard` (`title`, `text`).
+- **`icon`** names added: `camel horse falcon palm cactus tree pyramid tent mountain sun moon star fire campfire explosion lightning gem sword shield crown scroll compass ship castle dome treasure skull globe key rocket flag oil question check cross magnifier camera anchor balance book_open wheat dates drum handshake`.
+
+## Atmosphere fields (any shot)
+
+```json
+{"weather": "sandstorm", "grade": "cold", "transition": "iris", "cam": {"move": "handheld"},
+ "shake": [{"at": "فجأة"}], "flash": [{"at": "storm"}], "flashback": true, "mood": "epic", "ambience": ["wind", "fire"]}
+```
+
+- `weather`: `rain storm snow sandstorm fog dust embers fireflies leaves birds clouds smoke shooting_star`, or `{"type": "rain", "amount": 1.6}`. Drawn over the finished frame (not lit), so it also works on closeups and tables.
+- `grade`, `flashback` (sepia + grain + heavier vignette), `grain`.
+- `transition`: how this shot ends (`fade fade_white iris wipe flash glitch`, `transition_frames` = 12). `transition_in` fades a shot in. A transition replaces the automatic whip.
+- `cam.move`: `push pull pan_left pan_right rise fall drift handheld dolly_zoom`, or the old `zoom`/`focus`.
+- `shake` and `flash`: lists of `{"at": cue}`. Shake also plays a low rumble.
+- `mood`: switch the music from this shot. `ambience`: a name, a list, or `"none"`; by default the bed follows the set, the time of day and the weather.
+- `sfx` names (extra, on a cue): `sword clash horn hooves arrow explosion gong drum bell bells coins splash door cheer applause heartbeat typewriter wind_gust thunder fire_whoosh magic fanfare success error sand_step rumble flash glitch iris boing slide knock chop clock swoosh` plus `pop thud whoosh tick shutter scribble boom ding paper step sting`.
+
+## Pacing additions for history and travel videos
+
+- Change place or time of day every 2-3 shots; show the journey with `map`, `caravan` or `walk`, the danger with `weather` + `shake`, the people with `crowd`/`portrait`, the evidence with `table` or `image`, and the numbers with `counter`/`chart`/`timeline`.
+- Use `flashback` or `grade: "vintage"` for the far past and a normal grade for "today"; `transition: "fade"` between eras.
+- Mood arc: start calm or mysterious, `epic` for the conflict, `sad` or `calm` for the loss or lesson, `adventure` for the win.
+- Keep `captions` on when the user wants a silent-friendly video (Shorts, Reels), off for a clean YouTube look.
+
+## Professions pack (roles)
+
+A cast entry can take `"role"` and it fills outfit, hat, item and colours. Any key you add yourself overrides the preset.
+```json
+"cast": { "cop": {"role": "police", "skin": "brown"}, "dr": {"role": "doctor", "color": "#DDEEF5"} }
+```
+Roles: police, agent (fbi), detective, judge, lawyer, guard, doctor, nurse, firefighter, paramedic, pilot, chef, farmer, worker, teacher, scientist, astronaut, journalist, reporter. Arabic words also work: شرطي، عميل، محقق، قاضي، محامي، حارس، طبيب، ممرضة، مسعف، طيار، طباخ، مزارع، عامل، معلم، عالم، رائد، صحفي، مراسل.
+
+New outfits: police, guard, trench, judge, labcoat, scrubs, firefighter, hivis, pilot, chef, overalls, astro, press.
+New hats: police_cap, chef, hardhat, fire_helmet, pilot_cap, straw, astro_helmet, nurse_cap, beret.
+New hand items (`item` right hand, `item_l` left): badge, id_card, water_gun, notebook, magnifier, radio, stethoscope, camera, briefcase, gavel, clipboard, flashlight, pointer, microphone.
+
+Uniforms are generic on purpose: no real logos, no agency marks. The badge is a plain gold shield; put any wording in a `tag` or caption of your own.
+
+## Modern places (new sets)
+`hospital  court  police_station  airport  kitchen  classroom  lab  newsroom  factory  construction  city_modern  city_old  city_gulf`
+Use them as `"set"` in `scene`, `wide`, `dialogue`, `walk`... They all support `time` (day | dusk | night | dawn) and `text` (the sign wording; default is in the story language).
+Indoor places default to day (lights on); `newsroom` defaults to night. All generic: no real logos, flags or agency marks.
+
+## Real maps (`geomap`)
+Real borders (Natural Earth 1:50m), real city coordinates, accurate for whatever the story needs. `"kind": "map"` switches to it automatically when the shot has `region`, `bbox`, `highlight`, or cities by name.
+```json
+{ "kind": "geomap", "s": [3], "region": "arabia", "style": "modern",
+  "places": ["الرياض", "جدة", {"city": "Cairo", "at": "القاهرة"}, {"name": "My town", "lat": 24.5, "lon": 39.6, "label": "بلدتي"}],
+  "route": true, "route_style": "dots", "vehicle": "camel",
+  "highlight": ["Saudi Arabia", {"country": "Egypt", "color": "#4EC27A", "at": "مصر"}],
+  "country_labels": "auto" }
+```
+- `region`: world, arabia, gulf, middle_east, mena, levant, egypt, north_africa, africa, east_africa, europe, mediterranean, iberia, turkey, central_asia, asia, silk_road, east_asia, india, southeast_asia, indian_ocean, north_america, usa, south_america, oceania. Or `bbox: [west, south, east, north]`. Leave both out and the map fits your places.
+- `style`: modern (blue sea), paper (old parchment, good for history), dark, night. `projection`: mercator (default for regions), equal_earth (default for the world), equirect.
+- Places: any of ~170 cities by English or Arabic name (`python3 -m engine catalog .`), or your own `lat` / `lon`. Place keys: `at`, `label`, `color`, `side` (up|down|left|right).
+- `highlight`: countries by English or Arabic name; each can have `color` and `at`. `country_labels`: auto | true | false (names in the story language).
+- `route`: false = markers only. `route_style`: dots | line | dash | sea. `vehicle`: camel horse ship plane car train. `bend` curves the route.
+- Names for countries use the Natural Earth data; the engine takes no position on disputed borders. Check any border you care about on the output.
+
+## Arrows, marks and signs (any shot)
+```json
+"arrows": [ {"type": "arrow", "from": [300, 300], "to": [700, 600], "bend": 0.25, "text": "هنا", "at": "word"},
+            {"type": "circle", "x": 1300, "y": 600, "r": 120}, {"type": "stop", "x": 1650, "y": 250},
+            {"type": "signpost", "x": 300, "y": 640, "texts": ["الرياض 400", "جدة 800"]} ]
+```
+Types: arrow, block_arrow, circle, underline, box, cross, check, star, exclaim, question, burst, heart, bolt, sparkle, number, pin, target, warning, no, stop, sign, signpost, flag, lens, cursor, compass. Common keys: `at`, `color` (red green blue yellow orange white black pink purple lime cyan gold or #hex), `s`, `rot`, `text`, `sfx`. They draw inside the camera, so they move with the shot. On a geomap, positions can be a city name: `"from": "Riyadh"`.
+
+
+## Aspect ratio / الأبعاد (16:9 أفقي أو 9:16 عامودي)
+
+Per project, same engine. In `story.json` top level: `"aspect": "9:16"` (or `"16:9"` default, `"1:1"`, `"4:5"`, `"vertical"`, `"square"`), or on the command line `--aspect 9:16`.
+- `--res 1080` = short side: 9:16 -> 1080x1920, 16:9 -> 1920x1080. `--res 720` -> 720x1280 / 1280x720.
+- Output file gets a suffix: `title_1080p_9x16.mp4`; 16:9 names are unchanged.
+- Every shot kind re-lays itself out for narrow frames (actors packed and zoomed, versus = top/bottom, table = stacked, timeline = vertical, geomap fitted to a tall box, captions up to 3 lines).
+- Optional per-shot overrides for narrow frames: `vx`, `vy` (positions), and marks/arrows are mapped automatically.
+- Check with `python3 -m engine stills <project> --aspect 9:16 --res 720` before a full render.
+
+
+## Roles v2 / شخصيات جاهزة (114 إضافية)
+
+`"role": "حرامي"` (أو `thief`) في `cast` يعبّي الزي والقبعة والقناع والغرض تلقائياً. أي حقل تكتبه بنفسه يغلب على الـpreset.
+- جريمة: حرامي/لص/سارق، سارق منازل، نشال، ملثم، لص مسلح، قاطع طريق، زعيم عصابة، مافيا، مجرم، سجين، محكوم، متهم، مهرب، محتال، هاكر، خاطف، قاتل مأجور، نينجا، قرصان، شرير، لص قديم.
+- أمن وعسكر: سجان، جندي، قناص، كوماندوز، قوات خاصة، ضابط، جنرال، قائد، شرطي مرور، مباحث، حارس شخصي، جاسوس، حرس حدود، شريف، كاوبوي.
+- تاريخ وخليج: ملك، ملكة، وزير، فارس، محارب، رامي، فايكنغ، شيخ، بدوي، خليجي، صقار، غواص، مقهوي، عازف عود، عالم دين، خليفة، تاجر، رجل قافلة، فرعون، روماني، مصارع، راهب، ساحر، مستكشف، قبطان، بحار، صياد.
+- مهن: مهندس، بناء، ميكانيكي، عامل منجم، بستاني، عامل نظافة، توصيل، سائق، نادل، باريستا، خباز، جزار، بائع، صاحب محل، صيدلي، طبيب أسنان، جراح، بيطري، عالم مجنون، مواد خطرة، طالب، أستاذ، فنان، موسيقي، مغني، مصور، مذيع، سياسي، رئيس، مدير، محاسب، مبرمج، عجوز، متسول، مسافر، سائح، رياضي، حكم، مدرب.
+- Face options (any cast): `mask` = bandit | balaclava | ninja | bandana | surgical | gas, `mask_col`, `eyepatch`, `sunglasses`, `scar`, `stubble`.
+- New outfits: striped jumpsuit camo vest pinstripe apron hazmat uniform ninja hoodie2 jacket. New hats: beanie flat_cap top_hat cowboy tricorn peaked_cap bandana scrub_cap wizard headset. New items: ~45 (moneybag, cash, handcuffs, pistol, rifle, crowbar, baton, knife, falcon, dallah, laptop, ...). `python3 -m engine catalog .` lists all.

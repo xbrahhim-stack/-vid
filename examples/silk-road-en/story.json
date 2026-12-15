@@ -1,0 +1,312 @@
+{
+ "title": "The Silk Road",
+ "lang": "en",
+ "mood": "adventure",
+ "cast": {
+  "zhang": {
+   "skin": "light",
+   "outfit": "robe",
+   "color": "#8A1F2A",
+   "hat": "headband",
+   "hat_band": "#E8B84A",
+   "hair": "short",
+   "moustache": true,
+   "item": "scroll"
+  },
+  "marco": {
+   "skin": "fair",
+   "outfit": "cloak",
+   "color": "#2F4A6A",
+   "cape": "#7A1F2A",
+   "hat": "hood",
+   "hat_col": "#2F4A6A",
+   "hair": "short",
+   "beard": true,
+   "item": "map"
+  },
+  "amira": {
+   "skin": "brown",
+   "outfit": "robe",
+   "color": "#2F7A5A",
+   "hat": "turban",
+   "hat_col": "#E8E0D0",
+   "hair": "none",
+   "item": "lantern"
+  },
+  "guard": {
+   "skin": "tan",
+   "outfit": "armor",
+   "color": "#6A6F82",
+   "hat": "helmet",
+   "hat_band": "#2F6B9A",
+   "beard": true,
+   "item": "spear"
+  }
+ },
+ "captions": {
+  "on": true,
+  "second": "subs_ar.srt"
+ },
+ "letterbox": false,
+ "grain": 0.12,
+ "shots": [
+  {
+   "kind": "caravan",
+   "s": [
+    0
+   ],
+   "set": "mountains",
+   "snow": true,
+   "time": "day",
+   "count": 3,
+   "riders": [
+    "amira",
+    "marco"
+   ],
+   "weather": "snow",
+   "cam": {
+    "move": "pan_right"
+   },
+   "tag": "Asia · 2,000 years ago",
+   "transition_in": "fade"
+  },
+  {
+   "kind": "map",
+   "s": [
+    1
+   ],
+   "places": [
+    {
+     "name": "Chang'an",
+     "x": 1480,
+     "y": 560
+    },
+    {
+     "name": "Samarkand",
+     "x": 960,
+     "y": 420
+    },
+    {
+     "name": "Rome",
+     "x": 380,
+     "y": 640
+    }
+   ],
+   "vehicle": "camel",
+   "at": "Silk"
+  },
+  {
+   "kind": "portrait",
+   "s": [
+    2
+   ],
+   "who": "zhang",
+   "name": "Zhang Qian",
+   "dates": "c. 138 BC",
+   "sub": "Han envoy",
+   "wall": "#5A2A3A",
+   "backdrop": "#D8C089",
+   "at": "envoy"
+  },
+  {
+   "kind": "icon",
+   "s": [
+    3
+   ],
+   "icons": [
+    {
+     "name": "cactus",
+     "label": "Deserts",
+     "at": "deserts"
+    },
+    {
+     "name": "mountain",
+     "label": "Mountains",
+     "at": "mountain"
+    },
+    {
+     "name": "ship",
+     "label": "Seas",
+     "at": "seas"
+    }
+   ]
+  },
+  {
+   "kind": "table",
+   "s": [
+    4
+   ],
+   "hand": "amira",
+   "items": [
+    {
+     "type": "coin",
+     "text": "1",
+     "at": "Silk"
+    },
+    {
+     "type": "scroll",
+     "title": "Paper",
+     "text": "Ideas travelled with the goods."
+    },
+    {
+     "type": "postcard",
+     "title": "EAST",
+     "text": "Greetings from Chang'an!"
+    }
+   ]
+  },
+  {
+   "kind": "image",
+   "s": [
+    5
+   ],
+   "file": "old_map.jpg",
+   "caption": "Named in 1877",
+   "frame": "polaroid",
+   "zoom": 1.18,
+   "pan": [
+    1,
+    0
+   ],
+   "grade": "vintage"
+  },
+  {
+   "kind": "crowd",
+   "s": [
+    6
+   ],
+   "set": "souq",
+   "time": "day",
+   "count": 20,
+   "style": "ancient",
+   "emotion": "happy",
+   "highlight": "amira",
+   "at": "merchants",
+   "tag": "Samarkand"
+  },
+  {
+   "kind": "scene",
+   "s": [
+    7
+   ],
+   "set": "desert",
+   "time": "day",
+   "weather": "sandstorm",
+   "chars": [
+    {
+     "id": "marco",
+     "x": 820,
+     "emotion": "worried",
+     "pose": "stressed",
+     "face": 0.4,
+     "beats": [
+      {
+       "at": "thirst",
+       "emotion": "tired",
+       "pose": "shrug"
+      }
+     ]
+    },
+    {
+     "id": "guard",
+     "x": 1220,
+     "emotion": "angry",
+     "pose": "hips",
+     "face": -0.4
+    }
+   ],
+   "shake": [
+    {
+     "at": "storms"
+    }
+   ],
+   "stamp": {
+    "text": "DANGER",
+    "at": "bandits",
+    "x": 1400,
+    "y": 300
+   },
+   "grade": "cold",
+   "flash": [
+    {
+     "at": "storms"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind_gust",
+     "at": "storms"
+    }
+   ]
+  },
+  {
+   "kind": "caravan",
+   "s": [
+    8
+   ],
+   "set": "desert",
+   "time": "dusk",
+   "count": 4,
+   "riders": [
+    "amira",
+    "marco",
+    "zhang"
+   ],
+   "weather": "shooting_star",
+   "mood": "epic",
+   "cam": {
+    "move": "handheld"
+   },
+   "transition": "fade"
+  },
+  {
+   "kind": "quote",
+   "s": [
+    9
+   ],
+   "text": "A journey of a thousand miles begins with a single step.",
+   "author": "Lao Tzu",
+   "sub": "Chinese proverb",
+   "mood": "calm"
+  },
+  {
+   "kind": "scene",
+   "s": [
+    10
+   ],
+   "set": "sea",
+   "time": "dawn",
+   "dock": true,
+   "chars": [
+    {
+     "id": "zhang",
+     "x": 700,
+     "emotion": "happy",
+     "pose": "celebrate",
+     "face": 0.4
+    },
+    {
+     "id": "marco",
+     "x": 1200,
+     "emotion": "happy",
+     "pose": "wave",
+     "face": -0.4
+    }
+   ],
+   "polaroid": {
+    "at": "connected",
+    "who": "zhang",
+    "caption": "The world, connected."
+   }
+  },
+  {
+   "kind": "outro",
+   "text": "Thanks for watching",
+   "lines": [
+    "Made with Trickat StickMan",
+    "Fonts: Google Fonts (OFL)"
+   ],
+   "hold": 3.0
+  }
+ ]
+}

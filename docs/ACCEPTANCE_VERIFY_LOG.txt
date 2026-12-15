@@ -1,0 +1,48 @@
+##### 9:16
+PASS video is really 1080x1920  [1080x1920 h264 30/1 dur 31.733333]
+PASS display aspect not stretched (sar 1:1)
+PASS video and audio lengths agree (<40 ms)  [v 31.733333 a 31.733000]
+PASS source voice is untouched (sha1 identical to upload)
+PASS final audio contains Test.wav, aligned (|lag| < 40 ms)  [lag +5 ms, envelope correlation 0.97]
+PASS voice stem equals Test.wav (no resynthesis)  [lag +0 ms, corr 1.000]
+caption switch events seen in the video (s): [0.6, 1.1, 2.3, 2.9, 3.85, 4.35, 5.2, 6.4, 9.1, 9.8, 10.45, 11.4, 11.8, 12.7, 13.6, 14.25, 15.5, 16.75, 17.25, 17.85, 18.65, 20.3, 21.65, 24.05, 24.9, 26.45, 26.95, 27.45, 28.35, 29.35, 29.6]
+  cue 1: SRT start 0.00 -> caption first visible at 0.00  (off by +0.00s)
+  cue 2: SRT start 4.85 (engine/speech 5.22) -> caption switch at 5.20  (off by +0.02s)
+  cue 3: SRT start 9.00 (engine/speech 9.04) -> caption switch at 9.10  (off by +0.06s)
+  cue 4: SRT start 12.60 (engine/speech 12.62) -> caption switch at 12.70  (off by +0.08s)
+  cue 5: SRT start 15.40 (engine/speech 15.44) -> caption switch at 15.50  (off by +0.06s)
+  cue 6: SRT start 20.20 (engine/speech 20.20) -> caption switch at 20.30  (off by +0.10s)
+  cue 7: SRT start 26.40 (engine/speech 26.43) -> caption switch at 26.45  (off by +0.02s)
+  cue 8: SRT start 29.30 (engine/speech 29.38) -> caption switch at 29.35  (off by +0.03s)
+PASS every SRT cue switches the caption
+PASS caption appears within 0.25 s of the SRT cue start or of the real speech start  [worst 0.10s]
+PASS last caption goes off within 0.30 s of the SRT end (30.75 s)  [last caption pixel at 30.85s]
+PASS no black frames  [darkest frame mean 34.0]
+PASS never frozen for > 1.5 s (scene keeps moving)  [min motion 0.797]
+PASS video covers the whole voice (30.75 s) with at most 1.2 s of engine end-hold  [31.733333]
+
+12/12 passed
+##### 16:9
+PASS video is really 1920x1080  [1920x1080 h264 30/1 dur 31.733333]
+PASS display aspect not stretched (sar 1:1)
+PASS video and audio lengths agree (<40 ms)  [v 31.733333 a 31.733000]
+PASS source voice is untouched (sha1 identical to upload)
+PASS final audio contains Test.wav, aligned (|lag| < 40 ms)  [lag +5 ms, envelope correlation 0.97]
+PASS voice stem equals Test.wav (no resynthesis)  [lag +0 ms, corr 1.000]
+caption switch events seen in the video (s): [1.1, 2.3, 2.9, 4.35, 5.2, 5.8, 6.4, 9.1, 9.8, 10.45, 11.4, 11.8, 12.7, 13.6, 14.25, 15.5, 16.75, 17.85, 20.3, 21.65, 22.4, 24.05, 24.9, 25.3, 26.45, 26.95, 29.35]
+  cue 1: SRT start 0.00 -> caption first visible at 0.00  (off by +0.00s)
+  cue 2: SRT start 4.85 (engine/speech 5.22) -> caption switch at 5.20  (off by +0.02s)
+  cue 3: SRT start 9.00 (engine/speech 9.04) -> caption switch at 9.10  (off by +0.06s)
+  cue 4: SRT start 12.60 (engine/speech 12.62) -> caption switch at 12.70  (off by +0.08s)
+  cue 5: SRT start 15.40 (engine/speech 15.44) -> caption switch at 15.50  (off by +0.06s)
+  cue 6: SRT start 20.20 (engine/speech 20.20) -> caption switch at 20.30  (off by +0.10s)
+  cue 7: SRT start 26.40 (engine/speech 26.43) -> caption switch at 26.45  (off by +0.02s)
+  cue 8: SRT start 29.30 (engine/speech 29.38) -> caption switch at 29.35  (off by +0.03s)
+PASS every SRT cue switches the caption
+PASS caption appears within 0.25 s of the SRT cue start or of the real speech start  [worst 0.10s]
+PASS last caption goes off within 0.30 s of the SRT end (30.75 s)  [last caption pixel at 30.85s]
+PASS no black frames  [darkest frame mean 43.8]
+PASS never frozen for > 1.5 s (scene keeps moving)  [min motion 0.932]
+PASS video covers the whole voice (30.75 s) with at most 1.2 s of engine end-hold  [31.733333]
+
+12/12 passed

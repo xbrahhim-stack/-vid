@@ -1,0 +1,68 @@
+
+shot kinds (26):
+  battle, caravan, chapter, chart, closeup, counter, crowd, dialogue, geomap, icon, image, list, map, outro, portrait, quote, scene, skyline, stage, table, techcard, timeline, title, versus, walk, wide
+
+sets (48):
+  abandoned, airport, alley, ancient, bank, battlefield, black, board, castle, cave, city_gulf, city_modern, city_old, classroom, construction, court, desert, factory, forest, geomap, hall, highway, home, hospital, kitchen, lab, mall, map, mountains, neighborhood, newsroom, oasis, office, park, police_station, port, prison, sea, skyline, snow, souq, space, street, table, train_station, village, void, warehouse
+
+icons (209):
+  airliner, airport, ambulance, anchor, apartment, balance, bank, banknote, bed, bicycle, biplane, bird, boat, book, book_open, book_stack, brain, bulb, bus, bus_stop, bush, cactus, calendar, camel, camera, camera_tripod, campfire, car, car_old, car_police, car_sedan, case_file, cash_case, cash_stack, castle, cat, cctv, chair, chart_down, chart_up, check, chip, clipboard, clock, cloud, coins, compass, computer, container, container_ship, contract, courthouse, cow, crane, credit_card, cross, crown, cup, cutlery, dates, dog, dollar, dome, door, drill, drum, duck, evidence_bag, explosion, factory, falcon, film_camera, fingerprint, fire, fire_extinguisher, fire_truck, fish, flag, flag_cn, flag_us, flask, flower, folder, gas_station, gavel, gear, gem, gift, gift_box, glasses, globe, hammer, handbag, handcuffs, handshake, heart, helicopter, horse, hospital, hospital_bed, hotel, hourglass, house, house_pro, jet, key, key_gold, ladder, lake, lamp, laptop, lighthouse, lightning, lion, lock, magnifier, mansion, map_sheet, marshmallow, microphone, microscope, money, moneybag, monitor, moon, mosque, motorcycle, mountain, newspaper, office_tower, oil, palm, pan, phone, photo, pickaxe, pine, police_station, pot, prison, pyramid, question, rabbit, receipt, restaurant, river, robot, rocket, rocks, safe, sailboat, satellite, saw, scales, school, scooter, scroll, server, sheep, shield, ship, shop, shopping, shovel, sign_post, skull, smartphone, snowman, sofa, star, stethoscope, streetlamp, suitcase, sun, sunflower, sword, syringe, table, target, tariff, taxi, tent, toolbox, towers, tractor, traffic_cone, traffic_light, train, train_station, treasure, tree, trophy, trophy_gold, truck, truck_box, tv, umbrella, university, wallet, warehouse, warning, warship, watering_can, wheat, wheelbarrow, window, wrench, wristwatch, xray
+
+table documents (13):
+  cash, coin, contract, decree, letter, newspaper, phone, photo, postcard, receipt, scroll, tablet, treasure_map
+
+outfits (53):
+  suit, hoodie, tshirt, sweater, dress, thobe, armor, cloak, robe, tunic, police, guard, trench, judge, labcoat, scrubs, firefighter, hivis, pilot, chef, overalls, astro, press, striped, jumpsuit, camo, vest, pinstripe, apron, hazmat, uniform, ninja, hoodie2, jacket, sports, tracksuit, winter, summer, polo, cardigan, tuxedo, gown, kimono, poncho, sari, tartan, dashiki, redcoat, legion, raincoat, tanktop, overcoat, swimsuit
+
+hats (32):
+  fedora, cap, ghutra, shemagh, turban, crown, helmet, hood, safari, fez, kufi, headband, police_cap, chef, hardhat, fire_helmet, pilot_cap, straw, astro_helmet, nurse_cap, beret, beanie, flat_cap, top_hat, cowboy, tricorn, peaked_cap, bandana, scrub_cap, agal, wizard, headset
+
+hand-held items (item / item_l) (73):
+  badge, id_card, water_gun, notebook, magnifier, radio, stethoscope, camera, briefcase, gavel, clipboard, flashlight, pointer, microphone, sword, spear, staff, torch, scroll, shield, flag, book, lantern, bow, cup, map, key, telescope, dagger, moneybag, cash, handcuffs, pistol, rifle, crowbar, baton, knife, pan, hammer, wrench, pickaxe, shovel, broom, phone, laptop, newspaper, binoculars, trophy, sceptre, axe, syringe, paintbrush, tray, falcon, dallah, fish, box, ladder_hook, sign, guitar, oud, wand, mask_item, bag, whistle, ticket, coin, pen, ruler, test_tube, cane, rope, torch_big
+
+roles (cast: {"role": ...}) (134):
+  accountant, agent, anchor, ancient_thief, archer, artist, assassin, astronaut, athlete, baker, bandit, bankrobber_victim, barista, bedouin, beggar, bodyguard, border_guard, builder, burglar, butcher, caliph, cameraman, captain, caravan_man, ceo, chef, cleaner, coach, coffee_server, commander, commando, convict, cowboy, criminal, delivery, dentist, detective, doctor, doctor_mask, driver, engineer, explorer, falconer, farmer, fbi, firefighter, fisherman, gangster, gardener, general, gladiator, guard, gulf_man, hacker, hazmat, jailer, journalist, judge, kidnapper, king, knight, lawyer, mad_scientist, mafia, magician, masked, mechanic, merchant, miner, monk, musician, ninja, nurse, officer, old_man, old_woman, oud_player, paramedic, pearl_diver, pharaoh, pharmacist, photographer, pickpocket, pilot, pirate, plainclothes, police, politician, president, principal, prison_guard, prisoner, professor, programmer, prophet_era_man, queen, referee, reporter, robber, roman, sailor, scammer, scholar, schoolboy, scientist, secretary, sheikh, sheriff, shopkeeper, singer, slave_trader, smuggler, sniper, soldier, spy, student, surgeon, suspect, swat, teacher, thief, tourist, trader, traffic_police, traveler, vendor, vet, viking, villain, vizier, waiter, warrior, wizard, worker
+
+map regions (geomap: region / bbox) (25):
+  world, arabia, gulf, middle_east, mena, levant, egypt, north_africa, africa, east_africa, europe, mediterranean, iberia, turkey, central_asia, asia, silk_road, east_asia, india, southeast_asia, indian_ocean, north_america, usa, south_america, oceania
+
+map styles (4):
+  modern, paper, dark, night
+
+projections (3):
+  mercator, equirect, equal_earth
+
+cities with real coordinates (geomap places: English or Arabic name) (154):
+  Riyadh / الرياض, Jeddah / جدة, Mecca / مكة المكرمة, Medina / المدينة المنورة, Dammam / الدمام, Abha / أبها, Tabuk / تبوك, Taif / الطائف, Buraydah / بريدة, Hail / حائل, Jazan / جازان, Najran / نجران, AlUla / العلا, Yanbu / ينبع, Dubai / دبي, Abu Dhabi / أبوظبي, Sharjah / الشارقة, Doha / الدوحة, Manama / المنامة, Kuwait City / مدينة الكويت, Muscat / مسقط, Salalah / صلالة, Sanaa / صنعاء, Aden / عدن, Baghdad / بغداد, Basra / البصرة, Mosul / الموصل, Damascus / دمشق, Aleppo / حلب, Beirut / بيروت, Amman / عمّان, Jerusalem / القدس, Gaza / غزة, Tehran / طهران, Isfahan / أصفهان, Shiraz / شيراز, Mashhad / مشهد, Tabriz / تبريز, Cairo / القاهرة, Alexandria / الإسكندرية, Luxor / الأقصر, Aswan / أسوان, Tripoli / طرابلس, Benghazi / بنغازي, Tunis / تونس, Algiers / الجزائر, Rabat / الرباط, Casablanca / الدار البيضاء, Marrakesh / مراكش, Fez / فاس, Khartoum / الخرطوم, Nouakchott / نواكشوط, Addis Ababa / أديس أبابا, Nairobi / نيروبي, Mogadishu / مقديشو, Djibouti / جيبوتي, Zanzibar / زنجبار, Cape Town / كيب تاون, Johannesburg / جوهانسبرغ, Lagos / لاغوس, Accra / أكرا, Dakar / داكار, Timbuktu / تمبكتو, Kinshasa / كينشاسا, Istanbul / إسطنبول, Ankara / أنقرة, Konya / قونية, London / لندن, Paris / باريس, Madrid / مدريد, Cordoba / قرطبة, Granada / غرناطة, Seville / إشبيلية, Rome / روما, Venice / البندقية, Athens / أثينا, Berlin / برلين, Vienna / فيينا, Moscow / موسكو, Kyiv / كييف, Warsaw / وارسو, Amsterdam / أمستردام, Lisbon / لشبونة, Stockholm / ستوكهولم, Baku / باكو, Tashkent / طشقند, Samarkand / سمرقند, Bukhara / بخارى, Kabul / كابول, Karachi / كراتشي, Lahore / لاهور, Islamabad / إسلام آباد, Delhi / دلهي, Mumbai / مومباي, Kolkata / كلكتا, Dhaka / دكا, Colombo / كولومبو, Kathmandu / كاتماندو, Bangkok / بانكوك, Singapore / سنغافورة, Kuala Lumpur / كوالالمبور, Jakarta / جاكرتا, Manila / مانيلا, Hanoi / هانوي, Beijing / بكين, Shanghai / شنغهاي, Hong Kong / هونغ كونغ, Xi'an / شيآن, Tokyo / طوكيو, Seoul / سيول, Ulaanbaatar / أولان باتور, Kashgar / كاشغر, Guangzhou / قوانغتشو, Almaty / ألماتي, Washington / واشنطن, New York / نيويورك, Los Angeles / لوس أنجلوس, Chicago / شيكاغو, San Francisco / سان فرانسيسكو, Houston / هيوستن, Miami / ميامي, Toronto / تورنتو, Mexico City / مكسيكو سيتي, Havana / هافانا, Bogota / بوغوتا, Lima / ليما, Sao Paulo / ساو باولو, Rio de Janeiro / ريو دي جانيرو, Buenos Aires / بوينس آيرس, Santiago / سانتياغو, Sydney / سيدني, Melbourne / ملبورن, Auckland / أوكلاند, Vancouver / فانكوفر, Mombasa / مومباسا, Kilwa / كلوة, Sofala / سوفالة, Malacca / ملقا, Canton / كانتون, Surat / سورات, Calicut / كاليكوت, Hormuz / هرمز, Siraf / سيراف, Petra / البتراء, Palmyra / تدمر, Nineveh / نينوى, Babylon / بابل, Mocha / المخا, Tyre / صور, Carthage / قرطاج, Alexandretta / الإسكندرون, Kairouan / القيروان, Timna / تمنع, Dumat al-Jandal / دومة الجندل
+
+arrow / mark / sign types (any shot: "arrows": [...]) (26):
+  arrow, block_arrow, circle, underline, box, cross, check, star, exclaim, question, burst, heart, bolt, sparkle, number, pin, target, warning, no, stop, sign, signpost, flag, lens, cursor, compass
+
+emotions (40):
+  angry, bored, calm, concentrating, confident, confused, cry, crying, disgust, disgusted, doubt, doubtful, embarrassed, excited, fear, focus, frown, furious, greedy, happy, laugh, laughing, love, mocking, nervous, neutral, proud, sad, scared, shock, shocked, sleeping, sleepy, smile, smug, surprise, suspicious, thinking, tired, worried
+
+poses (17):
+  arms_crossed, celebrate, explain, facepalm, hips, hold, idle, pockets, point, present, present_left, push, shrug, stressed, think, tiphat, wave
+
+weather (13):
+  rain, storm, snow, sandstorm, fog, dust, embers, fireflies, leaves, birds, clouds, smoke, shooting_star
+
+grades (9):
+  warm, cold, sepia, vintage, bw, noir, dream, neon, faded
+
+transitions (6):
+  fade, fade_white, iris, wipe, flash, glitch
+
+camera moves (cam.move) (9):
+  push, pull, pan_left, pan_right, rise, fall, drift, handheld, dolly_zoom
+
+sound effects (sfx) (58):
+  applause, arrow, bell, bells, boing, boom, car_pass, car_start, caravan_steps, cheer, chop, clash, clock, cloth_rustle, coins, ding, door, door_slam, drawer, drum, error, explosion, fall_thud, fanfare, fire_whoosh, flash, glass_break, glitch, gong, heartbeat, hooves, horn, iris, keyboard, knock, magic, paper, phone_ring, pop, rumble, sand_step, scribble, shutter, siren, slide, splash, step, sting, success, swoosh, sword, thud, thunder, tick, typewriter, whoosh, wind_gust, zip
+
+ambience beds (17):
+  battle, birds, caravan, cave, crickets, crowd, desert_wind, fire, forest, hall, market, rain, space, thunder, water, waves, wind
+
+music moods (11):
+  action, adventure, ancient, arabian, calm, dramatic, epic, mystery, sad, tense, upbeat
+
+times of day: night day dusk dawn

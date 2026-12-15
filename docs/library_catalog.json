@@ -1,0 +1,4740 @@
+{
+ "bulb": {
+  "name": "bulb",
+  "category": "objects_misc",
+  "description": "bulb",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "brain": {
+  "name": "brain",
+  "category": "objects_misc",
+  "description": "brain",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "clock": {
+  "name": "clock",
+  "category": "objects_misc",
+  "description": "clock",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "moneybag": {
+  "name": "moneybag",
+  "category": "objects_misc",
+  "description": "moneybag",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "coins": {
+  "name": "coins",
+  "category": "objects_misc",
+  "description": "coins",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "finance"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "house": {
+  "name": "house",
+  "category": "ports_buildings",
+  "description": "house",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "trophy": {
+  "name": "trophy",
+  "category": "objects_misc",
+  "description": "trophy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "heart": {
+  "name": "heart",
+  "category": "objects_misc",
+  "description": "heart",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "lock": {
+  "name": "lock",
+  "category": "objects_misc",
+  "description": "lock",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "hourglass": {
+  "name": "hourglass",
+  "category": "objects_misc",
+  "description": "hourglass",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "warning": {
+  "name": "warning",
+  "category": "objects_misc",
+  "description": "warning",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "laptop": {
+  "name": "laptop",
+  "category": "machines_devices",
+  "description": "laptop",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "gift": {
+  "name": "gift",
+  "category": "objects_misc",
+  "description": "gift",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "book": {
+  "name": "book",
+  "category": "objects_misc",
+  "description": "book",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "phone": {
+  "name": "phone",
+  "category": "machines_devices",
+  "description": "phone",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "chart_up": {
+  "name": "chart_up",
+  "category": "objects_misc",
+  "description": "chart up",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "finance"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "chart_down": {
+  "name": "chart_down",
+  "category": "objects_misc",
+  "description": "chart down",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "finance"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "calendar": {
+  "name": "calendar",
+  "category": "objects_misc",
+  "description": "calendar",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "target": {
+  "name": "target",
+  "category": "military_equipment",
+  "description": "target",
+  "uses": "prop in battlefield / sea",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "car": {
+  "name": "car",
+  "category": "road_vehicles",
+  "description": "Passenger car (sedan): tinted windows with pillars, doors + handles, headlamp, taillight, bumpers, alloy wheels, ground shadow.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "money": {
+  "name": "money",
+  "category": "objects_misc",
+  "description": "money",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "finance"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "marshmallow": {
+  "name": "marshmallow",
+  "category": "objects_misc",
+  "description": "marshmallow",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "shopping": {
+  "name": "shopping",
+  "category": "objects_misc",
+  "description": "shopping",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "camel": {
+  "name": "camel",
+  "category": "objects_misc",
+  "description": "camel",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "horse": {
+  "name": "horse",
+  "category": "objects_misc",
+  "description": "horse",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "falcon": {
+  "name": "falcon",
+  "category": "objects_misc",
+  "description": "falcon",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "palm": {
+  "name": "palm",
+  "category": "objects_misc",
+  "description": "palm",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cactus": {
+  "name": "cactus",
+  "category": "objects_misc",
+  "description": "cactus",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "tree": {
+  "name": "tree",
+  "category": "objects_misc",
+  "description": "tree",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "pyramid": {
+  "name": "pyramid",
+  "category": "ports_buildings",
+  "description": "pyramid",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "tent": {
+  "name": "tent",
+  "category": "ports_buildings",
+  "description": "tent",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "mountain": {
+  "name": "mountain",
+  "category": "objects_misc",
+  "description": "mountain",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "sun": {
+  "name": "sun",
+  "category": "objects_misc",
+  "description": "sun",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "moon": {
+  "name": "moon",
+  "category": "objects_misc",
+  "description": "moon",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "star": {
+  "name": "star",
+  "category": "objects_misc",
+  "description": "star",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "fire": {
+  "name": "fire",
+  "category": "objects_misc",
+  "description": "fire",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "energy"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "campfire": {
+  "name": "campfire",
+  "category": "objects_misc",
+  "description": "campfire",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "explosion": {
+  "name": "explosion",
+  "category": "military_equipment",
+  "description": "explosion",
+  "uses": "prop in battlefield / sea",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "lightning": {
+  "name": "lightning",
+  "category": "objects_misc",
+  "description": "lightning",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "gem": {
+  "name": "gem",
+  "category": "objects_misc",
+  "description": "gem",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "sword": {
+  "name": "sword",
+  "category": "military_equipment",
+  "description": "sword",
+  "uses": "prop in battlefield / sea",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "shield": {
+  "name": "shield",
+  "category": "military_equipment",
+  "description": "shield",
+  "uses": "prop in battlefield / sea",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "crown": {
+  "name": "crown",
+  "category": "objects_misc",
+  "description": "crown",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "scroll": {
+  "name": "scroll",
+  "category": "objects_misc",
+  "description": "scroll",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "compass": {
+  "name": "compass",
+  "category": "maps_navigation",
+  "description": "compass",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "ship": {
+  "name": "ship",
+  "category": "ships",
+  "description": "ship",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "standard"
+ },
+ "castle": {
+  "name": "castle",
+  "category": "ports_buildings",
+  "description": "castle",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "dome": {
+  "name": "dome",
+  "category": "ports_buildings",
+  "description": "Dome-and-minaret skyline (a generic mosque / old-city silhouette).",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "treasure": {
+  "name": "treasure",
+  "category": "objects_misc",
+  "description": "treasure",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "skull": {
+  "name": "skull",
+  "category": "objects_misc",
+  "description": "skull",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "globe": {
+  "name": "globe",
+  "category": "maps_navigation",
+  "description": "globe",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [
+   "map"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "key": {
+  "name": "key",
+  "category": "objects_misc",
+  "description": "key",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "rocket": {
+  "name": "rocket",
+  "category": "aircraft",
+  "description": "rocket",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "standard"
+ },
+ "flag": {
+  "name": "flag",
+  "category": "maps_navigation",
+  "description": "flag",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [
+   "map"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "oil": {
+  "name": "oil",
+  "category": "industrial_equipment",
+  "description": "oil",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "energy",
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "question": {
+  "name": "question",
+  "category": "objects_misc",
+  "description": "question",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "check": {
+  "name": "check",
+  "category": "objects_misc",
+  "description": "check",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cross": {
+  "name": "cross",
+  "category": "objects_misc",
+  "description": "cross",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "magnifier": {
+  "name": "magnifier",
+  "category": "objects_misc",
+  "description": "magnifier",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "camera": {
+  "name": "camera",
+  "category": "machines_devices",
+  "description": "camera",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "anchor": {
+  "name": "anchor",
+  "category": "objects_misc",
+  "description": "anchor",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "balance": {
+  "name": "balance",
+  "category": "objects_misc",
+  "description": "balance",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "book_open": {
+  "name": "book_open",
+  "category": "objects_misc",
+  "description": "book open",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "wheat": {
+  "name": "wheat",
+  "category": "objects_misc",
+  "description": "wheat",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "farm"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "dates": {
+  "name": "dates",
+  "category": "objects_misc",
+  "description": "dates",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "drum": {
+  "name": "drum",
+  "category": "objects_misc",
+  "description": "drum",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "handshake": {
+  "name": "handshake",
+  "category": "objects_misc",
+  "description": "handshake",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "flag_us": {
+  "name": "flag_us",
+  "category": "maps_navigation",
+  "description": "flag us",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "flag_cn": {
+  "name": "flag_cn",
+  "category": "maps_navigation",
+  "description": "flag cn",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "chip": {
+  "name": "chip",
+  "category": "machines_devices",
+  "description": "chip",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "server": {
+  "name": "server",
+  "category": "factories_facilities",
+  "description": "server",
+  "uses": "background prop / decor",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "robot": {
+  "name": "robot",
+  "category": "machines_devices",
+  "description": "robot",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "container": {
+  "name": "container",
+  "category": "industrial_equipment",
+  "description": "container",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial",
+   "maritime",
+   "road"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "container_ship": {
+  "name": "container_ship",
+  "category": "ships",
+  "description": "Container ship: red-bottomed steel hull, stacked containers in colour rows, white bridge tower aft with funnel, bow flare, bulbous bow, sea + wake.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "warship": {
+  "name": "warship",
+  "category": "ships",
+  "description": "Naval warship (grey): raked bow, forward gun turret, mast with radar, funnel, missile deck, helicopter pad aft, sea + wake.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "battlefield",
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime",
+   "military"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "jet": {
+  "name": "jet",
+  "category": "aircraft",
+  "description": "Military fighter: olive-grey body, delta-swept wings, twin tail fins, canopy, intake, afterburner nozzle, roundel.",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation",
+   "military"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "truck": {
+  "name": "truck",
+  "category": "road_vehicles",
+  "description": "Heavy truck: blue cab with windshield + door + headlamp + bumper, white box trailer with ribs + rear doors, dual rear axles, fuel tank, mud flaps.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "factory": {
+  "name": "factory",
+  "category": "factories_facilities",
+  "description": "factory",
+  "uses": "background prop / decor",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "towers": {
+  "name": "towers",
+  "category": "factories_facilities",
+  "description": "towers",
+  "uses": "background prop / decor",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "gear": {
+  "name": "gear",
+  "category": "industrial_equipment",
+  "description": "gear",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "tariff": {
+  "name": "tariff",
+  "category": "objects_misc",
+  "description": "tariff",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "crane": {
+  "name": "crane",
+  "category": "industrial_equipment",
+  "description": "crane",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial",
+   "maritime"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "satellite": {
+  "name": "satellite",
+  "category": "aircraft",
+  "description": "satellite",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "standard"
+ },
+ "car_sedan": {
+  "name": "car_sedan",
+  "category": "road_vehicles",
+  "description": "car sedan",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "car_old": {
+  "name": "car_old",
+  "category": "road_vehicles",
+  "description": "car old",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "car_police": {
+  "name": "car_police",
+  "category": "road_vehicles",
+  "description": "car police",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "taxi": {
+  "name": "taxi",
+  "category": "road_vehicles",
+  "description": "taxi",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "ambulance": {
+  "name": "ambulance",
+  "category": "road_vehicles",
+  "description": "ambulance",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "fire_truck": {
+  "name": "fire_truck",
+  "category": "road_vehicles",
+  "description": "fire truck",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "truck_box": {
+  "name": "truck_box",
+  "category": "road_vehicles",
+  "description": "Heavy truck: blue cab with windshield + door + headlamp + bumper, white box trailer with ribs + rear doors, dual rear axles, fuel tank, mud flaps.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "bus": {
+  "name": "bus",
+  "category": "road_vehicles",
+  "description": "bus",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "bicycle": {
+  "name": "bicycle",
+  "category": "road_vehicles",
+  "description": "bicycle",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "motorcycle": {
+  "name": "motorcycle",
+  "category": "road_vehicles",
+  "description": "motorcycle",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "airliner": {
+  "name": "airliner",
+  "category": "aircraft",
+  "description": "Passenger jet (side view): long fuselage with window row + cockpit glass, swept wing with engine, tail fin + tailplane, nose gear and main gear, livery stripe.",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "biplane": {
+  "name": "biplane",
+  "category": "aircraft",
+  "description": "biplane",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "standard"
+ },
+ "helicopter": {
+  "name": "helicopter",
+  "category": "aircraft",
+  "description": "helicopter",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "standard"
+ },
+ "boat": {
+  "name": "boat",
+  "category": "ships",
+  "description": "boat",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "standard"
+ },
+ "sailboat": {
+  "name": "sailboat",
+  "category": "ships",
+  "description": "sailboat",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "standard"
+ },
+ "train": {
+  "name": "train",
+  "category": "road_vehicles",
+  "description": "train",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "scooter": {
+  "name": "scooter",
+  "category": "road_vehicles",
+  "description": "scooter",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "apartment": {
+  "name": "apartment",
+  "category": "ports_buildings",
+  "description": "apartment",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "house_pro": {
+  "name": "house_pro",
+  "category": "ports_buildings",
+  "description": "house pro",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "mansion": {
+  "name": "mansion",
+  "category": "ports_buildings",
+  "description": "mansion",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "hospital": {
+  "name": "hospital",
+  "category": "ports_buildings",
+  "description": "hospital",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "school": {
+  "name": "school",
+  "category": "ports_buildings",
+  "description": "school",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "university": {
+  "name": "university",
+  "category": "ports_buildings",
+  "description": "university",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "bank": {
+  "name": "bank",
+  "category": "ports_buildings",
+  "description": "bank",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "police_station": {
+  "name": "police_station",
+  "category": "ports_buildings",
+  "description": "police station",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "courthouse": {
+  "name": "courthouse",
+  "category": "ports_buildings",
+  "description": "courthouse",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "prison": {
+  "name": "prison",
+  "category": "ports_buildings",
+  "description": "prison",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "office_tower": {
+  "name": "office_tower",
+  "category": "ports_buildings",
+  "description": "office tower",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "hotel": {
+  "name": "hotel",
+  "category": "ports_buildings",
+  "description": "hotel",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "restaurant": {
+  "name": "restaurant",
+  "category": "ports_buildings",
+  "description": "restaurant",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "shop": {
+  "name": "shop",
+  "category": "ports_buildings",
+  "description": "shop",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "warehouse": {
+  "name": "warehouse",
+  "category": "factories_facilities",
+  "description": "warehouse",
+  "uses": "background prop / decor",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "industrial",
+   "road"
+  ],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "gas_station": {
+  "name": "gas_station",
+  "category": "factories_facilities",
+  "description": "gas station",
+  "uses": "background prop / decor",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "airport": {
+  "name": "airport",
+  "category": "factories_facilities",
+  "description": "airport",
+  "uses": "background prop / decor",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "train_station": {
+  "name": "train_station",
+  "category": "ports_buildings",
+  "description": "train station",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "lighthouse": {
+  "name": "lighthouse",
+  "category": "factories_facilities",
+  "description": "lighthouse",
+  "uses": "background prop / decor",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "mosque": {
+  "name": "mosque",
+  "category": "ports_buildings",
+  "description": "mosque",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "streetlamp": {
+  "name": "streetlamp",
+  "category": "maps_navigation",
+  "description": "streetlamp",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "traffic_light": {
+  "name": "traffic_light",
+  "category": "maps_navigation",
+  "description": "traffic light",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "sign_post": {
+  "name": "sign_post",
+  "category": "maps_navigation",
+  "description": "sign post",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "bus_stop": {
+  "name": "bus_stop",
+  "category": "ports_buildings",
+  "description": "bus stop",
+  "uses": "decor / prop",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [],
+  "size_range": [
+   0.3,
+   1.8
+  ],
+  "quality": "standard"
+ },
+ "monitor": {
+  "name": "monitor",
+  "category": "machines_devices",
+  "description": "monitor",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "computer": {
+  "name": "computer",
+  "category": "machines_devices",
+  "description": "computer",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "tv": {
+  "name": "tv",
+  "category": "machines_devices",
+  "description": "tv",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "wristwatch": {
+  "name": "wristwatch",
+  "category": "objects_misc",
+  "description": "wristwatch",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "suitcase": {
+  "name": "suitcase",
+  "category": "objects_misc",
+  "description": "suitcase",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "glasses": {
+  "name": "glasses",
+  "category": "objects_misc",
+  "description": "glasses",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "folder": {
+  "name": "folder",
+  "category": "objects_misc",
+  "description": "folder",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "chair": {
+  "name": "chair",
+  "category": "objects_misc",
+  "description": "chair",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "table": {
+  "name": "table",
+  "category": "objects_misc",
+  "description": "table",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "bed": {
+  "name": "bed",
+  "category": "objects_misc",
+  "description": "bed",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "sofa": {
+  "name": "sofa",
+  "category": "objects_misc",
+  "description": "sofa",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "lamp": {
+  "name": "lamp",
+  "category": "objects_misc",
+  "description": "lamp",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "door": {
+  "name": "door",
+  "category": "objects_misc",
+  "description": "door",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "window": {
+  "name": "window",
+  "category": "objects_misc",
+  "description": "window",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cup": {
+  "name": "cup",
+  "category": "objects_misc",
+  "description": "cup",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "umbrella": {
+  "name": "umbrella",
+  "category": "objects_misc",
+  "description": "umbrella",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "handbag": {
+  "name": "handbag",
+  "category": "objects_misc",
+  "description": "handbag",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "wallet": {
+  "name": "wallet",
+  "category": "objects_misc",
+  "description": "wallet",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "key_gold": {
+  "name": "key_gold",
+  "category": "objects_misc",
+  "description": "key gold",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "smartphone": {
+  "name": "smartphone",
+  "category": "machines_devices",
+  "description": "smartphone",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "newspaper": {
+  "name": "newspaper",
+  "category": "objects_misc",
+  "description": "newspaper",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "book_stack": {
+  "name": "book_stack",
+  "category": "objects_misc",
+  "description": "book stack",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "trophy_gold": {
+  "name": "trophy_gold",
+  "category": "objects_misc",
+  "description": "trophy gold",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "clipboard": {
+  "name": "clipboard",
+  "category": "objects_misc",
+  "description": "clipboard",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "microphone": {
+  "name": "microphone",
+  "category": "objects_misc",
+  "description": "microphone",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cctv": {
+  "name": "cctv",
+  "category": "machines_devices",
+  "description": "cctv",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "traffic_cone": {
+  "name": "traffic_cone",
+  "category": "maps_navigation",
+  "description": "traffic cone",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "gift_box": {
+  "name": "gift_box",
+  "category": "objects_misc",
+  "description": "gift box",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "banknote": {
+  "name": "banknote",
+  "category": "objects_misc",
+  "description": "banknote",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cash_stack": {
+  "name": "cash_stack",
+  "category": "objects_misc",
+  "description": "cash stack",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "safe": {
+  "name": "safe",
+  "category": "objects_misc",
+  "description": "safe",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cash_case": {
+  "name": "cash_case",
+  "category": "objects_misc",
+  "description": "cash case",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "receipt": {
+  "name": "receipt",
+  "category": "objects_misc",
+  "description": "receipt",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "contract": {
+  "name": "contract",
+  "category": "objects_misc",
+  "description": "contract",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "photo": {
+  "name": "photo",
+  "category": "objects_misc",
+  "description": "photo",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "fingerprint": {
+  "name": "fingerprint",
+  "category": "objects_misc",
+  "description": "fingerprint",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "map_sheet": {
+  "name": "map_sheet",
+  "category": "maps_navigation",
+  "description": "map sheet",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "case_file": {
+  "name": "case_file",
+  "category": "objects_misc",
+  "description": "case file",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "handcuffs": {
+  "name": "handcuffs",
+  "category": "objects_misc",
+  "description": "handcuffs",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "evidence_bag": {
+  "name": "evidence_bag",
+  "category": "objects_misc",
+  "description": "evidence bag",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "gavel": {
+  "name": "gavel",
+  "category": "objects_misc",
+  "description": "gavel",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "scales": {
+  "name": "scales",
+  "category": "objects_misc",
+  "description": "scales",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "dollar": {
+  "name": "dollar",
+  "category": "objects_misc",
+  "description": "dollar",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "finance"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "credit_card": {
+  "name": "credit_card",
+  "category": "objects_misc",
+  "description": "credit card",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "pine": {
+  "name": "pine",
+  "category": "objects_misc",
+  "description": "pine",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "flower": {
+  "name": "flower",
+  "category": "objects_misc",
+  "description": "flower",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "rocks": {
+  "name": "rocks",
+  "category": "objects_misc",
+  "description": "rocks",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "river": {
+  "name": "river",
+  "category": "objects_misc",
+  "description": "river",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "lake": {
+  "name": "lake",
+  "category": "objects_misc",
+  "description": "lake",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "bush": {
+  "name": "bush",
+  "category": "objects_misc",
+  "description": "bush",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "dog": {
+  "name": "dog",
+  "category": "objects_misc",
+  "description": "dog",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cat": {
+  "name": "cat",
+  "category": "objects_misc",
+  "description": "cat",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cow": {
+  "name": "cow",
+  "category": "objects_misc",
+  "description": "cow",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "sheep": {
+  "name": "sheep",
+  "category": "objects_misc",
+  "description": "sheep",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "lion": {
+  "name": "lion",
+  "category": "objects_misc",
+  "description": "lion",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "bird": {
+  "name": "bird",
+  "category": "objects_misc",
+  "description": "bird",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "fish": {
+  "name": "fish",
+  "category": "objects_misc",
+  "description": "fish",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "rabbit": {
+  "name": "rabbit",
+  "category": "objects_misc",
+  "description": "rabbit",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "duck": {
+  "name": "duck",
+  "category": "objects_misc",
+  "description": "duck",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cloud": {
+  "name": "cloud",
+  "category": "objects_misc",
+  "description": "cloud",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "snowman": {
+  "name": "snowman",
+  "category": "objects_misc",
+  "description": "snowman",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "sunflower": {
+  "name": "sunflower",
+  "category": "objects_misc",
+  "description": "sunflower",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "hammer": {
+  "name": "hammer",
+  "category": "industrial_equipment",
+  "description": "hammer",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "wrench": {
+  "name": "wrench",
+  "category": "industrial_equipment",
+  "description": "wrench",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "saw": {
+  "name": "saw",
+  "category": "industrial_equipment",
+  "description": "saw",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "shovel": {
+  "name": "shovel",
+  "category": "industrial_equipment",
+  "description": "shovel",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "pickaxe": {
+  "name": "pickaxe",
+  "category": "industrial_equipment",
+  "description": "pickaxe",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "drill": {
+  "name": "drill",
+  "category": "industrial_equipment",
+  "description": "drill",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "toolbox": {
+  "name": "toolbox",
+  "category": "industrial_equipment",
+  "description": "toolbox",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "pan": {
+  "name": "pan",
+  "category": "objects_misc",
+  "description": "pan",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "pot": {
+  "name": "pot",
+  "category": "objects_misc",
+  "description": "pot",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "cutlery": {
+  "name": "cutlery",
+  "category": "objects_misc",
+  "description": "cutlery",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "microscope": {
+  "name": "microscope",
+  "category": "machines_devices",
+  "description": "microscope",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "flask": {
+  "name": "flask",
+  "category": "objects_misc",
+  "description": "flask",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "syringe": {
+  "name": "syringe",
+  "category": "objects_misc",
+  "description": "syringe",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "stethoscope": {
+  "name": "stethoscope",
+  "category": "objects_misc",
+  "description": "stethoscope",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "xray": {
+  "name": "xray",
+  "category": "machines_devices",
+  "description": "xray",
+  "uses": "icon / prop",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "camera_tripod": {
+  "name": "camera_tripod",
+  "category": "objects_misc",
+  "description": "camera tripod",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "film_camera": {
+  "name": "film_camera",
+  "category": "objects_misc",
+  "description": "film camera",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "tractor": {
+  "name": "tractor",
+  "category": "road_vehicles",
+  "description": "tractor",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "farm",
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "standard"
+ },
+ "watering_can": {
+  "name": "watering_can",
+  "category": "industrial_equipment",
+  "description": "watering can",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "ladder": {
+  "name": "ladder",
+  "category": "industrial_equipment",
+  "description": "ladder",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "wheelbarrow": {
+  "name": "wheelbarrow",
+  "category": "industrial_equipment",
+  "description": "wheelbarrow",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "hospital_bed": {
+  "name": "hospital_bed",
+  "category": "objects_misc",
+  "description": "hospital bed",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "fire_extinguisher": {
+  "name": "fire_extinguisher",
+  "category": "industrial_equipment",
+  "description": "fire extinguisher",
+  "uses": "prop in factory, port, construction",
+  "environments": "any",
+  "topics": [
+   "industrial"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "standard"
+ },
+ "container_ship_legacy": {
+  "name": "container_ship_legacy",
+  "category": "objects_misc",
+  "description": "container ship legacy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "legacy"
+ },
+ "warship_legacy": {
+  "name": "warship_legacy",
+  "category": "objects_misc",
+  "description": "warship legacy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [
+   "military"
+  ],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "legacy"
+ },
+ "truck_legacy": {
+  "name": "truck_legacy",
+  "category": "objects_misc",
+  "description": "truck legacy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "legacy"
+ },
+ "truck_box_legacy": {
+  "name": "truck_box_legacy",
+  "category": "objects_misc",
+  "description": "truck box legacy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "legacy"
+ },
+ "car_legacy": {
+  "name": "car_legacy",
+  "category": "objects_misc",
+  "description": "car legacy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "legacy"
+ },
+ "jet_legacy": {
+  "name": "jet_legacy",
+  "category": "objects_misc",
+  "description": "jet legacy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "legacy"
+ },
+ "airliner_legacy": {
+  "name": "airliner_legacy",
+  "category": "objects_misc",
+  "description": "airliner legacy",
+  "uses": "decor / prop / moving",
+  "environments": "any",
+  "topics": [],
+  "size_range": [
+   0.2,
+   2.5
+  ],
+  "quality": "legacy"
+ },
+ "tanker": {
+  "name": "tanker",
+  "category": "ships",
+  "description": "Oil tanker: long low hull, flush deck with pipe manifold + valves, tank domes, tall white bridge aft, orange funnel, red/black hull.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "cargo_ship": {
+  "name": "cargo_ship",
+  "category": "ships",
+  "description": "General cargo / bulk ship: two white cranes on deck, hatch covers with cargo, forward bridge, funnel aft.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "tanker_truck": {
+  "name": "tanker_truck",
+  "category": "road_vehicles",
+  "description": "Fuel tanker truck: silver oval tank with hazard diamond, ladder + hatches, cab and 3 axles.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "pickup": {
+  "name": "pickup",
+  "category": "road_vehicles",
+  "description": "Pickup truck: crew cab + open load bed with a crate.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "cargo_plane": {
+  "name": "cargo_plane",
+  "category": "aircraft",
+  "description": "Cargo aircraft: deep belly, high T-tail, upper cargo-door line, 4 engines under a high wing, no passenger windows (a few cockpit glass panes).",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "fighter": {
+  "name": "fighter",
+  "category": "aircraft",
+  "description": "Military fighter: olive-grey body, delta-swept wings, twin tail fins, canopy, intake, afterburner nozzle, roundel.",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation",
+   "military"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "container_ship_hd": {
+  "name": "container_ship_hd",
+  "category": "ships",
+  "description": "Container ship: red-bottomed steel hull, stacked containers in colour rows, white bridge tower aft with funnel, bow flare, bulbous bow, sea + wake.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "tanker_hd": {
+  "name": "tanker_hd",
+  "category": "ships",
+  "description": "Oil tanker: long low hull, flush deck with pipe manifold + valves, tank domes, tall white bridge aft, orange funnel, red/black hull.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "cargo_ship_hd": {
+  "name": "cargo_ship_hd",
+  "category": "ships",
+  "description": "General cargo / bulk ship: two white cranes on deck, hatch covers with cargo, forward bridge, funnel aft.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "warship_hd": {
+  "name": "warship_hd",
+  "category": "ships",
+  "description": "Naval warship (grey): raked bow, forward gun turret, mast with radar, funnel, missile deck, helicopter pad aft, sea + wake.",
+  "uses": "stage moving {from,to} / geomap vehicle / prop in port, sea",
+  "environments": [
+   "battlefield",
+   "black",
+   "geomap",
+   "map",
+   "port",
+   "sea",
+   "skyline",
+   "void"
+  ],
+  "topics": [
+   "maritime",
+   "military"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "truck_hd": {
+  "name": "truck_hd",
+  "category": "road_vehicles",
+  "description": "Heavy truck: blue cab with windshield + door + headlamp + bumper, white box trailer with ribs + rear doors, dual rear axles, fuel tank, mud flaps.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "tanker_truck_hd": {
+  "name": "tanker_truck_hd",
+  "category": "road_vehicles",
+  "description": "Fuel tanker truck: silver oval tank with hazard diamond, ladder + hatches, cab and 3 axles.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "car_hd": {
+  "name": "car_hd",
+  "category": "road_vehicles",
+  "description": "Passenger car (sedan): tinted windows with pillars, doors + handles, headlamp, taillight, bumpers, alloy wheels, ground shadow.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "pickup_hd": {
+  "name": "pickup_hd",
+  "category": "road_vehicles",
+  "description": "Pickup truck: crew cab + open load bed with a crate.",
+  "uses": "stage moving / prop on road, port, factory yard",
+  "environments": [
+   "abandoned",
+   "airport",
+   "alley",
+   "ancient",
+   "battlefield",
+   "black",
+   "city_gulf",
+   "city_modern",
+   "city_old",
+   "construction",
+   "desert",
+   "factory",
+   "forest",
+   "highway",
+   "mountains",
+   "neighborhood",
+   "oasis",
+   "park",
+   "port",
+   "skyline",
+   "snow",
+   "souq",
+   "street",
+   "village",
+   "void",
+   "warehouse"
+  ],
+  "topics": [
+   "road"
+  ],
+  "size_range": [
+   0.25,
+   1.3
+  ],
+  "quality": "detailed"
+ },
+ "airliner_hd": {
+  "name": "airliner_hd",
+  "category": "aircraft",
+  "description": "Passenger jet (side view): long fuselage with window row + cockpit glass, swept wing with engine, tail fin + tailplane, nose gear and main gear, livery stripe.",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "cargo_plane_hd": {
+  "name": "cargo_plane_hd",
+  "category": "aircraft",
+  "description": "Cargo aircraft: deep belly, high T-tail, upper cargo-door line, 4 engines under a high wing, no passenger windows (a few cockpit glass panes).",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ },
+ "fighter_hd": {
+  "name": "fighter_hd",
+  "category": "aircraft",
+  "description": "Military fighter: olive-grey body, delta-swept wings, twin tail fins, canopy, intake, afterburner nozzle, roundel.",
+  "uses": "moving (fly across) / prop at airport / geomap vehicle",
+  "environments": "outdoors",
+  "topics": [
+   "aviation",
+   "military"
+  ],
+  "size_range": [
+   0.25,
+   1.6
+  ],
+  "quality": "detailed"
+ }
+}
