@@ -11,6 +11,7 @@ from . import cine
 from . import fx_pro
 from . import typo
 from . import idle as IDLE
+from . import hands as HD
 from .scenery import FLOORS
 from .scenes_modern import FLOORS as _MF, DEFAULT_TIME as _MDT
 FLOORS = {**FLOORS, **_MF}
@@ -84,6 +85,14 @@ class Actor:
             ph = (t - t0) * 11; legs = walk_legs(ph); bob = 7 * abs(math.sin(ph)); tilt = 3 * math.sin(ph)
             face = ov['face'] if ov and 'face' in ov else .7 if (self.walk and self.walk[1] > self.walk[0]) or self.enter == "left" or (self.exit == "right" and K(t, t1 - 1.1, 1) > 0) else -.7
         if walking and st["pose"] == "idle": sw = .5 + .5 * math.sin((t - t0) * 11); arms = (('lerp', 'sw1', 'sw2', sw), ('lerp', 'sw2', 'sw1', sw))
+        if HD.LIVE and st["pose"] in HD.TALK_SETS and not walking and k >= 1 and self.d.get("hands", True) is not False:   # hands move with the speech
+            spans = self.talk or ([] if any(o.talk for o in self.sh.actors) else [(t0, t1 - .35)])   # narrated shot: the explaining host gestures with the voice
+            sp = next(((a_, b_) for a_, b_ in spans if a_ - .02 <= t <= b_ + .3), None)
+            if sp:
+                ta = HD.talk_arms(min(t, sp[1]), self.ph, st["pose"], sp[0])
+                if t > sp[1]:   # the sentence ended: the hands ease back to the pose
+                    kk = (t - sp[1]) / .3; kk = .5 - .5 * math.cos(math.pi * min(kk, 1)); ta = tuple(('lerp', ta[i], arms[i], kk) for i in range(2))
+                arms = ta
         gz = 0
         if self.sh.spec.get("gaze") == "auto" and len(self.sh.actors) > 1 and not walking and not self.mouth_active(t):
             for o in self.sh.actors:
@@ -661,7 +670,8 @@ class ListItem(Shot):
     def __init__(self, *a):
         super().__init__(*a); self.setname = "void"; self.night = False
         if self.spec.get("who"):
-            d = dict(id=self.spec["who"], emotion=self.spec.get("emotion", "confident"), pose=self.spec.get("pose", "explain"), beats=self.spec.get("char_beats", []))
+            n_ = self.spec.get("number", 1); auto = f"count{n_}" if HD.LIVE and isinstance(n_, int) and 1 <= n_ <= 5 else "explain"   # the host counts the item on their fingers
+            d = dict(id=self.spec["who"], emotion=self.spec.get("emotion", "confident"), pose=self.spec.get("pose", auto), beats=self.spec.get("char_beats", []))
             self.actors.append(Actor(self, d, 1500, 1010, 1.0, -.6))
             if NARROW: a = self.actors[0]; a.x = 960; a.s = .62; a.head = (a.x, a.y - 420 * a.s)
         self.events.append(("pop", self.t0 + .1))

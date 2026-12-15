@@ -456,8 +456,8 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         sx, sy = SHOULDER[0] * m * bk, SHOULDER[1]; ex, ey, hx_, hy_ = e[0] * m * bk, e[1], h[0] * m * bk, h[1]
         jx, jy = .675 * ex + .1625 * (sx + hx_), .675 * ey + .1625 * (sy + hy_)   # the elbow: where the old single curve bent
         ap = skia.Path(); ap.moveTo(sx, sy); ap.lineTo(jx, jy); ap.lineTo(hx_, hy_); c.drawPath(ap, LIMB(lw))
-        if show: circ(c, hx_, hy_, 13, spec['skin'], lw * .8)
         it_ = spec.get('item') if side > 0 else spec.get('item_l')
+        if show: HD.draw(c, 'ball' if it_ else HD.hand_of(a), hx_, hy_, math.atan2(hy_ - jy, hx_ - jx), side, spec['skin'], lw)
         if it_: KX.item(c, it_, hx_, hy_, lw, side, spec, clock)
     if outfit == 'armor': KX.shoulders(c, spec, lw, SHOULDER)
     c.save(); c.translate(0, HEAD_CY); c.rotate(tilt); c.scale(spec.get('head_k', 1) * spec.get('head_w', 1), spec.get('head_k', 1) * spec.get('head_h', 1))
@@ -570,3 +570,5 @@ def walk_legs(phase, stride=46, lift=20):  # legs=walk_legs((t-t0)*11) with bob=
 from . import kit_extra as KX  # noqa: E402  (extra outfits, hats and hand-held items; imports this module, so it loads last)
 from . import kit_pro as PRO  # noqa: E402  (PRO 3.0: builds, hair, faces, emotions, outfits, actions)
 ARM.update(PRO.ARM3)
+from . import hands as HD  # noqa: E402  (4.9: hand shapes, gesture poses, talking hands)
+ARM.update(HD.ARM4); POSES.update(HD.POSES4)

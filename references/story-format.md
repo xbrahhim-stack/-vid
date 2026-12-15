@@ -290,3 +290,10 @@ Plain units merge into 3-8 s shots; a place word keeps its set for a few shots, 
 Standing characters are never frozen: they blink at uneven gaps (sometimes a double blink, and once after a pose or emotion change), breathe (the chest rises; faster while talking), shift their weight from foot to foot with the feet planted, and glance aside now and then. Each character has its own rhythm, so a group never moves in step; crowds get the same. Walking, sitting and the stage actions keep their own motion.
 Turn it off with `"idle": false` on the story, a shot, or one actor (`{"id": "host", "idle": false}`), or with `TS_IDLE=0` for a whole render; the frames are then exactly those of 4.7.
 
+## Hands and gestures (4.9)
+Hands take the shape of the gesture: a pointing finger on `point`, open palms on `present` / `explain` / `shrug`, palm out on `wave` / `stop`, fists on `celebrate`. A hand holding an `item` stays round.
+New poses: `thumbs_up`, `count1` .. `count5` (fingers up), `stop`, `palms` (both palms open), `idea` (index up), `fist_pump`, `talk`.
+- A character with pose `explain` or `talk` moves the hands while talking: a new gesture every 1-2 s, eased, never the same twice. In a narrated shot (no one lip-synced) the explaining host gestures with the voice. `"hands": false` on an actor keeps them still.
+- A `list` card with `who` and no `pose` counts its `number` (1-5) on the host's fingers.
+- `TS_HANDS=0` gives the 4.8 frames exactly (round hands, still arms).
+

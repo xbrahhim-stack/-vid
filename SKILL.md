@@ -57,6 +57,8 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 - The SRT text must be exactly what the voice says. Shots built on text that is never spoken are the #1 cause of "the audio doesn't match the scenes".
 
 ### 2. Storyboard (`<P>/story.json`)
+**Hands (4.9):** hands take the gesture's shape (pointing finger, open palms, fists); new poses `thumbs_up`, `count1`-`count5`, `stop`, `palms`, `idea`, `fist_pump`, `talk`; pose `explain`/`talk` moves the hands with the speech; a list card counts its number on the host's fingers. `TS_HANDS=0` turns it off.
+
 **Idle life (4.8):** standing characters blink at uneven gaps, breathe, shift their weight and glance aside on their own; nothing to write. `"idle": false` (story, shot or actor) or `TS_IDLE=0` turns it off.
 
 **Fast start (4.7):** `python3 -m engine draft <P>` writes a first `story.json` from the narration itself (needs `timing.json`; `ai <P>` does the same when it exists, `ai --scenes` keeps the old scene director). Each shot is built from its own units: a spoken number becomes a counter that lands on that word, a country or city a real map, "أولاً / أول خطوة" a list card, "بينما / whereas" a versus, people acting a stage scene, money / time / brain a cued icon, the rest the host on a set with the key words popping in. It covers every unit in order, keeps shots 3-8 s, never three of a kind in a row, and ends on a polaroid; it invents no numbers or places. It is a draft: run `plan` and `stills`, then edit it with the rules below (spelled-out numbers such as "مية جنيه" are not detected yet; versus titles and labels need a human read).
