@@ -3,7 +3,7 @@ Outfits, hats, hand items, face accessories (masks, eye-patch, scar...) and ~90 
 Generic uniforms only: no real logos, flags, agency marks or insignia."""
 import math
 import skia
-from .kit import fp, ink, shape, rect, circ, oval, poly, line, shade, INK
+from .kit import eye_x, fp, ink, shape, rect, circ, oval, poly, line, shade, INK
 
 OUTFITS2 = ('striped', 'jumpsuit', 'camo', 'vest', 'pinstripe', 'apron', 'hazmat', 'uniform', 'ninja', 'hoodie2', 'jacket')
 HATS2 = ('beanie', 'flat_cap', 'top_hat', 'cowboy', 'tricorn', 'peaked_cap', 'bandana', 'scrub_cap', 'agal', 'wizard', 'headset')
@@ -121,13 +121,17 @@ def mask_back(c, spec, R, lw, head, face):
         tl = skia.Path(); tl.moveTo(-R + 4, -30); tl.quadTo(-R - 50, -20, -R - 70, 40); tl.quadTo(-R - 30, 10, -R + 8, -14); tl.close(); shape(c, tl, spec.get('sash', '#8A1F2A'), lw * .7)
 
 
+def _sq(ex0, face):  # the far eye (and what covers it) narrows on a turned head
+    return 1 - .3 * abs(face) if (face > 0 and ex0 > 0) or (face < 0 and ex0 < 0) else 1.0
+
+
 def face_front(c, spec, R, lw, face, eyy, mx, my):
     m = spec.get('mask'); fx = face * 40
     if m == 'bandit':
         c.save(); c.clipPath(skia.Path.Circle(0, 0, R), doAntiAlias=True)
         c.drawRect(skia.Rect(-R, eyy - 26, R, eyy + 24), fp(spec.get('mask_col', '#1A1A22'))); c.restore()
         for ex0 in (-30, 30):
-            ex = ex0 + fx; oval(c, ex - 14, eyy - 10, ex + 14, eyy + 10, '#FBFBF7', lw * .5); c.drawOval(skia.Rect(ex - 5, eyy - 6, ex + 5, eyy + 6), fp(INK))
+            ex = eye_x(ex0, face); q = _sq(ex0, face); oval(c, ex - 14 * q, eyy - 10, ex + 14 * q, eyy + 10, '#FBFBF7', lw * .5); c.drawOval(skia.Rect(ex - 5, eyy - 6, ex + 5, eyy + 6), fp(INK))
         c.drawLine(-R, eyy - 26, R, eyy - 26, ink(lw * .7)); c.drawLine(-R, eyy + 24, R, eyy + 24, ink(lw * .7))
     elif m == 'bandana':
         col = spec.get('mask_col', '#B42A2E'); p = skia.Path(); p.moveTo(-R + 2, 6); p.quadTo(0, 20, R - 2, 6); p.quadTo(R - 20, R - 6, 0, R + 30); p.quadTo(-R + 20, R - 6, -R + 2, 6); p.close(); shape(c, p, col, lw)
@@ -139,16 +143,16 @@ def face_front(c, spec, R, lw, face, eyy, mx, my):
     elif m == 'gas':
         p = skia.Path(); p.addRRect(skia.RRect.MakeRectXY(skia.Rect(-R + 6, -36, R - 6, 96), 50, 60)); c.drawPath(p, fp(spec.get('mask_col', '#4A5240'))); c.drawPath(p, ink(lw))
         for ex0 in (-30, 30):
-            ex = ex0 + fx; g = skia.Path(); g.addOval(skia.Rect(ex - 24, eyy - 22, ex + 24, eyy + 22)); c.drawPath(g, fp((170, 220, 230), 200)); c.drawPath(g, ink(lw * .8))
+            ex = eye_x(ex0, face); q = _sq(ex0, face); g = skia.Path(); g.addOval(skia.Rect(ex - 24 * q, eyy - 22, ex + 24 * q, eyy + 22)); c.drawPath(g, fp((170, 220, 230), 200)); c.drawPath(g, ink(lw * .8))
             c.drawOval(skia.Rect(ex - 5, eyy - 8, ex + 5, eyy + 8), fp(INK))
         circ(c, 0, 66, 26, '#6A7260', lw * .8)
         for k in range(3): c.drawLine(-14, 58 + k * 8, 14, 58 + k * 8, ink(lw * .3, '#2A2E26'))
     if spec.get('eyepatch'):
-        c.drawLine(-R + 4, -62, 30 + fx, eyy + 8, ink(lw * .7)); p = skia.Path(); p.addOval(skia.Rect(-30 + fx - 24, eyy - 22, -30 + fx + 24, eyy + 22)); c.drawPath(p, fp('#1A1A22'))
+        c.drawLine(-R + 4, -62, eye_x(30, face), eyy + 8, ink(lw * .7)); p = skia.Path(); p.addOval(skia.Rect(eye_x(-30, face) - 24, eyy - 22, eye_x(-30, face) + 24, eyy + 22)); c.drawPath(p, fp('#1A1A22'))
     if spec.get('sunglasses'):
         for ex0 in (-30, 30):
-            ex = ex0 + fx; rect(c, ex - 28, eyy - 20, ex + 28, eyy + 20, '#16141A', lw * .8, r=14)
-        c.drawLine(fx - 6, eyy - 8, fx + 6, eyy - 8, ink(lw * 1.2, '#16141A'))
+            ex = eye_x(ex0, face); q = _sq(ex0, face); rect(c, ex - 28 * q, eyy - 20, ex + 28 * q, eyy + 20, '#16141A', lw * .8, r=14)
+        bx = (eye_x(-30, face) + eye_x(30, face)) / 2; c.drawLine(bx - 6, eyy - 8, bx + 6, eyy - 8, ink(lw * 1.2, '#16141A'))
     if spec.get('scar'):
         c.drawLine(-52 + fx, eyy - 40, -20 + fx, eyy + 40, ink(lw * .8, '#8A3A3A'))
         for k in range(3): c.drawLine(-48 + fx + k * 10 - 8, eyy - 20 + k * 22, -48 + fx + k * 10 + 8, eyy - 14 + k * 22, ink(lw * .45, '#8A3A3A'))

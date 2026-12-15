@@ -12,7 +12,7 @@
 All of it is called from kit.draw_char / shots.Actor and only active when a story uses the new keys."""
 import math
 import skia
-from .kit import (fp, ink, shape, rect, circ, oval, poly, line, shade, lerp, ease, K, back, INK, LW, EMOTIONS, label, KALAM)
+from .kit import (eye_x, fp, ink, shape, rect, circ, oval, poly, line, shade, lerp, ease, K, back, INK, LW, EMOTIONS, label, KALAM)
 from . import kit_extra as KX
 
 # ------------------------------------------------------------------ builds & ages
@@ -142,7 +142,7 @@ def face_pro(c, spec, R, lw, face, eyy, mx, my, extras, t):
         elif nose == 'button': circ(c, nx, ny + 2, 6, sk, lw * .5)
     if spec.get('lashes'):
         for ex0 in (-30, 30):
-            ex = ex0 + fx
+            ex = eye_x(ex0, face)
             for k in range(3): a = math.radians(-125 + k * 28 + (0 if ex0 < 0 else 0)); c.drawLine(ex + 12 * math.cos(a) * (1 if ex0 > 0 else 1), eyy + 12 * math.sin(a), ex + 22 * math.cos(a), eyy + 22 * math.sin(a), ink(lw * .55))
     if spec.get('freckles'):
         for (a, b) in ((-46, 20), (-38, 28), (-54, 28), (46, 20), (38, 28), (54, 28)): c.drawCircle(a + fx * .6, b, 2.4, fp(shade(sk, .85)))
@@ -153,13 +153,13 @@ def face_pro(c, spec, R, lw, face, eyy, mx, my, extras, t):
         for sx in (-1, 1):
             for k in range(2): c.drawLine(sx * 62 + fx, eyy + 6 + k * 8, sx * 78 + fx, eyy + 2 + k * 12, ink(lw * .35, sk))
         c.drawLine(mx - 24, my - 10, mx - 28, my + 6, ink(lw * .35, sk)); c.drawLine(mx + 24, my - 10, mx + 28, my + 6, ink(lw * .35, sk))
-    if spec.get('eyeshadow'): [c.drawOval(skia.Rect(ex0 + fx - 18, eyy - 18, ex0 + fx + 18, eyy - 8), fp(spec['eyeshadow'], 120)) for ex0 in (-30, 30)]
+    if spec.get('eyeshadow'): [c.drawOval(skia.Rect(eye_x(ex0, face) - 18, eyy - 18, eye_x(ex0, face) + 18, eyy - 8), fp(spec['eyeshadow'], 120)) for ex0 in (-30, 30)]
     if spec.get('lipstick'): pass
     # --- emotion extras
     if extras.get('tears') or extras.get('tears_joy'):
         for ex0 in (-30, 30):
             for k in range(2):
-                u = ((t * 1.6) + k * .5 + (0 if ex0 < 0 else .25)) % 1.0; ty = eyy + 12 + u * 70; tx = ex0 + fx + (14 if ex0 > 0 else -14) * u * (1 if extras.get('tears_joy') else .5)
+                u = ((t * 1.6) + k * .5 + (0 if ex0 < 0 else .25)) % 1.0; ty = eyy + 12 + u * 70; tx = eye_x(ex0, face) + (14 if ex0 > 0 else -14) * u * (1 if extras.get('tears_joy') else .5)
                 d = skia.Path(); d.moveTo(tx, ty - 11); d.cubicTo(tx + 8, ty - 1, tx + 7, ty + 7, tx, ty + 7); d.cubicTo(tx - 7, ty + 7, tx - 8, ty - 1, tx, ty - 11); d.close(); c.drawPath(d, fp('#7FC8F8', int(230 * (1 - u * .5)))); c.drawPath(d, ink(lw * .35, '#3E86B8'))
     if extras.get('vein'):
         x, y = 62 * (1 if face >= 0 else -1) + fx * .3, -64; s = 1 + .15 * math.sin(t * 14)

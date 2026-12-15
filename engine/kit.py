@@ -333,6 +333,41 @@ def draw_legs(c, legs, face, hipdrop, lw, spec):
             o = 6 if hx > 0 else -6; sp.addOval(skia.Rect(fx - 17 + o, fy - 13, fx + 17 + o, fy + 5)); shape(c, sp, sc, lw * .8)
 
 
+FACE_SHIFT = 40   # how far the features slide across the head at a full 3/4 turn (face=+-1)
+EAR_HATS = ('ghutra', 'shemagh', 'hood', 'astro_helmet', 'dive_hood', 'flight_helmet', 'tanker_helmet', 'fire_helmet', 'mp_helmet', 'helmet', 'beanie', 'wizard')
+
+
+def eye_x(ex0, face):
+    """Eye centre on a turned head. ex0 = -30 / 30 (front view). The far eye moves in toward the centre line more than the near one."""
+    far = (face > 0 and ex0 > 0) or (face < 0 and ex0 < 0)
+    return face * FACE_SHIFT + ex0 * (1 - (.3 if far else .04) * abs(face))
+
+
+def _turn_head(c, spec, R, lw, face, hair, hat):
+    """3/4 turn cues drawn on the head disc after its shading: hair over the back of the skull, then the far ear.
+    Nothing is drawn at face=0, so the front view is unchanged."""
+    a = min(1.0, (abs(face) - .15) / .45)
+    if a <= 0 or hat in EAR_HATS or spec.get('mask') in ('balaclava', 'ninja'): return
+    d = 1 if face > 0 else -1
+    if hair in ('short', 'slick', 'curly', 'bun', 'long') or hair in PRO.HAIR3:
+        hd = skia.Path(); hd.addCircle(0, 0, R); sh = skia.Path(); sh.addCircle(d * 50 * a, 14 * a, R)
+        cr = skia.Op(hd, sh, skia.PathOp.kDifference_PathOp)
+        cl = skia.Path(); cl.addOval(skia.Rect(-d * (R - 12) - 74, -R - 40, -d * (R - 12) + 74, 46))   # rounded end behind the ear
+        c.drawPath(skia.Op(cr, cl, skia.PathOp.kIntersect_PathOp), fp(spec['hair_col']))
+    ex, ey, w, h = -d * (R - 30 * a), 10, 13 + 5 * a, 21
+    er = skia.Path(); er.addOval(skia.Rect(ex - w, ey - h, ex + w, ey + h)); shape(c, er, spec['skin'], lw * .8)
+    ins = skia.Path(); ins.moveTo(ex + d * 5, ey - 11); ins.quadTo(ex - d * 9, ey - 2, ex + d * 3, ey + 10); c.drawPath(ins, ink(lw * .55))
+
+
+def _turn_nose(c, spec, lw, face, eyy):
+    """A small nose hook on the side the head turns to; it fades in with the turn (a nose set in the look wins)."""
+    a = min(1.0, (abs(face) - .25) / .25)
+    if a <= 0 or spec.get('nose') or spec.get('mask') in ('bandana', 'surgical', 'gas'): return
+    d = 1 if face > 0 else -1; nx = face * (FACE_SHIFT + 6)
+    p = skia.Path(); p.moveTo(nx, eyy + 12); p.quadTo(nx + d * 15, eyy + 26, nx - d * 2, eyy + 32)
+    c.drawPath(p, ink(lw * .8, INK, int(255 * a)))
+
+
 def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, brow_tilt=0.0, arms=('down', 'down'),
               tilt=0.0, bob=0.0, squash=0.0, sweat=-1.0, light=-1, rim=None, hat=None, legs=None, pupil=0.0, sparkle=0.0, clock=0.0,
               extras=None, rot=0.0, hipdrop=0.0, dy=0.0, rear=False, vis=None, legs_front=False):
@@ -359,6 +394,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     body = skia.Path(); body.addRRect(skia.RRect.MakeRectXY(skia.Rect(-bw, BODY_TOP, bw, BODY_BOT), 66, 72))
     c.drawPath(body, fp(spec['suit'])); c.save(); c.clipPath(body, doAntiAlias=True)
     sh = skia.Path(body); sh.offset(light * 16, -5); c.drawPath(skia.Op(body, sh, skia.PathOp.kDifference_PathOp), fp(spec['suit_d']))
+    if face: c.translate(face * 16, 0); c.scale(1 - .12 * abs(face), 1)   # 3/4: the front of the clothes turns with the head
     if outfit == 'suit':
         v = skia.Path(); v.moveTo(-34, BODY_TOP - 4); v.lineTo(0, BODY_TOP + 96); v.lineTo(34, BODY_TOP - 4); v.close(); c.drawPath(v, fp(spec['shirt']))
         if spec.get('bowtie'):
@@ -407,6 +443,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     c.drawPath(head, fp(spec['skin'])); c.save(); c.clipPath(head, doAntiAlias=True)
     lit = skia.Path(head); lit.offset(light * 7, -17); c.drawPath(skia.Op(head, lit, skia.PathOp.kDifference_PathOp), fp(spec['skin_d']))
     if rim: rm = skia.Path(head); rm.offset(-light * 11, 4); c.drawPath(skia.Op(head, rm, skia.PathOp.kDifference_PathOp), fp(rim, 215))
+    if face and not rear: _turn_head(c, spec, R, lw, face, hair, hat)
     c.restore()
     if hair == 'slick':
         hp = skia.Path(); hp.moveTo(-R - 4, -4); hp.arcTo(skia.Rect(-R - 4, -R - 5, R + 4, R + 3), 181, 178, False); fs = face * 14
@@ -430,7 +467,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     if rear: PRO.rear_head(c, spec, R, lw); c.save(); c.clipRect(skia.Rect(0, 0, 0, 0))  # seen from behind: no face features
     fx = face * 40; eyy = -6
     for ex0 in (-30, 30):
-        ex = ex0 + fx; far = (face > 0 and ex0 > 0) or (face < 0 and ex0 < 0); sq = 1 - .3 * abs(face) if far else 1.0
+        ex = eye_x(ex0, face); far = (face > 0 and ex0 > 0) or (face < 0 and ex0 < 0); sq = 1 - .3 * abs(face) if far else 1.0
         if eyes == 'wide':
             oval(c, ex - 17 * sq, eyy - 17, ex + 17 * sq, eyy + 17, '#FBFBF7', lw * .7)
             c.drawOval(skia.Rect(ex - 5.5 * sq + pupil * 6, eyy - 5.5, ex + 5.5 * sq + pupil * 6, eyy + 5.5), fp(INK))
@@ -446,9 +483,9 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         c.drawLine(ex - 13 * sq, by + (brow_tilt * 7 if inner < 0 else -brow_tilt * 7), ex + 13 * sq, by + (brow_tilt * 7 if inner > 0 else -brow_tilt * 7), ink(lw * .78))
     if spec.get('glasses'):
         for ex0 in (-30, 30):
-            ex = ex0 + fx; far = (face > 0 and ex0 > 0) or (face < 0 and ex0 < 0); sq = 1 - .3 * abs(face) if far else 1.0
+            ex = eye_x(ex0, face); far = (face > 0 and ex0 > 0) or (face < 0 and ex0 < 0); sq = 1 - .3 * abs(face) if far else 1.0
             g = skia.Path(); g.addOval(skia.Rect(ex - 24 * sq, eyy - 24, ex + 24 * sq, eyy + 24)); c.drawPath(g, fp((225, 240, 255), 55)); c.drawPath(g, ink(lw * .7))
-        c.drawLine(fx - 7, eyy - 3, fx + 7, eyy - 3, ink(lw * .7))
+        bx = (eye_x(-30, face) + eye_x(30, face)) / 2; c.drawLine(bx - 7, eyy - 3, bx + 7, eyy - 3, ink(lw * .7))
     mx, my = face * 34, 42
     if spec.get('beard') not in (None, False, True, 'full'): PRO.beard(c, spec['beard'], spec, R, lw, face, mx, my)
     if spec.get('moustache') not in (None, False, True, 'full'): PRO.moustache(c, spec['moustache'], spec, mx, my, lw)
@@ -461,6 +498,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         mu.cubicTo(mx - 12, my - 28, mx - 30, my - 22, mx - 40, my - 30); mu.cubicTo(mx - 30, my - 10, mx - 12, my - 12, mx, my - 15)
         mu.cubicTo(mx + 12, my - 12, mx + 30, my - 10, mx + 40, my - 30); mu.cubicTo(mx + 30, my - 22, mx + 12, my - 28, mx, my - 20); mu.close()
         c.drawPath(mu, fp(spec['hair_col']))
+    if face: _turn_nose(c, spec, lw, face, eyy); c.save(); c.translate(mx, 0); c.scale(1 - .22 * abs(face), 1); c.translate(-mx, 0)   # 3/4: the mouth narrows
     if mouth == 'smile': m = skia.Path(); m.moveTo(mx - 17, my - 2); m.quadTo(mx, my + 13, mx + 17, my - 2); c.drawPath(m, ink(lw * .8))
     elif mouth == 'smirk':
         d = 1 if face >= 0 else -1; m = skia.Path(); m.moveTo(mx - 15 * d, my + 3); m.quadTo(mx + 4 * d, my + 12, mx + 20 * d, my - 6); c.drawPath(m, ink(lw * .8))
@@ -475,6 +513,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     if mouth == 'vis' and vis:
         from . import lipsync4 as _LS; _LS.draw_vis(c, mx, my, lw, vis[0], vis[1])
     elif mouth in PRO.MOUTHS3: PRO.mouth(c, mouth, mx, my, lw, clock)
+    if face: c.restore()
     KX.R2.face_front(c, spec, R, lw, face, eyy, mx, my)
     PRO.face_pro(c, spec, R, lw, face, eyy, mx, my, extras or {}, clock)
     if sparkle > 0:

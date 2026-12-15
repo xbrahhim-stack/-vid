@@ -44,4 +44,5 @@ The three `norm` functions (`timing.py`, `story_ai.py`, `context.py`) look alike
 - Register new things in the shared registry (`ICONS`, `SETS`, `KINDS`, `ACTIONS`) from a new or existing layer. Don't fork a base function.
 - All text goes through `label()` / `text_w()` / `wrap()` in `kit.py`, never `canvas.drawString`.
 - Static drawing goes into the per-shot caches built in `Shot.prepare()`. Full-frame effects go through numpy (`finish`, `multiply_into`, `add_into`, `hblur`).
+- Anything drawn at eye level on a face (glasses, masks, tears...) must place itself with `kit.eye_x(ex0, face)`, so it stays on the eyes when the head turns.
 - Run the tests in `tests/` before committing (`run_qa.py`, `run_qa31.py`, `test_*.py`).
