@@ -265,3 +265,7 @@ Per project, same engine. In `story.json` top level: `"aspect": "9:16"` (or `"16
 - `sit` / `type` on a `chair` or `sofa` puts the hips on that furniture's real seat; the body lowers over 0.35 s. Seen from the side the thighs lie over the lap; seen from the front the knees show under the body. Long garments (thobe, robe, gown, coat...) end at the knees while seated.
 - Chairs are drawn at least `s` 1.1 and a little wider, sofas at least 1.5, so the furniture shows around the round body (`"free_scale": true` keeps your size).
 - `stand` after sitting: the body rises over 0.35 s, then steps 170 px off the seat toward where the character faces (`"dx": 120` changes the step, `"step": false` stays in place).
+
+## Background depth and shading (4.5)
+- `"bg_depth": 0.2` (story level or on any shot): how far the painted set is pushed back behind the characters (less contrast and saturation above the floor line, less in the front floor). `0` turns it off; `0.35` is strong. Night sets keep their darks. Graphic backdrops (`void`, `board`, `table`, `map`, `geomap`, `black`) are never touched.
+- Characters get a hard head shadow on the chest, a hair shine and a contact shadow under the feet automatically. Set the environment variable `TS_FLAT=1` for the old flat look.

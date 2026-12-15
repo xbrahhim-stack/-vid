@@ -285,11 +285,16 @@ def _arm(spec):  # 'name' or ('from', 'to', k) blended with overshoot; ('lerp', 
     return (lerp(ea[0], eb[0], k), lerp(ea[1], eb[1], k)), (lerp(ha[0], hb[0], k), lerp(ha[1], hb[1], k)), (sb if k > .5 else sa)
 
 
-def _hair_cap(c, R, face, colr, lw, fringe=-62):
+def _hair_cap(c, R, face, colr, lw, fringe=-62, light=-1):
     fs = face * 14; hp = skia.Path(); hp.moveTo(-R - 4, -14)
     hp.arcTo(skia.Rect(-R - 4, -R - 6, R + 4, R + 4), 188, 164, False)
     hp.cubicTo(R - 8, -44, 46 + fs, fringe - 8, fs, fringe); hp.cubicTo(-44 + fs, fringe + 4, -R + 6, -40, -R - 4, -14); hp.close()
-    shape(c, hp, colr, lw); return hp
+    shape(c, hp, colr, lw)
+    if SHADING:   # one soft shine on the hair, on the lit side
+        r_, g_, b_ = rgb(colr) if isinstance(colr, str) else colr[:3]; sh_ = (int(r_ + (255 - r_) * .28), int(g_ + (255 - g_) * .28), int(b_ + (255 - b_) * .3))
+        c.save(); c.clipPath(hp, doAntiAlias=True); a_ = skia.Path(); a_.addArc(skia.Rect(-R + 16, -R + 12, R - 16, R - 12), 212 if light < 0 else 278, 50)
+        c.drawPath(a_, ink(lw * 1.25, sh_, 200)); c.restore()
+    return hp
 
 
 LONG_WEAR = ('thobe', 'robe', 'judge', 'trench', 'labcoat', 'gown', 'kimono', 'sari', 'overcoat', 'raincoat', 'legion', 'redcoat', 'cloak')   # garments that reach the shins or the floor
@@ -333,6 +338,7 @@ def draw_legs(c, legs, face, hipdrop, lw, spec):
             o = 6 if hx > 0 else -6; sp.addOval(skia.Rect(fx - 17 + o, fy - 13, fx + 17 + o, fy + 5)); shape(c, sp, sc, lw * .8)
 
 
+SHADING = os.environ.get('TS_FLAT') != '1'   # cel shading extras (head shadow on the chest, hair shine); TS_FLAT=1 turns them off
 FACE_SHIFT = 40   # how far the features slide across the head at a full 3/4 turn (face=+-1)
 EAR_HATS = ('ghutra', 'shemagh', 'hood', 'astro_helmet', 'dive_hood', 'flight_helmet', 'tanker_helmet', 'fire_helmet', 'mp_helmet', 'helmet', 'beanie', 'wizard')
 
@@ -394,6 +400,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     body = skia.Path(); body.addRRect(skia.RRect.MakeRectXY(skia.Rect(-bw, BODY_TOP, bw, BODY_BOT), 66, 72))
     c.drawPath(body, fp(spec['suit'])); c.save(); c.clipPath(body, doAntiAlias=True)
     sh = skia.Path(body); sh.offset(light * 16, -5); c.drawPath(skia.Op(body, sh, skia.PathOp.kDifference_PathOp), fp(spec['suit_d']))
+    c.save()
     if face: c.translate(face * 16, 0); c.scale(1 - .12 * abs(face), 1)   # 3/4: the front of the clothes turns with the head
     if outfit == 'suit':
         v = skia.Path(); v.moveTo(-34, BODY_TOP - 4); v.lineTo(0, BODY_TOP + 96); v.lineTo(34, BODY_TOP - 4); v.close(); c.drawPath(v, fp(spec['shirt']))
@@ -417,6 +424,9 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
             for yy in (BODY_BOT - 22,): c.drawLine(-84, yy, 84, yy, ink(lw * .6))
     if spec.get('rank') or spec.get('stars') or spec.get('straps') or spec.get('chest_patch'): KX.MIL.overlay(c, spec, lw, BODY_TOP, BODY_BOT)   # PRO 3.2: rank bars / webbing / chest patch
     if spec.get('hanky'): poly(c, [(30, BODY_TOP + 96), (52, BODY_TOP + 92), (48, BODY_TOP + 76), (40, BODY_TOP + 86), (33, BODY_TOP + 76)], spec['hanky'], lw * .55)
+    c.restore()
+    if SHADING:   # the head casts a hard shadow on the chest (same darkness as the body's own shade)
+        hs = skia.Path(); hs.addCircle(-light * 9, HEAD_CY + 22, HEAD_R * spec.get('head_k', 1) * spec.get('head_w', 1)); c.drawPath(hs, fp((0, 0, 0), 62))
     c.restore(); c.drawPath(body, ink(lw)); PRO.accessories(c, spec, lw, BODY_TOP, BODY_BOT, SHOULDER)
     if legs_front: c.save(); c.setMatrix(m_legs); draw_legs(c, legs or ((-24, 0, 0), (24, 0, 0)), face, hipdrop, lw, spec); c.restore()
     for side, a in ((-1, arms[0]), (1, arms[1])):
@@ -451,7 +461,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         shape(c, hp, spec['hair_col'], lw)
         shn = skia.Path(); shn.addArc(skia.Rect(-R + 20, -R + 14, R - 20, R - 14), 208 if light < 0 else 282, 50); c.drawPath(shn, ink(lw * 1.3, (92, 96, 122)))
     elif hair in ('short', 'bun', 'long', 'curly'):
-        _hair_cap(c, R, face, spec['hair_col'], lw, -58 if hair != 'curly' else -66)
+        _hair_cap(c, R, face, spec['hair_col'], lw, -58 if hair != 'curly' else -66, light)
     elif hair in PRO.HAIR3: PRO.hair_front(c, hair, spec, R, lw, face)
     c.drawPath(head, ink(lw))
     KX.R2.mask_back(c, spec, R, lw, head, face)

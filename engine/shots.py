@@ -110,11 +110,15 @@ class Actor:
         if al < .99: c.saveLayer(None, skia.Paint(Alpha=int(255 * al)))
         if self.sh.dark_ok and not (ov and ov.get('noshadow')):
             c.drawOval(skia.Rect(x - 110 * ss, yy - 22 * ss, x + 110 * ss, yy + 22 * ss), fp((0, 0, 0), 110, blur=8))
+            if SHADING: c.drawOval(skia.Rect(x - 62 * ss, yy - 9 * ss, x + 62 * ss, yy + 9 * ss), fp((0, 0, 0), 80, blur=3))   # contact: where the feet meet the floor
         draw_char(c, x, yy, ss, look, face=face, eyes=eyes, mouth=mouth, brow=brow, brow_tilt=btilt, arms=arms,
                   tilt=tilt + (-4 if st["emotion"] in ("smug", "sad", "tired") else 0), bob=bob, squash=sq, sweat=sweat,
                   light=1 if face < 0 else -1, rim='#FFE6B0' if self.sh.night else None, legs=legs, pupil=(gz if gz else ex.get('pupil', 0)), sparkle=sparkle, clock=t, extras=ex, **kw)
         if al < .99: c.restore()
         self.head = (x, yy + HEAD_CY * ss)
+
+
+BG_DEPTH = float(os.environ.get("TS_BG_DEPTH", ".2"))
 
 
 class Shot:
@@ -171,6 +175,7 @@ class Shot:
         """Cache the static background, the light map (multiply) and the glow map (add) for the whole shot."""
         PW, PH = W + 2 * PADX, H + 2 * PADY
         a, surf = np_surface(int(PW * BGS), int(PH * BGS)); c = surf.getCanvas(); c.clear(C((0, 0, 0))); c.save(); c.scale(BGS, BGS); c.translate(PADX, PADY); self.build_bg(c); c.restore()
+        self.depth_haze(a)
         self.bg = np_image(a); info = self.info or {}; self.glow = None
         if self.dof_on:
             d_ = self.spec["dof"]; sg = (d_.get("blur", 9) if isinstance(d_, dict) else 9) * BGS; self.bg = cine.blur_image(self.bg, sg, int(PW * BGS), int(PH * BGS))
@@ -185,6 +190,23 @@ class Shot:
             g, gs = np_surface(PW, PH); gc = gs.getCanvas(); gc.clear(C((0, 0, 0))); gc.save(); gc.translate(PADX, PADY)
             for b in bulbs: add_light(gc, *b)
             gc.restore(); self.glow = np_image(g)
+
+    NO_HAZE = ("black", "void", "board", "table", "map", "geomap")
+
+    def depth_haze(self, a):
+        """Push the painted set back so the characters read in front of it: blend it a little toward its own
+        average colour (less contrast and saturation), most at the horizon and less toward the floor in front.
+        Strength: "bg_depth" on the shot or the story (0 = off, default .2)."""
+        k = self.spec.get("bg_depth", self.story.get("bg_depth", BG_DEPTH))
+        if not k or self.setname in self.NO_HAZE or not self.setname: return
+        if self.night: k = float(k) * .7                                       # night keeps its darks: no lift, a lighter touch
+        h = a.shape[0]; fl = ((self.info or {}).get("floor") or 1010) + PADY
+        y = np.arange(h, dtype=np.float32) / BGS
+        w = np.clip(1.0 - (y - (fl - 260)) / 520.0, .35, 1.0) * float(k)          # full above the floor line, ~1/3 at the bottom
+        rgb = a[..., :3].astype(np.float32); mean = rgb.reshape(-1, 3).mean(axis=0)
+        haze = mean + (255.0 - mean) * (0.0 if self.night else .18)             # a slightly lifted average: aerial perspective, not fog
+        rgb += (haze - rgb) * w[:, None, None]
+        a[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
 
     def light_on(self): return True
     def extra_lights(self): return [('pool', a.x, a.y - 300 * a.s, 330 * a.s, .55) for a in self.actors]
