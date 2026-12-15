@@ -66,9 +66,6 @@ def analyze_text(text):
     return dict(primary=primary, secondary=sec, scores=sc, all=set(sc))
 
 
-def topics_of(text): return analyze_text(text)["all"]
-
-
 # ------------------------------------------------------------------------------------------------------------ environments
 INDOOR = {"home", "kitchen", "office", "classroom", "hall", "lab", "hospital", "court", "prison", "police_station", "bank", "newsroom", "board", "table", "mall", "cave", "castle"}
 SEA_SETS = {"sea", "port", "geomap", "map", "void", "black", "skyline"}

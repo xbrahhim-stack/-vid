@@ -1,0 +1,47 @@
+# Engine map
+
+`python3 -m engine <command> <P>` (see `__main__.py`). Before running, every command checks the project folder and stops with a one-line message if something is missing: the folder, the voice, the `.srt`, `story.json`, `timing.json`, or `work/video.mp4` / `work/mix.wav` for `final`.
+
+## Version files are layers, not copies
+
+Files with `_extra`, `_pro`, `_pro2`, `_hd`, `31`, `4` or `2` in their names were added by later releases (3.0, 3.1, 3.2, 4.0). They are **not** old copies of the base file. Each one either registers new entries into a shared registry, or adds a feature that the base file calls into. Old stories render exactly as before, because nothing in the base file was replaced.
+
+| Registry | Base file | Layers that add to it (in load order) |
+|---|---|---|
+| `ICONS`, `DOCS` (icons and table documents) | `props.py` | `props_extra` → `props_world` → `props_pro2` (which pulls in `props_pro`; it never overrides an existing name) → `props_hd` (detailed vehicles; old vehicle names are aliased to the HD versions) |
+| `SETS` (places) | `sets.py` | `scenery` (desert, sea, castle...) → `scenes_modern` (hospital, court, cities...) → `scenes_pro` (alley, mall, prison...) |
+| `KINDS` (shot kinds) | `shots.py` | `shots_extra` (+ `shots_ai` chapter/tech cards) → `shots_geo` (`geomap`, `map`) → `shots_pro` (`stage`) |
+| outfits, hats, items, roles | `kit.py` | `kit_extra` (+ `kit_roles2`, `kit_mil`) → `kit_pro` (builds, hair, faces, emotions, actions) |
+| SFX | `audio.py` | `audio_extra` (moods, ambience, effects) → `audio_pro` (world-event sounds) |
+
+Feature layers (the base file calls them; they replace nothing):
+- `geo.py` → `geo31.py` (geography data), `shots_geo.py` → `shots_geo31.py` (the 3.1 dynamic map renderer, used when a spec asks for a 3.1 feature).
+- `kit.py` mouth → `lipsync4.py` (mouth shapes from the real voice).
+- `artext.py` → `typo.py` (advanced typography built on top of artext).
+- `fx.py` → `fx_pro.py` (world-space per-frame effects).
+
+The three `norm` functions (`timing.py`, `story_ai.py`, `context.py`) look alike but differ in detail (which letters they fold, whether punctuation is stripped). Cue matching, text-to-story keywords and scene-logic checks each depend on their own version, so merging them would change results. Keep them separate.
+
+## By job
+
+| Job | Files |
+|---|---|
+| CLI and checks | `__main__.py`, `assets.py` (registry, validator, edit/undo), `panel.py` (control panel) |
+| Timing | `timing.py` (SRT → units and word times), `timeline.py` (shot times, cues, silent cards) |
+| Text | `artext.py` (HarfBuzz shaping, RTL/LTR runs), `typo.py`, `i18n.py` |
+| Characters | `kit.py` (`draw_char`, joints, legs, lighting, grade), `kit_extra.py`, `kit_roles2.py`, `kit_mil.py`, `kit_pro.py` (`ACTIONS`: walk, sit, stand_up, lie, drive...), `continuity.py`, `lipsync4.py` |
+| Props and icons | `props*.py` |
+| Places | `sets.py`, `scenery.py`, `scenes_modern.py`, `scenes_pro.py` |
+| Shots | `shots.py` (base `Shot`, `camera()`), `shots_extra.py`, `shots_ai.py`, `shots_geo*.py`, `shots_pro.py` (the `stage` shot: events compiled into time segments) |
+| Camera | `cine.py` (angles, headroom, prop framing), `atmos.py` (moves, weather, grades, transitions, captions) |
+| Effects and marks | `fx.py`, `fx_pro.py`, `marks.py` (arrows and signs on any shot) |
+| Direction from text | `story_ai.py` (`ai`: text → story.json), `context.py` (scene-logic fixes before render), `suggest.py` (proposes maps and cards) |
+| Maps | `geo.py`, `geo31.py` |
+| Render and sound | `render.py` (parallel segments, contact sheets, concat), `audio.py`, `audio_extra.py`, `audio_pro.py` |
+
+## Rules for new code
+
+- Register new things in the shared registry (`ICONS`, `SETS`, `KINDS`, `ACTIONS`) from a new or existing layer. Don't fork a base function.
+- All text goes through `label()` / `text_w()` / `wrap()` in `kit.py`, never `canvas.drawString`.
+- Static drawing goes into the per-shot caches built in `Shot.prepare()`. Full-frame effects go through numpy (`finish`, `multiply_into`, `add_into`, `hblur`).
+- Run the tests in `tests/` before committing (`run_qa.py`, `run_qa31.py`, `test_*.py`).

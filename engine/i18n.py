@@ -34,4 +34,3 @@ def set_lang(story_or_code, text_hint=""):
 
 
 def T(key, lang=None): return STR[lang or LANG].get(key, STR["en"].get(key, key))
-def rtl_default(): return LANG == "ar"

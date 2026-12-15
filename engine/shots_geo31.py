@@ -196,7 +196,7 @@ class Dyn:
         c.drawRect(skia.Rect(-900, -700, W + 900, H + 700), sp_ := fp(S["ocean"]))
         if S.get("ocean2"): c.drawRect(skia.Rect(-900, by0 - 50, W + 900, H + 700), sp(linear(0, by0, 0, by1 + 200, [col(S["ocean"], 0), col(S["ocean2"], 200)])))
         if S.get("paper"): self._paper(c, v)
-        c.save(); c.clipRect(skia.Rect(bx0 - 10, by0 - 10, bx1 + 10, by1 + 10)) if False else None
+        c.save()
         c.translate(v.ox, v.oy); c.scale(k, -k)
         px = lambda wpx: wpx / k       # screen px -> unit width
         bw = S.get("border_w", 1.6); dark = S["dark"]
@@ -424,7 +424,6 @@ class Dyn:
             if any(abs(q["lon"] - p[3]) < .05 and abs(q["lat"] - p[2]) < .05 for q in self.places): continue
             if self._put(c, txt, x, y - 12, size, None, occ, alpha=.92 * fade, pad=10):
                 c.drawCircle(x, y, 5 if p[6] else 3.6, fp(dot)); shown += 1
-                if p[6]: c.drawCircle(x, y, 9, ink(2, dot, 200)) if False else None
             if shown >= cap: break
 
     def _compass(self, c):
@@ -442,7 +441,7 @@ class Dyn:
     def _frame(self, c):
         bx0, by0, bx1, by1 = self.box; S = self.style
         for i, (g, wd) in enumerate(((16, 5), (28, 2))):
-            c.drawRect(skia.Rect(bx0 - 14 + g * 0, by0 - 14 + g * 0, bx1 + 14, by1 + 14).makeInset(-g * i, -g * i) if False else skia.Rect(bx0 - g, by0 - g, bx1 + g, by1 + g), ink(wd, S["border"], 230))
+            c.drawRect(skia.Rect(bx0 - g, by0 - g, bx1 + g, by1 + g), ink(wd, S["border"], 230))
 
     def _title(self, c):
         bx0, by0, bx1, by1 = self.box; txt = self.sp["map_title"]; size = fit_size(txt, 54, bx1 - bx0 - 40, self.face)

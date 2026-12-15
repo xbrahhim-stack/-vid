@@ -146,12 +146,6 @@ def blur_begin(c, sigma):  # depth blur for everything until c.restore()
 def vignette(c, strength=0.64, inner=.42):
     if strength <= 0: return
     c.drawRect(skia.Rect(0, 0, W, H), sp(radial(W / 2, H / 2, W * .74, [C((0, 0, 0), 0), C((0, 0, 0), 0), C((2, 3, 12), 255 * strength)], [0, inner, 1])))
-def _sat(s, contrast, lift):
-    lr, lg, lb = 0.2126, 0.7152, 0.0722
-    m = [lr * (1 - s) + s, lg * (1 - s), lb * (1 - s), lr * (1 - s), lg * (1 - s) + s, lb * (1 - s), lr * (1 - s), lg * (1 - s), lb * (1 - s) + s]
-    out = []
-    for r in range(3): out += [m[r * 3 + i] * contrast for i in range(3)] + [0, lift]
-    return out + [0, 0, 0, 1, 0]
 # ---------------------------------------------------------------- frame buffers + numpy post (fast on every platform)
 # Full-screen gradients, blend modes and colour filters are very slow in CPU skia on some builds, so every
 # full-frame pass (lighting multiply, glow add, grade, bloom, vignette, whip blur) runs in numpy instead.

@@ -311,7 +311,6 @@ def set_hall(c, o):
     c.drawRect(skia.Rect(-900, -600, W + 900, 840), fp(wall))
     for rr in range(11):
         for cc in range(30): bx = -100 + cc * 110 + (rr % 2) * 55; c.drawLine(bx, rr * 80 - 40, bx + 110, rr * 80 - 40, ink(2.5, sd, 160)); c.drawLine(bx, rr * 80 - 40, bx, rr * 80 + 40, ink(2.5, sd, 160))
-    for x in (120, 700, 1220, 1800): arch_door(c, x, 760, 160, 440, '#1E1620', '#6A5A62', LW) if False else None
     for x in (330, 960, 1590): rect(c, x - 40, 130, x + 40, 800, shade(wall, 1.1), LW); c.drawRect(skia.Rect(x - 40, 130, x - 10, 800), fp(shade(wall, 1.2)))
     for (x, w_) in ((620, 90), (1300, 90)): banner(c, x, 150, 120, 340, '#8A1F2A', 'crescent' if x < 900 else 'sun')
     c.drawRect(skia.Rect(-900, 800, W + 900, H + 600), fp('#6A5A58')); line(c, -900, 800, W + 900, 800, LW)
@@ -335,14 +334,12 @@ def set_village(c, o):
     ground(c, 860, pick(time, '#34407A', '#A8706A', '#D2A86E', '#B08492'), bot=pick(time, '#242C60', '#7A4A56', '#B08850'))
     for (x, w, h) in ((60, 330, 360), (460, 270, 290), (1180, 300, 400), (1560, 380, 330)):
         rect(c, x, 860 - h, x + w, 860, mud, LW); c.drawRect(skia.Rect(x, 860 - h, x + 34, 860), fp(shade(mud, 1.1))); c.drawRect(skia.Rect(x + w - 40, 860 - h, x + w, 860), fp(mud2))
-        c.drawRect(skia.Rect(x, 860 - h, x + w, 860), ink(LW)) if False else None
         crenel(c, x, x + w, 860 - h, mud, max(3, int(w // 60)), LW, 30)
         for k in range(int(w // 90)):
             wx = x + 40 + k * 86; wy = 860 - h + 80 + (k % 2) * 70
             poly(c, [(wx, wy + 46), (wx + 20, wy), (wx + 40, wy + 46)], '#2A1E1E', LW * .5)
         if r.random() < .6: arch_door(c, x + w * .45, 860, 70, 130, '#4A2E1E', '#7A5A3A', LW * .8)
     palm(c, 400, 900, 1.0, 30); palm(c, 1130, 900, .9, -30); palm(c, 1900, 900, 1.2, -40)
-    for (x, y, sc) in ((780, 960, 1.0),): bedouin_tent(c, x, y, .0001) if False else None
     c.drawRect(skia.Rect(-900, 900, W + 900, 940), fp((0, 0, 0), 18)); sand_marks(c, 930, 1070, 5, shade(mud, .75), 40)
     for (x, y) in ((560, 940), (1460, 950)): rect(c, x - 34, y - 42, x + 34, y, '#8A5A32', LW * .8, r=8)
     for x in (300, 1050, 1700): lantern(c, x, 780, .9)

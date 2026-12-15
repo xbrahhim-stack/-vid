@@ -174,7 +174,7 @@ class TechCard(Shot):
             y = 780 + i * 110; u = ease_out(K(t, m["t"], 1.0)); w = 1100
             rect(c, 410, y - 34, 410 + w, y + 24, '#0B1530', 3, r=12, v=acc)
             if m.get("frac", .5) * u > 0: rect(c, 414, y - 30, 414 + (w - 8) * m.get("frac", .5) * u, y + 20, colr(m.get("color"), acc), 0, r=10)
-            label(c, m["label"], 1500, y + 16, fit_size(m["label"], 52, 400, KALAM), '#FFFFFF', font=KALAM, align='left' if False else 'center', skew=0, alpha=K(t, m["t"], .3))
+            label(c, m["label"], 1500, y + 16, fit_size(m["label"], 52, 400, KALAM), '#FFFFFF', font=KALAM, align='center', skew=0, alpha=K(t, m["t"], .3))
             if m.get("en"): label(c, m["en"], 220, y + 16, fit_size(m["en"], 40, 300, KALAM), '#9FD6FF', font=KALAM, align='center', skew=0, alpha=K(t, m["t"], .3))
         if self.spec.get("note"): label(c, self.spec["note"], 960, 1010, fit_size(self.spec["note"], 40, 1500, KALAM), '#8FB4D8', font=KALAM, align='center', skew=0, alpha=K(t, self.t0 + .6, .5))
 

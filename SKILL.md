@@ -7,7 +7,7 @@ description: "Arabic and English 2D animated YouTube videos for faceless channel
 
 **Trickat StickMan, made by Trickat.** Keep this credit when sharing the skill.
 
-The user gives you a **voiceover (Arabic or English) + the SRT file of that same voiceover**, and you deliver a finished, fully animated 16:9 MP4. The SRT is the timing source: every subtitle cue becomes a numbered unit, the picture is cut and cued to those units and to the words inside them, and the voice itself is never edited. The look: flat cel-shaded round-head puppets with one thick ink outline, moody night lighting or bright day sets, a camera that never stops moving, hand-lettered pop-in labels (Arabic or English), rubber stamps, documents sliding across a desk, charts, counters, maps, split screens and a polaroid ending, with an original music bed, scene ambience and sound effects mixed under the voice. Everything is drawn with code (skia-python + HarfBuzz + ffmpeg): no paid tools and no stock footage.
+The user gives you a **voiceover (Arabic or English) + the SRT file of that same voiceover**, and you deliver a finished, fully animated MP4 (16:9 landscape by default, or 9:16 vertical). The SRT is the timing source: every subtitle cue becomes a numbered unit, the picture is cut and cued to those units and to the words inside them, and the voice itself is never edited. The look: flat cel-shaded round-head puppets with one thick ink outline, moody night lighting or bright day sets, a camera that never stops moving, hand-lettered pop-in labels (Arabic or English), rubber stamps, documents sliding across a desk, charts, counters, maps, split screens and a polaroid ending, with an original music bed, scene ambience and sound effects mixed under the voice. Everything is drawn with code (skia-python + HarfBuzz + ffmpeg): no paid tools and no stock footage.
 
 You don't write drawing code. You write a **`story.json` storyboard** (shot kinds plus fields), and the engine in `engine/` times it to the SRT and renders it.
 
@@ -40,8 +40,9 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 
 ### 0. Setup (once per session)
 - Find the skill folder: `find / -name SKILL.md -path "*trickat-stickman*" 2>/dev/null` (locally, it's the folder this file is in). Call it `<skill>`; treat it as read-only.
-- Run `bash <skill>/scripts/setup.sh`. It installs skia-python, numpy, scipy, soundfile and uharfbuzz (Arabic shaping). No speech model is needed: timing comes from the SRT.
+- Run `bash <skill>/scripts/setup.sh`. It installs skia-python, numpy, scipy, soundfile and uharfbuzz (Arabic shaping), and on Linux the libEGL/libGL system libraries skia needs if they are missing. No speech model is needed: timing comes from the SRT.
 - Make a project folder `<P>`, for example `~/trickat-videos/<slug>/` (or a folder in the user's working directory when running locally). Run every command from the skill folder: `cd <skill> && python3 -m engine <command> <P>`. All output goes into `<P>`.
+- Every command checks `<P>` first and stops with one clear line if a file it needs is missing (voice, `.srt`, `story.json`, `timing.json`, or the render/mix for `final`). Do what the line says, then re-run.
 
 ### 1. Voiceover + SRT → timing
 - Copy the audio to `<P>/voice.<ext>` (mp3, wav or m4a) and the subtitles to `<P>/subs.srt`. If the voice came in several parts with one SRT each, ask for a single file + single SRT (joining would shift the subtitle times).
@@ -52,6 +53,8 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
   - "subtitles run past the audio" means a mismatch: ask for the right files.
 - Word times inside each cue are spread over the voiced part of that cue by word length, so word cues land within a fraction of a second. Word-by-word SRTs (one or two words per cue, e.g. CapCut "word by word" or ElevenLabs word timestamps) give exact cues: the engine detects them and merges the words into phrase units (split at punctuation and pauses) while keeping each word's own time.
 - Fallback without an SRT: put the exact script in `<P>/script.txt` (one paragraph per line) and run `python3 -m engine align <P>`. It places words by pauses in the audio (`method=fallback`); check the plan carefully.
+- If the SRT times drift (for example regular 4-second cues that ignore the pauses), run `python3 scripts/align_to_speech.py <P>`: it aligns the words to the pauses in the audio and rewrites `timing.json` (units = cues).
+- The SRT text must be exactly what the voice says. Shots built on text that is never spoken are the #1 cause of "the audio doesn't match the scenes".
 
 ### 2. Storyboard (`<P>/story.json`)
 Read `references/story-format.md` fully, and look at `examples/arabic-marshmallow/` (a tested Arabic video: `subs.srt` + `story.json` using every shot kind). Then run `python3 -m engine sentences <P>` (it lists the units with times) and write `story.json`:
@@ -59,10 +62,18 @@ Read `references/story-format.md` fully, and look at `examples/arabic-marshmallo
 - `cast`: 2-4 original characters with distinct silhouettes and colours.
 - `shots`: cover every unit number once, in order (`"s": [4, 6]`), about one shot per 3-8 s (3 min ≈ 35 shots, 15 min ≈ 170). Follow the pacing rules at the end of the reference: rotate world shots and graphics, put every number on screen, a closeup after big claims, tags and lower thirds, chapter cards, and a polaroid ending.
 - Cue mid-shot events with **words copied from that shot's units** (`"at": "الفلوس"`). Matching ignores tashkeel and spelling variants (أ/إ/آ/ا, ة/ه, ى/ي) and a leading و/ف/ب/ل/ال, so `"at": "فلوس"` also finds `والفلوس`.
+- A chapter card is a shot without `s` (`hold`): the voice pauses and resumes after it; the voice is never cut.
 - For 10-15 min videos, write the shots in chunks (one chapter at a time) and run `plan` after each chunk.
 
+#### Aspect ratio (16:9 or 9:16) / الأبعاد
+Same engine, set per project: `"aspect": "9:16"` at the top of `story.json` (or `"16:9"` default, `"1:1"`, `"4:5"`, `"vertical"`, `"square"`), or `--aspect 9:16` on the command line.
+- `--res` is the short side: `--res 1080` gives 1080x1920 for 9:16 and 1920x1080 for 16:9; `--res 720` gives 720x1280 / 1280x720.
+- The output gets a suffix (`title_1080p_9x16.mp4`); 16:9 names are unchanged.
+- Every shot kind re-lays itself out for narrow frames: actors packed and zoomed, versus top/bottom, table stacked, timeline vertical, geomap fitted to a tall box, captions up to 3 lines. Optional per-shot overrides: `vx`, `vy`. Marks and arrows are mapped automatically.
+- Check with `python3 -m engine stills <P> --aspect 9:16 --res 720` before a full render.
+
 ### 3. Plan check
-Run `python3 -m engine plan <P>`. It prints the shot table (times, length, whips) and warnings: uncovered units, cue words not found, shots shorter than 6 frames. Fix every warning. Split shots longer than about 10 s, and merge fragments shorter than 1.5 s into a neighbour.
+Run `python3 -m engine plan <P>`. It prints the shot table (times, length, whips) and warnings: uncovered units, cue words not found, shots shorter than 6 frames, and stage problems (a new move while an actor is still walking, props too small next to a person). Fix every warning. Then run `python3 scripts/check_cues.py <P>`: every `at` cue must be a word inside that shot's own units (`plan` only checks some kinds). Split shots longer than about 10 s, and merge fragments shorter than 1.5 s into a neighbour.
 
 ### 4. Look check (before the long render)
 - Run `python3 -m engine stills <P>`. It writes contact sheets of every shot's mid-frame to `<P>/work/sheet_N.jpg` (24 per sheet). For a closer look: `--shots 3,8,12 --fracs .2,.6,.95`, and add `--full` to get full-size frames (`<P>/work/still_*.jpg`) when you need to read the Arabic clearly.
@@ -76,6 +87,7 @@ Run `python3 -m engine plan <P>`. It prints the shot table (times, length, whips
 
 ### 6. Sound + final
 - `python3 -m engine audio <P>` builds the original music bed from the `mood` (a shot with `"mood"` switches style there), adds scene ambience from the set, time of day and weather (wind, waves, rain, souq crowd, crickets...), adds SFX from the shot events (pops on labels, thuds on stamps, whooshes on whips, paper on documents, ticks on counters, footsteps on walks, horns and clashes in battles, rumbles on shakes, a boom under chapter cards, a shutter and sting on the polaroid), ducks music and ambience under speech and masters to about -14 to -15 LUFS. The voice is untouched. Music should read about -18 to -21 dB against the voice during speech and ambience about -27 to -30 dB. Use `--music-db -20` for a quieter bed, `--amb-db -32` for quieter ambience, `--mood epic` to change the style. Your own files in `<P>/assets/` override sounds and music.
+- `"music": false` in `story.json` turns the music off at the source (the music stem is silence, not just quieter); SFX and ambience stay. If the audio step is killed on a long video (low RAM, for example 12 min), run it with `TS_SR=32000` (default 48000).
 - `python3 -m engine final <P>` muxes `<P>/out/<title>.mp4`.
 - Or run everything after the storyboard is written: `python3 -m engine all <P>` (it runs `srt` first if `timing.json` is missing and an `.srt` is in `<P>`).
 
@@ -86,14 +98,25 @@ Run `python3 -m engine plan <P>`. It prints the shot table (times, length, whips
 
 ## Make it rich (the variety toolkit)
 
-Run `python3 -m engine catalog .` to print every option. The short version:
+Run `python3 -m engine catalog .` to print every option (it lists everything below). The short version:
 
 - **Places (`set`)**: `desert mountains oasis sea forest ancient castle hall village souq cave space battlefield` plus the originals `office home street skyline board table void map`. Every set has `night | dusk | dawn | day` (outdoor sets default to day). Options: `snow` (mountains), `pyramids palms tent cactus` (desert), `style: egypt|greek` (ancient), `ship dock palms` (sea), `lake` (mountains).
+- **Modern places**: `hospital court police_station airport kitchen classroom lab newsroom factory construction city_modern city_old city_gulf`, plus `alley neighborhood mall bank prison warehouse train_station port snow abandoned highway park`.
+- **Real maps and marks**: when the story names a place, use a real `geomap` with the right region (or `map` with `region`/cities) instead of the drawn map. `"arrows": [...]` puts arrows, marks and signs on any shot. Details in `references/story-format.md`.
 - **People**: outfits `thobe robe tunic cloak armor` (+ `bisht`, `cape`), hats `ghutra shemagh turban crown helmet hood safari fez kufi headband`, hand-held `item` / `item_l` (`sword spear staff torch scroll shield flag book lantern bow cup map key telescope dagger`). Crowds take `style: arab|ancient|medieval|modern`.
+- **Ready roles**: `"role": "police"` (or `doctor`, `judge`, `pilot`, `firefighter`, `agent`...) in `cast` fills in the outfit, hat, mask and item. Any field you write yourself wins over the preset. Keep uniforms generic: no real logos or agency insignia. Arabic role names work too (`"role": "حرامي"`); 114 of them:
+  - جريمة: حرامي/لص/سارق، سارق منازل، نشال، ملثم، لص مسلح، قاطع طريق، زعيم عصابة، مافيا، مجرم، سجين، محكوم، متهم، مهرب، محتال، هاكر، خاطف، قاتل مأجور، نينجا، قرصان، شرير، لص قديم.
+  - أمن وعسكر: سجان، جندي، قناص، كوماندوز، قوات خاصة، ضابط، جنرال، قائد، شرطي مرور، مباحث، حارس شخصي، جاسوس، حرس حدود، شريف، كاوبوي.
+  - تاريخ وخليج: ملك، ملكة، وزير، فارس، محارب، رامي، فايكنغ، شيخ، بدوي، خليجي، صقار، غواص، مقهوي، عازف عود، عالم دين، خليفة، تاجر، رجل قافلة، فرعون، روماني، مصارع، راهب، ساحر، مستكشف، قبطان، بحار، صياد.
+  - مهن: مهندس، بناء، ميكانيكي، عامل منجم، بستاني، عامل نظافة، توصيل، سائق، نادل، باريستا، خباز، جزار، بائع، صاحب محل، صيدلي، طبيب أسنان، جراح، بيطري، عالم مجنون، مواد خطرة، طالب، أستاذ، فنان، موسيقي، مغني، مصور، مذيع، سياسي، رئيس، مدير، محاسب، مبرمج، عجوز، متسول، مسافر، سائح، رياضي، حكم، مدرب.
+  - Full list with the professions pack: `references/story-format.md` ("Professions pack").
+- **Faces and extra looks (any cast)**: `mask` = `bandit | balaclava | ninja | bandana | surgical | gas`, `mask_col`, `eyepatch`, `sunglasses`, `scar`, `stubble`. More outfits: `striped jumpsuit camo vest pinstripe apron hazmat uniform ninja hoodie2 jacket`. More hats: `beanie flat_cap top_hat cowboy tricorn peaked_cap bandana scrub_cap wizard headset`. About 45 more items (`moneybag cash handcuffs pistol rifle crowbar baton knife falcon dallah laptop ...`).
+- **Acting on a `stage` shot**: actors walk, sit on chairs and sofas (knees bend, feet on the floor), stand up and step off the seat, lie on a bed with the head on the pillow, drive, type, open doors and more. Doors, beds, chairs and sofas are scaled to a person automatically. See `references/story-format.md`.
 - **Shots**: the originals plus `scene` (any set), `caravan` (camels with riders crossing), `battle` (two armies clash), `timeline`, `quote`, `portrait`, `image` (the user's own picture with a slow zoom), `outro`. `map` vehicles add `camel` and `horse`.
 - **Atmosphere (any shot)**: `weather` (`rain storm snow sandstorm fog dust embers fireflies leaves birds clouds smoke shooting_star`), `grade` (`warm cold sepia vintage bw noir dream neon faded`), `flashback: true`, `transition` (`fade fade_white iris wipe flash glitch`), `cam.move` (`push pull pan_left pan_right rise fall drift handheld dolly_zoom`), `shake` and `flash` cues. Story level: `captions`, `letterbox`, `grain`, `grade`.
 - **Sound**: music moods `mystery upbeat dramatic calm tense epic adventure sad action arabian ancient` (a shot with `"mood"` switches the music there); ambience chosen automatically from the set, time and weather (`wind desert_wind birds waves rain thunder crickets fire crowd market cave battle forest caravan space hall water`, override with `"ambience"`); 40+ sound effects (`sfx`: `sword clash horn hooves arrow explosion gong drum bell bells coins splash door cheer applause heartbeat typewriter wind_gust thunder magic fanfare success error rumble flash ...`). Level controls: `--music-db`, `--sfx-db`, `--amb-db`.
 - **Documents on the `table`**: the originals plus `scroll decree treasure_map tablet coin postcard`.
+- **World icons** (use as `icon` names or props): `flag_us`, `flag_cn` (correct flags), `chip`, `server`, `robot`, `container`, `container_ship`, `warship`, `jet`, `truck`, `factory`, `towers`, `gear`, `tariff`, `crane`, `satellite`, plus detailed vehicles, buildings, everyday objects, money and evidence, nature and tools.
 - **Variety rules for a long video**: change set or time of day every 2-3 shots; use weather on about one shot in four; one flashback or grade change per chapter; a `mood` change at each chapter; never the same kind three times in a row; an `image` of real material (maps, photos the user supplies) whenever a real thing is named; end on a polaroid or an `outro`.
 - **History videos**: put real dates in `tag`s and `timeline` events (only dates that are in the voiceover or that you checked), use `flashback` for "long ago", `portrait` for a person's first appearance (name plate, never a likeness), `battle`/`caravan`/`map` for movement, `quote` for a famous line. Say which facts were not checked.
 
@@ -106,15 +129,17 @@ Run `python3 -m engine catalog .` to print every option. The short version:
 
 ## Engine map (for edits beyond story.json)
 
+Read `engine/README.md` first: it lists every module by job and explains the version layers. Files named `*_extra`, `*_pro`, `*_pro2`, `*_hd`, `*31`, `*4` are **layers** added by later releases that register into shared registries (`ICONS`, `SETS`, `KINDS`, outfits and `ACTIONS`). They are not duplicates: don't merge them, and add new things the same way.
+
 - `engine/timing.py`: `parse_srt` + `from_srt` (SRT → units with word times, offset detection, long-cue splitting), Arabic-aware word normalisation (`norm`, `strip_al`), and the old script/ASR/pause aligner. `engine/timeline.py`: shot times, word cues and silent-card gaps.
 - `engine/artext.py`: Arabic text layout. Splits a line into Arabic (RTL) and Latin/number (LTR) runs, shapes each with HarfBuzz, orders the runs right-to-left, and caches a skia TextBlob. All text goes through `label()` / `text_w()` / `wrap()` in `kit.py`, so new code that draws text must use those (never `canvas.drawString`).
-- `engine/kit.py`: colours, easing, ink shapes, lighting, grade, bloom, the puppet `draw_char()`, and the three font roles, each an Arabic font paired with the original Latin font for English words and digits: `KALAM` = Marhey Bold (labels, tags, lower thirds, bubbles), `MARKER` = Lalezar (stamps, counters, badges), `FONT_HAND` = Aref Ruqaa Bold (chapter cards, chart titles, notes, polaroid). Fonts ship in `fonts/` (OFL/Apache). `ar_scale` trims the Arabic size against the Latin.
-- `engine/sets.py`: office, home, street, skyline, board, table, void, black and map sets. `engine/scenery.py`: desert, mountains, oasis, sea, forest, ancient, castle, hall, village, souq, cave, space and battlefield (register a new set in `SCENERY` + `FLOORS`).
-- `engine/props_extra.py`: 40+ more icons (camel, horse, sword, pyramid, ship...) and the extra documents; `engine/kit_extra.py`: extra outfits, hats and hand-held items; `engine/atmos.py`: weather, grades, transitions, camera moves, captions; `engine/shots_extra.py`: scene, caravan, battle, timeline, quote, portrait, image, outro; `engine/audio_extra.py`: music moods, ambience beds, sound effects, user asset overrides; `engine/i18n.py`: default texts per language.
-- `engine/props.py`: table documents (Arabic defaults; Arabic letters, messages and receipts are right-aligned) and icons. Add a new icon as `ic_name(c, t, o)` drawn about 300 px wide around (0,0), and register it in `ICONS`.
-- `engine/fx.py`: pop labels, stamps, tags, lower thirds, typed cards (Arabic types in word by word from the right), bubbles and badges.
-- `engine/shots.py`: shot kinds (`KINDS`). A new kind subclasses `Shot`, draws in `world()` (lit), `over()` (unlit overlay) and `screen()` (after the grade).
-- `engine/render.py`: camera, whips, shake, polaroid, parallel segment render, contact sheets. `engine/audio.py`: music, SFX, mix and loudness.
+- `engine/kit.py`: colours, easing, ink shapes, lighting, grade, bloom, the puppet `draw_char()` (thigh/shin legs with knees and shoes, two-segment arms with elbows), and the three font roles, each an Arabic font paired with the original Latin font for English words and digits: `KALAM` = Marhey Bold (labels, tags, lower thirds, bubbles), `MARKER` = Lalezar (stamps, counters, badges), `FONT_HAND` = Aref Ruqaa Bold (chapter cards, chart titles, notes, polaroid). Fonts ship in `fonts/` (OFL/Apache). `ar_scale` trims the Arabic size against the Latin. `engine/kit_pro.py`: builds, hair, faces, emotions and the `ACTIONS` poses (sit, stand_up, lie, walk...).
+- `engine/sets.py` (office, home, street, skyline, board, table, void, black, map) plus `scenery.py`, `scenes_modern.py` and `scenes_pro.py` (register a new set in the layer's set dict + `FLOORS`).
+- `engine/props.py`: table documents (Arabic defaults; Arabic letters, messages and receipts are right-aligned) and icons. Add a new icon as `ic_name(c, t, o)` drawn about 300 px wide around (0,0), and register it in `ICONS`. More icons live in `props_extra.py`, `props_world.py`, `props_pro.py`/`props_pro2.py` and `props_hd.py`.
+- `engine/fx.py`: pop labels, stamps, tags, lower thirds, typed cards (Arabic types in word by word from the right), bubbles and badges. `engine/atmos.py`: weather, grades, transitions, camera moves, captions. `engine/marks.py`: arrows and signs.
+- `engine/shots.py`: shot kinds (`KINDS`). A new kind subclasses `Shot`, draws in `world()` (lit), `over()` (unlit overlay) and `screen()` (after the grade). `engine/shots_pro.py`: the `stage` shot (events → time segments, seats, props scaled to people). `engine/cine.py`: camera angles, headroom, prop framing.
+- `engine/render.py`: camera, whips, shake, polaroid, parallel segment render, contact sheets. `engine/audio.py` (+ `audio_extra.py`, `audio_pro.py`): music, ambience, SFX, mix and loudness, user asset overrides.
+- Tests live in `tests/` (`run_qa.py`, `run_qa31.py`, `test_*.py`). Run them after engine edits.
 - **Performance rule:** CPU skia is very slow at full-frame gradients, blend modes, colour filters, blur filters and rotated image draws. Anything static goes into the per-shot caches built in `Shot.prepare()`. Full-frame effects run in numpy (`finish`, `multiply_into`, `add_into`, `hblur` in `kit.py`). Per-frame drawing should be vector shapes, cached text blobs and axis-aligned image blits only.
 
 Style bible (keep it when extending): one uniform near-black ink line (#18161B, 6 px at 1080p) on everything; flat fills with one hard shadow; poses snap with overshoot; every shot slowly pushes in; navy night with warm lamp pools, or a soft cream-paper day; lime and cream hand-lettering with a thick ink stroke; red marker rings and stamps; black chapter cards typed in white Ruqaa handwriting.
@@ -127,43 +152,3 @@ Style bible (keep it when extending): one uniform near-black ink line (#18161B, 
 
 ---
 *Trickat StickMan. Made by Trickat. Credits: `CREDITS.md`.*
-
-## Professions
-Use `"role": "police"` (or doctor, judge, pilot, firefighter, agent...) in `cast`. Full list and the extra outfits, hats and items are in `references/story-format.md` ("Professions pack") and in `python -m engine catalog`. Keep uniforms generic; never ask for real logos or agency insignia.
-
-## Places, maps, arrows
-- New modern sets (hospital, court, police_station, airport, kitchen, classroom, lab, newsroom, factory, construction, city_modern, city_old, city_gulf) and real maps (`geomap` or `map` with `region`/cities) and a library of arrows/marks/signs (`"arrows": [...]` on any shot) are described in `references/story-format.md`. List everything with `python3 -m engine catalog .`.
-- When the story names a place, use a real `geomap` with the right region instead of the drawn map.
-
-
-## Aspect ratio / الأبعاد (16:9 أفقي أو 9:16 عامودي)
-
-Per project, same engine. In `story.json` top level: `"aspect": "9:16"` (or `"16:9"` default, `"1:1"`, `"4:5"`, `"vertical"`, `"square"`), or on the command line `--aspect 9:16`.
-- `--res 1080` = short side: 9:16 -> 1080x1920, 16:9 -> 1920x1080. `--res 720` -> 720x1280 / 1280x720.
-- Output file gets a suffix: `title_1080p_9x16.mp4`; 16:9 names are unchanged.
-- Every shot kind re-lays itself out for narrow frames (actors packed and zoomed, versus = top/bottom, table = stacked, timeline = vertical, geomap fitted to a tall box, captions up to 3 lines).
-- Optional per-shot overrides for narrow frames: `vx`, `vy` (positions), and marks/arrows are mapped automatically.
-- Check with `python3 -m engine stills <project> --aspect 9:16 --res 720` before a full render.
-
-
-## Roles v2 / شخصيات جاهزة (114 إضافية)
-
-`"role": "حرامي"` (أو `thief`) في `cast` يعبّي الزي والقبعة والقناع والغرض تلقائياً. أي حقل تكتبه بنفسه يغلب على الـpreset.
-- جريمة: حرامي/لص/سارق، سارق منازل، نشال، ملثم، لص مسلح، قاطع طريق، زعيم عصابة، مافيا، مجرم، سجين، محكوم، متهم، مهرب، محتال، هاكر، خاطف، قاتل مأجور، نينجا، قرصان، شرير، لص قديم.
-- أمن وعسكر: سجان، جندي، قناص، كوماندوز، قوات خاصة، ضابط، جنرال، قائد، شرطي مرور، مباحث، حارس شخصي، جاسوس، حرس حدود، شريف، كاوبوي.
-- تاريخ وخليج: ملك، ملكة، وزير، فارس، محارب، رامي، فايكنغ، شيخ، بدوي، خليجي، صقار، غواص، مقهوي، عازف عود، عالم دين، خليفة، تاجر، رجل قافلة، فرعون، روماني، مصارع، راهب، ساحر، مستكشف، قبطان، بحار، صياد.
-- مهن: مهندس، بناء، ميكانيكي، عامل منجم، بستاني، عامل نظافة، توصيل، سائق، نادل، باريستا، خباز، جزار، بائع، صاحب محل، صيدلي، طبيب أسنان، جراح، بيطري، عالم مجنون، مواد خطرة، طالب، أستاذ، فنان، موسيقي، مغني، مصور، مذيع، سياسي، رئيس، مدير، محاسب، مبرمج، عجوز، متسول، مسافر، سائح، رياضي، حكم، مدرب.
-- Face options (any cast): `mask` = bandit | balaclava | ninja | bandana | surgical | gas, `mask_col`, `eyepatch`, `sunglasses`, `scar`, `stubble`.
-- New outfits: striped jumpsuit camo vest pinstripe apron hazmat uniform ninja hoodie2 jacket. New hats: beanie flat_cap top_hat cowboy tricorn peaked_cap bandana scrub_cap wizard headset. New items: ~45 (moneybag, cash, handcuffs, pistol, rifle, crowbar, baton, knife, falcon, dallah, laptop, ...). `python3 -m engine catalog .` lists all.
-
-## No music / بدون موسيقى
-`"music": false` in story.json disables the music at the source (the music stem is silence, not just quieter); SFX and ambience stay. If the audio step is killed (low RAM on a 12-min video), run with `TS_SR=32000` (default 48000).
-
-## World icons (props_world.py)
-`flag_us`, `flag_cn` (correct flags), `chip`, `server`, `robot`, `container`, `container_ship`, `warship`, `jet`, `truck`, `factory`, `towers`, `gear`, `tariff`, `crane`, `satellite` — use as `icon` names / props.
-
-## Syncing to the real voice / مطابقة الصوت
-- `scripts/check_cues.py <P>`: every `at` cue must be a word inside that shot's own units (plan only checks some kinds).
-- Make sure the SRT text is exactly what the voice says; narration shots built on text that is not spoken is the #1 cause of "audio doesn't match scenes".
-- `scripts/align_to_speech.py <P>`: if SRT times drift (regular 4-second cues), align words to the audio pauses and write timing.json (units = cues). Then `plan`, `render`.
-- A chapter card is a shot without `s` (`hold`): the voice pauses and resumes after it; voice is never cut.

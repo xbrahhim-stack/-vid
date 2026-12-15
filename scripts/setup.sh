@@ -9,6 +9,16 @@ command -v ffmpeg >/dev/null || { echo "ffmpeg missing: install it (apt-get inst
 PKGS="skia-python numpy scipy soundfile uharfbuzz"
 [ "$1" = "--with-asr" ] && PKGS="$PKGS sherpa-onnx"
 $PY -m pip install -q $PKGS 2>/dev/null || $PY -m pip install -q --break-system-packages $PKGS
+# skia-python needs the system OpenGL/EGL libraries on Linux; minimal containers often lack them (ImportError: libEGL.so.1)
+if ! $PY -c "import skia" 2>/dev/null && [ "$(uname)" = "Linux" ]; then
+  echo "skia needs libEGL / libGL: installing them..."
+  SUDO=""; [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null && SUDO="sudo"
+  if command -v apt-get >/dev/null; then ($SUDO apt-get install -y -q libegl1 libgl1 >/dev/null 2>&1 || ($SUDO apt-get update -q >/dev/null 2>&1 && $SUDO apt-get install -y -q libegl1 libgl1 >/dev/null 2>&1)) || true
+  elif command -v dnf >/dev/null; then $SUDO dnf install -y -q mesa-libEGL mesa-libGL >/dev/null 2>&1 || true
+  elif command -v apk >/dev/null; then $SUDO apk add -q mesa-egl mesa-gl >/dev/null 2>&1 || true
+  fi
+  $PY -c "import skia" 2>/dev/null || { echo "skia still does not load: install the EGL/GL libraries (Debian/Ubuntu: apt-get install -y libegl1 libgl1)"; exit 1; }
+fi
 $PY -c "import skia, numpy, scipy, soundfile, uharfbuzz; print('python packages ok (skia, numpy, scipy, soundfile, uharfbuzz)')"
 if [ "$1" = "--with-asr" ]; then
   M=${RM_MODELS:-$HOME/models}; mkdir -p "$M"; cd "$M"

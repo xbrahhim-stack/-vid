@@ -44,6 +44,36 @@ def find_srt(P):
     return os.path.join(P, c[0]) if c else None
 
 
+def has_voice(P):
+    return os.path.isdir(P) and any(f.lower().startswith(("voice.", "voiceover.")) for f in os.listdir(P))
+
+
+def preflight(P, cmd):
+    """Stop with one clear line (what is missing, the command that makes it) instead of a traceback deep in the engine."""
+    if cmd not in ("srt", "sentences", "align", "plan", "stills", "render", "audio", "final", "all"): return
+    j = lambda *a: os.path.join(P, *a); run = lambda c: f"python3 -m engine {c} {P}"
+    if not os.path.isdir(P): raise SystemExit(f"project folder not found: {P}")
+    if cmd in ("srt", "align", "plan", "stills", "render", "audio", "all") and not has_voice(P):
+        raise SystemExit(f"no voiceover in {P}: copy it there as voice.mp3 / voice.wav / voice.m4a (the audio the SRT was made from)")
+    if cmd == "srt" and not (arg("--srt") or find_srt(P)):
+        raise SystemExit(f"no .srt file in {P}: copy the subtitles of this voiceover there (e.g. {j('subs.srt')}) or pass --srt FILE")
+    if cmd in ("align",) and not os.path.exists(j("script.txt")):
+        raise SystemExit(f"no script.txt in {P}: put the exact spoken text there (one paragraph per line), or use the SRT path: {run('srt')}")
+    if cmd == "sentences" and not (os.path.exists(j("timing.json")) or os.path.exists(j("script.txt"))):
+        raise SystemExit(f"nothing to list yet: run {run('srt')} (voice + .srt) or write script.txt")
+    if cmd in ("plan", "stills", "render", "audio", "final", "all"):
+        if not os.path.exists(j("story.json")): raise SystemExit(f"no story.json in {P}: write the storyboard first (see references/story-format.md)")
+        try: json.load(open(j("story.json"), encoding="utf-8"))
+        except ValueError as e: raise SystemExit(f"story.json is not valid JSON: {e}")
+    if cmd in ("plan", "stills", "render", "audio") and not os.path.exists(j("timing.json")):
+        raise SystemExit(f"no timing.json in {P}: run {run('srt')} first (it reads voice.* and the .srt)")
+    if cmd == "all" and not (os.path.exists(j("timing.json")) or find_srt(P) or os.path.exists(j("script.txt"))):
+        raise SystemExit(f"no timing for {P}: add the voiceover's .srt (then {run('all')} runs srt first) or script.txt")
+    if cmd == "final":
+        miss = [(f, c) for f, c in ((j("work", "video.mp4"), "render"), (j("work", "mix.wav"), "audio")) if not os.path.exists(f)]
+        if miss: raise SystemExit("final needs " + " and ".join(f"{os.path.relpath(f, P)} (run {run(c)})" for f, c in miss))
+
+
 def ints(s): return [int(x) for x in s.split(",")] if s else None
 
 
@@ -148,6 +178,7 @@ def main():
         for q in norm_ + [gap, lst]: os.remove(q)
         print("joined", len(parts), "parts ->", os.path.join(P, "voice.wav")); return
     tj = os.path.join(P, "timing.json")
+    preflight(P, cmd)
     if cmd == "srt" or (cmd == "all" and not os.path.exists(tj) and find_srt(P)):
         from .render import voice_path
         src = arg("--srt") or find_srt(P)

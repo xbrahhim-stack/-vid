@@ -62,9 +62,6 @@ def prepare(shot, m):
     return m
 
 
-def _wob(i, a=2.0): return math.sin(i * 1.7) * a
-
-
 def _stroke(c, pts, w, color, a=255):
     if len(pts) < 2: return
     path = skia.Path.Polygon(pts, False)
@@ -138,7 +135,7 @@ def draw(shot, c, t, m):
                 r_ = (L - acc) / tot[i]; out.append((pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r_, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r_)); break
         _stroke(c, out, m.get("width", 12), col_)
     elif ty == "cross":
-        def f(): _stroke(c, [(-50, -50), (50, 50)], 22, col if False else '#E8503A' if not m.get("color") else col_); _stroke(c, [(50, -50), (-50, 50)], 22, '#E8503A' if not m.get("color") else col_)
+        def f(): _stroke(c, [(-50, -50), (50, 50)], 22, '#E8503A' if not m.get("color") else col_); _stroke(c, [(50, -50), (-50, 50)], 22, '#E8503A' if not m.get("color") else col_)
         at_(f)
     elif ty == "check":
         def f(): _stroke(c, [(-56, 4), (-14, 48), (62, -50)], 24, '#4EC27A' if not m.get("color") else col_)
@@ -181,7 +178,7 @@ def draw(shot, c, t, m):
         def f(): poly(c, [(0, -100), (96, 70), (-96, 70)], '#FFD54A', LW); label(c, "!", 0, 50, 120, INK, align='center', skew=0)
         at_(f)
     elif ty == "no":
-        def f(): circ(c, 0, 0, 92, '#FFFFFF', LW); p = ink(24, '#E8503A'); c.drawCircle(0, 0, 76, p) if False else None; c.drawCircle(0, 0, 76, ink(18, '#E8503A', 255)) if False else None; _stroke(c, [(-60, 60), (60, -60)], 20, '#E8503A')
+        def f(): circ(c, 0, 0, 92, '#FFFFFF', LW); p = ink(24, '#E8503A'); _stroke(c, [(-60, 60), (60, -60)], 20, '#E8503A')
         def f2(): f(); c.drawArc(skia.Rect(-80, -80, 80, 80), 0, 360, False, ink(18, '#E8503A'))
         at_(f2)
     elif ty == "stop":
@@ -199,8 +196,7 @@ def draw(shot, c, t, m):
             rect(c, -12, -150, 12, 260, '#8A6A44', LW * .8)
             for i, txt in enumerate(m.get("texts", [])[:5]):
                 d_ = -1 if i % 2 else 1; w_ = max(240, len(txt) * 30); y_ = -140 + i * 78
-                poly(c, [(-w_ / 2 + 8 * d_ * -1 if False else -w_ / 2 - (30 if d_ < 0 else 0), y_ - 30), (w_ / 2 + (30 if d_ > 0 else 0), y_ - 30), (w_ / 2 + (30 if d_ > 0 else 0) + (0 if d_ > 0 else 0), y_ + 30), (-w_ / 2 - (30 if d_ < 0 else 0), y_ + 30)] if False else
-                     ([(-w_ / 2, y_ - 30), (w_ / 2, y_ - 30), (w_ / 2 + 36, y_), (w_ / 2, y_ + 30), (-w_ / 2, y_ + 30)] if d_ > 0 else [(w_ / 2, y_ - 30), (-w_ / 2, y_ - 30), (-w_ / 2 - 36, y_), (-w_ / 2, y_ + 30), (w_ / 2, y_ + 30)]), '#F4E8C0', LW * .8)
+                poly(c, [(-w_ / 2, y_ - 30), (w_ / 2, y_ - 30), (w_ / 2 + 36, y_), (w_ / 2, y_ + 30), (-w_ / 2, y_ + 30)] if d_ > 0 else [(w_ / 2, y_ - 30), (-w_ / 2, y_ - 30), (-w_ / 2 - 36, y_), (-w_ / 2, y_ + 30), (w_ / 2, y_ + 30)], '#F4E8C0', LW * .8)
                 label(c, txt, 0, y_ + 16, fit_size(txt, 40, w_ - 20), INK, align='center', skew=0)
         at_(f, False)
     elif ty == "flag":

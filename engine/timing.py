@@ -48,9 +48,6 @@ def strip_al(w):
     return r if len(r) >= 2 else w
 
 
-def words_of(s): return [w for w in (norm(x) for x in s.split()) if w]
-
-
 def syllables(w):
     w = norm(w)
     if not w: return 1

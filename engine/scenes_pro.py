@@ -140,7 +140,7 @@ def set_train_station(c, o):
     c.drawRect(skia.Rect(-900, 780, W + 900, H + 600), fp('#C9C4B8')); line(c, -900, 780, W + 900, 780, LW); c.drawRect(skia.Rect(-900, 790, W + 900, 810), fp('#F2C14E'))
     c.drawRect(skia.Rect(-900, -300, W + 900, 80), fp('#5A6A7A')); [line(c, i * 260, -300, i * 260 + 100, 80, 14) for i in range(-3, 10)]; c.drawRect(skia.Rect(-900, 60, W + 900, 92), fp('#3A4250')); line(c, -900, 92, W + 900, 92, LW)
     for x in (260, 1000, 1740): line(c, x, 92, x, 780, 20); line(c, x, 92, x, 780, 10, '#8A8E9A')
-    rect(c, 860, 150, 1060, 250, '#1E1C24', LW); Cc = circ; Cc(c, 960, 200, 44, WHITE if False else '#F4EFE2', LW); line(c, 960, 200, 960, 172, 5); line(c, 960, 200, 982, 210, 5)
+    rect(c, 860, 150, 1060, 250, '#1E1C24', LW); Cc = circ; Cc(c, 960, 200, 44, '#F4EFE2', LW); line(c, 960, 200, 960, 172, 5); line(c, 960, 200, 982, 210, 5)
     for x in (500, 1400): rect(c, x, 880, x + 240, 910, '#8A5A32', LW); rect(c, x, 850, x + 240, 866, '#B07A4A', LW); line(c, x + 20, 910, x + 20, 950, LW); line(c, x + 220, 910, x + 220, 950, LW)
     return _info(time, [('pool', 960, 300, 700, .6), ('pool', 300, 300, 400, .4), ('pool', 1650, 300, 400, .4)], bulbs=[(960, 100, 150, '#FFF0B4', 60)], floor=1040)
 
@@ -173,7 +173,6 @@ def set_snow(c, o):
     c.drawRect(skia.Rect(-900, 560, W + 900, H + 600), fp('#EEF4FA')); line(c, -900, 560, W + 900, 560, LW)
     r = random.Random(3)
     for i in range(9): pine(c, 120 + i * 230 + r.randint(-40, 40), 640 + (i % 3) * 30, 220 + r.randint(0, 80), '#2F6A4A', snow=True)
-    for k in range(40): c.drawOval(skia.Rect(r.uniform(-100, 2000), r.uniform(700, 1080), r.uniform(-100, 2000) * 0 + 60 + r.uniform(0, 160), 1090), fp('#DCE8F4')) if False else None
     for k in range(14): x = r.uniform(0, 1920); y = r.uniform(700, 1050); c.drawOval(skia.Rect(x, y, x + r.uniform(80, 220), y + r.uniform(16, 30)), fp('#D6E4F2'))
     ico(c, 'snowman', 1560, 900, 1.0); ico(c, 'rocks', 300, 820, .6)
     return _ext(time, 1030)

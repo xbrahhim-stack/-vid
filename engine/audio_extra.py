@@ -40,9 +40,6 @@ def ka(amp=.14): t = _t(.08); return amp * bp(rng.standard_normal(len(t)), 1800,
 def taiko(amp=.7): t = _t(1.1); return amp * (np.sin(2 * np.pi * (46 + 70 * np.exp(-t * 18)) * t) * np.exp(-t * 4.2) + lp(rng.standard_normal(len(t)), 700) * np.exp(-t * 9) * .5)
 def brass(f, dur=1.6, amp=.16):
     t = _t(dur); ph = (f * t) % 1; saw = 2 * ph - 1; saw = lp(saw + .5 * (2 * ((f * 1.003 * t) % 1) - 1), 1500) * (.5 + .5 * np.minimum(1, t / .5)); return amp * saw * _env(len(t), .25, .4)
-def strings(freqs, dur, amp=.07): return pad(freqs, dur, amp, 250, 4200, .15)
-
-
 # ================================================================ music
 HIJAZ = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16]   # D E♭ F♯ G A B♭ C D E♭ F♯  (root D)
 PHRASES = [[0, 1, 2, 1, 0, None, 2, 3], [4, 3, 2, 1, 2, None, 1, 0], [0, 2, 4, 3, 2, 1, 0, None], [3, 4, 5, 4, 3, 2, 1, 0], [2, 1, 0, 1, 2, 3, 2, None], [4, 5, 4, 3, 2, None, 1, 0]]

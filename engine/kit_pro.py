@@ -292,7 +292,7 @@ def body_detail(c, spec, lw, TOP, BOT):
         for k in range(5): circ(c, 0, TOP + 50 + k * 34, 5, '#E8B84A', lw * .4)
         c.drawRect(skia.Rect(-90, BOT - 40, 90, BOT - 28), fp('#F4EFE2'))
     elif o == 'legion':
-        for k in range(5): c.drawArc(skia.Rect(-88, TOP + 20 + k * 40, 88, TOP + 60 + k * 40), 0, 180, False, ink(lw * .8, '#6A6E7C')) if False else c.drawLine(-84, TOP + 30 + k * 36, 84, TOP + 30 + k * 36, ink(lw * .8, '#6A6E7C'))
+        for k in range(5): c.drawLine(-84, TOP + 30 + k * 36, 84, TOP + 30 + k * 36, ink(lw * .8, '#6A6E7C'))
         c.drawRect(skia.Rect(-90, BOT - 46, 90, BOT - 26), fp('#7A4E2E'))
     elif o == 'raincoat':
         c.drawLine(0, TOP + 6, 0, BOT, ink(lw * .8, dk)); poly(c, [(-60, TOP - 4), (0, TOP + 40), (60, TOP - 4), (80, TOP + 34), (-80, TOP + 34)], shade(col, 1.12), lw * .6)
@@ -334,9 +334,6 @@ ARM3 = {  # left arm (elbow, hand, show_hand); right arm is mirrored.   x<0 = aw
 def _raw(a, b, k): return ('lerp', a, b, k)
 
 
-def _L(t, tt, tb): return tt
-
-
 def A_walk(tt, f, **k): ph = tt * 11; return dict(legs=_walk(ph, 46, 20), bob=7 * abs(math.sin(ph)), arms=(_raw('sw1', 'sw2', .5 + .5 * math.sin(ph)), _raw('sw2', 'sw1', .5 + .5 * math.sin(ph))))
 
 
@@ -361,7 +358,7 @@ def sit_legs(f, seat=SEAT):
     """legs of a seated body whose hips are `seat` above the floor. 3/4 / side view: thighs forward and level, shins down
     (feet hang if the seat is higher than the shin). Front view: thighs come toward the camera, so the knees sit just
     under the hips and a little apart."""
-    from .kit import THIGH, SHIN
+    from .kit import SHIN
     hy = -seat
     if abs(f) >= .3:   # the thighs reach past the round body so the lap shows; shins hang from the knees
         d = 1 if f >= 0 else -1; fl = min(0.0, hy + 6 + SHIN * 1.25)

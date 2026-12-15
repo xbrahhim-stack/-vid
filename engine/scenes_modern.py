@@ -145,9 +145,8 @@ def set_airport(c, o):
     # departures board
     rect(c, 1320, 120, 1860, 470, '#1A2030', LW, r=10); label(c, T('departures'), 1590, 176, fit_size(T('departures'), 46, 440), '#FFD54A', align='center', skew=0)
     for i, (code, gt) in enumerate((('TK 201', 'A1'), ('SV 114', 'B4'), ('EK 702', 'C2'), ('QR 530', 'A7'))):
-        yy = 232 + i * 54; label(c, code, 1350, yy, 36, '#EDEDED', skew=0); label(c, T('gate') + ' ' + gt if False else gt, 1760, yy, 36, '#7FE08A', align='right', skew=0); c.drawLine(1340, yy + 14, 1840, yy + 14, ink(2, '#3A4256'))
+        yy = 232 + i * 54; label(c, code, 1350, yy, 36, '#EDEDED', skew=0); label(c, gt, 1760, yy, 36, '#7FE08A', align='right', skew=0); c.drawLine(1340, yy + 14, 1840, yy + 14, ink(2, '#3A4256'))
     # seats + desk
-    for i in range(4): chair(c, 1380 + i * 130, 960, '#3A5A8A', .9) if False else None
     for i in range(5): rect(c, 1330 + i * 100, 770, 1420 + i * 100, 830, '#3A5A8A', LW * .7, r=8); rect(c, 1336 + i * 100, 720, 1414 + i * 100, 776, '#3A5A8A', LW * .7, r=8)
     rect(c, 1310, 830, 1850, 846, '#6A7488', LW * .7)
     rect(c, 90, 770, 640, 800, '#C9CED8', LW * .7); rect(c, 120, 800, 610, 860, '#7A8498', LW * .7)
@@ -161,11 +160,9 @@ def set_kitchen(c, o):
     time = o.get('time', 'day')
     room(c, '#EDEAE0', '#8A6A58', 800, plank=False, base='#B8B2A0')
     for r_ in range(0, 9):
-        for k in range(-1, 30): c.drawRect(skia.Rect(k * 70 + (r_ % 2) * 35, r_ * 70 + 80, k * 70 + (r_ % 2) * 35 + 70, r_ * 70 + 150), fp(None) if False else fp('#F8F6EE', 0))
+        for k in range(-1, 30): c.drawRect(skia.Rect(k * 70 + (r_ % 2) * 35, r_ * 70 + 80, k * 70 + (r_ % 2) * 35 + 70, r_ * 70 + 150), fp('#F8F6EE', 0))
     for k in range(-1, 30): c.drawLine(k * 70, -600, k * 70, 800, ink(2.5, '#CFCABB'))
     for k in range(-1, 14): c.drawLine(-900, k * 70 + 10, W + 900, k * 70 + 10, ink(2.5, '#CFCABB'))
-    for i in range(-3, 16):
-        for j in range(8): c.drawRect(skia.Rect(i * 140 + (j % 2) * 70, 800 + j * j * 6 + 4, i * 140 + 70 + (j % 2) * 70, 800 + (j + 1) * (j + 1) * 6), fp('#6A4A3C', 120)) if False else None
     # extractor hood + stove
     poly(c, [(300, 150), (860, 150), (960, 300), (200, 300)], '#B8BEC8', LW); rect(c, 520, -200, 640, 150, '#B8BEC8', LW)
     rect(c, 220, 540, 940, 800, '#9AA2AE', LW); rect(c, 220, 520, 940, 560, '#6A727E', LW)
@@ -219,8 +216,7 @@ def set_lab(c, o):
     for sy in (260, 440):
         rect(c, 100, sy, 760, sy + 18, '#8A9AA4', LW * .8)
         for i, col in enumerate(('#7FD08A', '#E8B84A', '#E8503A', '#5AB4E8', '#B07AE0', '#7FD08A')):
-            fx = 150 + i * 105; fl = skia.Path(); fl.moveTo(fx - 12, sy); fl.lineTo(fx - 12, sy - 40); fl.lineTo(fx - 36, sy - 4 - 20 + 20); fl.lineTo(fx + 36, sy); fl.close() if False else None
-            poly(c, [(fx - 12, sy), (fx - 12, sy - 44), (fx - 34, sy - 2 - 0), (fx + 34, sy - 2), (fx + 12, sy - 44), (fx + 12, sy)], col, LW * .6) if False else None
+            fx = 150 + i * 105
             poly(c, [(fx - 12, sy - 80), (fx - 12, sy - 40), (fx - 38, sy), (fx + 38, sy), (fx + 12, sy - 40), (fx + 12, sy - 80)], '#E8F6FF', LW * .7)
             poly(c, [(fx - 24, sy - 18), (fx + 24, sy - 18), (fx + 38, sy), (fx - 38, sy)], col, 0); c.drawLine(fx - 12, sy - 80, fx + 12, sy - 80, ink(LW * .7))
     sign(c, 1120, 190, 300, 90, o.get('text', T('lab')), '#FFFFFF', '#2F6A9A', 56)
@@ -232,7 +228,7 @@ def set_lab(c, o):
     rect(c, 700, 596, 800, 612, '#3A3A46', LW * .8); line(c, 780, 598, 780, 500, 20, INK); line(c, 780, 598, 780, 500, 10, '#3A3A46'); line(c, 770, 504, 720, 560, 28, INK); line(c, 770, 504, 720, 560, 18, '#E8E8F0'); rect(c, 700, 566, 740, 578, '#8A8A96', LW * .6)
     # beakers on bench
     for i, (x_, col) in enumerate(((220, '#7FD08A'), (330, '#E8503A'), (440, '#5AB4E8'), (550, '#E8B84A'))):
-        rect(c, x_ - 34, 530, x_ + 34, 610, '#E8F6FF', LW * .7, r=8); rect(c, x_ - 34, 560 + (i % 2) * 14, x_ + 34, 610, col, 0, r=8); rect(c, x_ - 34, 530, x_ + 34, 610, None if False else '#FFFFFF', 0) if False else None
+        rect(c, x_ - 34, 530, x_ + 34, 610, '#E8F6FF', LW * .7, r=8); rect(c, x_ - 34, 560 + (i % 2) * 14, x_ + 34, 610, col, 0, r=8)
         c.drawRect(skia.Rect(x_ - 30, 566 + (i % 2) * 14, x_ + 30, 606), fp(col)); c.drawRect(skia.Rect(x_ - 34, 530, x_ + 34, 610), ink(LW * .7))
     # right: computer + fume cabinet
     rect(c, 1180, 560, 1860, 800, '#6A7A86', LW); rect(c, 1160, 534, 1880, 566, '#D0D8DE', LW)
@@ -322,7 +318,6 @@ def set_construction(c, o):
     for k in range(2):
         yy = 780 - k * 170
         for xx in (bx0 + 123, bx0 + 369, bx0 + 615): c.drawRect(skia.Rect(xx, yy - 170, xx + 123, yy - 22), fp('#7FB4D8', 160))
-    rect(c, bx0, 70, bx1, 90, '#9AA0AA', LW * .7) if False else None
     for xx in range(bx0 + 20, bx1, 80): line(c, xx, 780, xx + 40, 610, 3, '#6A727E')
     # crane
     line(c, 560, 780, 560, 150, 22, INK); line(c, 560, 780, 560, 150, 12, '#E8B84A')
@@ -349,7 +344,6 @@ def _road(c, y, time, lanes=True):
     c.drawRect(skia.Rect(-900, y, W + 900, H + 600), fp(col)); line(c, -900, y, W + 900, y, LW)
     c.drawRect(skia.Rect(-900, y, W + 900, y + 36), fp(dict(day='#B8B4AA', dusk='#8E8590', night='#3A3E54', dawn='#A09AA0')[time])); line(c, -900, y + 36, W + 900, y + 36, LW * .6)
     for i in range(-2, 14): c.drawRect(skia.Rect(i * 220, y + 150, i * 220 + 120, y + 166), fp('#EDEAD8', 210))
-    for i in range(-2, 14): c.drawLine(i * 220, y + 36, i * 220 - 40, y + 36, ink(2, '#00000000')) if False else None
 
 
 def street_lamp(c, x, y, h=280, time='day'):
@@ -420,8 +414,6 @@ def set_city_old(c, o):
         for i, x_ in enumerate(range(520, 1000, 90)): poly(c, [(x_, 600 - (x_ - 480) * .07), (x_ + 50, 600 - (x_ - 480) * .07 - 4), (x_ + 40, 700), (x_ + 8, 700)], ['#E8503A', '#F2D88C', '#5AB4E8', '#F2F2E8'][i % 4], LW * .5)
     gr = dict(day='#8A7A6A', dusk='#6A5A6A', night='#2E2A3E', dawn='#7E727A')[time]
     c.drawRect(skia.Rect(-900, 900, W + 900, H + 600), fp(gr)); line(c, -900, 900, W + 900, 900, LW)
-    for i in range(-3, 16):
-        for j in range(9): c.drawRect(skia.Rect(i * 150 + (j % 2) * 75 + 6, 910 + j * j * 5 + 2, i * 150 + (j % 2) * 75 + 72, 910 + (j + 1) * (j + 1) * 5 - 4), ink(2.5, shade(gr, .78), 160)) if False else None
     for j in range(1, 9): c.drawLine(-900, 900 + j * j * 6, W + 900, 900 + j * j * 6, ink(3, shade(gr, .8)))
     for i in range(-6, 14): c.drawLine(i * 190, 900, i * 190 - 320, H + 400, ink(2.5, shade(gr, .8)))
     lant = [(260, 700), (1060, 700), (1700, 700)]
@@ -461,7 +453,6 @@ def set_city_gulf(c, o):
     rect(c, 1520, 660, 1820, 880, mcol, LW); c.drawPath(skia.Path.Polygon([(1520, 660), (1520, 660)], False), ink(0))
     dm = skia.Path(); dm.addArc(skia.Rect(1570, 560, 1770, 760), 180, 180); dm.close(); shape(c, dm, mcol, LW); line(c, 1670, 560, 1670, 520, 5); circ(c, 1670, 512, 9, '#E8B84A', LW * .5)
     rect(c, 1830, 460, 1876, 880, mcol, LW); poly(c, [(1822, 460), (1853, 380), (1884, 460)], dict(day='#2F8F6F', dusk='#4A6E6A', night='#1E3A4A', dawn='#4F8A78')[time], LW); rect(c, 1838, 520, 1868, 560, '#2A2A34', LW * .4, r=14)
-    for x_ in (1560, 1620, 1720, 1780): rect(c, x_, 750, x_ + 28, 880, '#2A2A34', LW * .5, r=14) if False else None
     c.drawRect(skia.Rect(-900, 880, W + 900, 940), fp(sand)); line(c, -900, 880, W + 900, 880, LW)
     # palms
     def palm_(x, h, lean):

@@ -117,7 +117,6 @@ def analyse(text, ctx):
     if not who and verbs: ctx["cast"].setdefault("man", LEX_PEOPLE["رجل"][1]); who = ["man"]
     if who: ctx["last"] = who[0]
     money = any(o in ("banknote", "cash_stack") for o in objs)
-    objs = [o for o in objs if not (o == "suitcase" and money)] if False else objs
     place = LEX_PLACE[places[0][0]] if places else None; outdoor = LEX_OUTDOOR[outd[0][0]] if outd else None
     return dict(text=text, who=who, verbs=[v for v, _ in verbs], objs=objs, place=place, outdoor=outdoor, emo=emo, money=money, words=len(toks))
 

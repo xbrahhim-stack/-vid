@@ -82,7 +82,7 @@ def ic_bus(c, t, o):
 
 def ic_bicycle(c, t, o):
     for x in (-80, 80): c.drawCircle(x, 40, 52, ink(LW * 1.2)); Cc(c, x, 40, 5, INK, LW * .4)
-    line(c, -80, 40, -10, -30, LW, INK); line(c, -10, -30, 50, 40, LW, INK); line(c, -80, 40, 50, 40, LW * .8, INK); line(c, -10, -30, 80, 40, LW, INK) if False else None
+    line(c, -80, 40, -10, -30, LW, INK); line(c, -10, -30, 50, 40, LW, INK); line(c, -80, 40, 50, 40, LW * .8, INK)
     line(c, 50, 40, 80, 40, LW * .8, INK); line(c, 50, 40, 36, -40, LW, INK); line(c, 20, -48, 56, -48, LW * 1.4, INK); line(c, -10, -30, -22, -52, LW, INK); R(c, -40, -62, -6, -50, '#3A3A44', LW * .6)
 
 
@@ -106,7 +106,7 @@ def ic_biplane(c, t, o):
 
 def ic_helicopter(c, t, o):
     oval(c, -60, -30, 90, 40, o.get('col', RED), LW); P(c, [(-60, 0), (-150, -20), (-150, -2), (-60, 20)], o.get('col', RED), LW); P(c, [(40, -22), (84, -4), (40, -4)], GLASS, LW * .6)
-    line(c, 15, -30, 15, -56, LW, INK); a = t * 20; c.drawLine(-120 * math.cos(a) * .2 - 130, -56, 160, -56, ink(LW * 1.2)) if False else line(c, -130, -56, 160, -56, LW * 1.4, INK)
+    line(c, 15, -30, 15, -56, LW, INK); a = t * 20; line(c, -130, -56, 160, -56, LW * 1.4, INK)
     line(c, -20, 40, -20, 62, LW, INK); line(c, 70, 40, 70, 62, LW, INK); line(c, -60, 62, 100, 62, LW * 1.2, INK)
 
 
@@ -227,7 +227,7 @@ def ic_lighthouse(c, t, o):
 
 
 def ic_mosque(c, t, o):
-    R(c, -90, -20, 90, 60, '#E8DCC0', LW); c.drawArc(skia.Rect(-70, -100, 70, 20), 180, 180, False, ink(LW)) if False else None
+    R(c, -90, -20, 90, 60, '#E8DCC0', LW)
     p = skia.Path(); p.moveTo(-70, -20); p.cubicTo(-70, -110, 70, -110, 70, -20); p.close(); shape(c, p, '#4FA89A', LW); line(c, 0, -84, 0, -108, LW, INK); Cc(c, 0, -112, 6, YEL, LW * .5)
     for sx in (-1, 1): R(c, sx * 116 - 12, -110, sx * 116 + 12, 60, '#E8DCC0', LW); P(c, [(sx * 116 - 14, -110), (sx * 116, -146), (sx * 116 + 14, -110)], '#4FA89A', LW)
     R(c, -16, 10, 16, 60, WOOD, LW * .7)
