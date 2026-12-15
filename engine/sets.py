@@ -181,6 +181,9 @@ def set_office(c, o):
 
 def set_home(c, o):
     time = o.get('time', 'night'); wall, stripe = WALLS.get(o.get('wall', 'plum'), WALLS['plum'])
+    clear = o.get('_clear') or []   # x spans kept free for doors (Stage): furniture there is left out instead of showing through
+    low = o.get('_clear_floor') or []   # x spans of floor furniture (beds): only the floor pieces there are left out
+    free = lambda x0, x1, floor=False: not any(x0 < b and a < x1 for a, b in clear + (low if floor else []))
     c.drawRect(skia.Rect(-900, -600, W + 900, 840), fp(wall))
     for i in range(-14, 48):
         for j in range(-6, 14): c.drawCircle(i * 70 + (j % 2) * 35, j * 70, 7, fp(stripe))
@@ -188,25 +191,30 @@ def set_home(c, o):
     c.drawRect(skia.Rect(-900, 840, W + 900, H + 600), fp('#8A5A36'))
     for i in range(-10, 40): c.drawLine(i * 120, 840, i * 120 - 260, H + 300, ink(3, '#764C2C'))
     line(c, -900, 840, W + 900, 840, LW)
-    win = window(c, 1180, 130, 1700, 600, time, frame='#E8E0D0', seed=o.get('seed', 8), curtains='#3F7A8C')
+    win = window(c, 1180, 130, 1700, 600, time, frame='#E8E0D0', seed=o.get('seed', 8), curtains='#3F7A8C') if free(1180, 1700) else None
     # bookshelf
-    rect(c, 120, 200, 520, 820, '#6A4428', LW)
-    r = random.Random(3)
-    for k in range(4):
-        y = 230 + k * 150; rect(c, 140, y + 128, 500, y + 142, '#5A3824', LW * .6); x = 152
-        while x < 480:
-            w = r.uniform(22, 40); h = r.uniform(80, 120); rect(c, x, y + 128 - h, x + w, y + 128, r.choice(['#C8242C', '#2F6B9A', '#D0A548', '#3E9A56', '#E8E0D0', '#7A4A8A']), LW * .5); x += w + 4
+    if free(120, 520):
+        rect(c, 120, 200, 520, 820, '#6A4428', LW)
+        r = random.Random(3)
+        for k in range(4):
+            y = 230 + k * 150; rect(c, 140, y + 128, 500, y + 142, '#5A3824', LW * .6); x = 152
+            while x < 480:
+                w = r.uniform(22, 40); h = r.uniform(80, 120); rect(c, x, y + 128 - h, x + w, y + 128, r.choice(['#C8242C', '#2F6B9A', '#D0A548', '#3E9A56', '#E8E0D0', '#7A4A8A']), LW * .5); x += w + 4
     # sofa
-    c.drawOval(skia.Rect(620, 1020, 1300, 1080), fp((0, 0, 0), 70, blur=14))
-    rect(c, 640, 760, 1280, 900, '#C2563A', LW, r=30); rect(c, 610, 840, 700, 1040, '#C2563A', LW, r=26); rect(c, 1220, 840, 1310, 1040, '#C2563A', LW, r=26)
-    rect(c, 690, 880, 1230, 1000, '#D8694A', LW, r=20); line(c, 960, 885, 960, 995, LW * .7)
+    if free(610, 1310, True):
+        c.drawOval(skia.Rect(620, 1020, 1300, 1080), fp((0, 0, 0), 70, blur=14))
+        rect(c, 640, 760, 1280, 900, '#C2563A', LW, r=30); rect(c, 610, 840, 700, 1040, '#C2563A', LW, r=26); rect(c, 1220, 840, 1310, 1040, '#C2563A', LW, r=26)
+        rect(c, 690, 880, 1230, 1000, '#D8694A', LW, r=20); line(c, 960, 885, 960, 995, LW * .7)
     # floor lamp
-    line(c, 1500, 1040, 1500, 640, 14, INK); line(c, 1500, 1040, 1500, 640, 7, '#D0A548'); oval(c, 1440, 1030, 1560, 1052, '#2B2D3C', LW * .7)
-    poly(c, [(1430, 640), (1570, 640), (1540, 540), (1460, 540)], '#FFF0C8', LW)
-    plant(c, 1800, 1010, 1.0); rug(c, 520, 980, 1420, 1120, '#3F6E8C')
-    return dict(floor=1030, ambient=AMBIENT[time],
-                lights=[('pool', 1500, 640, 640, .95), ('pool', 960, 640, 520, .8), ('path', win, .8, 10), ('oval', 960, 1030, 520, 120, .6)],
-                bulbs=[(1500, 600, 360, '#FFD98A', 80)], spots=[(800, 1030), (1120, 1030), (1450, 1030)])
+    lamp = free(1430, 1570, True)
+    if lamp:
+        line(c, 1500, 1040, 1500, 640, 14, INK); line(c, 1500, 1040, 1500, 640, 7, '#D0A548'); oval(c, 1440, 1030, 1560, 1052, '#2B2D3C', LW * .7)
+        poly(c, [(1430, 640), (1570, 640), (1540, 540), (1460, 540)], '#FFF0C8', LW)
+    if free(1740, 1860, True): plant(c, 1800, 1010, 1.0)
+    rug(c, 520, 980, 1420, 1120, '#3F6E8C')
+    lights = ([('pool', 1500, 640, 640, .95)] if lamp else []) + [('pool', 960, 640, 520, .8)] + ([('path', win, .8, 10)] if win else []) + [('oval', 960, 1030, 520, 120, .6)]
+    return dict(floor=1030, ambient=AMBIENT[time], lights=lights,
+                bulbs=[(1500, 600, 360, '#FFD98A', 80)] if lamp else [], spots=[(800, 1030), (1120, 1030), (1450, 1030)])
 
 
 def set_street(c, o):

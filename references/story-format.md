@@ -249,3 +249,13 @@ Per project, same engine. In `story.json` top level: `"aspect": "9:16"` (or `"16
 - مهن: مهندس، بناء، ميكانيكي، عامل منجم، بستاني، عامل نظافة، توصيل، سائق، نادل، باريستا، خباز، جزار، بائع، صاحب محل، صيدلي، طبيب أسنان، جراح، بيطري، عالم مجنون، مواد خطرة، طالب، أستاذ، فنان، موسيقي، مغني، مصور، مذيع، سياسي، رئيس، مدير، محاسب، مبرمج، عجوز، متسول، مسافر، سائح، رياضي، حكم، مدرب.
 - Face options (any cast): `mask` = bandit | balaclava | ninja | bandana | surgical | gas, `mask_col`, `eyepatch`, `sunglasses`, `scar`, `stubble`.
 - New outfits: striped jumpsuit camo vest pinstripe apron hazmat uniform ninja hoodie2 jacket. New hats: beanie flat_cap top_hat cowboy tricorn peaked_cap bandana scrub_cap wizard headset. New items: ~45 (moneybag, cash, handcuffs, pistol, rifle, crowbar, baton, knife, falcon, dallah, laptop, ...). `python3 -m engine catalog .` lists all.
+
+## Stage framing rules (after PRO 4.0)
+- `angle` + a simple `cam.move` (push, pull, pan, drift, rise, fall, handheld) now combine: the angle frames the subject and the move is layered on top. Before, the move silently replaced the angle and the shot showed the whole set.
+- A framed person keeps 12 % of the frame free above the hair (medium, side, rear, over-the-shoulder, high angle).
+- `medium` also keeps in frame the front-layer props near the actor (the letter she points at, the bag he holds out).
+- A shot with an `angle` and **no actors** frames a prop: `cam.who` or `"focus": "<prop id>"`, else the biggest prop. Props drawn over it (a lock on the door) widen the frame a little, but the subject always stays whole.
+- Doors and beds are drawn at least person-sized (door `s` ≥ 2.8, bed ≥ 1.9 for actors at `s` 1). `plan` says when it enlarged one; `"free_scale": true` keeps the size you wrote (for a toy-sized icon on purpose).
+- In the `home` set, furniture behind a back-layer door (bookshelf, window, sofa, lamp, plant) or a bed (sofa, lamp, plant) is left out instead of showing through.
+- `lie` on a `bed` puts the head on the pillow and the back on the mattress.
+- `plan` warns when one actor gets a new move while still walking (usually an `at` word that comes too early); the camera never jumps when an actor goes through a door.

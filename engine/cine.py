@@ -34,8 +34,76 @@ def head_xy(a, t=None):
     return x, a.y + HEAD_CY * a.s
 
 
-def angle_camera(shot, ang, u):
+HEADROOM = .12   # framed people keep at least this share of the frame height free above the head (hair included)
+HAIR = 28         # hair / hats reach this far above the head circle (design px at s=1)
+
+
+def headroom(shot, ang, z, fy, t):
+    """Shift the frame down when a framed actor's head would touch or leave the top edge (medium, side, rear, OTS...)."""
+    if ang not in ("medium", "side_view", "rear_view", "over_the_shoulder", "high_angle") or not shot.actors: return fy
+    half = H / 2 / max(z, .05); top = fy - half
+    heads = [q.y + (HEAD_CY - HEAD_R - HAIR) * q.s for q in shot.actors if getattr(q, "s", 1) > 0]
+    if not heads: return fy
+    need = min(heads) - HEADROOM * 2 * half      # the frame top must be at or above this
+    return fy - (top - need) if top > need else fy
+
+
+_IB = {}
+
+
+def icon_bounds(icon, opts=None):
+    """(x0, y0, x1, y1) of an icon drawn at s=1 around (0, 0), measured from its pixels once and cached."""
+    if icon in _IB: return _IB[icon]
+    b = None
+    try:
+        import numpy as np
+        from .props import ICONS
+        N = 1600; surf = skia.Surface(N, N); cv = surf.getCanvas(); cv.clear(skia.ColorTRANSPARENT); cv.translate(N / 2, N / 2)
+        ICONS[icon](cv, 0.0, dict(opts or {})); a = surf.makeImageSnapshot().toarray()[:, :, 3]
+        ys, xs = np.nonzero(a > 8)
+        if len(xs): b = (float(xs.min() - N / 2), float(ys.min() - N / 2), float(xs.max() - N / 2), float(ys.max() - N / 2))
+    except Exception:
+        b = None
+    _IB[icon] = b or (-140, -130, 140, 130); return _IB[icon]
+
+
+# how much of the frame height a prop fills when an angle frames a prop (shots with no actors)
+PROP_FILL = dict(wide=.0, medium=.55, close_up=.9, extreme_close_up=1.15, low_angle=.6, high_angle=.5, side_view=.6, rear_view=.6, over_the_shoulder=.6, first_person=.6, birds_eye=.0)
+
+
+def prop_subject(shot, t):
+    """(x, y_center, height) of the prop an angle should frame when the shot has no actors: cam.who / spec.focus naming a
+    prop id, else the biggest prop of the shot. None when there is no prop."""
+    props = getattr(shot, "props", None)
+    if not props or not isinstance(props, dict): return None
+    want = shot.cam.get("who") or shot.spec.get("focus")
+    p = props.get(want) if want else None
+    if p is None:
+        p = max(props.values(), key=lambda q: (q.get("layer") != "far", abs(q.get("s", .6)) * (icon_bounds(q["icon"])[3] - icon_bounds(q["icon"])[1])))
+    def box(q):
+        st = shot.prop_state(q["id"], t) if hasattr(shot, "prop_state") else dict(x=q["x"], y=q["y"])
+        s = abs(q.get("s", .6)); x0, y0, x1, y1 = icon_bounds(q["icon"], q.get("opts"))
+        return [st["x"] + x0 * s, st["y"] + y0 * s, st["x"] + x1 * s, st["y"] + y1 * s]
+    b = box(p); vw = VW if "VW" in globals() else W; sb = list(b)
+    h0 = max(b[3] - b[1], (b[2] - b[0]) * H / vw)   # the subject alone
+    for q in props.values():   # props drawn over the subject (a lock on the door, a letter on the bed) are part of the shot
+        if q is p or q.get("layer") == "far": continue
+        o = box(q)
+        if o[0] < b[2] and b[0] < o[2] and o[1] < b[3] + 100 and b[1] - 100 < o[3]: b = [min(b[0], o[0]), min(b[1], o[1]), max(b[2], o[2]), max(b[3], o[3])]
+    h = min(max(b[3] - b[1], (b[2] - b[0]) * H / vw), h0 * 1.25)   # props over the subject may widen the shot, but it stays a close-up
+    fh, fw = h, h * vw / H   # frame size in world units at this framing (before the fill margin)
+
+    def slide(lo, hi, size, want):   # frame centre nearest `want` that still shows the subject span lo..hi whole
+        a, b_ = hi - size / 2, lo + size / 2
+        return (lo + hi) / 2 if a > b_ else min(max(want, a), b_)
+    return slide(sb[0], sb[2], fw, (b[0] + b[2]) / 2), slide(sb[1], sb[3], fh, (b[1] + b[3]) / 2), h
+
+
+def angle_camera(shot, ang, u, zk=1.0, dx=0.0, dy=0.0, drot=0.0):
+    """Framing for a named angle. zk/dx/dy/drot: a simple camera move (push, pan, drift...) layered on top of it."""
     z, fx, fy, rot, pp = _angle_camera(shot, ang, u)
+    z *= zk; fx += dx / max(z, .05); fy += dy / max(z, .05); rot += drot
+    fy = headroom(shot, ang, z, fy, shot.t0 + u * (shot.t1 - shot.t0))
     from .kit import NARROW
     if NARROW and getattr(shot, 'vz', 1) and z > 1.2 * shot.vz: z = shot.vz * (1 + (z / shot.vz - 1) * .5)   # a phone frame is already tight: halve the push-in
     return z, fx, fy, rot, pp
@@ -45,11 +113,26 @@ def _angle_camera(shot, ang, u):
     """-> (zoom, fx, fy, rot, persp) for a named angle; persp is a small perspective term (+ = looking down, - = looking up)."""
     t = shot.t0 + u * (shot.t1 - shot.t0); e = ease(u); vz = shot.vz
     a = pick(shot); n = len(shot.actors)
-    if not a: return 1.0 * vz, 960, 545, 0, 0
+    if not a:
+        ps = prop_subject(shot, t); fill = PROP_FILL.get(ang, 0)
+        if ps and fill:
+            px, py, ph = ps; zz = max(1.0, min(4.5, fill * H / max(ph, 1))) * (1 + .05 * e)
+            return zz * vz, px, py, 0, 0
+        return 1.0 * vz, 960, 545, 0, 0
     hx, hy = head_xy(a, t); mx = sum(q.pos_at(t) if hasattr(q, "pos_at") else q.x for q in shot.actors) / n
     body_y = a.y - 200 * a.s
     if ang == "wide": return (1.0 + .05 * e) * vz, mx if n > 1 else 960, 545, 0, 0
-    if ang == "medium": return (1.55 + .06 * e) * vz, mx if n > 1 else hx, body_y - 40, 0, 0
+    if ang == "medium":
+        z = (1.55 + .06 * e) * vz; cx = mx if n > 1 else hx
+        xs = [q.pos_at(t) if hasattr(q, "pos_at") else q.x for q in shot.actors]
+        props = getattr(shot, "props", None)
+        if isinstance(props, dict):   # front props near the actors (what they point at, hold out, look at) stay in the frame
+            for p in props.values():
+                if p.get("layer", "front") not in ("back", "far") and abs(p["x"] - cx) < 900: xs.append(p["x"])
+        if len(xs) > 1:
+            lo, hi = min(xs) - 220, max(xs) + 220; vw = VW if "VW" in globals() else W
+            z = max(min(z, vw / (hi - lo)), 1.0 * vz); cx = (lo + hi) / 2
+        return z, cx, body_y - 40, 0, 0
     if ang == "close_up": return (2.35 + .1 * e) * vz, hx, hy + 30, 0, 0
     if ang == "extreme_close_up": return (4.0 + .2 * e) * vz, hx + 8 * (a.face if hasattr(a, "face") else 0), hy + 18, 0, 0
     if ang == "low_angle": return (1.45 + .05 * e) * vz, mx if n > 1 else hx, a.y - 120 * a.s, -1.2, -.00032

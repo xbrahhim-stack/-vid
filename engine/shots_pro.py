@@ -24,10 +24,13 @@ from .props import ICONS as ICONS_
 
 SPEED = 330.0
 GRAV = 2600.0
+HUMAN_SCALE = dict(door=2.8, bed=1.9)   # minimum s (for actors at s=1) of props that must be taller than a person
 BOTTOM = dict(car_sedan=70, car_old=70, car_police=70, taxi=70, ambulance=70, fire_truck=72, truck_box=84, bus=70, chair=100, table=100, bed=90, sofa=62, door=80, window=90, bank=60, hospital=60, school=60,
               house_pro=60, apartment=60, police_station=60, courthouse=60, prison=60, hotel=60, restaurant=60, shop=60, warehouse=60, mansion=60, computer=78, monitor=78, safe=96, suitcase=84,
               cash_case=70, handbag=70, cash_stack=40, banknote=60, gift_box=70, lamp=84, pine=100, tree=150, bush=70, traffic_cone=76, microphone=84, folder=70, book_stack=40, wallet=60, toolbox=70,
               ladder=110, wheelbarrow=90, hospital_bed=104, streetlamp=62, sign_post=60, cctv=40, trophy_gold=84, umbrella=114, bicycle=92, motorcycle=72)
+PILLOW = dict(bed=(-85, -30))   # (pillow centre x, mattress top y) of a bed icon at s=1, pillow on the -x side
+LIE_HEAD, LIE_SINK = 300, 52   # lying pose (measured): the head lands LIE_HEAD before the actor x; actor y this far below the mattress top
 SURFACE = dict(bed=-30, sofa=-10, chair=5, hospital_bed=-20)   # where a sitting / lying body rests (icon-centre relative, s=1)
 HOLD_OFF = dict(suitcase=(0, 60), cash_case=(0, 50), handbag=(0, 46), gift_box=(0, 30), banknote=(0, 10), cash_stack=(0, 20), safe=(0, 70), folder=(0, 30), book_stack=(0, 30), smartphone=(0, 10), trophy_gold=(0, 40),
                 toolbox=(0, 50), umbrella=(0, 20), key_gold=(0, 6), photo=(0, 12), newspaper=(0, 20), clipboard=(0, 40), cup=(0, 30), wallet=(0, 10))
@@ -46,13 +49,27 @@ class Stage(Shot):
         extra = [p.get("x", 960) for p in spec.get("props", []) if p.get("layer") != "far"] + [d.get("x", 960) for d in spec.get("decor", [])]
         for a in self.actors: a.walk = [e["x"] for e in evs if e.get("who") == a.d["id"] and "x" in e] + (extra if a is self.actors[0] else []) or None  # so the narrow-frame layout fits the whole route
         self.vlayout()
-        for a in self.actors: a.walk = None; a.pos_fn = (lambda t, i=a.d["id"]: self.actor_state(i, t)["x"])
+        for a in self.actors: a.walk = None; a.pos_fn = (lambda t, i=a.d["id"]: self._seen_x(i, t))
         self.mx = self.vmap
         self.props = {}; self.order = []
         for i, p in enumerate(spec.get("props", [])):
             pid = p.get("id", f"p{i}"); s = p.get("s", .6); y = p.get("y")
+            hs = HUMAN_SCALE.get(p.get("icon")) if p.get("layer") != "far" and not p.get("free_scale") else None
+            if hs:   # a door people walk through is taller than they are: s=1 draws a 210 px door next to a 550 px person
+                hs *= (sum(a.s for a in self.actors) / len(self.actors)) if self.actors else 1.0
+                if abs(s) < hs * .85:
+                    msg = f"shot {self.sh.get('k', '?')}: prop '{pid}' ({p['icon']}) s={s} is smaller than a person; drawn at s={hs:.2f} (\"free_scale\": true keeps {s})."
+                    if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
+                    s = hs if s > 0 else -hs
+                    if y is not None and p.get("ground", True): y = None   # a hand-set y was for the small door: stand the big one on the floor
             if y is None: y = self.floor - BOTTOM.get(p["icon"], 70) * s if p.get("ground", True) else 700
             self.props[pid] = dict(p, id=pid, x=self.mx(p.get("x", 960)), y=y, s=s, layer=p.get("layer", "front")); self.order.append(pid)
+        clear = [(p["x"] - 66 * abs(p["s"]), p["x"] + 66 * abs(p["s"])) for p in self.props.values() if p["icon"] == "door" and p["layer"] == "back"]
+        low = []
+        for p in self.props.values():
+            if p["icon"] in ("bed", "sofa", "hospital_bed") and p["layer"] == "back":
+                b = cine.icon_bounds(p["icon"]); low.append((p["x"] + b[0] * abs(p["s"]), p["x"] + b[2] * abs(p["s"])))
+        if clear or low: self.spec = dict(self.spec, _clear=clear, _clear_floor=low)   # the set leaves out the furniture a door / bed would stand in front of
         self.aseg = {a.d["id"]: [] for a in self.actors}; self.pseg = {pid: [] for pid in self.props}; self.fxs = []
         for who, look in (spec.get("wardrobe") or {}).items():
             if who in self.aseg: self.aseg[who].insert(0, dict(t0=-1.0, k="set", vals=dict(look=dict(look))))
@@ -69,13 +86,28 @@ class Stage(Shot):
         e, h, _ = _arm(arms[0 if side < 0 else 1]); m = 1 if side < 0 else -1; bk = 1 + (look.get("bw", 84) / 84 - 1) * .8; hk = look.get("h", 1.0); s = st["s"] * hk
         return st["x"] + h[0] * m * bk * s, st["y"] + (h[1] - bob) * s
 
-    def _seg(self, who, t, k, **kw): self.aseg[who].append(dict(t0=t, k=k, **kw))
-    def _pseg(self, pid, t, k, **kw): self.pseg[pid].append(dict(t0=t, k=k, **kw))
+    @staticmethod
+    def _ins(lst, sg):
+        """keep segments sorted by start time (stable): the replay loops stop at the first segment in the future,
+        so a segment compiled later but starting earlier must not hide behind it."""
+        i = len(lst)
+        while i > 0 and lst[i - 1]["t0"] > sg["t0"]: i -= 1
+        lst.insert(i, sg)
+
+    def _seg(self, who, t, k, **kw): self._ins(self.aseg[who], dict(t0=t, k=k, **kw))
+    def _pseg(self, pid, t, k, **kw): self._ins(self.pseg[pid], dict(t0=t, k=k, **kw))
 
     def _walk(self, who, t, x1, dur=None, speed=SPEED):
         x0 = self.actor_state(who, t)["x"]
         if abs(x1 - x0) < 4: return t
-        dur = dur or max(.3, abs(x1 - x0) / speed); self._seg(who, t, "walk", x0=x0, x1=x1, dur=dur, face=.7 if x1 > x0 else -.7); self.events.append(("steps:%.2f" % dur, t)); return t + dur
+        dur = dur or max(.3, abs(x1 - x0) / speed)
+        for sg in self.aseg[who]:   # two moves of one actor at once: the later one takes over half-way (usually a cue word that comes too early)
+            if sg["k"] == "walk" and sg["t0"] < t + dur and t < sg["t0"] + sg["dur"]:
+                msg = (f"shot {self.sh.get('k', '?')}: '{who}' gets a new move at {t - self.t0:.1f}s while still walking "
+                       f"({sg['t0'] - self.t0:.1f}-{sg['t0'] + sg['dur'] - self.t0:.1f}s); the later move takes over. Space the events out (e.g. \"at\": \"+2.0\").")
+                if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
+                break
+        self._seg(who, t, "walk", x0=x0, x1=x1, dur=dur, face=.7 if x1 > x0 else -.7); self.events.append(("steps:%.2f" % dur, t)); return t + dur
 
     def _set(self, who, t, **vals): self._seg(who, t, "set", vals=vals)
 
@@ -115,7 +147,12 @@ class Stage(Shot):
                 p = self.props[pid]; end = self._walk(w, t, p["x"] + e.get("dx", 0), e.get("dur")); face = e.get("face", -.7 if p.get("flip", 1) > 0 else .7); self._set(w, end, pose="sit" if do == "sit" else "type", face=face, y=self.floor); p["layer"] = "back" if do == "sit" else p["layer"]; self.events.append(("pop", end))
             elif do == "stand": self._set(w, t, pose="idle")
             elif do == "lie":
-                p = self.props[pid]; end = self._walk(w, t, p["x"], e.get("dur")); self._set(w, end, pose="lie", face=.7, y=p["y"] + SURFACE.get(p["icon"], -30) * p["s"], emotion=e.get("emotion", "sleepy")); p["layer"] = "back"
+                p = self.props[pid]; sc = abs(p["s"]); fl = 1 if p.get("flip", 1) * (1 if p["s"] > 0 else -1) > 0 else -1; asz = self.amap[w].s
+                pil = PILLOW.get(p["icon"])
+                if pil:   # head on the pillow, back on the mattress (the lying pose turns the body about the feet)
+                    lx = p["x"] + fl * (pil[0] * sc + LIE_HEAD * asz); ly = p["y"] + pil[1] * sc + LIE_SINK * asz; face = -.7 * fl
+                else: lx, ly, face = p["x"], p["y"] + SURFACE.get(p["icon"], -30) * p["s"], .7
+                end = self._walk(w, t, lx, e.get("dur")); self._set(w, end, pose="lie", face=face, y=ly, emotion=e.get("emotion", "sleepy")); p["layer"] = "back"
             elif do == "get_up": self._set(w, t, pose="get_up"); self._set(w, t + 1.0, pose="idle", y=self.floor)
             elif do == "drive":
                 p = self.props[pid]; to = self.mx(e["to"]) if abs(e["to"] - 960) < 960 else self.edge("right" if e["to"] > 960 else "left"); dur = e.get("dur", 2.0); self._seg(w, t, "inside", prop=pid); self._pseg(pid, t + .3, "move", x0=p["x"], y0=p["y"], x1=to, y1=p["y"], dur=dur, ease=True)
@@ -144,6 +181,18 @@ class Stage(Shot):
             if sg["k"] == "attach": att = sg["who"]
             elif sg["k"] in ("fall", "move", "free"): att = None
         return att
+
+    def _seen_x(self, aid, t):
+        """x of an actor for the camera: while they are hidden (gone through a door, not in yet) the camera keeps the
+        place where they were last (or will first be) seen, instead of jumping to wherever the hidden actor is."""
+        st = self.actor_state(aid, t)
+        if st["alpha"] > .05: return st["x"]
+        for d in (-1, 1):
+            tt = t
+            while self.t0 - .05 <= tt + d * .1 <= self.t1 + .05:
+                tt += d * .1; s2 = self.actor_state(aid, tt)
+                if s2["alpha"] > .05: return s2["x"]
+        return st["x"]
 
     # ------------------------------------------------------------ state replay
     def actor_state(self, aid, t):

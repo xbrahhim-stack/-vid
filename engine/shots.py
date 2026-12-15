@@ -319,6 +319,10 @@ class Shot:
         if mv in cine.CINE_MOVES and self.actors: return cine.move(self, mv, u)
         if self.angle and not mv and "zoom" not in self.cam:
             z, fx, fy, rot, self.persp = cine.angle_camera(self, self.angle, u); return z, fx, fy, rot
+        if self.angle and mv and "zoom" not in self.cam and "focus" not in self.cam and cine.norm_angle(self.angle) not in (None, "wide", "top_down", "birds_eye"):
+            r = atmos.move_camera(mv, u, {})   # angle + simple move: the angle frames the subject, the move is layered on top
+            if r:
+                z, fx, fy, rot, self.persp = cine.angle_camera(self, self.angle, u, 1 + (r[0] - 1) * .5, (r[1] - 960) * .6, (r[2] - 545) * .6, r[3]); return z, fx, fy, rot
         if mv:
             r = atmos.move_camera(mv, u, self.cam)
             if r: return r[0] * self.vz, (r[1] if not NARROW else 960 + (r[1] - 960) * .4), r[2], r[3]
