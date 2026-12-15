@@ -297,3 +297,11 @@ New poses: `thumbs_up`, `count1` .. `count5` (fingers up), `stop`, `palms` (both
 - A `list` card with `who` and no `pose` counts its `number` (1-5) on the host's fingers.
 - `TS_HANDS=0` gives the 4.8 frames exactly (round hands, still arms).
 
+## Set variations (4.10)
+Every set has 6 looks (variants 0-5). 0 is the classic look; the others change the wall and floor colours (indoor sets: repainted from the picture, every shade and shadow kept, thin lines and writing left alone), the set's own knobs where it has them (window / building seeds, the shop awning, where the ship / plane / tent stand), and give a light warm or cool tone.
+- Nothing written: the variant comes from the story `title`, so each video gets its own look, and the same set looks the same in every shot of that video.
+- `"variant": 3` on the story: every set of the video in look 3. `"variant": 0`: the classic look.
+- `"variant": 2` on a shot: that shot only (a second, different office in the same video).
+- An explicit `wall` on a shot is kept. `TS_SETVAR=0` gives the classic look everywhere (4.9 frames exactly).
+- Outdoor sets change less (tone, awning, ship / plane / tent position, building seeds): their colours carry the time of day.
+

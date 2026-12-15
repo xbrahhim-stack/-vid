@@ -57,6 +57,8 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 - The SRT text must be exactly what the voice says. Shots built on text that is never spoken are the #1 cause of "the audio doesn't match the scenes".
 
 ### 2. Storyboard (`<P>/story.json`)
+**Set looks (4.10):** each video gets its own look of every set (wall and floor colours, details, tone) from its title, the same in every shot; `"variant": n` on the story or a shot picks one (0 = classic, 1-5), `TS_SETVAR=0` turns it off.
+
 **Hands (4.9):** hands take the gesture's shape (pointing finger, open palms, fists); new poses `thumbs_up`, `count1`-`count5`, `stop`, `palms`, `idea`, `fist_pump`, `talk`; pose `explain`/`talk` moves the hands with the speech; a list card counts its number on the host's fingers. `TS_HANDS=0` turns it off.
 
 **Idle life (4.8):** standing characters blink at uneven gaps, breathe, shift their weight and glance aside on their own; nothing to write. `"idle": false` (story, shot or actor) or `TS_IDLE=0` turns it off.

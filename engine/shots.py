@@ -12,6 +12,7 @@ from . import fx_pro
 from . import typo
 from . import idle as IDLE
 from . import hands as HD
+from . import setvar as SV
 from .scenery import FLOORS
 from .scenes_modern import FLOORS as _MF, DEFAULT_TIME as _MDT
 FLOORS = {**FLOORS, **_MF}
@@ -193,7 +194,11 @@ class Shot:
     def prepare(self):
         """Cache the static background, the light map (multiply) and the glow map (add) for the whole shot."""
         PW, PH = W + 2 * PADX, H + 2 * PADY
-        a, surf = np_surface(int(PW * BGS), int(PH * BGS)); c = surf.getCanvas(); c.clear(C((0, 0, 0))); c.save(); c.scale(BGS, BGS); c.translate(PADX, PADY); self.build_bg(c); c.restore()
+        SV.install(SETS); SV.CURRENT = SV.variant_of(self)   # this shot's set variant (0 = the classic look)
+        a, surf = np_surface(int(PW * BGS), int(PH * BGS)); c = surf.getCanvas(); c.clear(C((0, 0, 0))); c.save(); c.scale(BGS, BGS); c.translate(PADX, PADY)
+        try: self.build_bg(c)
+        finally: SV.CURRENT = 0
+        c.restore()
         self.depth_haze(a)
         self.bg = np_image(a); info = self.info or {}; self.glow = None
         if self.dof_on:

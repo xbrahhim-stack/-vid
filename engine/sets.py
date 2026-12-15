@@ -344,3 +344,6 @@ SETS.update(_MODERN)
 from . import scenes_modern as _SM  # noqa: E402
 from .scenes_pro import PRO_SETS, PRO_FLOORS, PRO_TIME  # noqa: E402  (PRO 3.0 places)
 SETS.update(PRO_SETS); _SM.FLOORS.update(PRO_FLOORS); _SM.DEFAULT_TIME.update(PRO_TIME)
+
+from . import setvar as _SV  # noqa: E402  (4.10: set variations; variant 0 draws every set exactly as before)
+_SV.install(SETS)
