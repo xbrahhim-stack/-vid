@@ -57,6 +57,8 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 - The SRT text must be exactly what the voice says. Shots built on text that is never spoken are the #1 cause of "the audio doesn't match the scenes".
 
 ### 2. Storyboard (`<P>/story.json`)
+**Fast start (4.7):** `python3 -m engine draft <P>` writes a first `story.json` from the narration itself (needs `timing.json`; `ai <P>` does the same when it exists, `ai --scenes` keeps the old scene director). Each shot is built from its own units: a spoken number becomes a counter that lands on that word, a country or city a real map, "أولاً / أول خطوة" a list card, "بينما / whereas" a versus, people acting a stage scene, money / time / brain a cued icon, the rest the host on a set with the key words popping in. It covers every unit in order, keeps shots 3-8 s, never three of a kind in a row, and ends on a polaroid; it invents no numbers or places. It is a draft: run `plan` and `stills`, then edit it with the rules below (spelled-out numbers such as "مية جنيه" are not detected yet; versus titles and labels need a human read).
+
 Read `references/story-format.md` fully, and look at `examples/arabic-marshmallow/` (a tested Arabic video: `subs.srt` + `story.json` using every shot kind). Then run `python3 -m engine sentences <P>` (it lists the units with times) and write `story.json`:
 - `title` in Arabic (it names the output file), `mood` to match the topic.
 - `cast`: 2-4 original characters with distinct silhouettes and colours.

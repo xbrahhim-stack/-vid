@@ -269,3 +269,20 @@ Per project, same engine. In `story.json` top level: `"aspect": "9:16"` (or `"16
 ## Background depth and shading (4.5)
 - `"bg_depth": 0.2` (story level or on any shot): how far the painted set is pushed back behind the characters (less contrast and saturation above the floor line, less in the front floor). `0` turns it off; `0.35` is strong. Night sets keep their darks. Graphic backdrops (`void`, `board`, `table`, `map`, `geomap`, `black`) are never touched.
 - Characters get a hard head shadow on the chest, a hair shine and a contact shadow under the feet automatically. Set the environment variable `TS_FLAT=1` for the old flat look.
+
+## Draft from the narration (4.7)
+`python3 -m engine draft <P>` (or `ai <P>` when `timing.json` exists) writes a first `story.json`; the old file is kept as `story.before_draft.json` (`--force` overwrites).
+Per unit, the first rule that fits wins:
+| In the sentence | Shot |
+|---|---|
+| a list marker at the start (أولاً، ثانياً، أول خطوة، تاني خطوة، first, second) | `list` with that number |
+| a number (digits, Arabic-Indic, %, $, مليون، ألف، دولار...) that is not a bare year | `counter`; if the number is said late, it starts with the sentence and `dur` makes it land on the number word |
+| a country / city (real data) | `geomap`: country highlight, city zoom, or a route for two cities |
+| بينما / أما / مقابل / whereas / versus in the middle | `versus`, titles cut from each half |
+| a named person, then actions (walk, open the door...) | `stage` scene, events at `+sec` |
+| الناس / الملايين / الجميع / most / everyone | `crowd` |
+| money, time, brain, heart, house, idea, phone, danger, secret, goal, success... | `icon` labelled with the spoken word |
+| a short question | spoken `title` card (at most every 45 s) |
+| anything else | the host on a set, wide and closeup in turn, 1-2 key words as `labels`, a year as `tag`, a big claim as a `stamp` and a shocked closeup after it |
+Plain units merge into 3-8 s shots; a place word keeps its set for a few shots, then the set rotates; the last shot is a world shot with a `polaroid`.
+

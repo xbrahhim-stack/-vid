@@ -150,6 +150,9 @@ def main():
         if "--undo" in sys.argv: return undo(P)
         if "--history" in sys.argv: return history(P)
         return apply_edit(P, int(sys.argv[3]), sys.argv[4:])
+    if cmd == "draft" or (cmd == "ai" and os.path.exists(os.path.join(P, "timing.json")) and "--scenes" not in sys.argv and not arg("--text")):
+        from .draft import run as draft_run   # storyboard draft built unit by unit from the real narration
+        draft_run(P, arg("--aspect"), "--force" in sys.argv); return
     if cmd == "ai":  # text -> directed story (Visual Intelligence)
         from .story_ai import run
         txt = arg("--text"); run(P, open(txt, encoding="utf-8").read() if txt else None, arg("--aspect", "9:16")); print("story.json written:", P); return
