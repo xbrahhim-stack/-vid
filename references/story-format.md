@@ -305,3 +305,11 @@ Every set has 6 looks (variants 0-5). 0 is the classic look; the others change t
 - An explicit `wall` on a shot is kept. `TS_SETVAR=0` gives the classic look everywhere (4.9 frames exactly).
 - Outdoor sets change less (tone, awning, ship / plane / tent position, building seeds): their colours carry the time of day.
 
+## Shorts from the long video (4.11)
+`python3 -m engine shorts <P>` picks the 3 best 30-60 s moments of the finished long video and renders each upright (9:16) to `P/out/shorts/short_N.mp4`.
+- A moment starts at a shot's start and ends at a shot's end. It scores for a hook in its first sentence (question, number, "imagine", "the strange thing", a superlative; not "and / but / this"), for pictures per minute (counters, maps, versus, charts, acted scenes, numbers), for ending on a full sentence or on the video's own ending, and for a length near 45 s. The best that do not overlap win.
+- Each short is its own project in `P/shorts/short_N/` (voice cut, timing from 0, the same cast, sets and set look, chapter cards left out, `subs.srt` to upload with it, `short.json` with why it was picked). Edit its `story.json` and run `shorts <P> --only N` to render it again.
+- Captions: `"captions": {"mode": "keywords"}` shows only the 1-3 key words of each sentence (the spoken number first), small, popping in as they are said, in the caption band (other texts keep clear of it). It also works on a long video.
+- Options: `--n 3`, `--min 30`, `--max 60`, `--res 720` (faster), `--plan` (build the projects only, to check with `plan` / `stills`).
+- In the phone frame, labels with no `y` of their own now go above the heads (or on the bodies when there is no room), never on a face.
+

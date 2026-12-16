@@ -57,6 +57,8 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 - The SRT text must be exactly what the voice says. Shots built on text that is never spoken are the #1 cause of "the audio doesn't match the scenes".
 
 ### 2. Storyboard (`<P>/story.json`)
+**Shorts (4.11):** after the long video, `python3 -m engine shorts <P>` picks the 3 best 30-60 s moments (hook, pictures, clean ending), re-renders them 9:16 with small key-word captions to `<P>/out/shorts/` (`--res 720` faster, `--plan` to check first, `--only N` to redo one). Deliver them with the long video.
+
 **Set looks (4.10):** each video gets its own look of every set (wall and floor colours, details, tone) from its title, the same in every shot; `"variant": n` on the story or a shot picks one (0 = classic, 1-5), `TS_SETVAR=0` turns it off.
 
 **Hands (4.9):** hands take the gesture's shape (pointing finger, open palms, fists); new poses `thumbs_up`, `count1`-`count5`, `stop`, `palms`, `idea`, `fist_pump`, `talk`; pose `explain`/`talk` moves the hands with the speech; a list card counts its number on the host's fingers. `TS_HANDS=0` turns it off.

@@ -58,6 +58,17 @@ def build_captions(P, story, tl, timing):
     units = []
     for sn in timing["sentences"]:
         a, b = tl.sent_span(sn["i"]); words = [(tl.out(w["t"]), w["w"]) for w in sn["words"]]; units.append((a, b, sn["text"], words))
+    if cfg.get("mode") == "keywords":   # 4.11: only the key words of each unit, popping in as they are spoken (shorts)
+        from .draft import key_words, find_number, clean
+        from .story_ai import norm
+        ku = []
+        for (a, b, text, words) in units:
+            num = find_number(text); keys = key_words(text, 2 if num else 3)
+            if num: keys = [num["at"]] + keys[:2]
+            want = {norm(clean(k)) for k in keys}; picked = [(tw, clean(w)) for tw, w in words if norm(clean(w)) in want]
+            seen = set(); picked = [p_ for p_ in picked if not (p_[1] in seen or seen.add(p_[1]))][:3]
+            if picked: ku.append((a, b, " ".join(w for _, w in picked), picked))
+        units = ku
     cap = dict(cfg, units=units); sec = cfg.get("second")
     if sec:
         from .timing import parse_srt

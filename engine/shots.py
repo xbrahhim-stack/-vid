@@ -278,7 +278,25 @@ class Shot:
             tt = self.cue(p.get("at"), 0); u = K(t, tt, .35)
             if t >= tt: draw_prop(c, p["icon"], self.vmap(p.get("x", 1500)), p.get("y", 760), p.get("s", .6) * back(u, 1.5), t, rot=p.get("rot", 0), **{k: v for k, v in p.items() if k not in ("icon", "x", "y", "s", "at", "rot")})
 
+    def _narrow_slots(self):
+        """Phone frame: the label slots are fixed heights, so put labels that have no y of their own where no face is:
+        above the highest head when there is room (inside the visible frame), else on the bodies, never on a face."""
+        self._nslots = True
+        if not (NARROW and self.actors and self.labels): return
+        try: z, fx, fy = self.camera(.5)[:3]
+        except Exception: return
+        top_vis = fy - H / (2 * z) + 70 / z; bot_vis = fy + H / (2 * z) - (300 if getattr(self.tl, "captions", None) else 120) / z
+        tops = [a.y + (HEAD_CY - HEAD_R - 10) * a.s for a in self.actors]; bots = [a.y + (HEAD_CY + HEAD_R + 20) * a.s for a in self.actors]
+        step = 165 / max(z, .5) ** .5; free = [L for i, L in enumerate(self.labels) if "y" not in self.spec["labels"][i]]
+        y = min(tops) - 20; rest = []                                            # baselines going up from just above the heads
+        for L in free:
+            if y - 100 >= top_vis: L["y"] = y; y -= step
+            else: rest.append(L)
+        y = max(bots) + 110                                                      # no room above: on the bodies, under the faces
+        for L in rest: L["y"] = min(y, bot_vis); y += step
+
     def over(self, c, t):
+        if not getattr(self, "_nslots", False): self._narrow_slots()
         for L in self.labels:
             font = MARKER if L.get("font") == "marker" else None; x = self.vmap(L["x"]) if "x" in L else self.label_x(); mw = max(400, min(1500, 2 * min(x, W - x) - 140)) if not NARROW else VW / (self.vz * 1.12) - 70
             poplabel(c, L["text"], x, L["y"], t - L["t"], L.get("size", 120), colr(L.get("color"), LIME if len(self.labels) < 2 or self.labels.index(L) % 2 else CREAM), L["rot"], font, max_w=mw)
@@ -648,6 +666,7 @@ class Icon(Shot):
         self.icons = [dict(d, t=self.cue(d.get("at"), .05 + .25 * i), x=d.get("x", xs[i]), y=d.get("y", 470)) for i, d in enumerate(ic)]
         if NARROW:  # icons stack down the frame
             ys = {1: [450], 2: [300, 760], 3: [240, 545, 850]}.get(n, [220 + i * (740 / max(1, n - 1)) for i in range(n)])
+            if getattr(self.tl, "captions", None) and not self.spec.get("no_captions"): ys = [140 + (y - 140) * .8 for y in ys]   # leave the caption band free
             for i, d in enumerate(self.icons): d["x"] = 960; d["y"] = ys[i]; d.setdefault("s", {1: 1.35, 2: .9, 3: .62}.get(n, .55))
         self.events += [("pop", d["t"]) for d in self.icons]
         for d in self.spec.get("chars", []): self.actors.append(Actor(self, d, d.get("x", 1650), 1010, d.get("s", .8), d.get("face", -.6)))
@@ -686,7 +705,7 @@ class ListItem(Shot):
     def world(self, c, t):
         super().world(c, t); n = self.spec.get("number", 1); txt = self.spec.get("text", "")
         cx = 700 if self.actors else 960; mw_ = 1000 if self.actors else 1500; by_, ty_ = 300, 560
-        if NARROW: cx = 960; mw_ = self.cw - 50; by_, ty_ = 230, 420
+        if NARROW: cx = 960; mw_ = self.cw - 50; by_, ty_ = 230, 475   # the first line (tall letters too) clears the badge
         number_badge(c, n, cx, by_, t - self.t0 - .1, colr(self.spec.get("badge"), GOLD))
         lines = wrap(txt, 110 if not NARROW else 90, mw_)
         size = (110 if len(lines) <= 2 else 84) if not NARROW else (92 if len(lines) <= 3 else 72); lines = wrap(txt, size, mw_)

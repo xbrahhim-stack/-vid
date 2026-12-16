@@ -179,6 +179,7 @@ def draw_captions(c, cap, t):
         if u[0] - .02 <= t <= u[1] + .12: cur = u; break
     if cur is None: return
     a, b, text, words = cur
+    if cap.get("mode") == "keywords": return _keyword_caps(c, cap, cur, t)
     size = cap.get("size", 46); y = H - cap.get("bottom", 78); maxw = 1600
     if NARROW: maxw = VW - 70; size = min(size, 44) if VW < 800 else size; y = H - cap.get("bottom_narrow", 250)  # keep clear of the app buttons at the bottom of a phone screen
     sec = next((u for u in cap.get("second_units", []) if u[0] - .02 <= t <= u[1] + .1), None)
@@ -207,3 +208,25 @@ def draw_captions(c, cap, t):
             if is_rtl(ln): sx = x + w - text_w(seg, size, KALAM)
             else: sx = x
             label(c, seg, sx, y0 + i * lh, size, GOLD, font=KALAM, skew=0)
+
+
+def _keyword_caps(c, cap, cur, t):
+    """Shorts captions: the 1-3 key words of the unit, small, each popping in when it is spoken (gold = the newest)."""
+    a, b, text, words = cur
+    shown = [(tw, w) for tw, w in words if tw - .05 <= t]
+    if not shown: return
+    size = cap.get("size", 50 if NARROW else 44); y = H - cap.get("bottom_narrow" if NARROW else "bottom", 215 if NARROW else 96)   # inside the band the engine keeps free for captions
+    fade = min(1.0, max(0.0, (b + .12 - t) / .12 + .0)) if t > b else 1.0
+    gap = size * .45; ws = [text_w(w, size, KALAM) for _, w in shown]; tot = sum(ws) + gap * (len(ws) - 1)
+    rtl = is_rtl(text); x = VW / 2 + tot / 2 if rtl else VW / 2 - tot / 2
+    c.save()
+    for k, ((tw, w), wd) in enumerate(zip(shown, ws)):
+        u = min(1.0, (t - tw + .05) / .18); sc = .6 + .4 * u + .12 * math.sin(math.pi * u)      # pop: grows past full size, settles
+        x0 = x - wd if rtl else x; cx = x0 + wd / 2
+        c.save(); c.translate(cx, y - size * .3); c.scale(sc, sc); c.translate(-cx, -(y - size * .3))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x0 - 16, y - size * .95, x0 + wd + 16, y + size * .32), 14, 14), fp((8, 10, 20), int(185 * fade)))
+        label(c, w, x0, y, size, GOLD if k == len(shown) - 1 else CREAM, font=KALAM, skew=0, alpha=fade)
+        c.restore()
+        x = x - wd - gap if rtl else x + wd + gap
+    c.restore()
+

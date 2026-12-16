@@ -13,6 +13,8 @@
   audio     <P> [--mood M]      music + SFX + mix + loudness -> P/work/mix.wav
   final     <P> [--title T]     mux -> P/out/<title>.mp4
   all       <P>                 srt/align (if needed), plan, render, audio, final
+  shorts    <P> [--n 3] [--min 30] [--max 60] [--res 1080] [--plan] [--only N]
+            the best 30-60 s moments, re-rendered 9:16 with key-word captions -> P/out/shorts/short_N.mp4
   catalog                       list every shot kind, set, icon, document, outfit, hat, item, weather, grade, transition, camera move,
                                 sound effect, ambience and music mood you can use in story.json   (python3 -m engine catalog .)
   doctor                        check the install (packages, ffmpeg, fonts)
@@ -150,6 +152,9 @@ def main():
         if "--undo" in sys.argv: return undo(P)
         if "--history" in sys.argv: return history(P)
         return apply_edit(P, int(sys.argv[3]), sys.argv[4:])
+    if cmd == "shorts":   # 4.11: the best 30-60 s moments, re-rendered 9:16 with key-word captions
+        from .shorts import run as shorts_run
+        o = arg("--only"); shorts_run(P, int(arg("--n", 3)), float(arg("--min", 30)), float(arg("--max", 60)), arg("--res"), "--plan" in sys.argv, int(o) if o else None); return
     if cmd == "draft" or (cmd == "ai" and os.path.exists(os.path.join(P, "timing.json")) and "--scenes" not in sys.argv and not arg("--text")):
         from .draft import run as draft_run   # storyboard draft built unit by unit from the real narration
         draft_run(P, arg("--aspect"), "--force" in sys.argv); return
