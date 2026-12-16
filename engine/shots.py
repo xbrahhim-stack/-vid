@@ -13,6 +13,8 @@ from . import typo
 from . import idle as IDLE
 from . import hands as HD
 from . import setvar as SV
+from . import work as WK
+from . import i18n as I18N
 from .scenery import FLOORS
 from .scenes_modern import FLOORS as _MF, DEFAULT_TIME as _MDT
 FLOORS = {**FLOORS, **_MF}
@@ -35,6 +37,10 @@ class Actor:
                             + [dict(b, t=shot.cue(b.get("at"))) for b in d.get("beats", [])], key=lambda b: b["t"])
         self.talk = shot.tl.talk_spans(shot.sh, d.get("talk", shot.spec.get("talk") if shot.spec.get("who") == d["id"] else None))
         self.walk = d.get("walk"); self.enter = d.get("enter"); self.exit = d.get("exit")
+        self.jobs = {}
+        if WK.LIVE:   # PRO 4.12: work recipes - their sounds go into the shot's sound list
+            for p_, tb_ in [(self.base["pose"], shot.t0)] + [(b["pose"], b["t"]) for b in self.beats if "pose" in b]:
+                if WK.is_work(p_): shot.events.extend(self.job(p_, tb_).sfx())
         self.head = (self.x, self.y - 420 * self.s); self.ov = None  # ov: per-frame overrides set by the Stage engine (x, y, s, pose, emotion, face, tb, walking, alpha, item, outfit ...)
 
     def pos_at(self, t):
@@ -57,6 +63,13 @@ class Actor:
                     if k in b: st[k] = b[k]
         return st, prev, tb
 
+    def job(self, pose, tb):
+        k = (WK.norm(pose), round(tb, 3))
+        if k not in self.jobs:
+            ra = self.d.get("result_at", self.sh.spec.get("result_at")); tr = self.sh.cue(ra) if ra is not None else None
+            self.jobs[k] = WK.Job(pose, tb, self.sh.t1, tr, self.d.get("result", self.sh.spec.get("result")) == "fail", I18N.LANG == "ar")
+        return self.jobs[k]
+
     def mouth_active(self, t): return any(a - .02 <= t <= b for a, b in self.talk)
 
     def mouth_at(self, t):
@@ -69,6 +82,10 @@ class Actor:
         if ov:
             st = dict(st, **{k: ov[k] for k in ('pose', 'emotion') if k in ov}); prev = dict(prev, pose=ov.get('prev_pose', st['pose']), face=ov.get('face', st['face'])); tb = ov.get('tb', tb)
             if 'face' in ov: st['face'] = ov['face']
+        wk = None
+        if WK.is_work(st["pose"]):
+            bk_ = 1 + (self.look.get('bw', 84) / 84 - 1) * .8; wk = WK.frame(self.job(st["pose"], tb if tb > t0 else t0), t, bk_)
+            if wk[1] and "emotion" not in self.d and st["emotion"] == self.base["emotion"] and not (ov and 'emotion' in ov): st = dict(st, emotion=wk[1])
         eyes, mouth, brow, btilt, ex = EMOTIONS.get(st["emotion"], EMOTIONS["neutral"])
         k = K(t, tb, .3); pa = POSES.get(prev["pose"], POSES["idle"]); pb = POSES.get(st["pose"], POSES["idle"])
         arms = tuple((pa[i], pb[i], k) if pa[i] != pb[i] and k < 1 else pb[i] for i in range(2))
@@ -105,16 +122,18 @@ class Actor:
         if st["pose"] in PRO.ACTIONS:
             r = dict(PRO.ACTIONS[st["pose"]](t - (tb if tb > t0 else t0), face, **({"seat": ov["seat"]} if ov and ov.get("seat") else {})))
             arms = r.pop('arms', arms); legs = r.pop('legs', legs) if 'legs' in r else legs; bob = r.pop('bob', bob); sq_ov = r.pop('squash', None); kw = r
+        if wk: arms = wk[0]; bob = 0.0; sq_ov = 0.0; tilt = 0.0   # the hands work on the table: the body holds still
         if self.sh.angle == 'side_view': face = 1.0 if face >= 0 else -1.0
         if self.sh.angle == 'rear_view': kw['rear'] = True
         m = self.mouth_at(t); vis = self.sh.env.vis_at(t) if (m and self.sh.spec.get("lipsync", "v4") != "v3") else None
         if m and vis: mouth = 'vis'; kw['vis'] = vis; bob += 2.5 * vis[0]
         elif m: mouth = {'open': 'open', 'mid': 'mid', 'closed': mouth if mouth in ('smile', 'smirk', 'flat') else 'flat'}[m]; bob += 3 if m == 'open' else 0
+        if wk: bob = 0.0
         live = IDLE.LIVE and self.d.get("idle", self.sh.spec.get("idle", getattr(self.sh.tl, "story", {}).get("idle", True))) is not False and not walking and not (ov and ov.get('noidle'))
         glance = 0.0
         if live:
             eyes = IDLE.eyes_at(t, self.ph, eyes, tb if tb > t0 else None)
-            if st["pose"] not in PRO.ACTIONS:
+            if st["pose"] not in PRO.ACTIONS and not wk:
                 lift, stretch = IDLE.breath(t, self.ph, bool(m)); dx, tl = IDLE.weight(t, self.ph)
                 bob = bob - (2 + 2 * math.sin(t * 3 + self.ph)) + lift; tilt = tl; kw['shift'] = dx if legs is None else 0.0; stretch_ = stretch
             if not gz and not m and not ex.get('pupil'): glance = IDLE.glance(t, self.ph)
@@ -122,7 +141,7 @@ class Actor:
         if st["pose"] in ("facepalm",): eyes = 'closed'
         sq = .06 * math.sin(K(t, t0, .26) * math.pi) + (.06 * math.sin(K(t, tb, .26) * math.pi) if tb > t0 else 0)
         if sq_ov is not None: sq = sq_ov
-        elif live and st["pose"] not in PRO.ACTIONS: sq += stretch_
+        elif live and st["pose"] not in PRO.ACTIONS and not wk: sq += stretch_
         sweat = (t - t0) * 1.1 if ex.get('sweat') else -1
         sparkle = (t - tb) / .3 if ex.get('sparkle') and t - tb < 1.2 else 0
         al = ov.get('alpha', 1.0) if ov else 1.0
@@ -134,6 +153,7 @@ class Actor:
         draw_char(c, x, yy, ss, look, face=face, eyes=eyes, mouth=mouth, brow=brow, brow_tilt=btilt, arms=arms,
                   tilt=tilt + (-4 if st["emotion"] in ("smug", "sad", "tired") else 0), bob=bob, squash=sq, sweat=sweat,
                   light=1 if face < 0 else -1, rim='#FFE6B0' if self.sh.night else None, legs=legs, pupil=(gz if gz else ex.get('pupil', 0)), sparkle=sparkle, clock=t, extras=ex, **(dict(kw, glance=glance) if glance else kw))
+        if wk: WK.draw_front(c, x, yy, ss, look, wk[2], t, arms, HD.draw)
         if al < .99: c.restore()
         self.head = (x, yy + HEAD_CY * ss)
 

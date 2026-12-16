@@ -35,6 +35,7 @@ The three `norm` functions (`timing.py`, `story_ai.py`, `context.py`) look alike
 | Shots | `shots.py` (base `Shot`, `camera()`), `shots_extra.py`, `shots_ai.py`, `shots_geo*.py`, `shots_pro.py` (the `stage` shot: events compiled into time segments) |
 | Camera | `cine.py` (angles, headroom, prop framing), `atmos.py` (moves, weather, grades, transitions, captions) |
 | Effects and marks | `fx.py`, `fx_pro.py`, `marks.py` (arrows and signs on any shot) |
+| Work recipes | `work.py` (`mix_chem` / `cook` / `fix` / `write` poses: `Job` timing (steps squeezed, loop, result on `result_at`), `reach()` two-bone arms as `('at', elbow, hand, show, shape)` specs for `kit._arm`, the table and its things painted in the actor's frame by `draw_front`; `TS_WORK=0` off; the draft picks them via `draft.find_work`) |
 | Shorts | `shorts.py` (`shorts`: scores shot-aligned 30-60 s windows, builds `P/shorts/short_N/` sub-projects, renders them 9:16 with `captions.mode = "keywords"` drawn by `atmos._keyword_caps`) |
 | Set looks | `setvar.py` (6 variants per set: knobs, wall / floor repaint, tone; wraps every entry of `SETS`; `Shot.prepare` sets the shot's variant; `TS_SETVAR=0` off) |
 | Hands | `hands.py` (hand shapes per arm pose, gesture poses, talking hands; drawn by `kit.draw_char`; `TS_HANDS=0` turns it off) |

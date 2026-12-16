@@ -84,7 +84,8 @@ def validate(story, timing=None):
     cast = story.get("cast", {}); shots = story.get("shots", []); nunits = len(timing["sentences"]) if timing else None
     OUT = set(KX.OUTFITS) | {"suit", "hoodie", "tshirt", "sweater", "dress"} | set(PRO.OUTFITS3); HATS = set(KX.HATS) | {"fedora", "cap", "none"}
     HAIR = set(PRO.HAIR3) | {"slick", "short", "bun", "long", "curly", "bald", "none"}
-    ALLPOSE = set(POSES) | set(PRO.ACTIONS) | {"walk", "side_view", "rear_view"}
+    from . import work as WK
+    ALLPOSE = set(POSES) | set(PRO.ACTIONS) | {"walk", "side_view", "rear_view"} | set(WK.RECIPES) | set(WK.ALIASES)
     for cid, look in cast.items():
         o = look.get("outfit")
         if o and o not in OUT: E.append(f"cast '{cid}': unknown outfit '{o}'")

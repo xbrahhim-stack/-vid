@@ -278,6 +278,7 @@ def make_look(d):
 
 def _arm(spec):  # 'name' or ('from', 'to', k) blended with overshoot; ('lerp', a, b, k) = plain blend (PRO 3.0)
     if isinstance(spec, str): return ARM[spec]
+    if spec[0] == 'at': return spec[1], spec[2], spec[3]   # PRO 4.12: an exact elbow / hand (work recipes)
     if spec[0] == 'lerp':
         a, b, k = _arm(spec[1]), _arm(spec[2]), spec[3]
         return (lerp(a[0][0], b[0][0], k), lerp(a[0][1], b[0][1], k)), (lerp(a[1][0], b[1][0], k), lerp(a[1][1], b[1][1], k)), (b[2] if k > .5 else a[2])

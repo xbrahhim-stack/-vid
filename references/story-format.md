@@ -313,3 +313,24 @@ Every set has 6 looks (variants 0-5). 0 is the classic look; the others change t
 - Options: `--n 3`, `--min 30`, `--max 60`, `--res 720` (faster), `--plan` (build the projects only, to check with `plan` / `stills`).
 - In the phone frame, labels with no `y` of their own now go above the heads (or on the bodies when there is no room), never on a face.
 
+## Work recipes (4.12)
+A work pose puts a table in front of the character, and the hands really do the job on it while the things on the table change:
+
+| pose | what happens | set that suits it |
+|---|---|---|
+| `mix_chem` (also `chem`, `experiment`) | picks up the flask, pours into the beaker (it fills and turns purple), stirs with a glass rod (bubbles grow), the reaction: green glow, sparkle, lifts the beaker | `lab` |
+| `cook` | chops a carrot (slices pile up), drops them in the pot, stirs (steam grows), tastes from the ladle | `kitchen` |
+| `fix` (also `repair`, `build`) | takes the wrench, turns the bolt (sparks, gears), the lamp lights up, raises the wrench | `factory`, `warehouse`, `construction` |
+| `write` | takes the pen, writes line after line (page after page; right-to-left in Arabic), holds the page up with a check mark | `office`, `home`, `classroom` |
+
+```json
+"chars": [{"id": "host", "pose": "mix_chem", "result_at": "اكتشف"}],
+"cam": {"zoom": [1.3, 1.65], "focus": [[900, 700], [900, 790]]}
+```
+- `result_at`: the word (or `"+2.5"`) where the result lands (the flash, the steam, the lamp, the finished page). Default: once the steps are done, about 60% into the shot. It can also go on the shot.
+- `result: "fail"`: it goes wrong (black smoke and soot on the face; the pot catches fire; the machine sparks; the page gets crumpled and thrown).
+- The steps squeeze to fit a short shot, and the working step loops until the result. The face is `focus` while working, then `happy` / `proud` / `shocked`, unless the actor has an `emotion` of its own. Sounds come with it (pour, chop, the result).
+- It works in the stage engine and in 9:16 too. Best in a wide shot with a push-in (above).
+- The draft does it by itself when a sentence says someone works at something: a verb (يطبخ / يصلح / يكتب / يخلط / cook / fix / write / mix), or "يصنع / يسوي / يجرب / makes" with a noun (مواد كيماوية / مختبر / آلة / رسالة / chemicals / machine / letter). Words like "انفجر / احترق / فشل / exploded" make it fail. "فجأة / اكتشف / نجح / اشتغلت / suddenly" give the result its word.
+- `TS_WORK=0` turns it off (old frames).
+

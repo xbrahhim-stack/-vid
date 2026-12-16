@@ -40,6 +40,7 @@ POSES4 = dict(thumbs_up=('down', 'thumb'), stop=('down', 'stop'), palms=('palm',
 def hand_of(spec):
     """Hand shape for an arm spec: 'name', ('from', 'to', k) or ('lerp', a, b, k)."""
     if isinstance(spec, str): return HAND.get(spec, 'ball')
+    if spec[0] == 'at': return spec[4]
     if spec[0] == 'lerp': return hand_of(spec[2] if spec[3] > .5 else spec[1])
     return hand_of(spec[1] if spec[2] > .5 else spec[0])
 

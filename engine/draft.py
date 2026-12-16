@@ -55,6 +55,44 @@ HOST = dict(skin="tan", outfit="suit", color="#2F5A8A", tie="#C8242C", hair="sho
 GUEST = dict(skin="fair", outfit="dress", color="#C8504A", hair="bun", hair_col="#5A3A22", lashes=True, nose="button")
 
 
+# PRO 4.12: the narration says someone works at something -> a work recipe (the character does it at a table)
+WORK_GENERIC = ("يصنع", "صنع", "يسوي", "سوى", "يحضر", "حضر", "يجرب", "جرب", "يعمل", "يشتغل", "اشتغل", "make", "makes", "made", "making", "prepare", "prepared", "working", "worked")
+WORK_VERBS = dict(mix_chem=("يخلط", "خلط", "mix", "mixed", "mixing"), cook=("يطبخ", "طبخ", "cook", "cooks", "cooked", "cooking", "bake", "baked", "baking"),
+                  fix=("يصلح", "صلح", "يركب", "يخترع", "اخترع", "fix", "fixed", "fixing", "repair", "repaired", "invent", "invented", "build", "built"),
+                  write=("يكتب", "كتب", "write", "writes", "wrote", "writing"))
+WORK_NOUNS = dict(mix_chem=("كيميائ", "كيماوي", "كيمياء", "كيميا", "مختبر", "معمل", "تجربة", "تجارب", "تركيبة", "chemical", "chemicals", "chemistry", "lab", "laboratory", "experiment", "experiments", "potion", "formula"),
+                  cook=("طبخة", "وصفة", "مطبخ", "recipe", "kitchen", "meal", "dish", "soup"),
+                  fix=("آلة", "الة", "ماكينة", "مكينة", "محرك", "جهاز", "اختراع", "machine", "engine", "device", "invention", "gadget"),
+                  write=("رسالة", "مذكرات", "رواية", "قصيدة", "letter", "novel", "poem", "diary"))
+WORK_FAIL = ("انفجر", "انفجرت", "انفجار", "فشل", "فشلت", "احترق", "احترقت", "تعطل", "خرب", "خربت", "boom", "exploded", "explode", "failed", "burned", "burnt", "blew")
+WORK_RESULT = ("اكتشف", "اشتغلت", "اكتشاف", "فجأة", "فجأه", "نجح", "نجحت", "النتيجة", "ظهر", "ظهرت", "لمع", "واخيرا", "وأخيرا", "suddenly", "discovered", "success", "succeeded", "result", "finally") + WORK_FAIL
+
+
+def _wtok(w):
+    w = SA.norm(strip_wa(clean(w).lower()))
+    return w[2:] if w.startswith("ال") and len(w) > 4 else w
+
+
+def _whit(tok, keys):
+    for k in keys:
+        k = SA.norm(k.lower())
+        if tok == k or (len(k) >= 4 and tok.startswith(k)): return True
+    return False
+
+
+def find_work(text):
+    """-> dict(recipe, fail, result_word) when the sentence has someone working at something, else None."""
+    toks = [(_wtok(w), w) for w in words_of(text)]; toks = [(t, w) for t, w in toks if t]
+    recipe = next((r for r, ks in WORK_VERBS.items() if any(_whit(t, ks) for t, _ in toks)), None)
+    if recipe is None and any(_whit(t, WORK_GENERIC) for t, _ in toks):
+        recipe = next((r for r, ks in WORK_NOUNS.items() if any(_whit(t, ks) for t, _ in toks)), None)
+    if recipe is None: return None
+    if recipe == "write" and not any(_whit(t, WORK_NOUNS["write"]) for t, _ in toks) and len(toks) > 10: return None   # a passing "wrote" in a long sentence
+    fail = any(_whit(t, WORK_FAIL) for t, _ in toks)
+    res = next((w for t, w in toks if _whit(t, WORK_RESULT)), None)
+    return dict(recipe=recipe, fail=fail, result_word=res)
+
+
 def clean(tok): return tok.strip(PUNCT)
 
 
@@ -124,6 +162,8 @@ def classify(u, ctx):
         if mk in ws[1:-1]:
             k = ws.index(mk); a, b = ws[:k], ws[k + 1:]
             if len(a) >= 2 and len(b) >= 2: return "versus", ([w for w in a if SA.norm(w) not in STOP] or a, [w for w in b if SA.norm(w) not in STOP] or b)
+    wk = find_work(text)
+    if wk: return "work", wk
     b = SA.analyse(text, ctx["sa"])
     verbs = [v for v in b["verbs"] if v not in WEAK_VERBS]
     named = [p for p, _ in SA.find_all(SA.tokens(text), SA.LEX_PEOPLE)]
@@ -253,6 +293,8 @@ class Draft:
             if k == "versus":
                 a, b = data; sh = dict(kind="versus", s=self.s(g), left=dict(who="host", title=" ".join(strip_wa(w) for w in a[:3]), emotion="smug", at=a[0]), right=dict(who="guest", title=" ".join(strip_wa(w) for w in b[:3]), emotion="worried", at=b[0]))
                 self.push(sh, "versus"); self.notes.append(f"shot {len(self.shots) - 1}: versus titles were cut from the sentence, shorten them by hand"); continue
+            if k == "work":
+                self.push(self.work(g, data), "work"); continue
             if k == "story":
                 sh = self.story(g, data)
                 if sh: self.push(sh, "stage"); continue
@@ -271,6 +313,19 @@ class Draft:
             self.world(g)
         self.finish()
         return self.shots
+
+    def work(self, g, data):
+        """The host does the job at a table; the camera pushes in on the hands; the result lands on its word."""
+        from .work import SETS_FOR
+        ch = dict(id="host", x=900, face=.3, pose=data["recipe"])
+        rw = data.get("result_word")
+        if rw:
+            for ui in g:
+                wt = self.word_time(ui, rw)
+                if wt is not None and wt - self.t0(g) > 1.2: ch["result_at"] = rw; break
+        if data.get("fail"): ch["result"] = "fail"
+        self.world_since_set += 1
+        return dict(kind="wide", s=self.s(g), set=SETS_FOR[data["recipe"]], time="day", chars=[ch], cam=dict(zoom=[1.3, 1.65], focus=[[900, 700], [900, 790]]))
 
     def story(self, g, b):
         D = SA.Director(self.ctx["sa"], self.aspect); D.set = self.place(g); D.beat(b)
@@ -298,6 +353,7 @@ class Draft:
             last = self.shots[-1]
         g = list(range(last["s"][0], last["s"][-1] + 1)); ws = words_of(self.text(g))
         cue = ws[max(0, len(ws) // 2)] if ws else 0.6
+        if self.kinds_hist and self.kinds_hist[-1] == "work" and ws: cue = ws[-1]   # let the work reach its result before the photo
         last["polaroid"] = dict(at=cue, who="host", caption=" ".join(ws[-6:]))
         last.pop("stamp", None)
 

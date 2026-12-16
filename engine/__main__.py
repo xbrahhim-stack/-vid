@@ -93,6 +93,7 @@ def catalog():
     p("cities with real coordinates (geomap places: English or Arabic name)", [c["en"] + " / " + c["ar"] for c in _G._CITY_LIST])
     p("arrow / mark / sign types (any shot: \"arrows\": [...])", list(_M.TYPES))
     p("emotions", sorted(EMOTIONS)); p("poses", sorted(POSES))
+    from . import work as _WK; p("work poses (a table + a recipe; \"result_at\": word, \"result\": \"fail\")", sorted(_WK.RECIPES))
     p("weather", ["rain", "storm", "snow", "sandstorm", "fog", "dust", "embers", "fireflies", "leaves", "birds", "clouds", "smoke", "shooting_star"])
     p("grades", ["warm", "cold", "sepia", "vintage", "bw", "noir", "dream", "neon", "faded"]); p("transitions", ["fade", "fade_white", "iris", "wipe", "flash", "glitch"])
     p("camera moves (cam.move)", ["push", "pull", "pan_left", "pan_right", "rise", "fall", "drift", "handheld", "dolly_zoom"])
