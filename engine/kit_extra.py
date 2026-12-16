@@ -295,6 +295,7 @@ ROLES = {
     'detective': dict(outfit='trench', color='#8A7458', hat='fedora', hat_col='#5A4630', item='magnifier'),
     'judge': dict(outfit='judge', color='#1E1C24', item='gavel'),
     'lawyer': dict(outfit='suit', color='#2A2E3E', item='briefcase', glasses=True),
+    'inmate': dict(outfit='tshirt', color='#7F9CC6', shirt='#E8E4D6'), 'prisoner': dict(outfit='striped', color='#E8E4D6'),
     'guard': dict(outfit='guard', color='#2B2B33', hat='police_cap', hat_col='#2B2B33', item_l='flashlight'),
     'doctor': dict(outfit='labcoat', color='#F2F4F8', item='stethoscope', glasses=True),
     'nurse': dict(outfit='scrubs', color='#4FB3A8', hat='nurse_cap', item='clipboard'),

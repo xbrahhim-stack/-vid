@@ -19,13 +19,14 @@ import skia
 from .kit import fp, ink, shape, rect, circ, oval, poly, line, lerp, ease, ease_out, K, rgb, INK, HEAD_CY, HEAD_R
 
 LIVE = os.environ.get("TS_WORK", "1") != "0"
-ALIASES = dict(chem="mix_chem", chemistry="mix_chem", experiment="mix_chem", mix="mix_chem", cooking="cook", repair="fix", build="fix", writing="write")
-PREP = dict(mix_chem=2.6, cook=3.2, fix=.75, write=.55)                # nominal length of the steps before the working loop
-EMO = dict(mix_chem="focus", cook="focus", fix="concentrating", write="focus")
+ALIASES = dict(make_head="fake_head", dummy="fake_head", raft="make_raft", row="paddle", chem="mix_chem", chemistry="mix_chem", experiment="mix_chem", mix="mix_chem", cooking="cook", repair="fix", build="fix", writing="write")
+PREP = dict(mix_chem=2.6, cook=3.2, fix=.75, write=.55, dig=1.0, fake_head=2.4, make_raft=2.2, paddle=0.0)                # nominal length of the steps before the working loop
+EMO = dict(mix_chem="focus", cook="focus", fix="concentrating", write="focus", dig="concentrating", fake_head="focus", make_raft="focus", paddle="focus")
+LOOP_ONLY = ("paddle",)                                                # no result: the work just goes on
 TY = -150.0                                                            # front edge of the table top (local units: feet at 0, head r=100)
 DEPTH = dict(write=80)                                                 # how much of the top we see (write needs room for the page)
 SHOULDER = (56.0, -291.0)
-SFX = dict(mix_chem=("magic", "explosion"), cook=("ding", "fire_whoosh"), fix=("ding", "explosion"), write=("paper", "paper"))
+SFX = dict(dig=("ding", "clash"), fake_head=("magic", "fall_thud"), make_raft=("success", "hiss"), paddle=(None, None), mix_chem=("magic", "explosion"), cook=("ding", "fire_whoosh"), fix=("ding", "explosion"), write=("paper", "paper"))
 
 
 def norm(pose): return ALIASES.get(pose, pose)
@@ -34,9 +35,10 @@ def is_work(pose): return LIVE and norm(pose) in RECIPES
 
 class Job:
     """Timing of one work pose: steps (squeezed to fit), the working loop, then the result."""
-    def __init__(self, name, t0, t1, tr=None, fail=False, rtl=False):
-        self.name = norm(name); self.t0 = t0; self.t1 = t1; self.fail = bool(fail); self.rtl = rtl
+    def __init__(self, name, t0, t1, tr=None, fail=False, rtl=False, opts=None, hide=False):
+        self.name = norm(name); self.t0 = t0; self.t1 = t1; self.fail = bool(fail); self.rtl = rtl; self.opts = opts or {}; self.hide = bool(hide)
         span = max(.5, t1 - t0); prep = PREP[self.name]
+        if self.name in LOOP_ONLY: self.tr = t1 + 1e6; self.k = 1.0; self.prep = 0.0; return
         if tr is None or tr <= t0: tr = t0 + max(min(prep + 1.6, span * .7), span * .55)
         self.tr = min(max(tr, t0 + min(1.0, span * .4)), max(t0 + .6, t1 - .5))
         self.k = min(1.0, max(.45, (self.tr - t0 - .5) / prep))             # <1: the steps play faster to reach the result in time
@@ -45,12 +47,17 @@ class Job:
     def phase(self, t):
         """-> ('prep', nominal seconds) | ('loop', seconds into the loop, progress 0..1) | ('res', seconds after the result)."""
         tt = t - self.t0
+        if self.name in LOOP_ONLY: return 'loop', tt, tt / max(.5, self.t1 - self.t0)
         if t >= self.tr: return 'res', t - self.tr, 1.0
         if tt < self.prep: return 'prep', tt / self.k, 0.0
         L = max(.01, self.tr - self.t0 - self.prep); return 'loop', tt - self.prep, (tt - self.prep) / L
 
     def sfx(self):
-        ok, bad = SFX[self.name]; ev = [(bad if self.fail else ok, self.tr)]
+        ok, bad = SFX[self.name]
+        if ok is None: return []
+        ev = [(bad if self.fail else ("paper" if self.hide else ok), self.tr)]
+        if self.name == 'dig': ev += [("scrape", self.t0 + self.prep + .1 + i * 1.6) for i in range(int(max(0, self.tr - self.t0 - self.prep) / 1.6) + 1)]
+        if self.name == 'make_raft': ev += [("pump", self.t0 + self.prep + .2)]
         if self.name == 'cook': ev += [("chop", self.t0 + i * .64 * self.k) for i in range(3)]
         if self.name == 'mix_chem': ev += [("splash", self.t0 + 1.0 * self.k)]
         if self.name == 'write': ev += [("scribble", self.t0 + self.prep + .05)]
@@ -426,8 +433,229 @@ def write(job, t, bk):
     return (L, R), emo, paint
 
 
-RECIPES = dict(mix_chem=chem, cook=cook, fix=fix, write=write)
-SETS_FOR = dict(mix_chem="lab", cook="kitchen", fix="factory", write="office")
+# ------------------------------------------------------------------ PRO 4.13: the prison-break kit
+def fake_head(c, x, yb, s, skin='#E8C39E', hair='#2A1E16', paint=1.0, eyes=1.0, brow=1.0, mouth=1.0, hair_k=1.0, lw=6.0, rot=0.0, asleep=True):
+    """The plaster dummy head standing on its neck stump at (x, yb): paint 0..1 = plaster -> skin, then the features, then the hair."""
+    c.save(); c.translate(x, yb); c.rotate(rot); c.scale(s, s)
+    head = skia.Path(); head.addOval(skia.Rect(-46, -118, 46, -8)); plaster = (232, 228, 218)
+    c.drawPath(head, fp(plaster))
+    if paint > 0:
+        r0, g0, b0 = rgb(skin) if isinstance(skin, str) else skin[:3]
+        c.save(); c.clipPath(head, doAntiAlias=True); c.drawRect(skia.Rect(-60, -130, 60, -130 + 130 * min(1, paint)), fp((r0, g0, b0))); c.restore()
+    c.drawPath(head, ink(lw))
+    if hair_k > 0:   # real hair, strand by strand from the top
+        c.save(); c.clipPath(head, doAntiAlias=True); hc = rgb(hair) if isinstance(hair, str) else hair
+        c.drawRect(skia.Rect(-60, -130, 60, -130 + 52 * min(1, hair_k)), fp(hc))
+        for i in range(int(14 * hair_k)): line(c, -40 + i * 6, -118, -44 + i * 6.4, -84 + (i % 3) * 4, lw * .35, tuple(min(255, v + 40) for v in hc))
+        c.restore(); c.drawPath(head, ink(lw))
+    if eyes > 0:
+        a = int(255 * min(1, eyes))
+        for sx in (-1, 1):
+            if asleep: p = skia.Path(); p.addArc(skia.Rect(sx * 17 - 9, -72, sx * 17 + 9, -60), 10, 160); c.drawPath(p, ink(lw * .55, INK, a))
+            else: c.drawCircle(sx * 17, -66, 5, fp(INK, a))
+    if brow > 0:
+        for sx in (-1, 1): line(c, sx * 10, -82, sx * 26, -84, lw * .5, INK, int(255 * min(1, brow)))
+    if mouth > 0: line(c, -10, -36, 10, -36, lw * .5, INK, int(255 * min(1, mouth)))
+    c.restore()
+
+
+def dig(job, t, bk):
+    """Scrape the wall round the vent with a spoon: the grille comes off, the hole grows, crumbs pile up. result: the hole is through
+    (or, with "result": "hide", a painted cardboard grille goes back over it; "fail": the spoon snaps)."""
+    ph, a, pr = job.phase(t); VX, VY = 178.0, -215.0; G0 = (VX, VY)
+    st = dict(grille=G0, grot=0.0, hole=4.0, pile=0.0, spoon=None, cover=0.0, snap=-1.0, light=0.0)
+    L = reach(-1, 96, -262, bk, 'open'); R = reach(1, 140, -200, bk, 'open'); emo = EMO['dig']
+    if ph == 'prep':
+        u = ease(K(a, 0, .5)); R = blend(R, reach(1, VX + 40, VY - 4, bk, 'fist', grip=True), u)
+        if a > .5:   # pull it out, let it drop to the floor
+            v = ease(K(a, .5, .2)); w_ = K(a, .7, .3)
+            if w_ <= 0: st['grille'] = (lerp(VX, VX + 30, v), lerp(VY, VY + 20, v)); R = reach(1, st['grille'][0] + 40, st['grille'][1] - 4, bk, 'fist', grip=True)
+            else: st['grille'] = (lerp(VX + 30, VX + 95, w_), lerp(VY + 20, -52, w_ * w_)); st['grot'] = 14 * w_; R = blend(reach(1, VX + 70, VY + 16, bk, 'open'), reach(1, 140, -200, bk, 'open'), w_)
+    else:
+        done = pr if ph == 'loop' else 1.0; st.update(grille=(VX + 95, -52), grot=14, hole=6 + 40 * done, pile=done)
+        if ph == 'loop':
+            w = a * 9.0; sx_, sy_ = VX + (st['hole'] * .55) * math.cos(w), VY + (st['hole'] * .4) * math.sin(w); st['spoon'] = (sx_, sy_)
+            R = reach(1, sx_ - 34, sy_ + 26, bk, 'fist', grip=True)
+        elif job.fail:
+            st['spoon'] = (VX - 10, VY + 20); st['snap'] = a; R = blend(reach(1, VX - 44, VY + 46, bk, 'fist', grip=True), reach(1, 110, -250, bk, 'fist', grip=True), ease(K(a, 0, .3))); emo = 'frown'
+        elif job.hide:
+            u = ease(K(a, 0, .6)); st['cover'] = u; R = reach(1, lerp(VX + 95, VX, u) + 40, lerp(-52, VY, u) - 4, bk, 'fist', grip=u < .98); emo = 'smug'
+            if u >= 1: R = blend(R, reach(1, 140, -200, bk, 'open'), ease(K(a, .6, .4)))
+        else:
+            st['light'] = min(1, a / .4); R = reach(1, 130, -205, bk, 'thumb'); emo = 'happy'
+
+    def back(c, lw, look, t_):
+        rect(c, VX - 62, VY - 52, VX + 62, VY + 52, (96, 100, 112), lw * .8, r=4)                          # the vent's frame in the wall
+        hp = skia.Path(); rr = st['hole']; n = 12
+        for i in range(n):
+            ang = i / n * 6.283; k = 1 + .18 * math.sin(i * 2.7); q = (VX + math.cos(ang) * rr * k * 1.2, VY + math.sin(ang) * rr * k * .95); (hp.moveTo if i == 0 else hp.lineTo)(*q)
+        hp.close(); c.save(); c.clipRect(skia.Rect(VX - 56, VY - 46, VX + 56, VY + 46)); c.drawPath(hp, fp((14, 14, 20)))
+        if st['light'] > 0: c.drawCircle(VX, VY, rr * .7, fp((255, 214, 140), int(140 * st['light']), blur=10))
+        c.drawPath(hp, ink(lw * .5, (60, 58, 66))); c.restore()
+        for i in range(int(8 * st['pile'])): oval(c, VX - 40 + (i * 23) % 80, -14 - (i % 3) * 7, VX - 26 + (i * 23) % 80, -4 - (i % 3) * 7, (150, 148, 140), lw * .3)
+        gx, gy = st['grille']
+        if st['cover'] <= 0: _grille(c, gx, gy, st['grot'], lw, (120, 126, 138))
+        else: _grille(c, lerp(VX + 95, VX, st['cover']), lerp(-52, VY, st['cover']), 14 * (1 - st['cover']), lw, (130, 128, 120), wobble=True)
+
+    def paint(c, lw, look, t_):
+        if ph == 'loop':   # crumbs falling from the hole
+            for i in range(4):
+                ph_ = (t_ * 1.7 + i * .25) % 1.0; c.drawCircle(VX - 20 + i * 12, lerp(VY + 30, -10, ph_), 4, fp((150, 148, 140), int(255 * (1 - ph_ * .6))))
+            if (a % 1.6) < .5: puff(c, VX, VY + 10, (a % 1.6) / .5, '#C8C4BA', n=5, r=16, rise=30)
+        if st['spoon']:
+            sx_, sy_ = st['spoon']; hx, hy = sx_ - 34, sy_ + 26
+            if st['snap'] < 0: line(c, hx, hy, sx_, sy_, lw * 1.2); line(c, hx, hy, sx_, sy_, lw * .5, (205, 210, 220)); oval(c, sx_ - 9, sy_ - 6, sx_ + 9, sy_ + 6, (205, 210, 220), lw * .6)
+            else:
+                mx_, my_ = (hx + sx_) / 2, (hy + sy_) / 2; line(c, hx, hy, mx_, my_, lw * 1.2); line(c, hx, hy, mx_, my_, lw * .5, (205, 210, 220))
+                u = min(1, st['snap'] / .8); fx_, fy_ = mx_ + 120 * u, my_ - 60 * math.sin(math.pi * u) + 160 * u * u
+                c.save(); c.translate(fx_, fy_); c.rotate(400 * u); line(c, 0, 0, 20, -10, lw * 1.2); oval(c, 14, -18, 32, -6, (205, 210, 220), lw * .6); c.restore()
+                sparkle(c, mx_, my_, st['snap'] / .5, '#FFFFFF', 30)
+        if ph == 'res' and not job.fail and not job.hide: sparkle(c, VX, VY, a / .9, '#FFE26A', 70)
+    paint.back = back
+    return (L, R), emo, paint
+
+
+def _grille(c, x, y, rot, lw, col, wobble=False):
+    c.save(); c.translate(x, y); c.rotate(rot); rect(c, -50, -40, 50, 40, col, lw * .8, r=4)
+    for i in range(6):
+        yy = -30 + i * 12; line(c, -40, yy + (2 * math.sin(i * 1.7) if wobble else 0), 40, yy + (2 * math.cos(i * 1.3) if wobble else 0), lw * .45, (50, 52, 60))
+    c.restore()
+
+
+def head_maker(job, t, bk):
+    """Shape a plaster head, paint it skin colour, paint the face, glue on real hair; result: hold it up beside the face
+    (it copies the maker: "work": {"skin": ..., "hair": ...} to copy someone else). fail: it cracks and falls apart."""
+    ph, a, pr = job.phase(t); YB = surf_y('desk', .5); HX = 10.0
+    st = dict(shape=1.0, paint=1.0, eyes=0.0, brow=0.0, mouth=0.0, hair=0.0, lift=0.0, crack=-1.0, brush=None)
+    L = reach(-1, HX - 66, YB - 50, bk, 'open', grip=True); R = reach(1, HX + 66, YB - 50, bk, 'open', grip=True); emo = EMO['fake_head']
+    if ph == 'prep':
+        if a < 1.2:
+            st['shape'] = a / 1.2; st['paint'] = 0; w = math.sin(a * 11)
+            L = reach(-1, HX - 60 - 6 * w, YB - 40 - 14 * max(0, w), bk, 'open', grip=True); R = reach(1, HX + 60 + 6 * w, YB - 40 - 14 * max(0, -w), bk, 'open', grip=True)
+        else:
+            st['paint'] = (a - 1.2) / 1.2; bx, by = HX + 30 * math.sin(a * 8), YB - 110 + 90 * st['paint']; st['brush'] = (bx + 40, by - 10, bx, by)
+            R = reach(1, bx + 40, by - 10, bk, 'fist', grip=True); L = reach(-1, HX - 52, YB - 60, bk, 'open', grip=True)
+    else:
+        k = pr if ph == 'loop' else 1.0
+        st.update(eyes=K(k, .05, .2), brow=K(k, .25, .15), mouth=K(k, .4, .15), hair=K(k, .55, .4))
+        if ph == 'loop':
+            if k < .5: bx, by = HX + 16 * math.sin(a * 9), YB - 70 + 6 * math.cos(a * 9); st['brush'] = (bx + 36, by - 14, bx, by); R = reach(1, bx + 36, by - 14, bk, 'fist', grip=True)
+            else: hx, hy = HX + 20 * math.sin(a * 5), YB - 118 - 8 * abs(math.sin(a * 5)); R = reach(1, hx + 10, hy - 6, bk, 'fist', grip=True)
+        elif not job.fail:
+            u = ease(K(a, .15, .6)); st['lift'] = u; L = blend(L, reach(-1, -150, -330, bk, 'fist', grip=True, up=True), u); R = blend(reach(1, HX + 40, YB - 90, bk, 'fist'), reach(1, 120, -210, bk, 'thumb'), u); emo = 'smug'
+        else:
+            st['crack'] = a; emo = 'shocked'; u = ease_out(K(a, 0, .3)); L = blend(L, reach(-1, -140, -320, bk, 'open', up=True), u); R = blend(R, reach(1, 140, -320, bk, 'open', up=True), u)
+    skin = job.opts.get('skin'); hair = job.opts.get('hair')
+
+    def paint(c, lw, look, t_):
+        table(c, 'desk', lw)
+        sk = skin or look.get('skin', '#E8C39E'); hc = hair or look.get('hair_col', '#2A1E16')
+        rect(c, 170, YB - 30, 240, YB - 6, rgb(hc) if isinstance(hc, str) else hc, lw * .6, r=8)           # a pile of hair from the barber shop
+        for i in range(5): line(c, 178 + i * 12, YB - 28, 182 + i * 12, YB - 38, lw * .4, tuple(min(255, v + 40) for v in (rgb(hc) if isinstance(hc, str) else hc)))
+        rect(c, -250, YB - 44, -196, YB - 6, (225, 220, 205), lw * .6, r=6)
+        circ(c, -150, YB - 14, 12, sk, lw * .5)                                                                   # the paint pot
+        if st['crack'] >= 0:
+            u = min(1, st['crack'] / 1.2)
+            for i, (dx, rot) in enumerate(((-30, -40), (0, 15), (34, 50))):
+                c.save(); c.translate(HX + dx * (1 + u * 2), YB - 60 + 80 * u * u * (1 + i * .3)); c.rotate(rot * u); oval(c, -22, -30, 22, 30, sk, lw * .7); c.restore()
+            puff(c, HX, YB - 70, st['crack'] / 1.2, '#E8E4DA', n=6, r=26, rise=40)
+        elif st['lift'] > 0:
+            fake_head(c, lerp(HX, -150, st['lift']), lerp(YB - 6, -310, st['lift']), .95, sk, hc, 1, 1, 1, 1, 1, lw, asleep=False)
+            sparkle(c, -150, -400, (t_ - job.tr - .5) / .9, '#FFE26A', 70)
+        elif st['shape'] < 1:
+            u = st['shape']; c.save(); c.translate(HX, YB - 6); w_ = lerp(70, 46, u); h_ = lerp(50, 110, u)
+            oval(c, -w_, -h_ - 4 * math.sin(t_ * 11), w_, 0, (232, 228, 218), lw); c.restore()
+        else: fake_head(c, HX, YB - 6, .95, sk, hc, st['paint'], st['eyes'], st['brow'], st['mouth'], st['hair'], lw, asleep=False)
+        if st['brush']:
+            hx, hy, bx, by = st['brush']; line(c, hx, hy, bx, by, lw * 1.2); line(c, hx, hy, bx, by, lw * .5, '#B07A4A'); circ(c, bx, by, 6, sk, lw * .4)
+    return (L, R), emo, paint
+
+
+RAFT = '#B8963A'
+
+
+def raft_maker(job, t, bk):
+    """Glue raincoats into one sheet, then pump it up with a squeeze-box: a raft. fail: it leaks and goes flat."""
+    ph, a, pr = job.phase(t); YB = surf_y('bench', .5)
+    st = dict(glue=0.0, air=0.0, pump=0.0, brush=None, leak=-1.0)
+    L = reach(-1, -200, YB - 60, bk, 'fist'); R = reach(1, 140, -200, bk, 'open'); emo = EMO['make_raft']
+    if ph == 'prep':
+        st['glue'] = a / 2.2; seam = -70 if a < 1.1 else 70; v = (a % 1.1) / 1.1; bx, by = seam, YB - 4 - 30 * v
+        st['brush'] = (bx + 34, by - 30, bx, by); R = reach(1, bx + 34, by - 30, bk, 'fist', grip=True); L = reach(-1, -150, YB - 20, bk, 'open')
+    else:
+        st['glue'] = 1.0; st['air'] = pr if ph == 'loop' else 1.0
+        if ph == 'loop':
+            st['pump'] = .5 + .5 * math.sin(a * 7); L = reach(-1, -205, YB - 70 - 30 * st['pump'], bk, 'fist', grip=True)
+        elif job.fail: st['leak'] = a; st['air'] = max(0, 1 - a / 1.2); emo = 'shocked'; u = ease_out(K(a, 0, .3)); R = blend(R, reach(1, 140, -320, bk, 'open', up=True), u)
+        else: R = reach(1, 120, -210, bk, 'thumb'); emo = 'happy'
+
+    def paint(c, lw, look, t_):
+        table(c, 'bench', lw)
+        g = st['glue']; air = st['air']
+        if air <= 0:
+            for i, cx in enumerate((-140, 0, 140)):   # three raincoats, flat, being glued edge to edge
+                dx = -i * 0 + (1 - g) * (i - 1) * 14
+                p = skia.Path(); p.moveTo(cx - 62 + dx, YB - 4); p.lineTo(cx + 62 + dx, YB - 4); p.lineTo(cx + 50 + dx, YB - 34); p.lineTo(cx - 50 + dx, YB - 34); p.close(); shape(c, p, RAFT, lw * .7)
+                line(c, cx + dx, YB - 34, cx + dx, YB - 6, lw * .35, (120, 96, 40))
+            for sx in (-70, 70):
+                if (sx < 0 and g > .1) or (sx > 0 and g > .55): line(c, sx, YB - 32, sx, YB - 6, lw * .6, (240, 230, 190))
+        else:
+            hh = 10 + 46 * air; wob = 3 * math.sin(t_ * 9) * (1 - air) if st['leak'] < 0 else 0
+            ring = skia.Path(); ring.addRRect(skia.RRect.MakeRectXY(skia.Rect(-210, YB - 8 - hh, 210, YB - 4 + wob), hh * .55 + 6, hh * .55 + 6)); shape(c, ring, RAFT, lw)
+            inner = skia.Path(); inner.addRRect(skia.RRect.MakeRectXY(skia.Rect(-170, YB - 8 - hh * .78, 170, YB - 10 - hh * .35), 14, 14)); shape(c, inner, (150, 120, 50), lw * .6)
+            for sx in (-70, 70): line(c, sx, YB - 8 - hh, sx, YB - 4, lw * .4, (120, 96, 40))
+            if st['leak'] >= 0:
+                for i in range(3): ph_ = ((t_ * 2 + i * .33) % 1.0); line(c, 120 + i * 20, YB - 30 - hh * .5, 150 + i * 20 + 40 * ph_, YB - 60 - hh * .5 - 30 * ph_, lw * .5, (255, 255, 255), int(220 * (1 - ph_)))
+            elif ph == 'res': sparkle(c, 0, YB - 90, (t_ - job.tr) / .9, '#FFE26A', 90)
+        bx = -205; pk = st['pump']; top = YB - 70 - 30 * pk                                      # the squeeze-box pump (left)
+        if ph != 'prep':
+            rect(c, bx - 30, top - 8, bx + 30, top + 6, '#6A4A2A', lw * .6, r=4)
+            for i in range(4): y0 = lerp(top + 6, YB - 10, i / 4); y1 = lerp(top + 6, YB - 10, (i + 1) / 4); poly(c, [(bx - 26, y0), (bx + 26, y0), (bx + 22, y1), (bx - 22, y1)], (90, 92, 104), lw * .4)
+            line(c, bx + 26, YB - 16, -170, YB - 20, lw * .8)
+        if st['brush']:
+            hx, hy, x_, y_ = st['brush']; line(c, hx, hy, x_, y_, lw * 1.2); line(c, hx, hy, x_, y_, lw * .5, '#B07A4A'); circ(c, x_, y_, 6, (240, 230, 190), lw * .4)
+    return (L, R), emo, paint
+
+
+def paddle(job, t, bk):
+    """Sitting in the raincoat raft on the water, paddling (strokes left and right). "work": {"raft": false} for the 2nd and 3rd
+    paddler of a shared raft; {"raft_w": 700, "raft_dx": 260} to make one long raft under several people."""
+    ph, a, pr = job.phase(t); o = job.opts; seed = o.get('phase', 0.0); P = 1.7
+    u = ((a + seed) % (2 * P)) / P; side = 1 if u < 1 else -1; u = u % 1.0
+    bx = side * (175 + 70 * math.cos(2 * math.pi * u)); by = -70 + 46 * math.sin(2 * math.pi * u)
+    T = (-side * 6, -305); B = (lerp(T[0], bx, .52), lerp(T[1], by, .52))
+    L = reach(-1, *(T if side > 0 else B), bk, 'fist', grip=True); R = reach(1, *(B if side > 0 else T), bk, 'fist', grip=True)
+    bob = 7 * math.sin((t + seed) * 2.3)
+    W_ = o.get('raft_w', 420); DX = o.get('raft_dx', 0)
+
+    def back(c, lw, look, t_):
+        if o.get('raft', True) is False: return
+        p = skia.Path(); p.addOval(skia.Rect(DX - W_ / 2, -190, DX + W_ / 2, -70)); shape(c, p, RAFT, lw)
+        q = skia.Path(); q.addOval(skia.Rect(DX - W_ / 2 + 40, -170, DX + W_ / 2 - 40, -98)); shape(c, q, (110, 90, 40), lw * .6)
+
+    def paint(c, lw, look, t_):
+        ex, ey = bx + (bx - T[0]) * .25, by + (by - T[1]) * .25
+        line(c, T[0], T[1] - 30, ex, ey, lw * 1.5); line(c, T[0], T[1] - 30, ex, ey, lw * .7, '#B07A4A')
+        c.save(); c.translate(ex, ey); c.rotate(math.degrees(math.atan2(ey - T[1], ex - T[0])) - 90); oval(c, -16, -10, 16, 46, '#B07A4A', lw * .7); c.restore()
+        if o.get('raft', True) is not False:
+            fr = skia.Path(); fr.moveTo(DX - W_ / 2, -130); fr.arcTo(skia.Rect(DX - W_ / 2, -190, DX + W_ / 2, -70), 180, -180, False)
+            fr.lineTo(DX + W_ / 2 - 40, -134); fr.arcTo(skia.Rect(DX - W_ / 2 + 40, -170, DX + W_ / 2 - 40, -98), 0, 180, False); fr.close(); shape(c, fr, RAFT, lw)
+            for sx in (-.25, .1, .35): line(c, DX + sx * W_, -98, DX + sx * W_ * 1.05, -72, lw * .4, (120, 96, 40))
+        c.save(); c.translate(0, bob)                                                                  # the water does not bob with the raft
+        wp = skia.Path(); x0, x1 = DX - W_ / 2 - 260, DX + W_ / 2 + 260; wp.moveTo(x0, 60); wp.lineTo(x0, -92)
+        for i in range(25): xx = lerp(x0, x1, i / 24); wp.lineTo(xx, -92 + 6 * math.sin(i * 1.3 + t_ * 3))
+        wp.lineTo(x1, 60); wp.close(); wc = o.get('water', (13, 24, 74)); wc = rgb(wc) if isinstance(wc, str) else wc
+        pt = skia.Paint(AntiAlias=True); cl = [skia.Color(*wc, 0), skia.Color(*wc, 255), skia.Color(*wc, 255), skia.Color(*wc, 0)]
+        fr_ = 200 / max(1, x1 - x0); pt.setShader(skia.GradientShader.MakeLinear([skia.Point(x0, 0), skia.Point(x1, 0)], cl, [0, fr_, 1 - fr_, 1])); c.drawPath(wp, pt)
+        for i in range(6): xx = lerp(x0 + 60, x1 - 60, i / 5); yy = -70 + (i % 2) * 22; line(c, xx, yy, xx + 50, yy, 3, (242, 216, 140), 110)
+        if -72 < ey < -40: puff(c, ex, -88, .3 + .4 * ((t_ * 3) % 1), '#D8E4FF', n=4, r=12, rise=24)
+        c.restore()
+    paint.back = back; paint.bob = bob
+    return (L, R), None, paint
+
+
+RECIPES = dict(mix_chem=chem, cook=cook, fix=fix, write=write, dig=dig, fake_head=head_maker, make_raft=raft_maker, paddle=paddle)
+SETS_FOR = dict(mix_chem="lab", cook="kitchen", fix="factory", write="office", dig="cell", fake_head="cell", make_raft="catwalk", paddle="sea")
 
 
 # ------------------------------------------------------------------ hooks used by shots.Actor
@@ -447,10 +675,18 @@ def info_of(spec):
     return None
 
 
+def draw_back(c, x, y, s, look, paint, t):
+    """What sits behind the body (the vent in the wall, the back of the raft), in the character's own frame."""
+    b = getattr(paint, 'back', None)
+    if not b: return
+    hk = look.get('h', 1.0); lw = max(5.2, 4.0 / s)
+    c.save(); c.translate(x, y); c.scale(s * hk, s * hk); c.translate(0, -getattr(paint, 'bob', 0.0)); b(c, lw, look, t); c.restore()
+
+
 def draw_front(c, x, y, s, look, paint, t, arms, skin_draw):
     """Paint the table and its things in the character's own frame, then the gripping hands again on top."""
     hk = look.get('h', 1.0); lw = max(5.2, 4.0 / s)
-    c.save(); c.translate(x, y); c.scale(s * hk, s * hk); paint(c, lw, look, t)
+    c.save(); c.translate(x, y); c.scale(s * hk, s * hk); c.translate(0, -getattr(paint, 'bob', 0.0)); paint(c, lw, look, t)
     for a in arms:
         inf = info_of(a)
         if inf and inf.get('grip') and isinstance(a, tuple) and a[0] == 'at': skin_draw(c, inf['hand'], inf['x'], inf['y'], math.atan2(inf['y'] - inf['jy'], inf['x'] - inf['jx']), inf['side'], look['skin'], lw)

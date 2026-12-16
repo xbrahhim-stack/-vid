@@ -14,6 +14,7 @@ from . import idle as IDLE
 from . import hands as HD
 from . import setvar as SV
 from . import work as WK
+from . import prison as PB
 from . import i18n as I18N
 from .scenery import FLOORS
 from .scenes_modern import FLOORS as _MF, DEFAULT_TIME as _MDT
@@ -67,7 +68,7 @@ class Actor:
         k = (WK.norm(pose), round(tb, 3))
         if k not in self.jobs:
             ra = self.d.get("result_at", self.sh.spec.get("result_at")); tr = self.sh.cue(ra) if ra is not None else None
-            self.jobs[k] = WK.Job(pose, tb, self.sh.t1, tr, self.d.get("result", self.sh.spec.get("result")) == "fail", I18N.LANG == "ar")
+            rs = self.d.get("result", self.sh.spec.get("result")); self.jobs[k] = WK.Job(pose, tb, self.sh.t1, tr, rs == "fail", I18N.LANG == "ar", self.d.get("work"), rs == "hide")
         return self.jobs[k]
 
     def mouth_active(self, t): return any(a - .02 <= t <= b for a, b in self.talk)
@@ -96,6 +97,8 @@ class Actor:
             u = K(t, t0 + .1, max(.5, (t1 - t0) - .4)); x = lerp(self.walk[0], self.walk[1], u); walking = 0 < u < 1
         elif self.enter:
             u = K(t, t0, 1.1); x0 = self.sh.edge(self.enter); x = lerp(x0, self.x, ease_out(u)); walking = u < .97
+        if self.d.get("climb") and not ov:   # PRO 4.13: up a pipe / a ladder over the shot
+            cy = self.d["climb"]; yy = lerp(cy[0], cy[1], ease(K(t, t0 + .2, max(.5, (t1 - t0) - .5))))
         if self.exit and not ov:
             u = K(t, t1 - 1.1, 1.0); x1 = self.sh.edge(self.exit)
             if u > 0: x = lerp(x, x1, u * u); walking = True
@@ -119,16 +122,17 @@ class Actor:
                 if sp:
                     ox = o.pos_fn(t) if getattr(o, 'pos_fn', None) else o.x; d = 1 if ox > x else -1; w = ease_out(K(t, sp[0][0], .4)); face = lerp(face, .6 * d, w); gz = .9 * d * w; break
         kw = {}; sq_ov = None
+        if st["pose"] in PRO.PROFILE: face = 1.0 if face >= 0 else -1.0
         if st["pose"] in PRO.ACTIONS:
             r = dict(PRO.ACTIONS[st["pose"]](t - (tb if tb > t0 else t0), face, **({"seat": ov["seat"]} if ov and ov.get("seat") else {})))
             arms = r.pop('arms', arms); legs = r.pop('legs', legs) if 'legs' in r else legs; bob = r.pop('bob', bob); sq_ov = r.pop('squash', None); kw = r
-        if wk: arms = wk[0]; bob = 0.0; sq_ov = 0.0; tilt = 0.0   # the hands work on the table: the body holds still
+        if wk: arms = wk[0]; bob = getattr(wk[2], 'bob', 0.0); sq_ov = 0.0; tilt = 0.0   # the hands work on the table: the body holds still
         if self.sh.angle == 'side_view': face = 1.0 if face >= 0 else -1.0
         if self.sh.angle == 'rear_view': kw['rear'] = True
         m = self.mouth_at(t); vis = self.sh.env.vis_at(t) if (m and self.sh.spec.get("lipsync", "v4") != "v3") else None
         if m and vis: mouth = 'vis'; kw['vis'] = vis; bob += 2.5 * vis[0]
         elif m: mouth = {'open': 'open', 'mid': 'mid', 'closed': mouth if mouth in ('smile', 'smirk', 'flat') else 'flat'}[m]; bob += 3 if m == 'open' else 0
-        if wk: bob = 0.0
+        if wk: bob = getattr(wk[2], 'bob', 0.0)
         live = IDLE.LIVE and self.d.get("idle", self.sh.spec.get("idle", getattr(self.sh.tl, "story", {}).get("idle", True))) is not False and not walking and not (ov and ov.get('noidle'))
         glance = 0.0
         if live:
@@ -150,10 +154,14 @@ class Actor:
         if self.sh.dark_ok and not (ov and ov.get('noshadow')):
             c.drawOval(skia.Rect(x - 110 * ss, yy - 22 * ss, x + 110 * ss, yy + 22 * ss), fp((0, 0, 0), 110, blur=8))
             if SHADING: c.drawOval(skia.Rect(x - 62 * ss, yy - 9 * ss, x + 62 * ss, yy + 9 * ss), fp((0, 0, 0), 80, blur=3))   # contact: where the feet meet the floor
+        if wk: WK.draw_back(c, x, yy, ss, look, wk[2], t)
+        bm = self.d.get("beam")
+        if bm: arms, look = PB.beam_setup(arms, face, look)
         draw_char(c, x, yy, ss, look, face=face, eyes=eyes, mouth=mouth, brow=brow, brow_tilt=btilt, arms=arms,
                   tilt=tilt + (-4 if st["emotion"] in ("smug", "sad", "tired") else 0), bob=bob, squash=sq, sweat=sweat,
                   light=1 if face < 0 else -1, rim='#FFE6B0' if self.sh.night else None, legs=legs, pupil=(gz if gz else ex.get('pupil', 0)), sparkle=sparkle, clock=t, extras=ex, **(dict(kw, glance=glance) if glance else kw))
         if wk: WK.draw_front(c, x, yy, ss, look, wk[2], t, arms, HD.draw)
+        if bm: PB.draw_beam(c, x, yy, ss, look, face, t, bm, self.ph)
         if al < .99: c.restore()
         self.head = (x, yy + HEAD_CY * ss)
 
@@ -193,6 +201,7 @@ class Shot:
         self.flashes = [self.cue(e.get("at"), .3) for e in self.spec.get("flash", [])]
         self.events += [("flash", ft) for ft in self.flashes]
         if self.spec.get("bubble"): self.events.append(("pop", self.cue(self.spec["bubble"].get("at"), .1)))
+        PB.setup(self)
 
     def cue(self, at, default=0.0):
         return self.tl.cue(self.sh, at, default * (self.t1 - self.t0) if default <= 1 else default)
@@ -263,11 +272,11 @@ class Shot:
     # --- per-frame layers
     def world(self, c, t):
         if self.angle == "top_down" and self.actors: cine.world_topdown(self, c, t); return
-        self.draw_bg(c); self.moving(c, t)
+        self.draw_bg(c); self.moving(c, t); PB.draw_pre(self, c, t)
         hide = self.actors[0] if (self.angle in ("over_the_shoulder", "first_person") and len(self.actors) > 1) else None
         for a in sorted(self.actors, key=lambda a: a.y):
             if a is not hide: a.draw(c, t)
-        self.world_props(c, t); self.draw_fx(c, t)
+        self.world_props(c, t); self.draw_fx(c, t); PB.draw_post(self, c, t)
 
     def draw_fx(self, c, t):
         for e in self.spec.get("fx", []): fx_pro.draw(c, e["name"], t - self.cue(e.get("at"), 0), self.vmap(e.get("x", 960)), e.get("y", 900), e.get("k", 1), e.get("dur", 1))

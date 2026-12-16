@@ -58,4 +58,28 @@ def zip_():
     t = _t(.45); return bp(rng.standard_normal(len(t)), 2000, 7000) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 60 * t))) * np.minimum(1, t / .05) * .3
 
 
-SFX_PRO = dict(car_start=car_start, car_pass=car_pass, glass_break=glass_break, door_slam=door_slam, drawer=drawer, phone_ring=phone_ring, keyboard=keyboard, siren=siren, fall_thud=fall_thud, cloth_rustle=cloth_rustle, zip=zip_)
+def scrape():
+    """PRO 4.13: a spoon scraping concrete (three strokes)."""
+    t = _t(1.1); env = np.abs(np.sin(np.pi * t / .36)) ** .6 * (t < 1.08)
+    return bp(rng.standard_normal(len(t)), 1800, 5200) * env * .45 + bp(rng.standard_normal(len(t)), 400, 900) * env * .15
+
+
+def pump():
+    """PRO 4.13: a squeeze-box pumping air (four puffs)."""
+    t = _t(1.6); ph = (t % .4) / .4; env = np.sin(np.pi * np.minimum(ph / .7, 1)) * (ph < .7)
+    return bp(rng.standard_normal(len(t)), 300, 1400) * env * .5 + np.sin(2 * np.pi * 90 * t) * env * .08
+
+
+def hiss():
+    """PRO 4.13: air leaking out."""
+    t = _t(1.4); return hp(rng.standard_normal(len(t)), 3000) * np.minimum(1, t / .05) * np.exp(-t * 1.4) * .35
+
+
+def foghorn():
+    """PRO 4.13: a deep foghorn across the bay."""
+    t = _t(2.6); env = np.minimum(1, t / .25) * np.minimum(1, (2.6 - t) / .5)
+    x = sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((92, 184, 276, 368)))
+    return lp(x, 900) * env * .4
+
+
+SFX_PRO = dict(scrape=scrape, pump=pump, hiss=hiss, foghorn=foghorn, car_start=car_start, car_pass=car_pass, glass_break=glass_break, door_slam=door_slam, drawer=drawer, phone_ring=phone_ring, keyboard=keyboard, siren=siren, fall_thud=fall_thud, cloth_rustle=cloth_rustle, zip=zip_)

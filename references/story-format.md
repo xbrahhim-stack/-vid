@@ -334,3 +334,40 @@ A work pose puts a table in front of the character, and the hands really do the 
 - The draft does it by itself when a sentence says someone works at something: a verb (يطبخ / يصلح / يكتب / يخلط / cook / fix / write / mix), or "يصنع / يسوي / يجرب / makes" with a noun (مواد كيماوية / مختبر / آلة / رسالة / chemicals / machine / letter). Words like "انفجر / احترق / فشل / exploded" make it fail. "فجأة / اكتشف / نجح / اشتغلت / suddenly" give the result its word.
 - `TS_WORK=0` turns it off (old frames).
 
+## Prison-break kit (4.13)
+**Sets**
+- `cell`: inside a cell (cot, sink, toilet, shelf, the vent under the sink). `"vent": "grille" | "hole" | "cardboard" | "none"`. Use `"none"` with a `dig` pose, which draws its own vent. Put the digger at x 1242.
+- `catwalk`: the dark service corridor behind the cells (pipes, cell backs, a ladder at x 1380-1480).
+- `alcatraz`: the island at night. `"view": "island"` (from the water) or `"shore"` (on the rocks).
+
+**Shot keys**
+- `"searchlight": true` (or `{"aim": 165, "sweep": 28, "speed": .55}`): the beacon beam sweeps.
+- `"bars": true` (or `{"gap": 170, "rails": [150, 980]}`): cell bars in front of everything.
+- `"dummy": [{"x": 470, "y": 700, "s": 1, "who": "<cast id>", "fall_at": "<word>"}]`: the fake sleeper. A blanket hump with a plaster head (the look of `who`); with `fall_at` the head rolls off onto the floor, with sound.
+
+**Actor keys**
+- `"beam": true` (or `{"aim": 12}`): the guard's flashlight beam.
+- `"climb": [y_from, y_to]`: goes up over the shot (with `"pose": "climb"`).
+- `"work"`: recipe options.
+
+**Recipes**
+- `dig`: the grille comes off, the spoon scrapes, the hole grows, crumbs pile up. `"result": "hide"` puts a cardboard grille back; `"fail"` snaps the spoon.
+- `fake_head`: shape, paint, face, hair, then hold it up. It copies the maker, or `"work": {"skin", "hair"}`.
+- `make_raft`: glue three raincoats, then pump it up. `"fail"`: it leaks flat.
+- `paddle`: in the raft on the water. It has no result. For several people, give the first `"work": {"raft_w": 820}` and the others `"work": {"raft": false, "phase": .8}`.
+
+**Moves**
+- `sneak`
+- `crawl` (side-on, hands and knees; move it with `"walk"`)
+- `climb`
+
+**Roles:** `inmate` (light blue shirt) and `prisoner` (stripes).
+
+**Sounds:** `scrape`, `pump`, `hiss`, `foghorn`; ambience is picked by set.
+
+**Map places:** `Alcatraz`, `Angel Island`.
+
+**Draft:** يحفرون → dig, سووا رؤوس → fake_head, سووا ... طوف → make_raft, يجدفون → paddle.
+
+See docs/PRISON_ar.md.
+

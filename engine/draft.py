@@ -56,16 +56,26 @@ GUEST = dict(skin="fair", outfit="dress", color="#C8504A", hair="bun", hair_col=
 
 
 # PRO 4.12: the narration says someone works at something -> a work recipe (the character does it at a table)
-WORK_GENERIC = ("يصنع", "صنع", "يسوي", "سوى", "يحضر", "حضر", "يجرب", "جرب", "يعمل", "يشتغل", "اشتغل", "make", "makes", "made", "making", "prepare", "prepared", "working", "worked")
+WORK_GENERIC = ("يصنع", "صنع", "يصنعون", "صنعوا", "يسوي", "سوى", "سووا", "يسوون", "يجمعون", "يحضر", "حضر", "يجرب", "جرب", "يعمل", "يشتغل", "اشتغل", "make", "makes", "made", "making", "prepare", "prepared", "working", "worked")
 WORK_VERBS = dict(mix_chem=("يخلط", "خلط", "mix", "mixed", "mixing"), cook=("يطبخ", "طبخ", "cook", "cooks", "cooked", "cooking", "bake", "baked", "baking"),
                   fix=("يصلح", "صلح", "يركب", "يخترع", "اخترع", "fix", "fixed", "fixing", "repair", "repaired", "invent", "invented", "build", "built"),
-                  write=("يكتب", "كتب", "write", "writes", "wrote", "writing"))
+                  write=("يكتب", "كتب", "write", "writes", "wrote", "writing"),
+                  dig=("يحفر", "حفر", "يحفرون", "حفروا", "dig", "digs", "digging", "dug"),
+                  paddle=("يجدف", "جدف", "يجدفون", "جدفوا", "paddle", "paddled", "paddling", "rowed", "rowing"))
 WORK_NOUNS = dict(mix_chem=("كيميائ", "كيماوي", "كيمياء", "كيميا", "مختبر", "معمل", "تجربة", "تجارب", "تركيبة", "chemical", "chemicals", "chemistry", "lab", "laboratory", "experiment", "experiments", "potion", "formula"),
                   cook=("طبخة", "وصفة", "مطبخ", "recipe", "kitchen", "meal", "dish", "soup"),
                   fix=("آلة", "الة", "ماكينة", "مكينة", "محرك", "جهاز", "اختراع", "machine", "engine", "device", "invention", "gadget"),
-                  write=("رسالة", "مذكرات", "رواية", "قصيدة", "letter", "novel", "poem", "diary"))
+                  write=("رسالة", "مذكرات", "رواية", "قصيدة", "letter", "novel", "poem", "diary"),
+                  fake_head=("رؤوس", "رووس", "راس", "رأس", "dummy", "dummies"),
+                  make_raft=("طوف", "raft"))
 WORK_FAIL = ("انفجر", "انفجرت", "انفجار", "فشل", "فشلت", "احترق", "احترقت", "تعطل", "خرب", "خربت", "boom", "exploded", "explode", "failed", "burned", "burnt", "blew")
 WORK_RESULT = ("اكتشف", "اشتغلت", "اكتشاف", "فجأة", "فجأه", "نجح", "نجحت", "النتيجة", "ظهر", "ظهرت", "لمع", "واخيرا", "وأخيرا", "suddenly", "discovered", "success", "succeeded", "result", "finally") + WORK_FAIL
+
+
+WORK_SHOT = dict(   # the prison-break recipes: night, and where the camera looks
+    dig=dict(time="night", vent="none", char=dict(x=1242, face=.6), cam=dict(zoom=[1.3, 1.6], focus=[[1150, 700], [1180, 790]])),
+    fake_head=dict(time="night"), make_raft=dict(time="night"),
+    paddle=dict(time="night", ship=False, char=dict(x=960, face=.2), cam=dict(zoom=[1.2, 1.4], focus=[[960, 700], [960, 760]])))
 
 
 def _wtok(w):
@@ -325,7 +335,10 @@ class Draft:
                 if wt is not None and wt - self.t0(g) > 1.2: ch["result_at"] = rw; break
         if data.get("fail"): ch["result"] = "fail"
         self.world_since_set += 1
-        return dict(kind="wide", s=self.s(g), set=SETS_FOR[data["recipe"]], time="day", chars=[ch], cam=dict(zoom=[1.3, 1.65], focus=[[900, 700], [900, 790]]))
+        sh = dict(kind="wide", s=self.s(g), set=SETS_FOR[data["recipe"]], time="day", chars=[ch], cam=dict(zoom=[1.3, 1.65], focus=[[900, 700], [900, 790]]))
+        ex = WORK_SHOT.get(data["recipe"], {})
+        ch.update(ex.get("char", {})); sh.update({k: v for k, v in ex.items() if k != "char"})
+        return sh
 
     def story(self, g, b):
         D = SA.Director(self.ctx["sa"], self.aspect); D.set = self.place(g); D.beat(b)

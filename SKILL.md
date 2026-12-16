@@ -57,6 +57,8 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 - The SRT text must be exactly what the voice says. Shots built on text that is never spoken are the #1 cause of "the audio doesn't match the scenes".
 
 ### 2. Storyboard (`<P>/story.json`)
+**Prison-break kit (4.13):** sets `cell` (vent options), `catwalk`, `alcatraz` (island / shore); shot keys `searchlight`, `bars`, `dummy` (fake sleeper whose head can fall on a word); actor `beam` (guard flashlight), `climb`; recipes `dig`, `fake_head`, `make_raft`, `paddle`; moves `sneak`, `crawl`, `climb`; roles `inmate` / `prisoner`. See docs/PRISON_ar.md.
+
 **Work recipes (4.12):** when the narration says someone makes / cooks / fixes / writes something, give the actor a work pose: `"pose": "mix_chem" | "cook" | "fix" | "write"` (a table appears in front of them and the hands really do the steps; the result lands on `"result_at": "<word>"`; `"result": "fail"` blows it up). Use a wide shot with a push-in (`"cam": {"zoom": [1.3, 1.65], "focus": [[900, 700], [900, 790]]}`). The draft does this by itself. See docs/WORK_ar.md.
 
 **Shorts (4.11):** after the long video, `python3 -m engine shorts <P>` picks the 3 best 30-60 s moments (hook, pictures, clean ending), re-renders them 9:16 with small key-word captions to `<P>/out/shorts/` (`--res 720` faster, `--plan` to check first, `--only N` to redo one). Deliver them with the long video.

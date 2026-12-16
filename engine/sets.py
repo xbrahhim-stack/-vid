@@ -345,5 +345,10 @@ from . import scenes_modern as _SM  # noqa: E402
 from .scenes_pro import PRO_SETS, PRO_FLOORS, PRO_TIME  # noqa: E402  (PRO 3.0 places)
 SETS.update(PRO_SETS); _SM.FLOORS.update(PRO_FLOORS); _SM.DEFAULT_TIME.update(PRO_TIME)
 
+try:   # PRO 4.13: cell, catwalk, alcatraz (if prison.py is the one loading first, it registers itself when it is done)
+    from .prison import PRISON_SETS, PRISON_FLOORS, PRISON_TIME  # noqa: E402
+    SETS.update(PRISON_SETS); _SM.FLOORS.update(PRISON_FLOORS); _SM.DEFAULT_TIME.update(PRISON_TIME)
+except ImportError: pass
+
 from . import setvar as _SV  # noqa: E402  (4.10: set variations; variant 0 draws every set exactly as before)
 _SV.install(SETS)

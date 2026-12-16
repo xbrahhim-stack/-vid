@@ -442,9 +442,32 @@ def A_guard(tt, f, **k): return dict(arms=('guard', 'guard'))
 def A_cry(tt, f, **k): return dict(arms=('head', 'head'), squash=.03 * math.sin(tt * 20))
 
 
+def A_sneak(tt, f, **k):
+    """PRO 4.13: tiptoe, crouched, hands up at the chest (move it with "walk")."""
+    ph = tt * 6.5; return dict(legs=_walk(ph, 26, 14), bob=3 * abs(math.sin(ph)) - 10, arms=('hold', 'hold'), squash=.06)
+
+
+def A_crawl(tt, f, **k):
+    """PRO 4.13: on hands and knees, the hands reaching forward in turn (move it with "walk" toward the hole). Drawn side-on."""
+    from .work import reach
+    d = 1 if f >= 0 else -1; u = ease(K(tt, 0, .5)); ph = tt * 6; a = math.sin(ph); th = 66 * d * u
+    hands = [(d * (118 + 22 * a * sg), -262 + 10 * sg) for sg in (-1, 1)]
+    legs = ((-6, d * 70 - 10 * a, 44, d * 82, -120), (6, d * 70 + 10 * a, 44, d * 82, -120)) if u > .3 else None   # knees down toward the floor, shins back
+    pts = [hands[0], hands[1], (-6 + 82 * d, -120), (6 + 82 * d, -120), (-6 + 70 * d, -44), (6 + 70 * d, -44)]
+    r = math.radians(th); ys = [-130 + (px * math.sin(r) + (py + 130) * math.cos(r)) for px, py in pts]
+    return dict(rot=th, dy=-max(ys) * u, legs=legs, arms=(reach(-1, *hands[0], 1.0, 'open'), reach(1, *hands[1], 1.0, 'open')), bob=2 * abs(a), squash=0.0)
+
+
+def A_climb(tt, f, **k):
+    """PRO 4.13: climbing a pipe or a ladder, hand over hand (move it up with "climb": [y_from, y_to])."""
+    ph = tt * 5.5; a = .5 + .5 * math.sin(ph)
+    return dict(arms=(_raw('up', 'hat', a), _raw('hat', 'up', a)), legs=((-18, 0, 50 * a), (18, 0, 50 * (1 - a))), bob=10 * a)
+
+
 ACTIONS = dict(stand_up=A_stand_up, walk_in_place=A_walk, run=A_run, jump=A_jump, sit=A_sit, lie=A_lie, fall=A_fall, get_up=A_get_up, pick_up=A_pick_up, carry=A_carry, phone_call=A_phone,
-               type=A_type, drive=A_drive, hug=A_hug, handshake=A_handshake, give=A_give, receive=A_receive, open_door=A_open_door, cheer=A_cheer, guard=A_guard, sob=A_cry)
-SEATED = ('sit', 'type', 'drive')  # poses that expect a seat under the character
+               type=A_type, drive=A_drive, hug=A_hug, handshake=A_handshake, give=A_give, receive=A_receive, open_door=A_open_door, cheer=A_cheer, guard=A_guard, sob=A_cry, sneak=A_sneak, crawl=A_crawl, climb=A_climb)
+SEATED = ('sit', 'type', 'drive')
+PROFILE = ('crawl',)   # poses drawn side-on (the face turns fully to the side it moves)  # poses that expect a seat under the character
 
 
 def rear_head(c, spec, R, lw):
