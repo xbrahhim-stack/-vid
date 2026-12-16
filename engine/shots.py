@@ -14,6 +14,7 @@ from . import idle as IDLE
 from . import hands as HD
 from . import setvar as SV
 from . import work as WK
+from . import series as SER
 from . import prison as PB
 from . import i18n as I18N
 from .scenery import FLOORS
@@ -314,7 +315,7 @@ class Shot:
         if not (NARROW and self.actors and self.labels): return
         try: z, fx, fy = self.camera(.5)[:3]
         except Exception: return
-        top_vis = fy - H / (2 * z) + 70 / z; bot_vis = fy + H / (2 * z) - (300 if getattr(self.tl, "captions", None) else 120) / z
+        top_vis = fy - H / (2 * z) + (70 + (SER.bottom(self.tl) + (90 if self.spec.get("tag") else 0) if self.story.get("parts") else 0)) / z; bot_vis = fy + H / (2 * z) - (300 if getattr(self.tl, "captions", None) else 120) / z
         tops = [a.y + (HEAD_CY - HEAD_R - 10) * a.s for a in self.actors]; bots = [a.y + (HEAD_CY + HEAD_R + 20) * a.s for a in self.actors]
         step = 165 / max(z, .5) ** .5; free = [L for i, L in enumerate(self.labels) if "y" not in self.spec["labels"][i]]
         y = min(tops) - 20; rest = []                                            # baselines going up from just above the heads
@@ -327,10 +328,10 @@ class Shot:
     def over(self, c, t):
         if not getattr(self, "_nslots", False): self._narrow_slots()
         for L in self.labels:
-            font = MARKER if L.get("font") == "marker" else None; x = self.vmap(L["x"]) if "x" in L else self.label_x(); mw = max(400, min(1500, 2 * min(x, W - x) - 140)) if not NARROW else VW / (self.vz * 1.12) - 70
+            font = MARKER if L.get("font") == "marker" else None; x = self.vmap(L["x"]) if "x" in L else self.label_x(); mw = max(400, min(1500, 2 * min(x, W - x) - 140)) if not NARROW else (VW / (self.vz * 1.12) - 70) / self._nzoom()
             poplabel(c, L["text"], x, L["y"], t - L["t"], L.get("size", 120), colr(L.get("color"), LIME if len(self.labels) < 2 or self.labels.index(L) % 2 else CREAM), L["rot"], font, max_w=mw)
         if self.stamp:
-            s = self.stamp; x = self.vmap(s["x"]) if "x" in s else self.label_x(); mw = max(400, min(1100, 2 * min(x, W - x) - 260)) if not NARROW else VW / (self.vz * 1.12) - 90
+            s = self.stamp; x = self.vmap(s["x"]) if "x" in s else self.label_x(); mw = max(400, min(1100, 2 * min(x, W - x) - 260)) if not NARROW else (VW / (self.vz * 1.12) - 90) / self._nzoom()
             stamp(c, s["text"], x, s.get("y", 640 if self.labels else 420), (t - s["t"]) / .9, s.get("rot", -9), s.get("size", 130), colr(s.get("color"), RED), max_w=mw)
         b = self.spec.get("bubble")
         if b:
@@ -387,17 +388,28 @@ class Shot:
         cap = getattr(self.tl, "captions", None)
         if cap and not self.card and not self.pol and not self.spec.get("no_captions"): atmos.draw_captions(c, cap, t)
         if (self.story.get("letterbox") or self.spec.get("letterbox")) and not self.card: atmos.letterbox(c, self.story.get("letterbox_h", 84))
+        if self.story.get("parts"): SER.draw(self, c, t)   # 4.14: the part card, top right, for the whole part
 
     def screen_text(self, c, t):
         cp_ = getattr(self.tl, "captions", None); off = (190 if cp_ and cp_.get("second_units") else 120) if (cp_ and not self.spec.get("no_captions")) else 0  # keep clear of burned-in captions
         ty_, ly_ = (H - 86 - off, 930 - off) if not NARROW else (110, 235)  # phone frame: titles go to the top, captions own the bottom
+        if NARROW and self.story.get("parts"): pb = SER.bottom(self.tl); ty_, ly_ = pb + 84, H - 400   # 4.14: tag under the part card, name card low (faces sit high in the phone frame)
         if self.spec.get("tag"): tag(c, self.spec["tag"], (t - self.t0 - .2) / 1.0, y=ty_)
         if self.spec.get("texts"): typo.draw_texts(self, c, t)   # PRO 3.1: free text blocks / documentary templates
         lt = self.spec.get("lower_third")
         if lt: lower_third(c, lt["name"], lt.get("sub", ""), t - self.cue(lt.get("at"), .15), lt.get("x", 90), lt.get("y", ly_))
 
+    def _nzoom(self):
+        """4.14: how much the shot's camera magnifies past the plain narrow fit (labels must fit the zoomed window)."""
+        try: return max(1.0, self.camera(.5)[0] / self.vz)
+        except Exception: return 1.0
+
     def label_x(self):
-        if NARROW: return 960
+        if NARROW:
+            if "focus" in self.cam:
+                try: return self.camera(.5)[1]
+                except Exception: return 960
+            return 960
         xs = [a.x for a in self.actors]
         if not xs: return 1420
         return 1440 if sum(xs) / len(xs) < 960 else 480
@@ -422,7 +434,7 @@ class Shot:
         z = self.cam.get("zoom", [1.0, self.default_zoom()]); f = self.cam.get("focus", [[960, 545], [960, 545]])
         if isinstance(f[0], (int, float)): f = [f, f]
         e = ease(u)
-        if NARROW and "focus" in self.cam: f = [[self.vmap(p[0]), p[1]] for p in f]
+        if NARROW and "focus" in self.cam and not self.cam.get("world"): f = [[self.vmap(p[0]), p[1]] for p in f]   # "world": true = look at the set itself
         return lerp(z[0], z[1], e) * self.vz, lerp(f[0][0], f[1][0], e), lerp(f[0][1], f[1][1], e), self.cam.get("rot", 0) * (e - .5)
 
     def default_zoom(self): return 1.07
@@ -790,7 +802,7 @@ class Versus(Shot):
         for s_ in self.sides:
             if s_.get("title"):
                 top = s_ is self.sides[0]
-                if NARROW: poplabel(c, s_["title"], 960, 140 if top else 640, t - s_["t"], 84, CREAM if top else LIME, -3 if top else 3, max_w=self.cw - 40)
+                if NARROW: poplabel(c, s_["title"], 960, (140 if not self.story.get("parts") else 255) if top else 640, t - s_["t"], 84, CREAM if top else LIME, -3 if top else 3, max_w=self.cw - 40)
                 else: poplabel(c, s_["title"], s_["x"], 180, t - s_["t"], 100, CREAM if s_["x"] < 960 else LIME, -3 if s_["x"] < 960 else 3)
 
     def default_zoom(self): return 1.04

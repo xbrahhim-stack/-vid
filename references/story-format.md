@@ -371,3 +371,24 @@ A work pose puts a table in front of the character, and the hands really do the 
 
 See docs/PRISON_ar.md.
 
+
+## Series parts and escape scenes (4.14)
+**Parts (one long video you cut yourself)**
+- `"parts": [{"from": 0, "top": "الجزء الأول", "title": "..."}, {"from": 14, "top": "الجزء الثاني", "title": "..."}]` at story level. `from` is the first sentence unit of the part (or `"24.2s"`).
+- A card in the top-right corner (black, dark-yellow text, two lines) stays for the whole part. `"part_card": {"size": 38, "bg": "#000000", "color": "#C9A227"}` changes the look; `"no_part_card": true` hides it on one shot.
+- Each part starts on a hard cut (no whip), so the video cuts cleanly. In 9:16 the tag moves under the card, the name card (lower third) goes low, the labels keep clear of it.
+- `final` writes `out/cuts.txt` (start, end, length of each part); `python3 -m engine parts <P>` prints it.
+
+**New shot keys**
+- `"coats": {"n": [2, 12], "x": 1250, "y": 1000, "s": 1, "at": "<word>"}`: a raincoat pile that grows over the shot.
+- `"debris": {"x": 960, "y": 780, "s": 1, "items": ["raft", "paddle", "bag"]}`: pieces floating on the water.
+- `"search_boats": [{"from": -300, "to": 1500, "y": 690, "s": .75}]`: patrol boats with blinking lights and searchlights; a siren plays (`"siren": false` to mute).
+- `"dummy"` takes `"land"` and `"roll"` (local units, default 60 / 150): where the fallen head lands and how far it rolls.
+- `cam` `"world": true`: in a narrow frame, `focus` looks at the set itself (for a shot with no actors, for example the vent in the wall).
+- `cell` with `"time": "morning"` (or `dawn`): a small barred window and a warm shaft of sun.
+
+**New recipe:** `stuck` (also `stuck_vent`): both hands pull and shake a vent grille that is cemented in; then lets go, sad (Allen West).
+
+**End card:** `outro` takes `"comment": true`: a big comment bubble with typing dots ("اكتب رأيك بالتعليقات").
+
+See docs/SERIES_ar.md.

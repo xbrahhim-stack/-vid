@@ -282,9 +282,23 @@ class Outro(Shot):
         if title: label(c, title, 960, 220 - min(u * 40, 100) * (1 if lines else 0), fit_size(title, 130 if not NARROW else 104, 1600 if not NARROW else self.cw - 40, FONT_HAND), '#FFFFFF', font=FONT_HAND, align='center', skew=0, alpha=K(t, self.t0, .5))
         y = 460
         for i, ln in enumerate(lines):
-            a = K(t, self.t0 + .4 + i * .35, .4); label(c, str(ln), 960, y + i * 84, fit_size(str(ln), 58, 1500 if not NARROW else self.cw - 40), colr(self.spec.get("color"), GOLD) if i % 2 == 0 else '#E8E0C8', align='center', skew=0, alpha=a)
+            a = K(t, self.t0 + .4 + i * .35, .4); label(c, str(ln), 960, y + i * 84 + (180 if self.spec.get("comment") else 0), fit_size(str(ln), 58, 1500 if not NARROW else self.cw - 40), colr(self.spec.get("color"), GOLD) if i % 2 == 0 else '#E8E0C8', align='center', skew=0, alpha=a)
+
+        if self.spec.get("comment"): comment_icon(c, 960, 470, K(t, self.t0 + .2, .5), t)
 
     def default_zoom(self): return 1.02
+
+
+def comment_icon(c, x, y, u, t):
+    """4.14: a big comment bubble with three typing dots, for the 'write your opinion in the comments' end card."""
+    if u <= 0: return
+    k = back(u, 1.5); c.save(); c.translate(x, y); c.scale(k, k)
+    p = skia.Path(); p.addRRect(skia.RRect.MakeRectXY(skia.Rect(-170, -110, 170, 90), 46, 46))
+    tail = skia.Path(); tail.moveTo(-90, 80); tail.lineTo(-130, 150); tail.lineTo(-30, 88); tail.close()
+    c.drawPath(tail, fp(GOLD)); c.drawPath(tail, ink(LW * 1.2)); c.drawPath(p, fp(GOLD)); c.drawPath(p, ink(LW * 1.2))
+    for i in range(3):
+        b = max(0.0, math.sin((t * 5 - i * .7))) * 16; circ(c, -80 + i * 80, -10 - b, 22, '#1A1A22', LW * .5)
+    c.restore()
 
 
 EXTRA_KINDS = dict(scene=Scene, caravan=Caravan, battle=Battle, timeline=Timeline_, quote=Quote, portrait=Portrait, image=ImageShot, outro=Outro)

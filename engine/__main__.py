@@ -15,6 +15,7 @@
   all       <P>                 srt/align (if needed), plan, render, audio, final
   shorts    <P> [--n 3] [--min 30] [--max 60] [--res 1080] [--plan] [--only N]
             the best 30-60 s moments, re-rendered 9:16 with key-word captions -> P/out/shorts/short_N.mp4
+  parts     <P>                 the cut times of the story's "parts" (series video you cut yourself) -> P/out/cuts.txt
   catalog                       list every shot kind, set, icon, document, outfit, hat, item, weather, grade, transition, camera move,
                                 sound effect, ambience and music mood you can use in story.json   (python3 -m engine catalog .)
   doctor                        check the install (packages, ffmpeg, fonts)
@@ -25,6 +26,17 @@ Options: --aspect 9:16 | --res 720 | --jobs N | --shots 3,8 | --fracs .2,.6 | --
 story.json (top level): title, aspect ("16:9"|"9:16"|"1:1"), lang ("ar"|"en"|"auto"), mood, cast, shots, captions (true | {"second": "subs_en.srt", "size": 54}), grade, grain, letterbox, music_file
 """
 import json, os, sys, time
+
+
+def write_cuts(P, show=False):
+    """4.14: P/out/cuts.txt with the start / end of every part, when the story has "parts"."""
+    from .timeline import Timeline
+    from . import series
+    st = json.load(open(os.path.join(P, "story.json"), encoding="utf-8"))
+    if not st.get("parts"): show and print("story.json has no \"parts\""); return
+    tl = Timeline(st, json.load(open(os.path.join(P, "timing.json"), encoding="utf-8"))); txt = series.cuts(tl)
+    os.makedirs(os.path.join(P, "out"), exist_ok=True); open(os.path.join(P, "out", "cuts.txt"), "w", encoding="utf-8").write(txt)
+    print(txt if show else "cuts.txt written", end="" if show else "\n")
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); __package__ = "engine"
@@ -153,6 +165,8 @@ def main():
         if "--undo" in sys.argv: return undo(P)
         if "--history" in sys.argv: return history(P)
         return apply_edit(P, int(sys.argv[3]), sys.argv[4:])
+    if cmd == "parts":    # 4.14: where each part of a series video starts and ends -> P/out/cuts.txt
+        return write_cuts(P, True)
     if cmd == "shorts":   # 4.11: the best 30-60 s moments, re-rendered 9:16 with key-word captions
         from .shorts import run as shorts_run
         o = arg("--only"); shorts_run(P, int(arg("--n", 3)), float(arg("--min", 30)), float(arg("--max", 60)), arg("--res"), "--plan" in sys.argv, int(o) if o else None); return
@@ -250,7 +264,9 @@ def main():
     if cmd in ("final", "all"):
         from .audio import mux
         story = json.load(open(os.path.join(P, "story.json"), encoding="utf-8"))
-        mux(P, arg("--title", story.get("title", "final"))); return
+        mux(P, arg("--title", story.get("title", "final")))
+        if story.get("parts"): write_cuts(P)
+        return
     if cmd not in ("all",): print(__doc__)
 
 

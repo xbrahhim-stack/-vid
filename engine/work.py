@@ -19,14 +19,14 @@ import skia
 from .kit import fp, ink, shape, rect, circ, oval, poly, line, lerp, ease, ease_out, K, rgb, INK, HEAD_CY, HEAD_R
 
 LIVE = os.environ.get("TS_WORK", "1") != "0"
-ALIASES = dict(make_head="fake_head", dummy="fake_head", raft="make_raft", row="paddle", chem="mix_chem", chemistry="mix_chem", experiment="mix_chem", mix="mix_chem", cooking="cook", repair="fix", build="fix", writing="write")
-PREP = dict(mix_chem=2.6, cook=3.2, fix=.75, write=.55, dig=1.0, fake_head=2.4, make_raft=2.2, paddle=0.0)                # nominal length of the steps before the working loop
-EMO = dict(mix_chem="focus", cook="focus", fix="concentrating", write="focus", dig="concentrating", fake_head="focus", make_raft="focus", paddle="focus")
+ALIASES = dict(stuck_vent="stuck", vent_stuck="stuck", make_head="fake_head", dummy="fake_head", raft="make_raft", row="paddle", chem="mix_chem", chemistry="mix_chem", experiment="mix_chem", mix="mix_chem", cooking="cook", repair="fix", build="fix", writing="write")
+PREP = dict(mix_chem=2.6, cook=3.2, fix=.75, write=.55, dig=1.0, fake_head=2.4, make_raft=2.2, paddle=0.0, stuck=.8)                # nominal length of the steps before the working loop
+EMO = dict(mix_chem="focus", cook="focus", fix="concentrating", write="focus", dig="concentrating", fake_head="focus", make_raft="focus", paddle="focus", stuck="concentrating")
 LOOP_ONLY = ("paddle",)                                                # no result: the work just goes on
 TY = -150.0                                                            # front edge of the table top (local units: feet at 0, head r=100)
 DEPTH = dict(write=80)                                                 # how much of the top we see (write needs room for the page)
 SHOULDER = (56.0, -291.0)
-SFX = dict(dig=("ding", "clash"), fake_head=("magic", "fall_thud"), make_raft=("success", "hiss"), paddle=(None, None), mix_chem=("magic", "explosion"), cook=("ding", "fire_whoosh"), fix=("ding", "explosion"), write=("paper", "paper"))
+SFX = dict(dig=("ding", "clash"), fake_head=("magic", "fall_thud"), make_raft=("success", "hiss"), paddle=(None, None), stuck=("thud", "thud"), mix_chem=("magic", "explosion"), cook=("ding", "fire_whoosh"), fix=("ding", "explosion"), write=("paper", "paper"))
 
 
 def norm(pose): return ALIASES.get(pose, pose)
@@ -58,6 +58,7 @@ class Job:
         ev = [(bad if self.fail else ("paper" if self.hide else ok), self.tr)]
         if self.name == 'dig': ev += [("scrape", self.t0 + self.prep + .1 + i * 1.6) for i in range(int(max(0, self.tr - self.t0 - self.prep) / 1.6) + 1)]
         if self.name == 'make_raft': ev += [("pump", self.t0 + self.prep + .2)]
+        if self.name == 'stuck': ev = [("knock", self.t0 + self.prep + .1 + i * .9) for i in range(int(max(0, self.tr - self.t0 - self.prep) / .9) + 1)]
         if self.name == 'cook': ev += [("chop", self.t0 + i * .64 * self.k) for i in range(3)]
         if self.name == 'mix_chem': ev += [("splash", self.t0 + 1.0 * self.k)]
         if self.name == 'write': ev += [("scribble", self.t0 + self.prep + .05)]
@@ -654,8 +655,37 @@ def paddle(job, t, bk):
     return (L, R), None, paint
 
 
-RECIPES = dict(mix_chem=chem, cook=cook, fix=fix, write=write, dig=dig, fake_head=head_maker, make_raft=raft_maker, paddle=paddle)
-SETS_FOR = dict(mix_chem="lab", cook="kitchen", fix="factory", write="office", dig="cell", fake_head="cell", make_raft="catwalk", paddle="sea")
+def stuck(job, t, bk):
+    """4.14: the vent will not open (Allen West): both hands on the grille, pull, shake, push; the grille only rattles,
+    the cement round it holds. result: lets go, slumps, sad."""
+    ph, a, pr = job.phase(t); VX, VY = 178.0, -215.0; emo = 'angry'
+    rest_l, rest_r = reach(-1, 60, -170, bk, 'open'), reach(1, 110, -170, bk, 'open')
+    jig = 0.0
+    if ph == 'prep':
+        u = ease(K(a, 0, .8)); L = blend(rest_l, reach(-1, VX - 44, VY + 6, bk, 'fist', grip=True), u); R = blend(rest_r, reach(1, VX + 44, VY + 6, bk, 'fist', grip=True), u); emo = 'concentrating'
+    elif ph == 'loop':
+        w = a * 7.0; jig = 3.0 * math.sin(w * 2.3); pull = 14 * max(0.0, math.sin(w))
+        L = reach(-1, VX - 44 - pull, VY + 6 + jig, bk, 'fist', grip=True); R = reach(1, VX + 44 - pull, VY + 6 - jig, bk, 'fist', grip=True)
+        emo = 'angry' if (a % 2.4) < 1.6 else 'worried'
+    else:
+        u = ease(K(a, 0, .6)); L = blend(reach(-1, VX - 44, VY + 6, bk, 'open'), rest_l, u); R = blend(reach(1, VX + 44, VY + 6, bk, 'open'), rest_r, u); emo = 'sad'
+
+    def back(c, lw, look, t_):
+        rect(c, VX - 66, VY - 56, VX + 66, VY + 56, (120, 116, 108), lw * .8, r=4)                          # wet cement round the frame
+        for i in range(7): circ(c, VX - 60 + i * 20, VY + 52 + (i % 2) * 3, 6, (140, 136, 126), lw * .25)
+        rect(c, VX - 56, VY - 46, VX + 56, VY + 46, (96, 100, 112), lw * .7, r=4)
+        _grille(c, VX + jig * .4, VY, jig * .3, lw, (120, 126, 138))
+
+    def paint(c, lw, look, t_):
+        if ph == 'loop' and (a % 1.2) < .3: puff(c, VX, VY + 44, (a % 1.2) / .3, '#B8B4AA', n=4, r=12, rise=20)
+        if ph == 'loop':
+            for k in (-1, 1): line(c, VX + k * 74, VY - 30, VX + k * 90, VY - 40, lw * .4); line(c, VX + k * 74, VY, VX + k * 94, VY, lw * .4)
+    paint.back = back
+    return (L, R), emo, paint
+
+
+RECIPES = dict(mix_chem=chem, cook=cook, fix=fix, write=write, dig=dig, fake_head=head_maker, make_raft=raft_maker, paddle=paddle, stuck=stuck)
+SETS_FOR = dict(stuck="cell", mix_chem="lab", cook="kitchen", fix="factory", write="office", dig="cell", fake_head="cell", make_raft="catwalk", paddle="sea")
 
 
 # ------------------------------------------------------------------ hooks used by shots.Actor
