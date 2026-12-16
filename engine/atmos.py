@@ -177,7 +177,7 @@ def draw_captions(c, cap, t, since=None):
     if not cap: return
     cur = None
     for u in cap["units"]:
-        if since is not None and u[1] < since - .01: continue
+        if since is not None and (u[1] < since - .01 or u[0] < since - .06): continue   # began in the previous part
         if u[0] - .02 <= t <= u[1] + .12: cur = u; break
     if cur is None: return
     a, b, text, words = cur
