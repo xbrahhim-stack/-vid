@@ -61,7 +61,7 @@ def draw(shot, c, t):
     tl = shot.tl; a_ = active(tl, t)
     if not a_ or shot.spec.get("no_part_card") or shot.kind == "outro": return
     t0, p = a_; st = (tl.story or {}).get("part_card", {})
-    x0, y0, x1, y1, s1, s2 = box(tl, p); k = ease_out(K(t, t0, .45)) if t0 > .05 else 1.0
+    x0, y0, x1, y1, s1, s2 = box(tl, p); k = 1.0   # full from the part's first frame, so a cut part opens with its card
     c.save(); c.translate(0, -18 * (1 - k))
     c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x0, y0, x1, y1), 12, 12), fp(st.get("bg", "#000000"), 235 * k))
     col = st.get("color", "#C9A227")

@@ -386,7 +386,7 @@ class Shot:
         if self.weather and not self.card: atmos.weather(c, self.weather, t, self.t0)
         self.screen_text(c, t)
         cap = getattr(self.tl, "captions", None)
-        if cap and not self.card and not self.pol and not self.spec.get("no_captions"): atmos.draw_captions(c, cap, t)
+        if cap and not self.card and not self.pol and not self.spec.get("no_captions"): atmos.draw_captions(c, cap, t, (SER.active(self.tl, t) or (None,))[0] if self.story.get("parts") else None)
         if (self.story.get("letterbox") or self.spec.get("letterbox")) and not self.card: atmos.letterbox(c, self.story.get("letterbox_h", 84))
         if self.story.get("parts"): SER.draw(self, c, t)   # 4.14: the part card, top right, for the whole part
 

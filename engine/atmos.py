@@ -171,11 +171,13 @@ def move_camera(move, u, cam):
 
 
 # ---------------------------------------------------------------- captions (burned-in subtitles, karaoke highlight)
-def draw_captions(c, cap, t):
-    """cap = dict(units=[(t0, t1, text, words[(t, w)])...], style).  Drawn at the bottom, one unit at a time."""
+def draw_captions(c, cap, t, since=None):
+    """cap = dict(units=[(t0, t1, text, words[(t, w)])...], style).  Drawn at the bottom, one unit at a time.
+    since: units that ended before this time are not drawn (a series part starts clean, 4.14)."""
     if not cap: return
     cur = None
     for u in cap["units"]:
+        if since is not None and u[1] < since - .01: continue
         if u[0] - .02 <= t <= u[1] + .12: cur = u; break
     if cur is None: return
     a, b, text, words = cur
