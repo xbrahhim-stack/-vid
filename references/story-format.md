@@ -392,3 +392,9 @@ See docs/PRISON_ar.md.
 **End card:** `outro` takes `"comment": true`: a big comment bubble with typing dots ("اكتب رأيك بالتعليقات").
 
 See docs/SERIES_ar.md.
+
+## Journey kit: the river (4.15)
+- Set `river`: a river seen from the side, with a bank on each side (palms, reeds) and hills far off. Options: `"x0"` / `"x1"` (where the water starts and ends, default 600 / 1320) and `"time"`. People on a bank stand on it (floor 780). In narrow frames the actors keep their x (the banks matter); the camera frames them instead.
+- Pose `swim`: front crawl. The water in front hides the body (slightly see-through), with rings and splashes. Move with `"walk"`; he faces the way he swims, so reverse the walk to swim back. The y is automatic. Give a second swimmer `"work": {"phase": .5}` and keep 250+ between swimmers.
+- Ambience: water and birds.
+See docs/JOURNEY_ar.md.

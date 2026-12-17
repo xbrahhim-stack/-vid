@@ -19,14 +19,14 @@ import skia
 from .kit import fp, ink, shape, rect, circ, oval, poly, line, lerp, ease, ease_out, K, rgb, INK, HEAD_CY, HEAD_R
 
 LIVE = os.environ.get("TS_WORK", "1") != "0"
-ALIASES = dict(stuck_vent="stuck", vent_stuck="stuck", make_head="fake_head", dummy="fake_head", raft="make_raft", row="paddle", chem="mix_chem", chemistry="mix_chem", experiment="mix_chem", mix="mix_chem", cooking="cook", repair="fix", build="fix", writing="write")
-PREP = dict(mix_chem=2.6, cook=3.2, fix=.75, write=.55, dig=1.0, fake_head=2.4, make_raft=2.2, paddle=0.0, stuck=.8)                # nominal length of the steps before the working loop
-EMO = dict(mix_chem="focus", cook="focus", fix="concentrating", write="focus", dig="concentrating", fake_head="focus", make_raft="focus", paddle="focus", stuck="concentrating")
-LOOP_ONLY = ("paddle",)                                                # no result: the work just goes on
+ALIASES = dict(swimming="swim", stuck_vent="stuck", vent_stuck="stuck", make_head="fake_head", dummy="fake_head", raft="make_raft", row="paddle", chem="mix_chem", chemistry="mix_chem", experiment="mix_chem", mix="mix_chem", cooking="cook", repair="fix", build="fix", writing="write")
+PREP = dict(mix_chem=2.6, cook=3.2, fix=.75, write=.55, dig=1.0, fake_head=2.4, make_raft=2.2, paddle=0.0, stuck=.8, swim=0.0)                # nominal length of the steps before the working loop
+EMO = dict(mix_chem="focus", cook="focus", fix="concentrating", write="focus", dig="concentrating", fake_head="focus", make_raft="focus", paddle="focus", stuck="concentrating", swim="concentrating")
+LOOP_ONLY = ("paddle", "swim")                                                # no result: the work just goes on
 TY = -150.0                                                            # front edge of the table top (local units: feet at 0, head r=100)
 DEPTH = dict(write=80)                                                 # how much of the top we see (write needs room for the page)
 SHOULDER = (56.0, -291.0)
-SFX = dict(dig=("ding", "clash"), fake_head=("magic", "fall_thud"), make_raft=("success", "hiss"), paddle=(None, None), stuck=("thud", "thud"), mix_chem=("magic", "explosion"), cook=("ding", "fire_whoosh"), fix=("ding", "explosion"), write=("paper", "paper"))
+SFX = dict(dig=("ding", "clash"), fake_head=("magic", "fall_thud"), make_raft=("success", "hiss"), paddle=(None, None), swim=(None, None), stuck=("thud", "thud"), mix_chem=("magic", "explosion"), cook=("ding", "fire_whoosh"), fix=("ding", "explosion"), write=("paper", "paper"))
 
 
 def norm(pose): return ALIASES.get(pose, pose)
@@ -684,8 +684,30 @@ def stuck(job, t, bk):
     return (L, R), emo, paint
 
 
-RECIPES = dict(mix_chem=chem, cook=cook, fix=fix, write=write, dig=dig, fake_head=head_maker, make_raft=raft_maker, paddle=paddle, stuck=stuck)
-SETS_FOR = dict(stuck="cell", mix_chem="lab", cook="kitchen", fix="factory", write="office", dig="cell", fake_head="cell", make_raft="catwalk", paddle="sea")
+def swim(job, t, bk):
+    """4.15: front crawl in a river. The arms come over the head and dig in, one after the other; the water in front
+    of the body is drawn by the river set (journey.draw_post). opts: "dir" (+1 / -1, filled in from the way he swims), "speed"."""
+    ph, a, pr = job.phase(t); o = job.opts; d = 1 if o.get('dir', 1) >= 0 else -1; P = 1.25 / o.get('speed', 1.0)
+    def hand(u):
+        if u < .5:   # recovery: out of the water behind, over the head, in front
+            v = u / .5; return lerp(-d * 70, d * 190, v), -292 - 205 * math.sin(math.pi * v)
+        v = (u - .5) / .5; return lerp(d * 150, -d * 50, v), -250 + 20 * math.sin(math.pi * v)   # the pull, under the water
+    uA = ((a + o.get('phase', 0.0)) % P) / P; uB = (uA + .5) % 1.0
+    hA, hB = hand(uA), hand(uB)
+    near, far = (1, -1) if d > 0 else (-1, 1)
+    arm = {near: reach(near, hA[0], hA[1], bk, 'open', up=hA[1] < -320), far: reach(far, hB[0], hB[1], bk, 'open', up=hB[1] < -320)}
+    bob = 6 * math.sin((t + o.get('phase', 0.0)) * 4.4)
+
+    def paint(c, lw, look, t_):
+        for u, (hx, hy) in ((uA, hA), (uB, hB)):
+            if .44 < u < .6: puff(c, d * 190, -292, (u - .44) / .16, '#E8F2FF', n=6, r=14, rise=40, seed=int(u * 10))
+        if (a % .7) < .3: puff(c, -d * 120, -286, (a % .7) / .3, '#DCEBFF', n=4, r=10, rise=16, seed=3)   # the kick behind him
+    paint.bob = bob
+    return (arm[-1], arm[1]), 'concentrating', paint
+
+
+RECIPES = dict(mix_chem=chem, cook=cook, fix=fix, write=write, dig=dig, fake_head=head_maker, make_raft=raft_maker, paddle=paddle, stuck=stuck, swim=swim)
+SETS_FOR = dict(swim="river", stuck="cell", mix_chem="lab", cook="kitchen", fix="factory", write="office", dig="cell", fake_head="cell", make_raft="catwalk", paddle="sea")
 
 
 # ------------------------------------------------------------------ hooks used by shots.Actor

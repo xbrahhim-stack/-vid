@@ -15,6 +15,7 @@ from . import hands as HD
 from . import setvar as SV
 from . import work as WK
 from . import series as SER
+from . import journey as JR
 from . import prison as PB
 from . import i18n as I18N
 from .scenery import FLOORS
@@ -27,6 +28,9 @@ LABEL_SLOTS = [(330, -5), (560, 4), (780, -3), (200, 5)] if not NARROW else [(40
 
 
 def colr(v, d=LIME): return NAMED.get(v, v) if v else d
+
+
+WORLD_SETS = ("river",)   # 4.15: sets whose x positions matter (banks): no narrow re-packing of the actors
 
 
 class Actor:
@@ -43,6 +47,7 @@ class Actor:
         if WK.LIVE:   # PRO 4.12: work recipes - their sounds go into the shot's sound list
             for p_, tb_ in [(self.base["pose"], shot.t0)] + [(b["pose"], b["t"]) for b in self.beats if "pose" in b]:
                 if WK.is_work(p_): shot.events.extend(self.job(p_, tb_).sfx())
+        if WK.norm(self.base["pose"]) == "swim" and "y" not in d: self.y = JR.swim_y(self.s)   # 4.15: a swimmer sits in the river by himself
         self.head = (self.x, self.y - 420 * self.s); self.ov = None  # ov: per-frame overrides set by the Stage engine (x, y, s, pose, emotion, face, tb, walking, alpha, item, outfit ...)
 
     def pos_at(self, t):
@@ -69,7 +74,10 @@ class Actor:
         k = (WK.norm(pose), round(tb, 3))
         if k not in self.jobs:
             ra = self.d.get("result_at", self.sh.spec.get("result_at")); tr = self.sh.cue(ra) if ra is not None else None
-            rs = self.d.get("result", self.sh.spec.get("result")); self.jobs[k] = WK.Job(pose, tb, self.sh.t1, tr, rs == "fail", I18N.LANG == "ar", self.d.get("work"), rs == "hide")
+            rs = self.d.get("result", self.sh.spec.get("result")); opts = self.d.get("work")
+            if WK.norm(pose) == "swim":   # 4.15: he swims the way he moves (or faces)
+                opts = dict(opts or {}); opts.setdefault("dir", 1 if ((self.walk and self.walk[1] > self.walk[0]) or (not self.walk and self.face >= 0)) else -1)
+            self.jobs[k] = WK.Job(pose, tb, self.sh.t1, tr, rs == "fail", I18N.LANG == "ar", opts, rs == "hide")
         return self.jobs[k]
 
     def mouth_active(self, t): return any(a - .02 <= t <= b for a, b in self.talk)
@@ -277,7 +285,7 @@ class Shot:
         hide = self.actors[0] if (self.angle in ("over_the_shoulder", "first_person") and len(self.actors) > 1) else None
         for a in sorted(self.actors, key=lambda a: a.y):
             if a is not hide: a.draw(c, t)
-        self.world_props(c, t); self.draw_fx(c, t); PB.draw_post(self, c, t)
+        self.world_props(c, t); self.draw_fx(c, t); PB.draw_post(self, c, t); JR.draw_post(self, c, t)
 
     def draw_fx(self, c, t):
         for e in self.spec.get("fx", []): fx_pro.draw(c, e["name"], t - self.cue(e.get("at"), 0), self.vmap(e.get("x", 960)), e.get("y", 900), e.get("k", 1), e.get("dur", 1))
@@ -347,6 +355,7 @@ class Shot:
     def vlayout(self, kmin=.5, zmin=.74):
         """Fit the shot's actors into the narrow frame: zoom out a little, then pack them closer. No-op in 16:9."""
         if not NARROW or self.vdone: return
+        if self.setname in WORLD_SETS: return self.vworld_layout()
         self.vdone = True; xs = []
         for a in self.actors: xs += [a.x] + [q for q in (a.walk or [])]
         if not xs: return
@@ -358,6 +367,18 @@ class Shot:
             if a.walk: a.walk = [self.vmap(q) for q in a.walk]
             a.head = (a.x, a.y - 420 * a.s)
 
+    vworld = False
+
+    def vworld_layout(self):
+        """4.15: places where x means something (a river and its two banks): keep everyone where the story put them
+        and let the narrow camera frame them instead (zoom out a little if they are spread)."""
+        self.vdone = True; self.vworld = True; xs = []
+        for a in self.actors: xs += list(a.walk) if a.walk else [a.x]   # a walker is wherever his walk goes, not his default x
+        if not xs: return
+        lo, hi = min(xs), max(xs); self.vz = max(.8, min(1.0, VW / (hi - lo + self.VPAD)))   # .8: the painted set still fills the frame
+        if "focus" not in self.cam: self.cam = dict(self.cam, focus=[(lo + hi) / 2, 600], world=True)
+        if "zoom" not in self.cam and not self.cam.get("move"): self.cam = dict(self.cam, zoom=[1.0, 1.05])   # frame the group (not the auto angle on one actor)
+
     def vhalf(self): return VW / self.vz / 2 - 90
 
     @property
@@ -367,7 +388,7 @@ class Shot:
 
     def vmap(self, x):
         """Design x (as written for 16:9) -> x in the narrow frame."""
-        if not NARROW: return x
+        if not NARROW or self.vworld: return x
         h = self.vhalf(); return 960 + max(-h, min(h, (x - self.vc0) * self.vk))
 
     def edge(self, side):  # just off-screen on the left / right
@@ -455,7 +476,7 @@ class Wide(Shot):
             x = default_x[i] if i < len(default_x) else 960; face = .7 if x < 960 else -.7
             if len(chars) == 1: face = d.get("face", -.3)
             self.actors.append(Actor(self, d, x, d.get("y", floor), d.get("s", 1.0), face))
-            if d.get("enter") or d.get("walk"): self.events.append(("steps", self.t0))
+            if (d.get("enter") or d.get("walk")) and WK.norm(d.get("pose", "")) != "swim": self.events.append(("steps", self.t0))
         self.vlayout()
 
 

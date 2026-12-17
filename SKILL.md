@@ -61,6 +61,8 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 
 **Series parts (4.14):** story `parts` (part card top-right, black and dark yellow, for the whole part; clean hard cut at each part; `out/cuts.txt` with the cut times; `python3 -m engine parts <P>`). Escape scenes: shot keys `coats` (pile grows), `debris`, `search_boats` (siren), dummy `land`/`roll`, `cam.world`; `cell` morning; recipe `stuck`; `outro` `comment`. See docs/SERIES_ar.md.
 
+**Journey kit (4.15):** set `river` (two banks, `x0`/`x1`; narrow frames keep actors on their banks) and pose `swim` (front crawl, the water hides the body; reverse the `walk` to swim back). See docs/JOURNEY_ar.md.
+
 **Work recipes (4.12):** when the narration says someone makes / cooks / fixes / writes something, give the actor a work pose: `"pose": "mix_chem" | "cook" | "fix" | "write"` (a table appears in front of them and the hands really do the steps; the result lands on `"result_at": "<word>"`; `"result": "fail"` blows it up). Use a wide shot with a push-in (`"cam": {"zoom": [1.3, 1.65], "focus": [[900, 700], [900, 790]]}`). The draft does this by itself. See docs/WORK_ar.md.
 
 **Shorts (4.11):** after the long video, `python3 -m engine shorts <P>` picks the 3 best 30-60 s moments (hook, pictures, clean ending), re-renders them 9:16 with small key-word captions to `<P>/out/shorts/` (`--res 720` faster, `--plan` to check first, `--only N` to redo one). Deliver them with the long video.

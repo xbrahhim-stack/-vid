@@ -350,5 +350,10 @@ try:   # PRO 4.13: cell, catwalk, alcatraz (if prison.py is the one loading firs
     SETS.update(PRISON_SETS); _SM.FLOORS.update(PRISON_FLOORS); _SM.DEFAULT_TIME.update(PRISON_TIME)
 except ImportError: pass
 
+try:   # PRO 4.15: journey kit (river)
+    from .journey import JOURNEY_SETS, JOURNEY_FLOORS, JOURNEY_TIME  # noqa: E402
+    SETS.update(JOURNEY_SETS); _SM.FLOORS.update(JOURNEY_FLOORS); _SM.DEFAULT_TIME.update(JOURNEY_TIME)
+except ImportError: pass
+
 from . import setvar as _SV  # noqa: E402  (4.10: set variations; variant 0 draws every set exactly as before)
 _SV.install(SETS)
