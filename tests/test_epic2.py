@@ -98,5 +98,20 @@ for m in ("lament", "war"):
     x = audio.music_bed(8, m, [])
     check(f"music mood '{m}' plays", x.shape[0] > 8 * 48000 * .9 and np.abs(x).max() > .05)
 
+# 9. the approach: black banners on the horizon, coming closer
+sh = FS({"approach": {"faction": "abbasid", "riders": 6}}, []); EP.setup(sh)
+check("the approach sounds a horn and hooves", any(e[0] == "horn" for e in sh.events) and sum(1 for e in sh.events if e[0] == "hooves") >= 2)
+dark = lambda im: int(((im[:, :, :3].astype(int).sum(axis=2)) < 150).sum())
+a0 = snap(lambda c: E2.approach_draw(c, sh, sh.approach, 0.3)); a1 = snap(lambda c: E2.approach_draw(c, sh, sh.approach, 5.8))
+check("small on the horizon first, big and close at the end (black banners)", dark(a1) > dark(a0) * 3 and dark(a0) > 20, f"{dark(a0)} -> {dark(a1)}")
+
+# 10. a city falls on the map: its flag flips to the new side
+from engine import shots_geo31 as G31
+pl = {"flag": "fihri", "capture": "umayyad", "ct": 2.0}
+col = lambda t: G31.Dyn._city_flag(None, skia.Surface(400, 400).getCanvas(), pl, 200, 300, 1.0, t)
+check("the city flag is al-Fihri's red before, Umayyad white after", col(1.0) == EP.banner_color("fihri") and col(3.5) == EP.banner_color("umayyad"))
+fl0 = snap(lambda c: G31.Dyn._city_flag(None, c, pl, 300, 400, 1.0, 1.0)); fl1 = snap(lambda c: G31.Dyn._city_flag(None, c, pl, 300, 400, 1.0, 3.5))
+check("the flag cloth really changes colour", int((fl0[:, :, :3].max(axis=2) - fl0[:, :, :3].min(axis=2) > 60).sum()) > 400 and int((fl1[:, :, :3].max(axis=2) - fl1[:, :, :3].min(axis=2) > 60).sum()) < 200)
+
 print(f"\n{sum(ok)}/{len(ok)} passed")
 sys.exit(0 if all(ok) else 1)

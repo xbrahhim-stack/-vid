@@ -23,6 +23,7 @@ NEW_KEYS = ("era", "journey", "camera", "routes", "layers", "fill", "overlays", 
 
 def is_dynamic(sp):
     if any(k in sp for k in NEW_KEYS): return True
+    if any(isinstance(q, dict) and (q.get("capture") or q.get("flag")) for q in sp.get("places", [])): return True   # city flags (epic kit)
     st = str(sp.get("style", "modern")).lower()
     return st in geo31.STYLE_ALIAS and geo31.STYLE_ALIAS[st] in geo31.NEW_STYLES
 
@@ -165,6 +166,8 @@ class Dyn:
         n = len(self.places)
         for i, p in enumerate(self.places):
             p["t"] = shot.cue(p["at"], .1) if p.get("at") else shot.rt + .35 * i; shot.events.append(("pop", p["t"]))
+            if p.get("capture"):   # the city falls: its flag flips to the new side at the cue (epic kit)
+                p["ct"] = max(p["t"] + .4, shot.cue(p.get("capture_at"), .5) if p.get("capture_at") else p["t"] + .8); shot.events.append(("drum", p["ct"]))
         # ---- fills / highlights
         self.fill = {}
         for k, v in sp.get("fill", {}).items():
@@ -424,10 +427,13 @@ class Dyn:
             kk = back(K(t, p["t"], .35), 1.6); x, y = v.xy(p["lon"], p["lat"])
             if not self._inside(x, y): continue
             for r_, a_ in ((46, 30), (28, 60)): c.drawCircle(x, y, r_ * kk, fp('#FFD98A', a_))
-            circ(c, x, y, 13 * kk, colr(p.get("color"), '#E8503A'), LW * .7)
+            pc = colr(p.get("color"), '#E8503A')
+            if p.get("flag") or p.get("capture"): pc = self._city_flag(c, p, x, y, kk, t)
+            circ(c, x, y, 13 * kk, pc, LW * .7)
             txt = p.get("label") or self.name(p["name_ar"], p["name_en"]); size = fit_size(txt, p.get("size", 50), 420, self.face)
-            for dy_ in (-34, 70, -34 - size, 70 + size):
-                if self._put(c, txt, x, y + dy_ * kk, size * kk, None, occ, force=(dy_ == 70 + size)): break
+            flg = bool(p.get("flag") or p.get("capture"))   # a flag stands above the pin: the name goes under it first
+            for dy_ in ((70, 70 + size, -120, -120 - size) if flg else (-34, 70, -34 - size, 70 + size)):
+                if self._put(c, txt, x, y + dy_ * kk, size * kk, None, occ, force=(dy_ == (-120 - size if flg else 70 + size))): break
         # route endpoints (names), once the line reaches them
         for r in self.routes:
             if r.get("label", True) is False: continue
@@ -443,6 +449,28 @@ class Dyn:
                 txt = p.get("label") or self.name(p["name_ar"], p["name_en"]); size = fit_size(txt, p.get("size", 44), 380, self.face)
                 for dy_ in (-26, 64, -26 - size, 64 + size, 0):
                     if self._put(c, txt, x, y + dy_, size, None, occ, force=(dy_ == 0)): break
+
+    def _city_flag(self, c, p, x, y, kk, t):
+        """A small flag on a pole over the city pin. "flag": the side holding it; "capture": the side that takes it at "capture_at"
+        (the cloth folds shut, comes back in the new colour, a ring bursts out). Returns the pin colour."""
+        from . import epic as EP
+        c0 = EP.banner_color(p.get("flag") or "fihri") or '#8E2B22'; c1 = EP.banner_color(p.get("capture")) if p.get("capture") else None
+        ct = p.get("ct"); u = K(t, ct, .7) if (c1 and ct is not None) else 0.0
+        col = c1 if u >= .5 else c0; sy = abs(1 - 2 * u) if 0 < u < 1 else 1.0
+        ph = 92 * kk; fw, fh = 58 * kk, 38 * kk; top = y - ph
+        c.drawLine(x, y, x, top, ink(7 * kk, INK)); c.drawLine(x, y, x, top, ink(3.5 * kk, '#8A6A44'))
+        if sy > .03:
+            f = skia.Path(); n = 8
+            pts_t = [(x + fw * i / n, top + 4 * kk + math.sin(t * 5 - i * .7) * 4 * kk * i / n) for i in range(n + 1)]
+            mid = top + 4 * kk + fh / 2
+            f.moveTo(x, mid - (fh / 2) * sy)
+            for (px, py) in pts_t: f.lineTo(px, mid + (py - mid) * sy)
+            for (px, py) in reversed(pts_t): f.lineTo(px, mid + (py + fh - mid) * sy)
+            f.close(); shape(c, f, col, LW * .5 * kk)
+        if c1 and ct is not None and t >= ct + .35:
+            g = K(t, ct + .35, .9)
+            if g < 1: c.drawCircle(x, y, (20 + 90 * ease_out(g)) * kk, ink(7 * kk, c1 if c1.upper() not in ("#F7F4EA", "#FFFFFF") else GOLD, int(220 * (1 - g))))
+        return (c1 if (c1 and u >= .5) else c0) if (p.get("flag") or c1) else colr(p.get("color"), '#E8503A')
 
     def _inside(self, x, y, m=24):
         bx0, by0, bx1, by1 = self.box; return bx0 + m < x < bx1 - m and by0 + m < y < by1 - m

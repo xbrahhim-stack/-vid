@@ -7,6 +7,8 @@ Shot keys:
   "pursuit":{"hero": "abd", "riders": 3, "faction": "abbasid", "dir": 1, "speed": 1.0, "gain": 0.0}   the hero gallops, riders chase him; the ground runs past
   "pledge": {"at": cue, "rows": 3, "per_row": 7, "faction": "umayyad", "hands": "right"}   rows of seated men seen from behind raise their hands at the cue
   "veil":   {"type": "silhouette", "sky": "#8E2B22"}  |  {"type": "blackout", "at": cue, "dur": 2.5, "text": "..."}   tell a hard moment without showing it
+  "approach": {"faction": "abbasid", "riders": 7, "side": "right", "at": cue, "until": cue, "s": .3, "horizon": y, "near": y, "x": 1300}
+            riders with black banners appear small on the horizon and grow as they come closer, under a cloud of dust (drawn behind the actors)
   "voyage": {"boat": true, "storm": false, "x": 960, "s": 2.6, "rock": 1.0}   a boat on the open sea; actors stand on its deck and rock with it
 Set:  "open_sea" (time day | dusk | dawn | night | storm)."""
 import math
@@ -136,6 +138,45 @@ def pursuit_post(c, shot, p, t):
     for i in range(6):
         x = ((i * 431 - t * v * 1.4 * d) % span) - 340; y = 420 + (i * 97) % 380
         c.drawLine(x, y, x + 220 * d, y, ink(3, '#FFFFFF', 70))
+
+
+# ------------------------------------------------------------------ 3b. the approach: banners on the horizon, coming closer
+def approach_draw(c, shot, a, t):
+    from . import epic as EP
+    fac = a.get("faction", "abbasid"); fkey = EP.FACTION_AR.get(fac, str(fac).lower()); fc = EP.faction(fkey)
+    flag_col = fc["banner"] if fc else "#141416"; key = fkey if fkey in EP.FACTIONS else flag_col
+    side = -1 if str(a.get("side", "right")) == "left" else 1; d = -side      # they ride toward the centre
+    fl = (shot.info or {}).get("floor") or 1010; hz = float(a.get("horizon", fl - 230)); vh = EP._vis_half(shot)
+    u = ease(K(t, a["_t"], max(.5, a["_t1"] - a["_t"])))
+    s = .09 + (float(a.get("s", .3)) - .09) * u
+    gx = float(a.get("x", 960 + side * vh * .8)); x0 = gx + side * vh * .25 * (1 - u)
+    y0 = hz + (float(a.get("near", fl - 110)) - hz) * u
+    n = int(a.get("riders", 7)); rows = 2 if n > 4 else 1
+    EP.dust(c, x0 + side * 120 * s * 2, y0, d, t, s * 3.2, n=9, a=int(120 + 60 * u))
+    for i in sorted(range(n), key=lambda i: (i % rows) == 0):
+        r = i % rows; col = i // rows
+        x = x0 + side * (col * 150 - (n // rows) * 75) * s + d * r * 60 * s + math.sin(t * 2.1 + i) * 8 * s
+        y = y0 - (rows - 1 - r) * 70 * s
+        fr = int(((t * 9 / (2 * math.pi)) * 8 + i * 3) % 8)
+        k_ = s * (1 - .1 * (rows - 1 - r))
+        img = EP._sprite("rider", key, (("item", "spear"),), fr, d)
+        EP._stamp(c, img, x, y, k_)
+        if i % 2 == 0: _pole_banner(c, x + d * 40 * k_, y - 330 * k_, k_, flag_col, d, t + i * .7)
+    EP.dust(c, x0, y0 + 6, d, t + .3, s * 2.2, n=6, a=int(90 + 60 * u))
+
+
+def _pole_banner(c, x, y, k, col, d, t):
+    """A tall war banner held up by a rider: pole from (x, y) upward, the cloth streaming back (away from d)."""
+    hgt = 980 * k; top = y - hgt
+    c.drawLine(x, y, x, top, ink(max(3, 16 * k), INK)); c.drawLine(x, y, x, top, ink(max(1.5, 8 * k), '#8A6A44'))
+    fw, fh = 420 * k, 260 * k; n = 12; amp = 26 * k; b = -d
+    pt = [(x + b * fw * i / n, top + 8 * k + math.sin(t * 6 - i * .6) * amp * i / n) for i in range(n + 1)]
+    pb = [(x + b * fw * i / n * .94, top + 8 * k + fh + math.sin(t * 6 - i * .6 + .4) * amp * i / n) for i in range(n + 1)]
+    p = skia.Path(); p.moveTo(*pt[0])
+    for q in pt[1:]: p.lineTo(*q)
+    for q in reversed(pb): p.lineTo(*q)
+    p.close(); shape(c, p, col, LW * .7 * k * 2)
+    circ(c, x, top - 6 * k, 11 * k, GOLD, LW * .5 * k * 2)
 
 
 # ------------------------------------------------------------------ 4. the pledge (bay'a): a seated crowd seen from behind
@@ -283,6 +324,11 @@ def setup(shot):
     p = sp_.get("pursuit"); shot.pursuit = dict(p) if p else None
     if shot.pursuit and not sp_.get("cam"): shot.cam = {"zoom": [.8, .82] if NARROW else [.92, .94], "focus": [960, 600], "world": True}   # wide enough for the chase
     if shot.pursuit: shot.events += [("hooves", shot.t0 + .1 + i * 1.2) for i in range(max(1, int((shot.t1 - shot.t0) / 1.2)))]
+    a = sp_.get("approach")
+    shot.approach = dict({} if a is True else a, _t=shot.cue((a or {}).get("at") if isinstance(a, dict) else None, .0),
+                         _t1=shot.cue((a or {}).get("until") if isinstance(a, dict) else None, 1.0)) if a else None
+    if shot.approach:
+        shot.events += [("horn", shot.approach["_t"] + .3)] + [("hooves", shot.approach["_t"] + .6 + i * 1.3) for i in range(max(1, int((shot.t1 - shot.approach["_t"]) / 1.3)))]
     p = sp_.get("pledge"); shot.pledge = dict(p, _t=shot.cue(p.get("at"), .4)) if p else None
     if shot.pledge: shot.events += [("cheer", shot.pledge["_t"] + .2), ("cloth_rustle", shot.pledge["_t"])]
     v = sp_.get("veil"); shot.veil = dict(v, _t=shot.cue(v.get("at"), .3)) if v else None
@@ -293,6 +339,7 @@ def setup(shot):
 
 def draw_pre(shot, c, t):
     if getattr(shot, "veil", None) and shot.veil.get("type") == "silhouette": silhouette_sky(c, shot, shot.veil, t)
+    if getattr(shot, "approach", None): approach_draw(c, shot, shot.approach, t)
     if getattr(shot, "pursuit", None): pursuit_ov(shot, shot.pursuit, t); pursuit_pre(c, shot, shot.pursuit, t); pursuit_riders(c, shot, shot.pursuit, t)
     if getattr(shot, "duel", None): duel_ov(shot, shot.duel, t)
     if getattr(shot, "voyage", None): voyage_ov(shot, shot.voyage, t); voyage_pre(c, shot, shot.voyage, t)
