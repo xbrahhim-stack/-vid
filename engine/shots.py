@@ -16,6 +16,7 @@ from . import setvar as SV
 from . import work as WK
 from . import series as SER
 from . import journey as JR
+from . import epic as EP
 from . import prison as PB
 from . import i18n as I18N
 from .scenery import FLOORS
@@ -130,6 +131,8 @@ class Actor:
                 sp = [(a, b) for a, b in o.talk if a - .02 <= t <= b]
                 if sp:
                     ox = o.pos_fn(t) if getattr(o, 'pos_fn', None) else o.x; d = 1 if ox > x else -1; w = ease_out(K(t, sp[0][0], .4)); face = lerp(face, .6 * d, w); gz = .9 * d * w; break
+        bn = self.d.get("banner")
+        if bn: look = dict(look, item="flag", flag=EP.banner_color(bn))   # 4.17: he carries his side's flag
         kw = {}; sq_ov = None
         if st["pose"] in PRO.PROFILE: face = 1.0 if face >= 0 else -1.0
         if st["pose"] in PRO.ACTIONS:
@@ -152,6 +155,11 @@ class Actor:
             if not gz and not m and not ex.get('pupil'): glance = IDLE.glance(t, self.ph)
         elif eyes != 'closed' and blink(t, 2.5, self.ph): eyes = 'closed'
         if st["pose"] in ("facepalm",): eyes = 'closed'
+        ro = EP.ride_opts(self.d); rf = None; rdy = 0.0
+        if ro is not None:   # 4.17: on horseback - side view, legs down the flank, hands on the reins
+            rf = EP.rider_frame(ro, t, t0, walking, face, ss); face = rf["face"]; legs = rf["legs"]; bob = rf["bob"]; tilt = 0.0; rdy = rf["dy"]
+            kw['hipdrop'] = rf["hipdrop"]; kw.pop('shift', None); kw.pop('legs_front', None)
+            if walking or st["pose"] == "idle": arms = ('hold', 'hold')
         sq = .06 * math.sin(K(t, t0, .26) * math.pi) + (.06 * math.sin(K(t, tb, .26) * math.pi) if tb > t0 else 0)
         if sq_ov is not None: sq = sq_ov
         elif live and st["pose"] not in PRO.ACTIONS and not wk: sq += stretch_
@@ -160,19 +168,21 @@ class Actor:
         al = ov.get('alpha', 1.0) if ov else 1.0
         if al <= 0.01: self.head = (x, yy + HEAD_CY * ss); return
         if al < .99: c.saveLayer(None, skia.Paint(Alpha=int(255 * al)))
-        if self.sh.dark_ok and not (ov and ov.get('noshadow')):
+        if rf: EP.draw_ride_back(c, ro, rf, x, yy, t, t0)
+        if self.sh.dark_ok and not (ov and ov.get('noshadow')) and not rf:
             c.drawOval(skia.Rect(x - 110 * ss, yy - 22 * ss, x + 110 * ss, yy + 22 * ss), fp((0, 0, 0), 110, blur=8))
             if SHADING: c.drawOval(skia.Rect(x - 62 * ss, yy - 9 * ss, x + 62 * ss, yy + 9 * ss), fp((0, 0, 0), 80, blur=3))   # contact: where the feet meet the floor
         if wk: WK.draw_back(c, x, yy, ss, look, wk[2], t)
         bm = self.d.get("beam")
         if bm: arms, look = PB.beam_setup(arms, face, look)
-        draw_char(c, x, yy, ss, look, face=face, eyes=eyes, mouth=mouth, brow=brow, brow_tilt=btilt, arms=arms,
+        draw_char(c, x, yy + rdy, ss, look, face=face, eyes=eyes, mouth=mouth, brow=brow, brow_tilt=btilt, arms=arms,
                   tilt=tilt + (-4 if st["emotion"] in ("smug", "sad", "tired") else 0), bob=bob, squash=sq, sweat=sweat,
                   light=1 if face < 0 else -1, rim='#FFE6B0' if self.sh.night else None, legs=legs, pupil=(gz if gz else ex.get('pupil', 0)), sparkle=sparkle, clock=t, extras=ex, **(dict(kw, glance=glance) if glance else kw))
         if wk: WK.draw_front(c, x, yy, ss, look, wk[2], t, arms, HD.draw)
         if bm: PB.draw_beam(c, x, yy, ss, look, face, t, bm, self.ph)
+        if rf: EP.draw_reins(c, rf, x, yy, ss)
         if al < .99: c.restore()
-        self.head = (x, yy + HEAD_CY * ss)
+        self.head = (x, yy + rdy + (HEAD_CY + rf["hipdrop"] if rf else HEAD_CY) * ss)
 
 
 BG_DEPTH = float(os.environ.get("TS_BG_DEPTH", ".2"))
@@ -210,7 +220,7 @@ class Shot:
         self.flashes = [self.cue(e.get("at"), .3) for e in self.spec.get("flash", [])]
         self.events += [("flash", ft) for ft in self.flashes]
         if self.spec.get("bubble"): self.events.append(("pop", self.cue(self.spec["bubble"].get("at"), .1)))
-        PB.setup(self)
+        PB.setup(self); EP.setup(self)
 
     def cue(self, at, default=0.0):
         return self.tl.cue(self.sh, at, default * (self.t1 - self.t0) if default <= 1 else default)
@@ -281,11 +291,11 @@ class Shot:
     # --- per-frame layers
     def world(self, c, t):
         if self.angle == "top_down" and self.actors: cine.world_topdown(self, c, t); return
-        self.draw_bg(c); self.moving(c, t); PB.draw_pre(self, c, t); JR.draw_pre(self, c, t)
+        self.draw_bg(c); self.moving(c, t); PB.draw_pre(self, c, t); JR.draw_pre(self, c, t); EP.draw_pre(self, c, t)
         hide = self.actors[0] if (self.angle in ("over_the_shoulder", "first_person") and len(self.actors) > 1) else None
         for a in sorted(self.actors, key=lambda a: a.y):
             if a is not hide: a.draw(c, t)
-        self.world_props(c, t); self.draw_fx(c, t); PB.draw_post(self, c, t); JR.draw_post(self, c, t)
+        self.world_props(c, t); self.draw_fx(c, t); PB.draw_post(self, c, t); JR.draw_post(self, c, t); EP.draw_post(self, c, t)
 
     def draw_fx(self, c, t):
         for e in self.spec.get("fx", []): fx_pro.draw(c, e["name"], t - self.cue(e.get("at"), 0), self.vmap(e.get("x", 960)), e.get("y", 900), e.get("k", 1), e.get("dur", 1))
@@ -410,6 +420,7 @@ class Shot:
         if cap and not self.card and not self.pol and not self.spec.get("no_captions"): atmos.draw_captions(c, cap, t, (SER.active(self.tl, t) or (None,))[0] if self.story.get("parts") else None)
         if (self.story.get("letterbox") or self.spec.get("letterbox")) and not self.card: atmos.letterbox(c, self.story.get("letterbox_h", 84))
         if self.story.get("parts"): SER.draw(self, c, t)   # 4.14: the part card, top right, for the whole part
+        EP.screen(self, c, t)   # 4.17: the year counter, top left
 
     def screen_text(self, c, t):
         cp_ = getattr(self.tl, "captions", None); off = (190 if cp_ and cp_.get("second_units") else 120) if (cp_ and not self.spec.get("no_captions")) else 0  # keep clear of burned-in captions

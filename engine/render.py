@@ -214,7 +214,7 @@ ENGINE_SIG = _engine_sig()
 
 def seg_hash(tl, i, whips):
     s = tl.shots[i]; prev = whips[i - 1] if i else False
-    st = tl.story; look = [st.get("grade"), st.get("grain"), st.get("letterbox"), st.get("letterbox_h"), st.get("lang"), st.get("captions"), st.get("bg_depth"), os.environ.get("TS_FLAT"), os.environ.get("TS_BG_DEPTH"), os.environ.get("TS_IDLE"), os.environ.get("TS_HANDS"), os.environ.get("TS_SETVAR"), os.environ.get("TS_WORK"), st.get("variant"), st.get("title"), st.get("parts"), st.get("part_card"), st.get("parts") and [round(q[0], 3) for q in __import__("engine.series", fromlist=["x"]).spans(tl)], st.get("idle"), tl.captions and [(round(u[0], 2), round(u[1], 2), u[2]) for u in tl.captions["units"]], ENGINE_SIG]
+    st = tl.story; look = [st.get("grade"), st.get("grain"), st.get("letterbox"), st.get("letterbox_h"), st.get("lang"), st.get("captions"), st.get("bg_depth"), os.environ.get("TS_FLAT"), os.environ.get("TS_BG_DEPTH"), os.environ.get("TS_IDLE"), os.environ.get("TS_HANDS"), os.environ.get("TS_SETVAR"), os.environ.get("TS_WORK"), st.get("variant"), st.get("title"), st.get("parts"), st.get("part_card"), st.get("parts") and [round(q[0], 3) for q in __import__("engine.series", fromlist=["x"]).spans(tl)], st.get("idle"), st.get("journey"), st.get("years"), st.get("year_card"), tl.captions and [(round(u[0], 2), round(u[1], 2), u[2]) for u in tl.captions["units"]], ENGINE_SIG]
     h = json.dumps([s["spec"], s["f0"], s["f1"], whips[i], prev, VERSION, look, i18n.LANG] + ([__import__('engine.typo', fromlist=['x']).THEME_SIG] if __import__('engine.typo', fromlist=['x']).THEME_SIG else []), sort_keys=True, default=str)
     return hashlib.md5(h.encode()).hexdigest()[:12]
 

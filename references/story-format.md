@@ -233,6 +233,27 @@ Real borders (Natural Earth 1:50m), real city coordinates, accurate for whatever
   - The outlines are approximate (8th century). See docs/HISTORICAL_MAP_ar.md.
 - Names for countries use the Natural Earth data; the engine takes no position on disputed borders. Check any border you care about on the output.
 
+## Epic kit (4.17): riders, armies, banners, inserts, night search, year counter
+- **Actor keys:**
+  - `"ride": true | "#hex" | {"color", "gait": "gallop"|"walk"|"stand", "dust", "scale"}`: on horseback. With walk / enter / exit the horse gallops (hooves, dust).
+  - `"banner": faction | "#hex"`: carries the side's flag.
+- **Factions:** abbasid (black), umayyad (white), fihri, yemeni, berber, byzantine, franks.
+  - `walled_city` `"banner"` takes a faction too.
+- **Shot keys:**
+  - `"battle"`: `{"left": {"faction", "riders", "foot", "charge"}, "right": ..., "charge_at", "clash_at", "rows", "dust"}`.
+  - `"flags"`: `[{"faction", "x", "y", "h", "s", "raise_at", "text", "dir"}]`.
+  - `"insert"`: one dict or a list.
+    - Types: poster (`who`, `name`, `reward`, `title`), letter (`lines`, `write`, `seal_at`, `seal_text`), ring (`text` with `|` between lines), counter (`rows`: [{n, label, icon: rider|foot}]).
+    - Common keys: `at`, `y`, `s`, `rot`.
+  - `"meet"`: `{"a", "b", "at", "x", "emotion"}`. The two walk to each other and hug.
+  - `"search"`: `{"torches", "from", "dark", "faction", "stop", "speed", "lights": [{x, y, r}]}`. Torch-bearers cross a dark frame.
+  - `"year"`: 788, and `"no_year"`.
+- **Story keys:**
+  - `"years"`: `[{"at": unit | "12.5s", "year", "label", "suffix"}]`. A year counter at the top left that rolls to each new year with a tick.
+  - `"year_card"`: `{suffix, size, color, bg}`.
+- **Series roles:** abd_rahman_young, abd_rahman, abd_rahman_old, brother_teen, son_child, son_young, yusuf_fihri, ibn_habib, badr, young_wife, abbasid_soldier, umayyad_soldier, berber_warrior, yemeni_rider. Arabic names work too.
+- See docs/EPIC_ar.md.
+
 ## Arrows, marks and signs (any shot)
 ```json
 "arrows": [ {"type": "arrow", "from": [300, 300], "to": [700, 600], "bend": 0.25, "text": "هنا", "at": "word"},

@@ -181,6 +181,7 @@ def set_walled_city(c, o):
         for i in range(-8, 30): x = i * 120 + (60 if j % 2 else 0); c.drawRect(skia.Rect(x, 650 + j * 50, x + 116, 696 + j * 50), fp((0, 0, 0), 16))
     _crenels(c, -900, W + 900, 640, wall)
     ban = o.get('banner')
+    if ban: from .epic import banner_color; ban = banner_color(ban)   # 4.17: a faction name (umayyad = white, abbasid = black) or a colour
     for tx in (700, 1220, 120, 1800):                                                                               # towers
         rect(c, tx - 90, 520, tx + 90, 900, shade_(wall, .94), LW); _crenels(c, tx - 90, tx + 90, 520, shade_(wall, .94), w=30, h=26)
         rect(c, tx - 12, 600, tx + 12, 650, '#2A2A34', LW * .4)
