@@ -73,5 +73,34 @@ check("the water hides the swimmer's body below the surface", under > 40 and ove
 check("no swimmer, no front water", none_[900:1050, 920:1000, :3].mean() < 5)
 check("narrow frames keep a river's actors where the story put them", "river" in SH.WORLD_SETS)
 
+
+# 4. Andalusia and the Maghreb (4.15b)
+errs = []
+for n in ("landing", "walled_city", "mosque", "berber_camp"):
+    for o in ({}, {"time": "day"}, {"time": "dawn"}, {"time": "dusk"}, {"time": "night"}, {"boat": True, "banner": "#FFFFFF", "gate": "closed", "mihrab": False}):
+        try:
+            inf = SETS[n](skia.Surface(1920, 1080).getCanvas(), dict(o))
+            if inf.get("floor") != 1010: errs.append(f"{n}: floor {inf.get('floor')}")
+        except Exception as e: errs.append(f"{n}{o}: {e!r}")
+check("landing / walled_city / mosque / berber_camp draw at every time and option, floor 1010", not errs, "; ".join(errs[:2]))
+g1 = snap(lambda c: SETS["walled_city"](c, {"gate": "open"})); g2 = snap(lambda c: SETS["walled_city"](c, {"gate": "closed"}))
+check("the city gate opens and closes", not np.array_equal(g1, g2))
+f1 = snap(lambda c: SETS["walled_city"](c, {})); f2 = snap(lambda c: SETS["walled_city"](c, {"banner": "#C8242C"}))
+check("banners on the towers", not np.array_equal(f1, f2))
+
+
+class S2:
+    def __init__(self, spec, t0=0.0, t1=6.0): self.spec = spec; self.t0, self.t1 = t0, t1
+
+
+s1 = snap(lambda c: JR.draw_pre(S2({"sail": {"from": 1800, "to": 900}}), c, .5)); s2 = snap(lambda c: JR.draw_pre(S2({"sail": {"from": 1800, "to": 900}}), c, 5.0))
+def cx(im): xs = np.where((im[:, :, :3] < 200).any(axis=2))[1]; return xs.mean() if len(xs) else -1
+check("the boat sails in (it moves toward 'to')", cx(s2) < cx(s1) - 300, f"{cx(s1):.0f} -> {cx(s2):.0f}")
+ys = np.where((s2[:, :, :3] < 200).any(axis=2))[0]
+check("... sail up, hull down (not upside down)", len(ys) and ys.min() < 760 - 150)
+fa = snap(lambda c: JR.draw_pre(S2({"fire": True}), c, 1.0), bg=skia.ColorBLACK); fb = snap(lambda c: JR.draw_pre(S2({"fire": True}), c, 1.3), bg=skia.ColorBLACK)
+check("the fire burns (it flickers)", (fa[:, :, :3] > 120).any(axis=2).sum() > 1500 and not np.array_equal(fa, fb))
+check("ambience for the new places", AX.ambience_for({"set": "landing"}, "day", "wide") == ["waves", "wind"] and AX.ambience_for({"set": "mosque"}, "day", "wide") == ["hall"])
+
 print(f"\n{sum(ok)}/{len(ok)} passed")
 sys.exit(0 if all(ok) else 1)

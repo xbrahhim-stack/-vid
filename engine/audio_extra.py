@@ -318,7 +318,7 @@ AMB = dict(wind=amb_wind, desert_wind=amb_desert_wind, birds=amb_birds, waves=am
            market=amb_market, cave=amb_cave, battle=amb_battle, forest=amb_forest, caravan=amb_caravan, space=amb_space, hall=amb_hall, water=amb_water)
 AMB_LEVEL = dict(thunder=1.0, battle=1.0, rain=.9, crickets=.8, fire=.8)   # relative level (1 = default)
 
-SET_AMB = dict(river=['water', 'birds'], alcatraz=['waves', 'wind'], cell=['hall'], catwalk=['hall'], prison=['hall'], desert=['desert_wind'], mountains=['wind'], oasis=['birds', 'water'], sea=['waves', 'wind'], forest=['forest'], ancient=['desert_wind'], castle=['wind'], hall=['hall'],
+SET_AMB = dict(river=['water', 'birds'], landing=['waves', 'wind'], walled_city=['wind', 'birds'], mosque=['hall'], berber_camp=['desert_wind'], alcatraz=['waves', 'wind'], cell=['hall'], catwalk=['hall'], prison=['hall'], desert=['desert_wind'], mountains=['wind'], oasis=['birds', 'water'], sea=['waves', 'wind'], forest=['forest'], ancient=['desert_wind'], castle=['wind'], hall=['hall'],
                village=['market'], souq=['market'], cave=['cave'], space=['space'], battlefield=['battle', 'wind'], street=[], table=[], map=[])
 WEATHER_AMB = dict(rain=['rain'], storm=['rain', 'thunder'], snow=['wind'], sandstorm=['desert_wind', 'wind'], fog=['wind'], fireflies=['crickets'], embers=['fire'], birds=['birds'], smoke=['fire'])
 
@@ -335,5 +335,5 @@ def ambience_for(spec, time_of_day, kind):
     if kind == "battle": out = ['battle']
     w = spec.get("weather"); w = w.get("type") if isinstance(w, dict) else w
     out += WEATHER_AMB.get(w, [])
-    if time_of_day == "night" and s in ('river', 'desert', 'mountains', 'oasis', 'forest', 'village', 'ancient', 'castle', 'caravan') and 'crickets' not in out and kind != 'battle': out.append('crickets')
+    if time_of_day == "night" and s in ('river', 'berber_camp', 'walled_city', 'desert', 'mountains', 'oasis', 'forest', 'village', 'ancient', 'castle', 'caravan') and 'crickets' not in out and kind != 'battle': out.append('crickets')
     seen = []; [seen.append(x) for x in out if x not in seen]; return seen

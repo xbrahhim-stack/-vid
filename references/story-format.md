@@ -397,4 +397,6 @@ See docs/SERIES_ar.md.
 - Set `river`: a river seen from the side, with a bank on each side (palms, reeds) and hills far off. Options: `"x0"` / `"x1"` (where the water starts and ends, default 600 / 1320) and `"time"`. People on a bank stand on it (floor 780). In narrow frames the actors keep their x (the banks matter); the camera frames them instead.
 - Pose `swim`: front crawl. The water in front hides the body (slightly see-through), with rings and splashes. Move with `"walk"`; he faces the way he swims, so reverse the walk to swim back. The y is automatic. Give a second swimmer `"work": {"phase": .5}` and keep 250+ between swimmers.
 - Ambience: water and birds.
+- Sets `landing` (the beach at al-Munakkab; `"boat": true`), `walled_city` (Andalusian walls, towers, horseshoe-arch gate, minaret; `"gate": "open"|"closed"`, `"banner": "#hex"`), `mosque` (red-and-white horseshoe arches, golden mihrab; `"mihrab": false`) and `berber_camp` (striped tents, the Atlas, a fire pit at x 760). Their main features sit in the middle third so they read in 9:16.
+- Shot keys `"sail": {"from", "to", "y", "s"}` (a lateen-sail boat comes in) and `"fire": true | {"x", "y", "s"}` (a camp fire burns).
 See docs/JOURNEY_ar.md.

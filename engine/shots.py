@@ -281,7 +281,7 @@ class Shot:
     # --- per-frame layers
     def world(self, c, t):
         if self.angle == "top_down" and self.actors: cine.world_topdown(self, c, t); return
-        self.draw_bg(c); self.moving(c, t); PB.draw_pre(self, c, t)
+        self.draw_bg(c); self.moving(c, t); PB.draw_pre(self, c, t); JR.draw_pre(self, c, t)
         hide = self.actors[0] if (self.angle in ("over_the_shoulder", "first_person") and len(self.actors) > 1) else None
         for a in sorted(self.actors, key=lambda a: a.y):
             if a is not hide: a.draw(c, t)
