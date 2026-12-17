@@ -175,6 +175,8 @@ class Battle:
                     if t > self.clash: moving = True
                     fr = int(((t * (9 if kind == "rider" else 11) / (2 * math.pi)) * 8 + i * 3) % 8) if moving else -1
                     lk = dict(side["look"]); lk.setdefault("item", "spear" if (kind == "rider" or i % 2) else "sword")
+                    lk.setdefault("skin", ("tan", "brown", "light")[(i + row) % 3]); lk.setdefault("color", shade(side["fac"]["cloth"], (1.0, .88, 1.1)[(i * 2 + row) % 3]))   # 4.18: no two neighbours alike
+                    if (i + row) % 4 == 1: lk.setdefault("beard", False)
                     if side["banner"] and i == 1: lk["item"] = "flag"; lk["flag"] = side["fac"]["banner"]
                     if kind == "foot" and i % 3 == 2: lk.setdefault("item_l", "shield")
                     img = _sprite(kind, side["fkey"] if isinstance(side["fkey"], str) and side["fkey"] in FACTIONS else side["fac"]["banner"], tuple(sorted(lk.items())), fr, side["d"])
@@ -396,9 +398,10 @@ def meet_ov(shot, m, t):
         xs = act.x; xe = mid + sgn * (88 * act.s + 18)
         u = K(t, t0 + .2, max(.4, tm - t0 - .2)); x = lerp(xs, xe, ease(u)); walking = 0 < u < 1
         face = (1 if xe > xs else -1) * (.7 if walking else .5)
-        ov = dict(x=x, walking=walking, face=face, noidle=walking)
-        if t >= tm: ov.update(pose="hug", prev_pose="idle", tb=tm, emotion=m.get("emotion", "happy"))
-        act.ov = ov
+        act.ov = dict(x=x, walking=walking, face=face, noidle=walking)
+    if t >= tm:
+        from . import epic2 as EP2
+        EP2.embrace(shot, A, B, tm, t, mid, m.get("emotion", "happy"))   # 4.18: a real embrace (a child is lifted)
 
 
 # ------------------------------------------------------------------ year counter (point 9)
@@ -472,9 +475,11 @@ def setup(shot):
         if o is not None and (a.get("walk") or a.get("enter") or a.get("exit") or o.get("gait") in ("gallop", "walk")):
             n = max(1, int((shot.t1 - shot.t0) / 1.4)); shot.events += [("hooves", shot.t0 + .1 + i * 1.4) for i in range(n)]
     year_events(shot.tl, shot)
+    from . import epic2 as EP2; EP2.setup(shot)
 
 
 def draw_pre(shot, c, t):
+    from . import epic2 as EP2; EP2.draw_pre(shot, c, t)
     if getattr(shot, "meet", None): meet_ov(shot, shot.meet, t)
     for f in getattr(shot, "flags_", []): draw_flag(c, f, t, shot)
     if getattr(shot, "battle", None): shot.battle.draw(c, t, front=False)
@@ -482,11 +487,18 @@ def draw_pre(shot, c, t):
 
 def draw_post(shot, c, t):
     if getattr(shot, "battle", None): shot.battle.draw(c, t, front=True)
+    from . import epic2 as EP2; EP2.draw_post(shot, c, t)
     if getattr(shot, "search", None): draw_search(c, shot, shot.search, t); search_dark(c, shot, shot.search, t)
     for i in getattr(shot, "inserts", []): draw_insert(c, i, t, shot)
 
 
-def screen(shot, c, t): draw_years(shot, c, t)
+def screen(shot, c, t):
+    from . import epic2 as EP2
+    draw_years(shot, c, t); EP2.screen(shot, c, t)
+
+
+def silhouette(shot):
+    from . import epic2 as EP2; return EP2.silhouette_on(shot)
 
 
 def sig(tl): return [(tl.story or {}).get("years"), (tl.story or {}).get("year_card")]

@@ -92,7 +92,7 @@ class A_:
 pa, pb = A_("emir", 400), A_("son", 1500); sh = FS({"meet": {"a": "emir", "b": "son", "at": 3.0}}, actors=[pa, pb]); EP.setup(sh)
 EP.meet_ov(sh, sh.meet, 1.5); mid = (pa.ov["x"], pb.ov["x"], pa.ov["walking"])
 EP.meet_ov(sh, sh.meet, 3.5)
-check("meet: they walk to each other, then hug", mid[2] and 400 < mid[0] < mid[1] < 1500 and pa.ov.get("pose") == "hug" and pb.ov.get("pose") == "hug" and pb.ov["x"] - pa.ov["x"] < 260)
+check("meet: they walk to each other, then hug", mid[2] and 400 < mid[0] < mid[1] < 1500 and str(pa.ov.get("pose")).startswith("embrace") and str(pb.ov.get("pose")).startswith("embrace") and pb.ov["x"] - pa.ov["x"] < 260)
 
 # year counter (point 9)
 class TL2(TL):

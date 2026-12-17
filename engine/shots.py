@@ -139,6 +139,7 @@ class Actor:
             r = dict(PRO.ACTIONS[st["pose"]](t - (tb if tb > t0 else t0), face, **({"seat": ov["seat"]} if ov and ov.get("seat") else {})))
             arms = r.pop('arms', arms); legs = r.pop('legs', legs) if 'legs' in r else legs; bob = r.pop('bob', bob); sq_ov = r.pop('squash', None); kw = r
         if wk: arms = wk[0]; bob = getattr(wk[2], 'bob', 0.0); sq_ov = 0.0; tilt = 0.0   # the hands work on the table: the body holds still
+        if ov and ov.get('arms'): arms = ov['arms']   # 4.18: duels / embraces drive the arms directly
         if self.sh.angle == 'side_view': face = 1.0 if face >= 0 else -1.0
         if self.sh.angle == 'rear_view': kw['rear'] = True
         m = self.mouth_at(t); vis = self.sh.env.vis_at(t) if (m and self.sh.spec.get("lipsync", "v4") != "v3") else None
@@ -293,8 +294,11 @@ class Shot:
         if self.angle == "top_down" and self.actors: cine.world_topdown(self, c, t); return
         self.draw_bg(c); self.moving(c, t); PB.draw_pre(self, c, t); JR.draw_pre(self, c, t); EP.draw_pre(self, c, t)
         hide = self.actors[0] if (self.angle in ("over_the_shoulder", "first_person") and len(self.actors) > 1) else None
+        sil = EP.silhouette(self)
+        if sil: from . import epic2 as EP2; c.saveLayer(None, EP2.silhouette_paint())   # 4.18: a hard moment told in silhouette
         for a in sorted(self.actors, key=lambda a: a.y):
             if a is not hide: a.draw(c, t)
+        if sil: c.restore()
         self.world_props(c, t); self.draw_fx(c, t); PB.draw_post(self, c, t); JR.draw_post(self, c, t); EP.draw_post(self, c, t)
 
     def draw_fx(self, c, t):

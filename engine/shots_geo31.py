@@ -87,6 +87,9 @@ def journey_routes(shot, sp):
         out.append(dict(base, places=stops[up:], at=0, dur=.01, vehicle="none", sfx=False, style="dash", alpha=.42, width=wd * .7, label=False, role="future"))
     for r in out:
         if r.get("dur") is None: r.pop("dur")
+    if js.get("view") == "all":   # the whole trip on one map: only the ends of the new leg get names (the rest are dots), so names never pile up
+        for r in out:
+            if r["role"] == "leg": r["label_only"] = [0, len(r["places"]) - 1]
     if fr == up and fr > 0: out[0]["vehicle"] = "dot"   # a recap shot: the head sits on the current stop
     view = js.get("view", "leg"); n = len(out)
     li = next((i for i, r in enumerate(out) if r["role"] == "leg"), None); ri = len(sp.get("routes", []))

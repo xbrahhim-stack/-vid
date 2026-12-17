@@ -253,6 +253,15 @@ Real borders (Natural Earth 1:50m), real city coordinates, accurate for whatever
   - `"year_card"`: `{suffix, size, color, bg}`.
 - **Series roles:** abd_rahman_young, abd_rahman, abd_rahman_old, brother_teen, son_child, son_young, yusuf_fihri, ibn_habib, badr, young_wife, abbasid_soldier, umayyad_soldier, berber_warrior, yemeni_rider. Arabic names work too.
 - See docs/EPIC_ar.md.
+- **4.18:**
+  - `"meet"` now ends in a real embrace, and a child is lifted.
+  - `"duel"`: `{"a", "b", "at", "until", "winner", "beat", "a_shield", "b_shield"}`. Strikes and parries, sparks, the loser falls.
+  - `"pursuit"`: `{"hero", "riders", "faction", "dir", "speed", "gain"}`. The hero rides `"ride": true`; the ground runs past.
+  - `"pledge"`: `{"at", "rows", "per_row"}`. A seated crowd seen from behind raises its hands.
+  - `"veil"`: `{"type": "silhouette", "sky"}` or `{"type": "blackout", "at", "dur", "text"}`.
+  - Set `open_sea` (time day | dawn | dusk | night | storm) with `"voyage": {"storm", "s", "x", "rock", "sail", "dir"}`. Actors stand on the deck and rock with it.
+  - `"grade": "chronicle"`.
+  - Music moods `lament` and `war`. A shot's `"mood"` switches the music there.
 
 ## Arrows, marks and signs (any shot)
 ```json

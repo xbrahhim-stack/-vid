@@ -48,7 +48,9 @@ BALADI = ['D', 'D', None, 't', 'D', None, 't', None]
 
 
 def music_modal(L, mood, mutes):
-    """Arabian / ancient: drone + oud phrases in Hijaz + ney + darbuka (arabian only)."""
+    """Arabian / ancient: drone + oud phrases in Hijaz + ney + darbuka (arabian only). lament / war: see music_lament / music_war."""
+    if mood == "lament": return music_lament(L, mutes)
+    if mood == "war": return music_war(L, mutes)
     arab = mood == "arabian"; bpm = 98 if arab else 62; beat = 60 / bpm; e8 = beat / 2; bar = 4 * beat; root = 50 if arab else 45  # D3 or A2
     out = np.zeros((int((L + 3) * SR), 2)); t = 0.0; bi = 0; r = np.random.default_rng(7)
     while t < L:
@@ -85,7 +87,7 @@ EXTRA_MOODS = {
     "action": dict(bpm=134, prog=[(40, [52, 55, 59]), (36, [48, 52, 55]), (38, [50, 53, 57]), (43, [55, 59, 62])], walk=[[0, 0, 7, 0]] * 4,
                    motifs=[[76, None, 76, 79, None, 76, 74, None], [None, 79, 79, None, 83, 79, None, 76], [74, None, 74, 77, None, 74, 72, None], [None, 72, 74, None, 76, None, 79, None]], pad=(200, 2400, .5), drums="pulse"),
 }
-MODAL = ("arabian", "ancient")
+MODAL = ("arabian", "ancient", "lament", "war")
 
 
 def extra_drums(d, out, t, beat, e8, bi):
@@ -337,3 +339,42 @@ def ambience_for(spec, time_of_day, kind):
     out += WEATHER_AMB.get(w, [])
     if time_of_day == "night" and s in ('river', 'berber_camp', 'walled_city', 'desert', 'mountains', 'oasis', 'forest', 'village', 'ancient', 'castle', 'caravan') and 'crickets' not in out and kind != 'battle': out.append('crickets')
     seen = []; [seen.append(x) for x in out if x not in seen]; return seen
+
+
+
+def music_lament(L, mutes):
+    """4.18 lament: a slow oud alone over a low drone, long ney sighs, no drums (loss, exile, the river)."""
+    bpm = 52; beat = 60 / bpm; bar = 4 * beat; root = 50; out = np.zeros((int((L + 3) * SR), 2)); t = 0.0; bi = 0; r = np.random.default_rng(11)
+    SAD = [[4, None, 3, 2, None, 1, None, 0], [0, None, 1, None, 2, 1, 0, None], [2, 3, None, 2, 1, None, 0, None], [5, None, 4, 3, None, 2, 1, None]]
+    while t < L:
+        muted = any(a - bar * .5 < t < b - .1 for a, b in mutes)
+        if not muted:
+            place(out, pad([hz(root - 12), hz(root - 5)], bar * .99, .055, 60, 1100, .25), t, 1.0, -.1)
+            if bi % 2 == 0:
+                ph = SAD[int(r.integers(len(SAD)))]
+                for i, deg in enumerate(ph):
+                    if deg is not None: place(out, oud(hz(root + 12 + HIJAZ[deg]), 1.8, .24), t + i * beat / 2, 1.0, -.2 + .05 * i)
+            if bi % 4 == 3: place(out, ney(hz(root + 24 + HIJAZ[[2, 1, 3, 0][(bi // 4) % 4]]), bar * 1.8, .2), t + .2, 1.0, .3)
+        t += bar; bi += 1
+    return out
+
+
+def music_war(L, mutes):
+    """4.18 war: a low drone, frame drums and big dums on every beat, oud tremolo phrases (armies, the charge, the battle)."""
+    bpm = 92; beat = 60 / bpm; e8 = beat / 2; bar = 4 * beat; root = 45; out = np.zeros((int((L + 3) * SR), 2)); t = 0.0; bi = 0; r = np.random.default_rng(5)
+    while t < L:
+        muted = any(a - bar * .5 < t < b - .1 for a, b in mutes)
+        if not muted:
+            place(out, pad([hz(root - 12), hz(root - 5), hz(root)], bar * .99, .07, 50, 900, .3), t, 1.0, 0.0)
+            for i in range(4): place(out, dum(.62 if i % 2 == 0 else .45), t + i * beat, 1.0, 0.0)
+            for i in range(8):
+                if i % 2: place(out, tek(.2), t + i * e8, 1.0, .25)
+            if bi % 4 == 3:
+                for i in range(4): place(out, dum(.5), t + 3 * beat + i * e8 / 2, 1.0, -.1)   # a roll into the next phrase
+            if bi % 2 == 1:
+                ph = PHRASES[int(r.integers(len(PHRASES)))]
+                for i, deg in enumerate(ph):
+                    if deg is not None:
+                        for k in range(3): place(out, oud(hz(root + 12 + HIJAZ[deg]), .3, .16), t + i * e8 + k * e8 / 3, 1.0, -.2)   # tremolo
+        t += bar; bi += 1
+    return out
