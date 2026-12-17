@@ -125,10 +125,11 @@ def hat(c, name, spec, R, lw, face):
         for k, dy in enumerate((-R + 4, -R + 24)):
             r_ = skia.Path(); r_.addOval(skia.Rect(-R - 4, dy, R + 4, dy + 26)); c.drawPath(r_, ink(lw * 1.5 if k == 0 else lw * 1.2, '#16141A'))
     elif name == 'turban':
-        for k, (w_, y0_, y1_) in enumerate(((R + 10, -R - 20, -22), (R + 2, -R - 44, -50), (R - 18, -R - 70, -86))):
-            o_ = skia.Path(); o_.addOval(skia.Rect(-w_, y0_, w_, y1_ + 40)); shape(c, o_, hc if k != 1 else shade(hc, 1.15), lw)
-            q = skia.Path(); q.moveTo(-w_ + 10, y0_ + 40); q.quadTo(0, y0_ + 70, w_ - 10, y0_ + 24); c.drawPath(q, ink(lw * .55, shade(hc, .7)))
-        circ(c, 0, -60, 14, '#E8B84A', lw * .7); circ(c, 0, -60, 6, '#C8242C', 0)
+        # the lowest wrap stops above the brows (eyes at y -6, brows near -35), so the face stays readable in close-ups
+        for k, (w_, y0_, y1_) in enumerate(((R + 10, -R - 24, -46), (R + 2, -R - 50, -76), (R - 18, -R - 76, -108))):
+            o_ = skia.Path(); o_.addOval(skia.Rect(-w_, y0_, w_, y1_)); shape(c, o_, hc if k != 1 else shade(hc, 1.15), lw)
+            q = skia.Path(); q.moveTo(-w_ + 12, y0_ + (y1_ - y0_) * .45); q.quadTo(0, y0_ + (y1_ - y0_) * .85, w_ - 12, y0_ + (y1_ - y0_) * .3); c.drawPath(q, ink(lw * .55, shade(hc, .7)))
+        circ(c, 0, -74, 13, '#E8B84A', lw * .7); circ(c, 0, -74, 5.5, '#C8242C', 0)
     elif name == 'crown':
         gold = spec.get('hat_col') if spec.get('hat_col') != '#2E2E38' else '#E8B84A'
         pts = [(-62, -R + 20), (-70, -R - 54), (-34, -R - 14), (0, -R - 70), (34, -R - 14), (70, -R - 54), (62, -R + 20)]

@@ -524,8 +524,8 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     if spec.get('beard') not in (None, False, True, 'full'): PRO.beard(c, spec['beard'], spec, R, lw, face, mx, my)
     if spec.get('moustache') not in (None, False, True, 'full'): PRO.moustache(c, spec['moustache'], spec, mx, my, lw)
     if spec.get('beard') in (True, 'full'):
-        bd = skia.Path(); bd.moveTo(-R + 6, 6); bd.quadTo(-R + 4, R - 4, mx, R + 18); bd.quadTo(R - 4, R - 4, R - 6, 6)
-        bd.quadTo(R * .5, 40, mx + 26, 30); bd.quadTo(mx, 22, mx - 26, 30); bd.quadTo(-R * .5, 40, -R + 6, 6); bd.close()
+        bd = skia.Path(); bd.moveTo(-R + 6, 16); bd.quadTo(-R + 4, R - 4, mx, R + 18); bd.quadTo(R - 4, R - 4, R - 6, 16)
+        bd.quadTo(R * .5, 44, mx + 26, 32); bd.quadTo(mx, 24, mx - 26, 32); bd.quadTo(-R * .5, 44, -R + 6, 16); bd.close()
         shape(c, bd, spec['hair_col'], lw * .8)
     if spec.get('moustache') in (True, 'full'):
         mu = skia.Path(); mu.moveTo(mx, my - 20)
