@@ -18,7 +18,7 @@ from .kit import *
 from . import geo, geo31, i18n, typo
 from .shots import colr
 
-NEW_KEYS = ("journey", "camera", "routes", "layers", "fill", "overlays", "dynamic", "focus", "scalebar", "compass", "lang", "map_title")
+NEW_KEYS = ("era", "journey", "camera", "routes", "layers", "fill", "overlays", "dynamic", "focus", "scalebar", "compass", "lang", "map_title")
 
 
 def is_dynamic(sp):
@@ -134,6 +134,7 @@ class Dyn:
         self.lang = sp.get("lang") or i18n.LANG; self.L = dict(dict(borders=True, labels=True, cities="auto", rivers="auto", lakes=True, terrain="auto", admin1="auto", graticule=True, country_names="auto"), **sp.get("layers", {}))
         f = S.get("font"); self.face = typo.get_face(f[0], f[1], 700) if f else (typo.get_face("cairo", "montserrat", 700) if self.style_name in ("realistic", "documentary_dark", "political") else KALAM)
         self.box = tuple(shot.box); self.countries = geo31.country_paths()
+        from . import geo_hist as GH; self.GH = GH; GH.prepare(self)
         # ---- places and routes
         self.routes = []; jr, jcam = journey_routes(shot, sp)
         for i, r in enumerate(list(sp.get("routes", [])) + jr):
@@ -277,7 +278,8 @@ class Dyn:
         # land (the world repeats: draw the copies that are visible so a route over the date line never leaves the map)
         shifts = [0.0] + ([-math.radians(360)] if w < -180 else []) + ([math.radians(360)] if e > 180 else [])
         pal = S["land"]; names = sorted(self.countries)
-        for dx in shifts:
+        if self.era: self.GH.draw_land(self, c, px, shifts)
+        for dx in (shifts if not self.era else []):
             c.save(); c.translate(dx, 0)
             for nm in names:
                 rec = self.countries[nm]; fi = self.fill.get(nm); colr_ = (fi.get("color") if fi else None) or pal[sum(map(ord, nm)) % len(pal)]; alpha = int(255 * (fi.get("alpha", .9) if fi else 1))
@@ -318,6 +320,7 @@ class Dyn:
                 rec = self.countries.get(nm)
                 if rec is None: continue
                 zf = max(.25, min(1.0, span / 12)); c.drawPath(rec["path"], fp(h["col"], int(h.get("alpha", .78) * 230 * kk * pul * zf))); c.drawPath(rec["spath"], ink(px(4.5), h["col"], int(255 * kk)))
+        if self.era: self.GH.draw_realms(self, c, t, px)
         # overlays (user data)
         for o in self.over:
             if o["kind"] == "poly": c.drawPath(o["path"], fp(o["color"], int(255 * o["alpha"]))); c.drawPath(o["path"], ink(px(3), o["color"], 255))
@@ -329,9 +332,11 @@ class Dyn:
         occ = []
         self._place_markers(c, v, t, occ)
         if self.L["labels"]: self._labels(c, v, t, occ)
+        if self.era: self.GH.draw_names(self, c, v, t, occ)
         for r in self.routes: self._route_head(c, v, r, t, occ)
         if self.sp.get("compass") or S.get("compass"): self._compass(c)
         if self.sp.get("scalebar"): self._scalebar(c, v)
+        if self.era: self.GH.draw_legend(self, c, t)
         if S.get("frame"): self._frame(c)
         if self.sp.get("map_title"): self._title(c)
 
@@ -407,7 +412,7 @@ class Dyn:
         if not force and not (bx0 + mx < box[0] and box[2] < bx1 - mx and by0 < box[1] and box[3] < by1): return False
         occ.append(box); S = self.style
         xc = x0 + w / 2 if align == "center" else (x0 if align == "left" else x0 + w)
-        label(c, txt, xc, y, size, S.get("label", INK), font=self.face, align=align, stroke=(size * .32 if halo else 0), stroke_col=S.get("halo", "#FFFFFF"), skew=0, alpha=max(0.0, min(1.0, alpha))); return True
+        label(c, txt, xc, y, size, S.get("label", INK) if color is None else color, font=self.face, align=align, stroke=(size * .32 if halo else 0), stroke_col=S.get("halo", "#FFFFFF"), skew=0, alpha=max(0.0, min(1.0, alpha))); return True
 
     def _place_markers(self, c, v, t, occ):
         S = self.style; dark = S["dark"]

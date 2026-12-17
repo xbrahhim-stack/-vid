@@ -57,7 +57,7 @@ class GeoMap(Shot):
         self.dyn = None
         if shots_geo31.is_dynamic(sp):  # PRO 3.1: continuous camera, routes, new styles, fills (everything else below is the PRO 3.0 static path)
             nb = (960 - self.cw / 2 + 10, 150, 960 + self.cw / 2 - 10, 800)
-            if NARROW and sp.get("journey"):   # vertical journey map: use the tall frame, under the part card
+            if NARROW and (sp.get("journey") or sp.get("era")):   # vertical journey / historical map: use the tall frame, under the part card
                 from . import series as SER
                 nb = (nb[0], max(150, SER.bottom(self.tl) + 24), nb[2], 1000 if (self.tl.story or {}).get("captions") is False else 900)
             self.box = tuple(sp.get("box", BOX if not NARROW else nb)); self.rt = self.cue(sp.get("at"), .15); self.mk = []; self.marks = []

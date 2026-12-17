@@ -225,6 +225,12 @@ Real borders (Natural Earth 1:50m), real city coordinates, accurate for whatever
   - `view`: leg (default) | all | follow.
   - Other keys: `at`, `dur`, `vehicle`, `style`, `pad`, `back`.
   - In 9:16 the map uses the tall frame under the part card.
+- **Historical map:** `"era": 755` hides today's borders, country names and cities. It keeps the coasts, rivers and your own places, and names the old regions: الشام، العراق، إفريقية، المغرب، الأندلس، بلاد الروم، بحر الروم…
+  - `"realms"` colours the states of the time, clipped to the land, with a small key:
+    - abbasid, umayyad, andalus, ifriqiya, maghreb, byzantium, franks, asturias.
+    - Each can be a string or `{"realm", "color", "alpha", "at", "label_ar", "legend"}`.
+  - `"regions": "auto" | false | [names]`. `"legend": false` hides the key.
+  - The outlines are approximate (8th century). See docs/HISTORICAL_MAP_ar.md.
 - Names for countries use the Natural Earth data; the engine takes no position on disputed borders. Check any border you care about on the output.
 
 ## Arrows, marks and signs (any shot)
