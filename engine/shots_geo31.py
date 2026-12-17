@@ -18,7 +18,7 @@ from .kit import *
 from . import geo, geo31, i18n, typo
 from .shots import colr
 
-NEW_KEYS = ("camera", "routes", "layers", "fill", "overlays", "dynamic", "focus", "scalebar", "compass", "lang", "map_title")
+NEW_KEYS = ("journey", "camera", "routes", "layers", "fill", "overlays", "dynamic", "focus", "scalebar", "compass", "lang", "map_title")
 
 
 def is_dynamic(sp):
@@ -28,6 +28,73 @@ def is_dynamic(sp):
 
 
 def _ease(u): return ease(max(0.0, min(1.0, u)))
+
+
+def journey_stops(tl):
+    """The story's journey: story["journey"] = {"stops": [city | {"city"/"lat"/"lon", "label"}...], "color", "vehicle", "style", "width"}."""
+    j = (getattr(tl, "story", None) or {}).get("journey")
+    if not j: return None, []
+    j = {"stops": j} if isinstance(j, list) else dict(j); st = j.get("stops") or []
+    if len(st) < 2: raise ValueError("story journey: needs at least 2 stops")
+    return j, st
+
+
+def _stop_index(stops, ref, what):
+    if isinstance(ref, int): 
+        if not -len(stops) <= ref < len(stops): raise ValueError(f"journey {what}: stop {ref} out of range (0..{len(stops) - 1})")
+        return ref % len(stops)
+    key = str(ref).strip().lower()
+    for i, s_ in enumerate(stops):
+        names = [s_] if isinstance(s_, str) else [s_.get("city"), s_.get("name"), s_.get("label"), s_.get("id")]
+        if key in [str(n).strip().lower() for n in names if n]: return i
+    for i, s_ in enumerate(stops):   # Arabic / English name of the resolved city
+        p = geo31.resolve_place(s_)
+        if key in (str(p.get("name_ar", "")).strip().lower(), str(p.get("name_en", "")).strip().lower()): return i
+    raise ValueError(f"journey {what}: '{ref}' is not one of the story's journey stops")
+
+
+def _prev_upto(shot, stops, up):
+    """Default "from": where the previous journey map of the story stopped (so part 3 picks up where part 2 ended), else the stop before "upto"."""
+    prev = None
+    for s_ in getattr(shot.tl, "shots", []):
+        if s_ is shot.sh or s_.get("k") == shot.sh.get("k"): break
+        j = (s_.get("spec") or {}).get("journey")
+        if j:
+            j = {"upto": j} if isinstance(j, (str, int)) else j
+            try: prev = _stop_index(stops, j.get("upto", len(stops) - 1), "upto")
+            except ValueError: pass
+    return prev if prev is not None and prev <= up else max(0, up - 1)
+
+
+def journey_routes(shot, sp):
+    """geomap "journey": {"upto": stop, "from": stop, "future": "faint"|"hidden", "view": "leg"|"all"|"follow", "at", "dur", "vehicle"}  (or just "journey": "Cordoba").
+    The travelled part (start .. from) is already drawn when the shot opens, the new leg (from .. upto) draws itself with the vehicle,
+    the rest of the trip is a faint dashed line (or hidden): the same route continues from part to part."""
+    js = sp.get("journey")
+    if not js: return [], None
+    js = {"upto": js} if isinstance(js, (str, int)) else dict(js)
+    J, stops = journey_stops(shot.tl)
+    if J is None: raise ValueError('geomap "journey": the story has no "journey": {"stops": [...]}')
+    up = _stop_index(stops, js.get("upto", len(stops) - 1), "upto"); fr = _stop_index(stops, js["from"], "from") if "from" in js else _prev_upto(shot, stops, up)
+    if fr > up: raise ValueError(f"journey: 'from' ({fr}) is after 'upto' ({up})")
+    col = js.get("color") or J.get("color") or "#E8503A"; wd = js.get("width", J.get("width", 9)); mode = J.get("mode", "spline")
+    base = dict(color=col, width=wd, mode=mode)
+    out = []
+    if fr > 0: out.append(dict(base, places=stops[:fr + 1], at=0, dur=.01, vehicle="none", sfx=False, style=J.get("past_style", "solid"), role="past", label_only=[0]))
+    if up > fr: out.append(dict(base, places=stops[fr:up + 1], at=js.get("at", .1), dur=js.get("dur", J.get("dur")), vehicle=js.get("vehicle", J.get("vehicle", "horse")), style=js.get("style", J.get("style", "solid")), role="leg", label=True, park=True))
+    fut = js.get("future", J.get("future", "faint"))
+    if fut and fut != "hidden" and up < len(stops) - 1:
+        out.append(dict(base, places=stops[up:], at=0, dur=.01, vehicle="none", sfx=False, style="dash", alpha=.42, width=wd * .7, label=False, role="future"))
+    for r in out:
+        if r.get("dur") is None: r.pop("dur")
+    if fr == up and fr > 0: out[0]["vehicle"] = "dot"   # a recap shot: the head sits on the current stop
+    view = js.get("view", "leg"); n = len(out)
+    li = next((i for i, r in enumerate(out) if r["role"] == "leg"), None); ri = len(sp.get("routes", []))
+    if view == "all": cam = [{"places": list(stops), "pad": .18}]
+    elif view == "follow" and li is not None: cam = [{"follow": ri + li, "span": js.get("span", 9)}]
+    else:
+        lo = max(0, fr - js.get("back", 1)); cam = [{"places": list(stops[lo:up + 1]) if up > lo else list(stops[max(0, up - 1):up + 2]), "pad": js.get("pad", .42 if NARROW else .3)}]
+    return out, cam
 
 
 class DynView:
@@ -68,8 +135,8 @@ class Dyn:
         f = S.get("font"); self.face = typo.get_face(f[0], f[1], 700) if f else (typo.get_face("cairo", "montserrat", 700) if self.style_name in ("realistic", "documentary_dark", "political") else KALAM)
         self.box = tuple(shot.box); self.countries = geo31.country_paths()
         # ---- places and routes
-        self.routes = []
-        for i, r in enumerate(sp.get("routes", [])):
+        self.routes = []; jr, jcam = journey_routes(shot, sp)
+        for i, r in enumerate(list(sp.get("routes", [])) + jr):
             r = dict(r); pls = [geo31.resolve_place(p, r.get("country")) for p in r.get("places", [])]
             if len(pls) < 2: raise ValueError(f"route {i}: needs at least 2 places")
             mode = r.get("mode", "great_circle"); ll = [(p["lon"], p["lat"]) for p in pls]; pts = []
@@ -88,7 +155,8 @@ class Dyn:
                 cont.append((lo, la))
             r["places_res"] = pls; r["ll"] = cont; r["upts"] = [geo31.merc(lo, la) for lo, la in cont]; r["km"] = sum(geo31.haversine_km(cont[j], cont[j + 1]) for j in range(len(cont) - 1))
             r["t0"] = shot.cue(r.get("at"), .12); r["dur"] = float(r.get("dur", max(1.5, min(5.0, (shot.t1 - r["t0"]) * .7)))); r["col"] = colr(r.get("color"), "#FF5A47")
-            self.routes.append(r); shot.events.append(("whoosh", r["t0"]))
+            self.routes.append(r)
+            if r.get("sfx", True): shot.events.append(("whoosh", r["t0"]))
         self.places = [geo31.resolve_place(p) for p in sp.get("places", [])]
         n = len(self.places)
         for i, p in enumerate(self.places):
@@ -113,7 +181,7 @@ class Dyn:
             for kind, rings, pr in geo31.load_overlay(pth):
                 for ring in rings: self.over.append(dict(kind=kind, path=geo31._ring_path(ring, close=(kind == "poly")), color=o.get("color", "#8E2B1E"), alpha=o.get("alpha", .35), label=o.get("label") or pr.get("name"), ring=ring))
         # ---- camera
-        self.keys = self._compile_camera(sp.get("camera"))
+        self.keys = self._compile_camera(sp.get("camera", jcam))
         self.hist = {}
         self.dyn_labels = []
 
@@ -300,7 +368,7 @@ class Dyn:
                 f = (target - acc) / max(seg, 1e-12); path.lineTo(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f); break
         wpx = float(r.get("width", 8)); st = r.get("style", "solid"); col_ = r["col"]
         if st == "glow" or self.style.get("glow"): c.drawPath(path, ink(px(wpx * 3), col_, 60)); c.drawPath(path, ink(px(wpx * 1.8), col_, 90))
-        p = ink(px(wpx), col_, 255); p.setStrokeCap(skia.Paint.kRound_Cap); p.setStrokeJoin(skia.Paint.kRound_Join)
+        p = ink(px(wpx), col_, int(255 * r.get("alpha", 1.0))); p.setStrokeCap(skia.Paint.kRound_Cap); p.setStrokeJoin(skia.Paint.kRound_Join)
         if st == "dash": p.setPathEffect(skia.DashPathEffect.Make([px(wpx * 2.2), px(wpx * 1.4)], 0))
         elif st == "dots": p.setPathEffect(skia.DashPathEffect.Make([px(1), px(wpx * 1.9)], 0))
         c.drawPath(path, p)
@@ -309,6 +377,7 @@ class Dyn:
         u = r.get("_u", 0)
         if u <= 0: return
         (x, y), ang = geo31.point_at(r["upts"], u); sx, sy = v.uxy(x, y); veh = r.get("vehicle", "dot")
+        if r.get("park") and u >= .999: veh = "dot"   # arrived: a dot, so the vehicle does not sit on the city's name
         if veh in (None, "none", False): return
         (xa, ya), _ = geo31.point_at(r["upts"], min(1, u + .01)); (xb, yb), _ = geo31.point_at(r["upts"], max(0, u - .01)); ax, ay = v.uxy(xa, ya); bx, by = v.uxy(xb, yb)
         if veh == "dot": circ(c, sx, sy, 15, r["col"], LW * .7); c.drawCircle(sx, sy, 28 + 6 * math.sin(t * 6), fp(r["col"], 60)); return
@@ -362,6 +431,7 @@ class Dyn:
                 x, y = v.xy(p["lon"], p["lat"])
                 if not self._inside(x, y): continue
                 circ(c, x, y, 11, r["col"], LW * .6)
+                if r.get("label_only") is not None and i not in r["label_only"]: continue
                 txt = p.get("label") or self.name(p["name_ar"], p["name_en"]); size = fit_size(txt, p.get("size", 44), 380, self.face)
                 for dy_ in (-26, 64, -26 - size, 64 + size, 0):
                     if self._put(c, txt, x, y + dy_, size, None, occ, force=(dy_ == 0)): break
@@ -421,7 +491,7 @@ class Dyn:
             x, y = v.xy(p[3], p[2])
             if not (bx0 + 14 < x < bx1 - 14 and by0 + 10 < y < by1 - 10): continue
             txt = self.name(p[1], p[0]) if self.lang != "ar" or p[1] else p[0]; size = 30 if p[6] else 26
-            if any(abs(q["lon"] - p[3]) < .05 and abs(q["lat"] - p[2]) < .05 for q in self.places): continue
+            if any(abs(q["lon"] - p[3]) < .05 and abs(q["lat"] - p[2]) < .05 for q in self.places + [q for r in self.routes for q in r["places_res"]]): continue
             if self._put(c, txt, x, y - 12, size, None, occ, alpha=.92 * fade, pad=10):
                 c.drawCircle(x, y, 5 if p[6] else 3.6, fp(dot)); shown += 1
             if shown >= cap: break

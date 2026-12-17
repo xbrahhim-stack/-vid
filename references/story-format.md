@@ -219,6 +219,12 @@ Real borders (Natural Earth 1:50m), real city coordinates, accurate for whatever
 - Places: any of ~170 cities by English or Arabic name (`python3 -m engine catalog .`), or your own `lat` / `lon`. Place keys: `at`, `label`, `color`, `side` (up|down|left|right).
 - `highlight`: countries by English or Arabic name; each can have `color` and `at`. `country_labels`: auto | true | false (names in the story language).
 - `route`: false = markers only. `route_style`: dots | line | dash | sea. `vehicle`: camel horse ship plane car train. `bend` curves the route.
+- **Journey across parts:** put the whole trip once at story level: `"journey": {"stops": ["Damascus", "Raqqa", "Cairo", "Kairouan", "Almunecar", "Cordoba"], "vehicle": "horse", "color": "#E8503A"}`. Then any geomap takes `"journey": {"upto": "Cairo"}` (or just `"journey": "Cairo"`).
+  - The travelled part is already drawn, the new leg draws itself with the vehicle, and the rest is a faint dash (`"future": "hidden"` drops it).
+  - `from` defaults to where the previous journey map stopped.
+  - `view`: leg (default) | all | follow.
+  - Other keys: `at`, `dur`, `vehicle`, `style`, `pad`, `back`.
+  - In 9:16 the map uses the tall frame under the part card.
 - Names for countries use the Natural Earth data; the engine takes no position on disputed borders. Check any border you care about on the output.
 
 ## Arrows, marks and signs (any shot)

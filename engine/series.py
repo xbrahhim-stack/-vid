@@ -72,7 +72,7 @@ def draw(shot, c, t):
 
 
 def sig(tl):
-    st = tl.story or {}; return [st.get("parts"), st.get("part_card")]
+    st = tl.story or {}; return [st.get("parts"), st.get("part_card"), st.get("journey")]
 
 
 def cuts(tl):

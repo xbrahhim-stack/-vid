@@ -102,5 +102,41 @@ fa = snap(lambda c: JR.draw_pre(S2({"fire": True}), c, 1.0), bg=skia.ColorBLACK)
 check("the fire burns (it flickers)", (fa[:, :, :3] > 120).any(axis=2).sum() > 1500 and not np.array_equal(fa, fb))
 check("ambience for the new places", AX.ambience_for({"set": "landing"}, "day", "wide") == ["waves", "wind"] and AX.ambience_for({"set": "mosque"}, "day", "wide") == ["hall"])
 
+# 5. the journey map across parts
+from engine import geo31, shots_geo31 as G31
+check("the series' cities are known", all(geo31.find_place(n) for n in ("Almunecar", "Malaga", "Ceuta", "Tangier", "Raqqa", "Tlemcen", "Barqa")) and geo31.find_place("Almunecar")["ar"] == "المنكب")
+STOPS = ["Damascus", "Raqqa", "Jerusalem", "Cairo", "Kairouan", "Ceuta", "Almunecar", "Cordoba"]
+
+
+class TL:
+    def __init__(self, shots, **kw): self.story = dict(journey={"stops": STOPS}, **kw); self.shots = shots; self.P = "."
+
+
+class GS:
+    def __init__(self, tl, sh): self.tl = tl; self.sh = sh; self.spec = sh["spec"]; self.events = []; self.t0, self.t1 = 0.0, 6.0; self.box = (100, 150, 1820, 1000); self.rt = .6
+    def cue(self, at, default=0.0): return (6.0 * at if isinstance(at, (int, float)) and at <= 1 else float(at)) if at is not None else 6.0 * default
+
+
+shs = [dict(k=i, spec={"kind": "geomap", "journey": j}) for i, j in enumerate(({"upto": "Raqqa"}, {"upto": "Cairo"}, "Kairouan", {"upto": "Cordoba", "future": "hidden"}))]
+tl = TL(shs); R = [G31.journey_routes(GS(tl, sh), sh["spec"]) for sh in shs]
+roles = [[r["role"] for r in rs] for rs, _ in R]
+check("part 1: the first leg plus the faint rest of the trip", roles[0] == ["leg", "future"] and [str(p) for p in R[0][0][0]["places"]] == ["Damascus", "Raqqa"])
+check("part 2 picks up where part 1 stopped", R[1][0][0]["places"] == STOPS[:2] and R[1][0][1]["places"] == STOPS[1:4], str(R[1][0][1]["places"]))
+check("... and part 3 where part 2 stopped (short form \"journey\": \"Kairouan\")", R[2][0][1]["places"] == ["Cairo", "Kairouan"])
+check("the travelled part is drawn at once and silent, the future dashed and faint", R[2][0][0]["dur"] < .1 and R[2][0][0]["sfx"] is False and R[2][0][2]["style"] == "dash" and R[2][0][2]["alpha"] < .6)
+check("future: hidden leaves it out", roles[3] == ["past", "leg"])
+bad = 0
+for spec in ({"journey": "Baghdad"}, {"journey": {"upto": "Raqqa", "from": "Cairo"}}):
+    try: G31.journey_routes(GS(tl, dict(k=9, spec=spec)), spec)
+    except ValueError: bad += 1
+check("an unknown stop or from-after-upto is a clear error", bad == 2)
+check("a journey map is a dynamic map", G31.is_dynamic({"journey": "Cairo"}))
+sp = {"kind": "geomap", "journey": {"upto": "Cairo"}, "style": "historical_paper"}; g = GS(tl, dict(k=1, spec=sp))
+d = G31.Dyn(g); im = [snap(lambda c: d.draw(c, t)) for t in (.05, 3.0, 5.9)]
+check("it draws: the new leg grows during the shot", not np.array_equal(im[0], im[1]) and not np.array_equal(im[1], im[2]))
+check("the leg's horse gallops in with a whoosh, the old part does not", sum(1 for e in g.events if e[0] == "whoosh") == 1)
+from engine import series as SER
+check("the journey is in the render signature (changing it re-renders)", SER.sig(TL([])) [-1] == {"stops": STOPS})
+
 print(f"\n{sum(ok)}/{len(ok)} passed")
 sys.exit(0 if all(ok) else 1)
