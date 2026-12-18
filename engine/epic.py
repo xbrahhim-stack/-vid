@@ -469,7 +469,7 @@ def setup(shot):
     shot.search = sp_.get("search")
     if shot.search:
         shot.search = {"torches": 3} if shot.search is True else dict(shot.search)
-        shot.events += [("step", shot.t0 + .3 + i * .55) for i in range(int((shot.t1 - shot.t0) / .55))][:30] + [("fire_whoosh", shot.t0 + .2)]
+        shot.events += [("step", shot.t0 + .3 + i * .55) for i in range(int((shot.t1 - shot.t0) / .55))][:30] + ([] if shot.search.get("light") == "flashlight" else [("fire_whoosh", shot.t0 + .2)])
     for a in (sp_.get("chars") or []):
         o = ride_opts(a) if isinstance(a, dict) else None
         if o is not None and (a.get("walk") or a.get("enter") or a.get("exit") or o.get("gait") in ("gallop", "walk")):
@@ -488,7 +488,7 @@ def draw_pre(shot, c, t):
 def draw_post(shot, c, t):
     if getattr(shot, "battle", None): shot.battle.draw(c, t, front=True)
     from . import epic2 as EP2; EP2.draw_post(shot, c, t)
-    if getattr(shot, "search", None): draw_search(c, shot, shot.search, t); search_dark(c, shot, shot.search, t)
+    if getattr(shot, "search", None) and shot.search.get("light") != "flashlight": draw_search(c, shot, shot.search, t); search_dark(c, shot, shot.search, t)
     for i in getattr(shot, "inserts", []): draw_insert(c, i, t, shot)
 
 
@@ -532,3 +532,5 @@ def _register_roles():
 
 
 _register_roles()
+
+from . import modern as _MW  # noqa: E402,F401  (4.20: modern war kit registers its roles, hat and countdown insert)

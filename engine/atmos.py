@@ -125,6 +125,7 @@ def grade(buf, name, frame=0):
     elif name == "dream": _tint(buf, (1.04, .96, 1.1), (14, 6, 18), contrast=.88)
     elif name == "neon": _tint(buf, (1.05, .9, 1.18), (0, 0, 10), contrast=1.22)
     elif name == "faded": _tint(buf, (1, 1, 1), (18, 18, 18), desat=.4, contrast=.82)
+    elif name == "nightvision": from . import modern as _MW; _MW.nightvision(buf, frame)   # 4.20: green night-vision
     elif name == "chronicle": _tint(buf, (1.05, .97, .84), (12, 5, -6), desat=.28, contrast=1.04); grain(buf, .22, frame)   # 4.18: an old chronicle - warm, a little faded, film grain
 
 

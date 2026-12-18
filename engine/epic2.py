@@ -335,9 +335,11 @@ def setup(shot):
     v = sp_.get("voyage"); shot.voyage = ({} if v is True else dict(v)) if v else None
     if shot.voyage and shot.voyage.get("storm"):
         shot.events += [("thunder", shot.t0 + 1.3 + i * 4.7) for i in range(int((shot.t1 - shot.t0) / 4.7) + 1)]
+    from . import modern as MW; MW.setup(shot)
 
 
 def draw_pre(shot, c, t):
+    from . import modern as MW; MW.draw_pre(shot, c, t)
     if getattr(shot, "veil", None) and shot.veil.get("type") == "silhouette": silhouette_sky(c, shot, shot.veil, t)
     if getattr(shot, "approach", None): approach_draw(c, shot, shot.approach, t)
     if getattr(shot, "pursuit", None): pursuit_ov(shot, shot.pursuit, t); pursuit_pre(c, shot, shot.pursuit, t); pursuit_riders(c, shot, shot.pursuit, t)
@@ -346,6 +348,7 @@ def draw_pre(shot, c, t):
 
 
 def draw_post(shot, c, t):
+    from . import modern as MW; MW.draw_post(shot, c, t)
     if getattr(shot, "voyage", None): voyage_post(c, shot, shot.voyage, t)
     if getattr(shot, "duel", None): duel_sparks(c, shot, shot.duel, t)
     if getattr(shot, "pursuit", None): pursuit_post(c, shot, shot.pursuit, t)

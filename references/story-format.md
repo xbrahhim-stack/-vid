@@ -261,6 +261,7 @@ Real borders (Natural Earth 1:50m), real city coordinates, accurate for whatever
   - `"veil"`: `{"type": "silhouette", "sky"}` or `{"type": "blackout", "at", "dur", "text"}`.
   - `"approach"`: `{"faction", "riders", "side": "right"|"left", "at", "until", "s", "horizon", "near", "x"}`. Riders with tall banners grow from the horizon toward the actors (behind them); horn + hooves.
   - Geomap place `{"city", "flag": faction, "capture": faction, "capture_at": cue}`: a small flag over the city that flips to the new side at the cue (ring + drum). The name goes under the pin.
+  - Modern war (4.20, docs/MODERN_WAR_ar.md): `"convoy": {"vehicles": ["tank","humvee"], "dir", "at", "until", "s", "gap"}`; `"vehicles": [{"type": "tank"|"humvee"|"recovery", "x", "move", "fire_at", "front"}]`; `"statue": {"who", "fall_at", "dir", "crowd", "chain", "vehicle"}`; `"hole": {"x", "ground", "found_at", "who", "depth", "vent", "marks": [{"text", "x", "at", "miss"}]}`; insert `{"type": "countdown", "from", "to", "unit", "dur", "note"}`; `"search": {"light": "flashlight", "role"}`; grade `nightvision`; roles saddam / bush / us_soldier / iraqi_soldier / uday / qusay / iraqi_man ...; hat `combat_helmet`.
   - Set `open_sea` (time day | dawn | dusk | night | storm) with `"voyage": {"storm", "s", "x", "rock", "sail", "dir"}`. Actors stand on the deck and rock with it.
   - `"grade": "chronicle"`.
   - Music moods `lament` and `war`. A shot's `"mood"` switches the music there.
