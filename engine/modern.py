@@ -159,13 +159,21 @@ def humvee(c, t, col=DESERT, roll=0.0):
 VEH = {"tank": (tank, 720), "humvee": (humvee, 560), "recovery": (lambda c, t, col=DESERT, roll=0.0: tank(c, t, col, roll, kind="recovery"), 720)}
 
 
-def draw_vehicle(c, kind, x, y, s, d, t, col=DESERT, roll=0.0, recoil=0.0):
-    """-> the world point of the muzzle / winch."""
+ANTENNA = {"tank": (-240, -460), "humvee": (-250, -430), "recovery": (-120, -470)}
+
+
+def draw_vehicle(c, kind, x, y, s, d, t, col=DESERT, roll=0.0, recoil=0.0, flag=None):
+    """-> the world point of the muzzle / winch. flag: "usa" | "uk" | "iraq2003" ... flies from the antenna."""
     fn = VEH.get(kind, VEH["tank"])[0]
     c.save(); c.translate(x, y); c.scale(s * d, s)
     c.drawOval(skia.Rect(-380, -22, 380, 22), fp((0, 0, 0), 60))
+    if flag and kind != "tank":
+        ax, ay = ANTENNA.get(kind, ANTENNA["tank"]); c.drawLine(ax + 10, ay + 260, ax, ay, ink(LW * .45, INK))
     if kind == "tank": px, py = tank(c, t, col, roll, recoil=recoil)
     else: px, py = fn(c, t, col, roll)
+    if flag:
+        from . import modern2 as MW2
+        ax, ay = ANTENNA.get(kind, ANTENNA["tank"]); MW2.mini_flag(c, flag, ax, ay, t + x * .002, 1.25, -1)
     c.restore(); return (x + px * s * d, y + py * s)
 
 
@@ -190,9 +198,12 @@ def convoy_draw(c, shot, o, t):
     y = float(o.get("y", _floor(shot) - 20)); col = o.get("color", DESERT)
     items, s, d, u = convoy_pos(shot, o, t)
     roll = (t - o["_t"]) * 600 * s
-    for (v, x, ln) in reversed(items):
+    fl_ = o.get("flag")   # "usa" (every other vehicle) or a list of designs, one per vehicle
+    for i in range(len(items) - 1, -1, -1):
+        v, x, ln = items[i]
         if o.get("dust", True) and 0 < u < 1: _dust(c, x - d * ln * .45, y, d, t + x * .003, s * 2.4, a=140)
-        draw_vehicle(c, v, x, y + math.sin(t * 9 + x * .01) * 2, s, d, t, col, roll)
+        fi = (fl_ if i % 2 == 0 else None) if isinstance(fl_, str) else (fl_[i % len(fl_)] if isinstance(fl_, list) and fl_ else None)
+        draw_vehicle(c, v, x, y + math.sin(t * 9 + x * .01) * 2, s, d, t, col, roll, flag=fi)
 
 
 def vehicles_draw(c, shot, front, t):
@@ -205,7 +216,7 @@ def vehicles_draw(c, shot, front, t):
         fa = v.get("_fire"); rec = 0.0
         if fa is not None and t >= fa: rec = max(0.0, 1 - (t - fa) / .35)
         roll = (x - (mv[0] if mv else x)) * 1.0
-        mz = draw_vehicle(c, v.get("type", "tank"), x, y, s, d, t, v.get("color", DESERT), roll, rec)
+        mz = draw_vehicle(c, v.get("type", "tank"), x, y, s, d, t, v.get("color", DESERT), roll, rec, flag=v.get("flag"))
         if mv and 0 < u < 1: _dust(c, x - d * 300 * s, y, d, t, s * 2.2)
         if fa is not None and fa <= t < fa + 1.6: _muzzle(c, mz, d, s, t - fa)
 
@@ -472,9 +483,11 @@ def setup(shot):
     else: shot.raid = None
     for i in getattr(shot, "inserts", []):
         if i.get("type") == "countdown": shot.events += [("tick", i["_t"] + .4 + k * .5) for k in range(int(float(i.get("dur", 4.0)) / .5))] + [("siren", i["_t"] + .4 + float(i.get("dur", 4.0)))]
+    from . import modern2 as MW2; MW2.setup(shot)
 
 
 def draw_pre(shot, c, t):
+    from . import modern2 as MW2; MW2.draw_pre(shot, c, t)
     if getattr(shot, "hole", None): hole_actors(shot, shot.hole); hole_draw(c, shot, shot.hole, t)
     if getattr(shot, "convoy", None): convoy_draw(c, shot, shot.convoy, t)
     if getattr(shot, "vehicles_", None): vehicles_draw(c, shot, False, t)
@@ -485,6 +498,7 @@ def draw_post(shot, c, t):
     if getattr(shot, "vehicles_", None): vehicles_draw(c, shot, True, t)
     if getattr(shot, "statue", None): statue_crowd(c, shot, shot.statue, t)
     if getattr(shot, "raid", None): raid_draw(c, shot, shot.raid, t); raid_dark(c, shot, shot.raid, t)
+    from . import modern2 as MW2; MW2.draw_post(shot, c, t)
 
 
 def _register():

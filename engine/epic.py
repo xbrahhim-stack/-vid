@@ -205,11 +205,14 @@ def draw_flag(c, f, t, shot):
     p.moveTo(*pts_t[0])
     for q in pts_t[1:]: p.lineTo(*q)
     for q in reversed(pts_b): p.lineTo(*q)
-    p.close(); shape(c, p, colr, LW * .8 * s)
+    p.close()
+    if f.get("design"):   # 4.21: a real flag painted on the waving cloth
+        from . import modern2 as MW2; c.drawPath(p, fp((0, 0, 0), 60, blur=6 * s)); MW2.flag_cloth(c, f["design"], pts_t, pts_b, s); c.drawPath(p, ink(LW * .8 * s))
+    else: shape(c, p, colr, LW * .8 * s)
     # cloth shading: soft folds
     for i in range(2, n, 4):
         a, b = pts_t[i], pts_b[i]; c.drawLine(a[0], a[1] + 6 * s, b[0], b[1] - 6 * s, ink(10 * s, (0, 0, 0), 26))
-    if f.get("text"):
+    if f.get("text") and not f.get("design"):
         mx = x + d * fw * .5; my = top + fh * .55; tc = INK if colr.upper() in ("#F7F4EA", "#FFFFFF", "#EDE8DA") else '#F4EEDC'
         label(c, f["text"], mx, my + 14 * s, fit_size(f["text"], 46 * s, fw * .8), tc, align='center', skew=0)
 
@@ -419,6 +422,8 @@ def year_spans(tl):
 
 
 def draw_years(shot, c, t):
+    from . import modern2 as MW2
+    if MW2.draw_dates(shot, c, t): return   # 4.21: a day-month-year calendar replaces the year chip
     tl = shot.tl; ys = year_spans(tl)
     if not ys or shot.spec.get("no_year") or shot.kind == "outro": return
     cur = [y for y in ys if y[0] <= t + 1e-6]

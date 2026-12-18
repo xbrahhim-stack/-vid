@@ -250,3 +250,5 @@ from . import audio_extra as AX  # noqa: E402  (new moods, ambience, sfx; import
 SFX.update(AX.SFX_EXTRA); MOODS.update(AX.EXTRA_MOODS)
 from .audio_pro import SFX_PRO  # noqa: E402
 SFX.update(SFX_PRO)
+from .audio_modern import SFX_MODERN as _SM, AMB_MODERN as _AM  # noqa: E402  (4.21 modern war: gunfire, jets, helicopter, AA, air-raid siren ...)
+SFX.update(_SM); AX.AMB.update(_AM)
