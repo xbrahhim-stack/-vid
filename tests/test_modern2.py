@@ -111,4 +111,24 @@ t1 = snap(lambda c: EP.draw_insert(c, sh.inserts[0], 1.6, sh)); t2 = snap(lambda
 check("tally: more boxes crossed out over time", ((t2[:, :, 2] > 180) & (t2[:, :, 1] < 80)).sum() > ((t1[:, :, 2] > 180) & (t1[:, :, 1] < 80)).sum() + 500)
 check("suit shapes draw", all(not MW2.suit_path(k, 0, 0, 20).isEmpty() for k in ("spade", "heart", "club", "diamond")))
 
+
+# 4.22: podium, siege, statue drape, Dujail, medical
+from engine import geo31
+acts = [A_("b", 960, "bush")]
+sh = FS({"podium": {"who": "b", "banner": "إعلان"}}, acts); MW.setup(sh)
+check("podium: camera shutters during the speech", len(ev(sh, "shutter")) >= 3)
+pb = snap(lambda c: MW2.podium_back(c, sh, sh.podium, 1.0)); pf = snap(lambda c: MW2.podium_front(c, sh, sh.podium, .3))
+check("podium: backdrop with flags, a lectern with a seal and mics", ink_px(pb) > 100000 and ink_px(pf) > 3000)
+sh = FS({"siege": {}}); MW.setup(sh)
+check("siege: gunfire, two missile strikes with shakes", len(ev(sh, "gunfire")) >= 4 and len(ev(sh, "explosion")) == 2 and len(sh.shakes) >= 2)
+s1 = snap(lambda c: MW2.siege_draw(c, sh, sh.siege, .2)); s2 = snap(lambda c: MW2.siege_draw(c, sh, sh.siege, 5.5))
+check("siege: the house burns and breaks over time", diff(s1, s2) > 20000)
+sh = FS({"statue": {"fall_at": .9, "drape": [{"design": "usa", "at": .1}, {"design": "iraq2003", "at": .4}]}}); MW.setup(sh)
+check("statue drape: two flags, cloth sounds", len(sh.statue["_drape"]) == 2 and len(ev(sh, "cloth_rustle")) == 2)
+d0 = snap(lambda c: MW.statue_draw(c, sh, sh.statue, .3)); d1 = snap(lambda c: MW.statue_draw(c, sh, sh.statue, 1.5)); d2 = snap(lambda c: MW.statue_draw(c, sh, sh.statue, 3.0))
+check("statue drape: the face is covered by one flag, then the other", diff(d0, d1) > 3000 and diff(d1, d2) > 3000 and (d1[:, :, 2] > 150).sum() > (d0[:, :, 2] > 150).sum())
+check("Dujail is on the map", geo31.find_place("Dujail") is not None)
+sh = FS({"insert": {"type": "medical", "who": "saddam_captured", "at": .1}}); EP.setup(sh)
+im = snap(lambda c: EP.draw_insert(c, sh.inserts[0], 2.0, sh)); check("insert 'medical' draws (footage frame, glove, light)", ink_px(im) > 20000)
+
 print(f"\n{sum(ok)}/{len(ok)} passed"); sys.exit(0 if all(ok) else 1)

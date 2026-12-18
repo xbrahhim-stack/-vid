@@ -267,6 +267,19 @@ def firefight_soldiers(shot, o):
     return out
 
 
+def rifleman(c, look, x, y, s, d, t, dy=0.0, flash=False, clip_y=None, pose='point'):
+    """A soldier aiming a rifle toward d (clip_y: hide everything below, behind cover). -> the muzzle (world)."""
+    c.save()
+    if clip_y is not None: c.clipRect(skia.Rect(-4000, -4000, 8000, clip_y))
+    c.translate(x, 0); c.scale(d, 1)
+    draw_char(c, 0, y, s, look, face=.6, arms=('hold', pose), eyes='half', mouth='flat', brow=-.6, dy=dy, clock=t)
+    mx, my = 330 * s, y + (dy - 312) * s
+    c.drawLine(40 * s, y + (dy - 270) * s, mx, my, ink(18 * s, '#1E1E22')); c.drawLine(140 * s, y + (dy - 286) * s, 150 * s, y + (dy - 230) * s, ink(14 * s, '#1E1E22'))
+    if flash:
+        q = skia.Path(); q.addOval(skia.Rect(mx, my - 22 * s, mx + 90 * s, my + 22 * s)); c.drawPath(q, fp('#FFD060', 230)); c.drawCircle(mx + 14 * s, my, 14 * s, fp('#FFFFFF'))
+    c.restore(); return x + d * mx, my
+
+
 def firefight_draw(c, shot, o, t):
     s = float(o.get("s", .3 if NARROW else .5)); y = float(o.get("y", _floor(shot) - 10)); t0, t1 = o["_t"], o["_t1"]
     soldiers = firefight_soldiers(shot, o); muzzles = []
@@ -274,14 +287,8 @@ def firefight_draw(c, shot, o, t):
         look = _look(shot, role); seed = i * 1.7 + (0 if d > 0 else 3.1)
         up = .5 + .5 * math.sin((t - t0) * 2.2 + seed); firing = t0 <= t < t1 and up > .55
         dy = (1 - up) * 70
-        c.save(); c.clipRect(skia.Rect(-4000, -4000, 8000, y - 40 * s)); c.translate(x, 0); c.scale(d, 1)
-        draw_char(c, 0, y, s, look, face=.6, arms=('hold', 'point'), eyes='half', mouth='flat', brow=-.6, dy=dy, clock=t)
-        mx, my = 330 * s, y + (dy - 312) * s
-        c.drawLine(40 * s, y + (dy - 270) * s, mx, my, ink(18 * s, '#1E1E22')); c.drawLine(140 * s, y + (dy - 286) * s, 150 * s, y + (dy - 230) * s, ink(14 * s, '#1E1E22'))
-        if firing and int(t * 24 + i * 5) % 3 == 0:
-            q = skia.Path(); q.addOval(skia.Rect(mx, my - 22 * s, mx + 90 * s, my + 22 * s)); c.drawPath(q, fp('#FFD060', 230)); c.drawCircle(mx + 14 * s, my, 14 * s, fp('#FFFFFF'))
-        c.restore()
-        if firing: muzzles.append((x + d * mx, my, d, i))
+        mx, my = rifleman(c, look, x, y, s, d, t, dy, firing and int(t * 24 + i * 5) % 3 == 0, y - 40 * s)
+        if firing: muzzles.append((mx, my, d, i))
     cov = o.get("cover", "sandbags"); ch = 250 * s
     for d in (1, -1):
         xs = [x for _, dd, x, _, _ in soldiers if dd == d]
@@ -647,6 +654,161 @@ def _pin_shape(cx, cy, r):
     p = skia.Path(); p.moveTo(cx, cy + r * 1.3); p.cubicTo(cx - r * 1.4, cy - r * .2, cx - r * .8, cy - r * 1.3, cx, cy - r * 1.3); p.cubicTo(cx + r * .8, cy - r * 1.3, cx + r * 1.4, cy - r * .2, cx, cy + r * 1.3); p.close(); return p
 
 
+# ================================================================== 13. the press conference podium
+def podium_back(c, shot, o, t):
+    fl = _floor(shot); a, x = _actor(shot, o.get("who"))
+    if o.get("backdrop", True):
+        c.drawRect(skia.Rect(-2000, -2000, W + 2000, fl - 40), sp(linear(0, 0, 0, fl, [skia.Color(26, 40, 78), skia.Color(14, 22, 46)])))
+        for i in range(-10, 40): c.drawLine(i * 70, 0, i * 70, fl - 40, ink(18, '#FFFFFF', 8))
+        c.drawRect(skia.Rect(-2000, fl - 40, W + 2000, H + 2000), fp('#2A2A34'))
+    if a is None: return
+    s = a.s
+    for k, dz in enumerate(o.get("flags", ["usa", "usa"]) or []):   # flags on poles behind the speaker
+        fx = x + (-1 if k % 2 == 0 else 1) * (250 + 120 * (k // 2)) * s
+        from . import epic as EP
+        EP.draw_flag(c, {"design": dz, "x": fx, "y": fl - 20, "s": .62 * s, "h": 900, "dir": -1 if fx < x else 1}, t, _NoMap())
+    if o.get("banner"):
+        bn = o["banner"]; bw = max(text_w(bn, 46 * s) + 80 * s, 300 * s); by = a.y - 900 * s
+        rect(c, x - bw / 2, by, x + bw / 2, by + 80 * s, '#0E1630', 0, r=10); label(c, bn, x, by + 56 * s, 46 * s, '#F4EEDC', align='center', skew=0)
+
+
+class _NoMap:
+    def vmap(self, x): return x
+
+
+def podium_front(c, shot, o, t):
+    a, x = _actor(shot, o.get("who"))
+    if a is not None:
+        s = a.s; top = a.y - 250 * s
+        p = skia.Path(); p.moveTo(x - 150 * s, top); p.lineTo(x + 150 * s, top); p.lineTo(x + 120 * s, a.y + 4); p.lineTo(x - 120 * s, a.y + 4); p.close()
+        shape(c, p, o.get("color", '#6A4426'), LW * .8); rect(c, x - 170 * s, top - 22 * s, x + 170 * s, top + 4 * s, shade(o.get("color", '#6A4426'), .75), LW * .6, r=6)
+        if o.get("seal", True):
+            cy = top + 120 * s; c.drawCircle(x, cy, 70 * s, fp('#1E2E5A')); c.drawCircle(x, cy, 70 * s, ink(6 * s, '#C9A227')); c.drawCircle(x, cy, 52 * s, ink(3 * s, '#C9A227'))
+            c.drawPath(_star(x, cy, 30 * s), fp('#C9A227'))
+        n = int(o.get("mics", 4))
+        for i in range(n):   # a bunch of microphones
+            mx = x + (i - (n - 1) / 2) * 30 * s; c.drawLine(x, top - 20 * s, mx, top - 60 * s - (i % 2) * 12 * s, ink(6 * s, '#2A2A30'))
+            c.drawOval(skia.Rect(mx - 13 * s, top - 86 * s - (i % 2) * 12 * s, mx + 13 * s, top - 52 * s - (i % 2) * 12 * s), fp(('#1A1A1E', '#C2261E', '#2A4A8A', '#1A1A1E')[i % 4]))
+    if o.get("flashes", True):   # camera flashes from the press
+        hw = _vis_half(shot); fl = _floor(shot)
+        for k in range(3):
+            ph = (t * 1.7 + k * .37) % 1
+            if ph < .08:
+                fx = 960 + hw * math.sin(k * 2.3 + int(t * 1.7 + k * .37) * 1.9) * .9; fy = fl - 60 + 30 * math.cos(k + int(t * 1.7))
+                r = 260 * (1 - ph / .08) + 40
+                c.drawCircle(fx, fy, r, sp(radial(fx, fy, r, [skia.Color(255, 255, 255, 230), skia.Color(255, 255, 255, 0)]), blend=skia.BlendMode.kPlus))
+
+
+def podium_flash_times(shot):
+    out = []; t = shot.t0
+    while t < shot.t1:
+        for k in range(3):
+            ph = (t * 1.7 + k * .37) % 1
+            if ph < 1 / 60: out.append(t)
+        t += 1 / 60
+    return out[:12]
+
+
+# ================================================================== 14. a house under siege
+def siege_geom(shot, o):
+    s = float(o.get("s", .42 if NARROW else .8)); x = float(o.get("x", 960)); x = shot.vmap(x) if hasattr(shot, "vmap") else x
+    return x, _floor(shot) - 10, s
+
+
+def siege_blasts(o): return o.get("_blasts", [])
+
+
+def siege_draw(c, shot, o, t):
+    x, y, s = siege_geom(shot, o); t0, t1 = o["_t"], o["_t1"]; p = K(t, t0, max(.5, t1 - t0)); w, h = 380 * s, 560 * s
+    wall = o.get("color", '#D8C8A2')
+    rect(c, x - w, y - h, x + w, y, wall, LW * .8)                                         # two storeys, a parapet
+    rect(c, x - w - 14 * s, y - h - 40 * s, x + w + 14 * s, y - h, shade(wall, .85), LW * .6)
+    c.drawLine(x - w, y - h / 2, x + w, y - h / 2, ink(LW * .5, shade(wall, .6)))
+    rect(c, x - 50 * s, y - 190 * s, x + 50 * s, y, '#5A3A24', LW * .6, r=6)
+    wins = [(x + dx * s, y - yy * s) for yy in (420, 160) for dx in (-260, 0, 260) if not (yy == 160 and dx == 0)]
+    hits = [i for i in range(len(wins)) if p > (i + 1) / (len(wins) + 1)]
+    for i, (wx, wy) in enumerate(wins):
+        rect(c, wx - 56 * s, wy - 70 * s, wx + 56 * s, wy + 70 * s, '#2A2A30', LW * .5, r=4)
+        if i in hits:   # fire inside: a flickering glow, black scorch above
+            fk = .7 + .3 * math.sin(t * 13 + i * 2)
+            c.drawRect(skia.Rect(wx - 52 * s, wy - 66 * s, wx + 52 * s, wy + 66 * s), sp(radial(wx, wy + 30 * s, 90 * s, [skia.Color(255, 220, 120, int(255 * fk)), skia.Color(220, 70, 20, 230)])))
+            sc = skia.Path(); sc.moveTo(wx - 56 * s, wy - 70 * s); sc.quadTo(wx, wy - 190 * s, wx + 56 * s, wy - 70 * s); sc.close(); c.drawPath(sc, fp('#1A1614', 150, blur=10 * s))
+            for j in range(4):
+                g = ((t * .5 + j / 4 + i * .3) % 1); c.drawCircle(wx + math.sin(j * 2 + t) * 20 * s, wy - 80 * s - g * 420 * s, (30 + 90 * g) * s, fp('#3A3438', int(170 * (1 - g)), blur=10 * s))
+        else:
+            c.drawLine(wx, wy - 70 * s, wx, wy + 70 * s, ink(LW * .4, '#6A6A72')); c.drawLine(wx - 56 * s, wy, wx + 56 * s, wy, ink(LW * .4, '#6A6A72'))
+    for k, bt in enumerate(siege_blasts(o)):   # missile strikes punch holes in the wall
+        if t < bt: continue
+        hx = x + (-1 if k % 2 == 0 else 1) * 150 * s; hy = y - (420 if k % 2 == 0 else 300) * s
+        hole = skia.Path()
+        for j in range(12):
+            a_ = j / 12 * 2 * math.pi; r = (70 + 30 * math.sin(j * 3.7 + k)) * s; (hole.moveTo if j == 0 else hole.lineTo)(hx + math.cos(a_) * r, hy + math.sin(a_) * r)
+        hole.close(); c.drawPath(hole, fp('#141214')); c.drawPath(hole, ink(LW * .5, '#3A3028'))
+        a = t - bt
+        if a < 1.4:
+            kk = max(0.0, 1 - a / 1.0); r = (80 + 240 * (1 - math.exp(-a * 4))) * s
+            c.drawCircle(hx, hy, r, fp('#FF7A20', int(230 * kk), blur=14 * s)); c.drawCircle(hx, hy, r * .5, fp('#FFE08A', int(255 * kk), blur=6 * s))
+            for j in range(8):
+                dx_, dy_ = math.cos(j * .8 + k), math.sin(j * .8 + k) - .4; c.drawRect(skia.Rect(hx + dx_ * a * 500 * s, hy + dy_ * a * 400 * s + a * a * 600 * s, hx + dx_ * a * 500 * s + 16 * s, hy + dy_ * a * 400 * s + a * a * 600 * s + 12 * s), fp('#6A5A4A'))
+    hw = _vis_half(shot); ss = s * (.75 if NARROW else .55); muz = []
+    n = int(o.get("soldiers", 2 if NARROW else 3))
+    for i in range(n):   # soldiers on both flanks, firing at the windows
+        d = 1 if i % 2 == 0 else -1; sx = 960 - d * hw * (.9 - .12 * (i // 2))
+        up = .5 + .5 * math.sin((t - t0) * 2.4 + i * 1.9); firing = t0 <= t < t1 and up > .45
+        muz.append((rifleman(c, _look(shot, o.get("role", "us_soldier")), sx, y + 40 * s, ss, d, t, 0, firing and int(t * 24 + i * 5) % 3 == 0), d, i, firing))
+    for (mx, my), d, i, firing in muz:
+        if not firing or not wins: continue
+        wx, wy = wins[i % len(wins)]; q = ((t - t0) * 2.8 + i * .31) % 1
+        px, py = lerp(mx, wx, q), lerp(my, wy, q); bx, by = lerp(mx, wx, max(0, q - .08)), lerp(my, wy, max(0, q - .08))
+        c.drawLine(bx, by, px, py, ink(5, '#FFD46A')); c.drawLine(bx, by, px, py, ink(14, '#FF9A30', 80))
+
+
+# ================================================================== 15. a flag draped over the statue's face
+def statue_drape(c, o, x, ptop, ss, t):
+    """Inside the statue's transform: the head is at (x, ptop + HEAD_CY * ss)."""
+    dr = o.get("_drape") or []
+    cur = [d for d in dr if t >= d["_t"]]
+    if not cur: return
+    dd = cur[-1]; u = ease_out(K(t, dd["_t"], .6)); hy = ptop + HEAD_CY * ss; R = 118 * ss
+    if dd.get("design") in (None, "none", ""): return
+    top = hy - R - 10 * ss; bot = top + (2.25 * R) * u; n = 10
+    pts_t = [(x - R * 1.05 + 2.1 * R * i / n, top + math.sin(i / n * math.pi) * -10 * ss) for i in range(n + 1)]
+    pts_b = [(x - R * 1.15 + 2.3 * R * i / n, bot + math.sin(t * 3 + i * .9) * 6 * ss * u) for i in range(n + 1)]
+    p = skia.Path(); p.moveTo(*pts_t[0])
+    for q in pts_t[1:]: p.lineTo(*q)
+    for q in reversed(pts_b): p.lineTo(*q)
+    p.close(); c.drawPath(p, fp((0, 0, 0), 70, blur=8 * ss)); flag_cloth(c, dd["design"], pts_t, pts_b, ss * 1.2); c.drawPath(p, ink(LW * .6 * ss))
+
+
+# ================================================================== 16. the medical check (an insert, like the footage)
+def ins_medical(c, ins, t, t_in, shot):
+    rect(c, -340, -320, 340, 320, '#101012', LW, r=14)
+    x0, y0, x1, y1 = -310, -290, 310, 290
+    look = _look(shot, ins.get("who", "saddam_captured"))
+    c.save(); c.clipRect(skia.Rect(x0, y0, x1, y1)); c.drawRect(skia.Rect(x0, y0, x1, y1), fp('#8C8A86'))
+    s = 1.55; hx, hy = -20, -20
+    if look: draw_char(c, hx, hy - HEAD_CY * s, s, look, face=.15, eyes='half', mouth='o', brow=.2, clock=t)
+    mx, my = hx + 10 * s, hy + 44 * s
+    sway = math.sin((t - t_in) * 2.2) * 14
+    gx, gy = 250 + sway, 120 + sway * .4   # a gloved hand with a penlight
+    glove = '#BFD9E6'
+    c.drawLine(gx + 200, gy + 180, gx + 20, gy + 10, ink(96, shade(glove, .6))); c.drawLine(gx + 200, gy + 180, gx + 20, gy + 10, ink(88, glove))
+    c.drawOval(skia.Rect(gx - 62, gy - 50, gx + 62, gy + 56), fp(glove)); c.drawOval(skia.Rect(gx - 62, gy - 50, gx + 62, gy + 56), ink(4, shade(glove, .6)))
+    for k in range(3): c.drawLine(gx - 40, gy - 30 + k * 26, gx + 10, gy - 30 + k * 26, ink(3, shade(glove, .7)))
+    c.save(); c.translate(gx, gy); c.rotate(math.degrees(math.atan2(my - gy, mx - gx)))
+    rect(c, -10, -12, 120, 12, '#C8CCD2', 3, r=6); c.restore()
+    lx = gx + (mx - gx) * 120 / math.hypot(mx - gx, my - gy); ly = gy + (my - gy) * 120 / math.hypot(mx - gx, my - gy)
+    bm = skia.Path(); bm.moveTo(lx, ly - 8); bm.lineTo(mx - 10, my - 40); bm.lineTo(mx - 10, my + 40); bm.lineTo(lx, ly + 8); bm.close()
+    c.drawPath(bm, sp(linear(lx, 0, mx, 0, [skia.Color(255, 255, 230, 160), skia.Color(255, 255, 230, 40)]), blend=skia.BlendMode.kPlus))
+    c.drawCircle(mx, my, 50, sp(radial(mx, my, 50, [skia.Color(255, 255, 230, 110), skia.Color(255, 255, 230, 0)]), blend=skia.BlendMode.kPlus))
+    for i in range(140): c.drawPoint(x0 + (i * 137 + int(t * 30) * 53) % 620, y0 + (i * 71 + int(t * 30) * 29) % 580, skia.Paint(Color=skia.Color(255, 255, 255, 50), StrokeWidth=3))
+    c.restore()
+    c.drawCircle(x0 + 34, y0 + 34, 11, fp('#E02A22', 255 if int(t * 2) % 2 else 60)); label(c, ins.get("rec", "REC"), x0 + 100, y0 + 46, 34, '#F4F4F4', align='center', skew=0)
+    cap = ins.get("caption", "")
+    if cap: label(c, cap, 0, y1 - 24, fit_size(cap, 34, 580), '#FFFFFF', align='center', skew=0, stroke=5)
+
+
+
 # ================================================================== hooks
 def setup(shot):
     sp_ = shot.spec; date_events(shot)
@@ -680,9 +842,26 @@ def setup(shot):
             shot.events.append(("gavel", shot.court["_gavel"] - .02))
             if hasattr(shot, "shakes"): shot.shakes.append(shot.court["_gavel"])
     o = on("skyline"); shot.skyline = dict(o) if o is not None else None
+    o = on("podium"); shot.podium = dict(o) if o is not None else None
+    if shot.podium is not None and shot.podium.get("flashes", True): shot.events += [("shutter", tt) for tt in podium_flash_times(shot)]
+    o = on("siege")
+    shot.siege = dict(o, _t=shot.cue(o.get("at"), 0.0), _t1=shot.cue(o.get("until"), 1.0)) if o is not None else None
+    if shot.siege is not None:
+        g = shot.siege; bl = g.get("blasts")
+        g["_blasts"] = [shot.cue(b) for b in bl] if bl else [lerp(g["_t"], g["_t1"], .4), lerp(g["_t"], g["_t1"], .75)]
+        shot.events += [("gunfire", g["_t"] + .1 + i * 1.0) for i in range(max(1, int((g["_t1"] - g["_t"]) / 1.0)))][:12]
+        for b in g["_blasts"]:
+            shot.events += [("whoosh", b - .35), ("explosion", b)]
+            if hasattr(shot, "shakes"): shot.shakes.append(b)
+    st = getattr(shot, "statue", None)
+    if st and st.get("drape"):
+        dr = st["drape"]; dr = [{"design": dr}] if isinstance(dr, str) else dr
+        st["_drape"] = [dict(d, _t=shot.cue(d.get("at"), .1 + .2 * k)) for k, d in enumerate(dr)]
+        for d in st["_drape"]: shot.events += [("cloth_rustle", d["_t"]), ("cheer", d["_t"] + .4)]
     for i in getattr(shot, "inserts", []):
         typ = i.get("type")
         if typ == "news": shot.events.append(("news", i["_t"] + .05))
+        elif typ == "medical": shot.events.append(("click" if "click" in _sfx_names() else "pop", i["_t"] + .3))
         elif typ == "cards": shot.events += [("card", i["_t"] + .2 + k * .06) for k in range(len(i.get("cards") or [1]))] + [("card", i["_t"] + 1.1), ("sting", i["_t"] + 1.5)]
         elif typ == "tally":
             n = int(i.get("n", 12)); dur = float(i.get("dur", 4.0))
@@ -692,22 +871,29 @@ def setup(shot):
             shot.events += [("pop", i["_t"] + .3 + k * dur / max(1, n)) for k in range(n)] + ([("sting", i["_t"] + .8 + dur)] if n else [])
 
 
+def _sfx_names():
+    from . import audio; return audio.SFX
+
+
 def draw_pre(shot, c, t):
+    if getattr(shot, "podium", None) is not None: podium_back(c, shot, shot.podium, t)
     if getattr(shot, "court", None) is not None and shot.court.get("room", True): court_room(c, shot, shot.court, t)
     if getattr(shot, "skyline", None) is not None: skyline(c, shot, shot.skyline, t)
     if getattr(shot, "bombing", None) is not None: bombing_draw(c, shot, shot.bombing, t)
     if getattr(shot, "aircraft_", None): aircraft_draw(c, shot, t)
     if getattr(shot, "firefight", None) is not None: firefight_draw(c, shot, shot.firefight, t)
+    if getattr(shot, "siege", None) is not None: siege_draw(c, shot, shot.siege, t)
 
 
 def draw_post(shot, c, t):
     if getattr(shot, "court", None) is not None: court_front(c, shot, shot.court, t)
+    if getattr(shot, "podium", None) is not None: podium_front(c, shot, shot.podium, t)
     if getattr(shot, "aircraft_", None): heli_light(c, shot, t)
 
 
 def _register():
     from . import epic as EP
-    EP._ins_news = ins_news; EP._ins_cards = ins_cards; EP._ins_tally = ins_tally; EP._ins_board = ins_board
+    EP._ins_news = ins_news; EP._ins_cards = ins_cards; EP._ins_tally = ins_tally; EP._ins_board = ins_board; EP._ins_medical = ins_medical
 
 
 _register()

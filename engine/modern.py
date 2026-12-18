@@ -269,6 +269,8 @@ def statue_draw(c, shot, o, t):
     c.restore()
     # bronze shine
     c.drawLine(x - 40 * ss, ptop - 520 * ss, x - 40 * ss, ptop - 140 * ss, ink(10 * ss, (255, 230, 170), 60))
+    if o.get("_drape"):
+        from . import modern2 as MW2; MW2.statue_drape(c, o, x, ptop, ss, t)   # 4.22: a flag over the face
     c.restore()
     neck = _rot(x, ptop - 330 * ss, x, ptop, ang); neck = (neck[0], neck[1] + drop)
     if o.get("vehicle", True):
