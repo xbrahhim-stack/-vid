@@ -17,6 +17,7 @@
             the best 30-60 s moments, re-rendered 9:16 with key-word captions -> P/out/shorts/short_N.mp4
   parts     <P>                 the cut times of the story's "parts" (series video you cut yourself) -> P/out/cuts.txt
   cut       <P> [--video F] [--subscribe F]   one MP4 per part -> P/out/parts/ (the subscribe button laid in, story "subscribe")
+  chapters  <P>   YouTube chapter timestamps (story "chapters") -> P/out/chapters.txt
   thumbs    <P>                 one thumbnail per part from story "thumbs" -> P/out/thumbs/
   catalog                       list every shot kind, set, icon, document, outfit, hat, item, weather, grade, transition, camera move,
                                 sound effect, ambience and music mood you can use in story.json   (python3 -m engine catalog .)
@@ -169,6 +170,12 @@ def main():
         return apply_edit(P, int(sys.argv[3]), sys.argv[4:])
     if cmd == "cut":      # 4.24: one MP4 per part, the subscribe button laid in
         from .publish import cut; cut(P, arg("--video"), arg("--subscribe")); return
+    if cmd == "chapters":   # 4.26: YouTube chapter timestamps from story "chapters"
+        from .timeline import Timeline
+        from . import yemen2 as YE2
+        st = json.load(open(os.path.join(P, "story.json"), encoding="utf-8"))
+        tl = Timeline(st, json.load(open(os.path.join(P, "timing.json"), encoding="utf-8"))); txt = YE2.chapters_txt(tl)
+        os.makedirs(os.path.join(P, "out"), exist_ok=True); open(os.path.join(P, "out", "chapters.txt"), "w", encoding="utf-8").write(txt); print(txt, end=""); return
     if cmd == "thumbs":   # 4.24: one thumbnail per part, same design, only the number changes
         from .publish import thumbs; thumbs(P); return
     if cmd == "parts":    # 4.14: where each part of a series video starts and ends -> P/out/cuts.txt

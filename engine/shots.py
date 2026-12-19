@@ -9,6 +9,7 @@ from .fx import poplabel, stamp, tag, lower_third, typed, ring, bubble, number_b
 from . import atmos
 from . import cine
 from . import fx_pro
+from . import yemen2 as YE2
 from . import typo
 from . import idle as IDLE
 from . import hands as HD
@@ -435,12 +436,14 @@ class Shot:
     def screen(self, c, t):
         if self.angle: cine.foreground(self, c, t)
         if self.weather and not self.card: atmos.weather(c, self.weather, t, self.t0)
+        YE2.screen_pre(self, c, t)   # 4.26: flashback tint
         self.screen_text(c, t)
         cap = getattr(self.tl, "captions", None)
         if cap and not self.card and not self.pol and not self.spec.get("no_captions"): atmos.draw_captions(c, cap, t, (SER.active(self.tl, t) or (None,))[0] if self.story.get("parts") else None)
         if (self.story.get("letterbox") or self.spec.get("letterbox")) and not self.card: atmos.letterbox(c, self.story.get("letterbox_h", 84))
         if self.story.get("parts"): SER.draw(self, c, t)   # 4.14: the part card, top right, for the whole part
         EP.screen(self, c, t)   # 4.17: the year counter, top left
+        YE2.screen(self, c, t)   # 4.26: chapter strip / timeline / fact stamps / chapter card
 
     def screen_text(self, c, t):
         cp_ = getattr(self.tl, "captions", None); off = (190 if cp_ and cp_.get("second_units") else 120) if (cp_ and not self.spec.get("no_captions")) else 0  # keep clear of burned-in captions

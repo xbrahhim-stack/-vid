@@ -130,11 +130,58 @@ def cut(P, video=None, button=None):
 
 
 # ------------------------------------------------------------------ thumbnails
+def thumbs_wide(P):
+    """4.26: one 1280x720 thumbnail for a horizontal episode: the hero large on the right over a dim skyline and flag, the title
+    in gold on the left (two lines at most), a white sub line, an optional red badge. Keys as thumbs, plus "badge"."""
+    import skia
+    from . import kit, syria as SY, syria2 as SY2, modern2 as MW2
+    from .kit import text_w, label, fp, make_look, draw_char, wrap
+    st = _story(P); o = st.get("thumbs") or {}
+    title = o.get("title") or st.get("title", ""); sub = o.get("sub", ""); badge = o.get("badge")
+    W, H = 1280, 720; k = W / 1920; NUMF = kit._face("Lalezar-Regular.ttf", "Lalezar-Regular.ttf", ar_scale=.98)
+    cast = {kk: make_look(v) for kk, v in (st.get("cast") or {}).items()}
+    hero = o.get("hero", "abdulmalik"); look = cast.get(hero) or make_look({"role": hero})
+
+    class _S:
+        vz = 1.0; info = {"floor": 1010}; night = False; actors = []; cast = {}; spec = {}
+        def vmap(self, x): return x
+    s_ = skia.Surface(W, H); c = s_.getCanvas(); c.save(); c.scale(k, k)
+    night = bool(o.get("night", True))
+    cols = [skia.Color(10, 10, 16), skia.Color(36, 26, 30), skia.Color(120, 50, 36), skia.Color(20, 12, 10)] if not night else [skia.Color(6, 8, 16), skia.Color(16, 20, 36), skia.Color(54, 40, 52), skia.Color(10, 8, 10)]
+    c.drawRect(skia.Rect(0, 0, 1920, 1080), skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, 0), (0, 1080)], cols, [0, .45, .8, 1])))
+    if o.get("flag"):
+        des = SY2.design_of(o["flag"]); m = 12; fw, fh, top, x = 900, 560, 120, 1000
+        pt = [(x + fw * i / m, top + math.sin(1.3 - i * .55) * 24 * (i / m)) for i in range(m + 1)]
+        pb = [(x + fw * i / m, top + fh + math.sin(1.6 - i * .55) * 24 * (i / m)) for i in range(m + 1)]
+        c.saveLayerAlpha(None, 70); MW2.flag_cloth(c, des, pt, pb, 2.0); c.restore()
+    city = o.get("city")
+    if city in SY.SKY_CITIES: SY.city_skyline(c, _S(), {"city": city, "y": 900, "s": .8, "night": night, "gate_label": False}, 0)
+    c.drawRect(skia.Rect(0, 900, 1920, 1080), fp('#0C0A0A'))
+    c.drawCircle(1440, 560, 520, skia.Paint(Shader=skia.GradientShader.MakeRadial((1440, 560), 520, [skia.Color(255, 200, 120, 90), skia.Color(255, 200, 120, 0)]), AntiAlias=True))
+    sc = float(o.get("s", 1.75)); arms = {"cross": ('cross', 'cross'), "down": ('down', 'down'), "point": ('down', 'point')}.get(o.get("pose", "cross"), ('cross', 'cross'))
+    draw_char(c, 1440, 300 + 520 * sc, sc, look, face=-.15, eyes='dot', mouth='flat', brow=-.5, arms=arms, light=1)
+    c.drawRect(skia.Rect(0, 0, 1100, 1080), skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, 0), (1100, 0)], [skia.Color(6, 6, 8, 235), skia.Color(6, 6, 8, 0)])))
+    c.restore()
+    ts = int(o.get("title_size", 118)); lines = wrap(title, ts, 700, NUMF)
+    while len(lines) > 2 and ts > 70: ts -= 6; lines = wrap(title, ts, 700, NUMF)
+    y = 250 - (len(lines) - 1) * ts * .55
+    for i, ln in enumerate(lines): label(c, ln, 720, y + i * ts * 1.12, ts, (236, 190, 76), font=NUMF, align='right', stroke=12, stroke_col=(6, 6, 8))
+    y += (len(lines) - 1) * ts * 1.12 + ts * .9
+    if sub: label(c, sub, 720, y, kit.fit_size(sub, 50, 680), (242, 236, 222), font=NUMF, align='right', stroke=8, stroke_col=(6, 6, 8)); y += 80
+    if badge:
+        fs = 52; tw = text_w(badge, fs, NUMF); x1 = 720; hh = 44; y += 30
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x1 - tw - 60, y - hh, x1, y + hh), hh, hh), skia.Paint(Color=skia.Color(0xD8, 0x30, 0x2A), AntiAlias=True))
+        label(c, badge, x1 - 30, y + fs * .36, fs, (255, 255, 255), font=NUMF, align='right')
+    out = os.path.join(P, "out", "thumbs"); os.makedirs(out, exist_ok=True); f = os.path.join(out, f"{title}_16x9.png")
+    s_.makeImageSnapshot().save(f, skia.kPNG); print(f); return [f]
+
+
 def thumbs(P):
     import skia
     from . import kit, syria as SY
     from .kit import text_w, label, fp, sp, linear, radial, make_look, draw_char
     st = _story(P); o = st.get("thumbs") or {}
+    if (o.get("aspect") or st.get("aspect")) == "16:9": return thumbs_wide(P)
     title = o.get("title") or st.get("title", ""); sub = o.get("sub", ""); n = int(o.get("parts") or len(st.get("parts") or []) or 1)
     W, H = 1080, 1920; Kx = W / 607.5; NUMF = kit._face("Lalezar-Regular.ttf", "Lalezar-Regular.ttf", ar_scale=.98)
     cast = {k: make_look(v) for k, v in (st.get("cast") or {}).items()}

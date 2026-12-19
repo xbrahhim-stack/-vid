@@ -582,15 +582,18 @@ def setup(shot):
     if shot.exec_office is not None:
         e = shot.exec_office; e["_spin"] = shot.cue(e["spin_at"]) if e.get("spin_at") is not None else None
         if e["_spin"] is not None: shot.events.append(("whoosh", e["_spin"]))
+    from . import yemen as YE; YE.setup(shot)   # 4.26
 
 
 def draw_pre(shot, c, t):
     if getattr(shot, "exec_office", None) is not None: office_draw(c, shot, shot.exec_office, t)
     if getattr(shot, "boarding", None) is not None: boarding_draw(c, shot, shot.boarding, t)
+    from . import yemen as YE; YE.draw_pre(shot, c, t)   # 4.26
 
 
 def draw_post(shot, c, t):
     if getattr(shot, "celebration", None) is not None: celebration_draw(c, shot, shot.celebration, t)
+    from . import yemen as YE; YE.draw_post(shot, c, t)   # 4.26
 
 
 _register_roles()

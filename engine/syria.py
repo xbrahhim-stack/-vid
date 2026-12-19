@@ -309,7 +309,7 @@ def gate_draw(c, shot, o, t):
 
 
 # ================================================================== 6. city skylines
-SKY_CITIES = ("aleppo", "hama", "damascus", "moscow")
+SKY_CITIES = ("aleppo", "hama", "damascus", "moscow", "sanaa", "saada", "aden")
 
 
 def _sky_col(night, day, nightc): return nightc if night else day
@@ -319,7 +319,8 @@ def city_skyline(c, shot, o, t):
     city = o.get("city"); hw = _vis_half(shot); fl = _floor(shot); y = float(o.get("y", fl - 230)); s = float(o.get("s", .62 if NARROW else 1.0))
     night = bool(o.get("night", getattr(shot, "night", False))); ol = '#0E0E12' if night else INK
     x0, x1 = 960 - hw - 60, 960 + hw + 60
-    {"aleppo": _aleppo, "hama": _hama, "damascus": _damascus, "moscow": _moscow}[city](c, shot, o, t, y, s, night, ol, x0, x1, hw)
+    from . import yemen as YE   # 4.26: Sanaa, Saada, Aden
+    dict({"aleppo": _aleppo, "hama": _hama, "damascus": _damascus, "moscow": _moscow}, **YE.SKY_YEMEN)[city](c, shot, o, t, y, s, night, ol, x0, x1, hw)
 
 
 def _roofs(c, x0, x1, y, s, night, ol, cols=('#D9C9A0', '#CDB990'), seed=3, hmin=50, hvar=60):
