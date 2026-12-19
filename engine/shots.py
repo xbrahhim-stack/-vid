@@ -347,8 +347,24 @@ class Shot:
         y = max(bots) + 110                                                      # no room above: on the bodies, under the faces
         for L in rest: L["y"] = min(y, bot_vis); y += step
 
+    def _sub_clear(self):
+        from . import syria2 as SY2
+        zs = [z_ for z_ in SY2.subscribe_zones(self.tl, VW, H) if z_[1] < self.t1 and self.t0 < z_[2]]
+        if not zs: return
+        try: z, fx, fy = self.camera(.5)[:3]
+        except Exception: return
+        top = min(r[1] for r, _, _ in zs); bot = max(r[3] for r, _, _ in zs)
+        for L in self.labels:
+            sz = L.get("size", 120) * .8; sy = (L["y"] - fy) * z + H / 2
+            if sy + sz * .3 > top - 10 and sy - sz * .85 < bot + 10:   # it would touch the band: lift it above (or under, if no room above)
+                ny = top - 24 - sz * .3
+                if ny - sz < 230: ny = bot + 24 + sz * .85
+                L["y"] = fy + (ny - H / 2) / z
+
     def over(self, c, t):
-        if not getattr(self, "_nslots", False): self._narrow_slots()
+        if not getattr(self, "_nslots", False):
+            self._narrow_slots()
+            if NARROW and self.labels: self._sub_clear()   # 4.24: labels never sit where the subscribe button will appear
         for L in self.labels:
             font = MARKER if L.get("font") == "marker" else None; x = self.vmap(L["x"]) if "x" in L else self.label_x(); mw = max(400, min(1500, 2 * min(x, W - x) - 140)) if not NARROW else (VW / (self.vz * 1.12) - 70) / self._nzoom()
             poplabel(c, L["text"], x, L["y"], t - L["t"], L.get("size", 120), colr(L.get("color"), LIME if len(self.labels) < 2 or self.labels.index(L) % 2 else CREAM), L["rot"], font, max_w=mw)

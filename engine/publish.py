@@ -131,7 +131,7 @@ def thumbs(P):
         c.drawRect(skia.Rect(0, 0, W, 680), skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, 250), (0, 680)], [skia.Color(8, 6, 6, 245), skia.Color(8, 6, 6, 0)])))
         c.drawRect(skia.Rect(0, H - 520, W, H), skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, H - 520), (0, H)], [skia.Color(8, 6, 6, 0), skia.Color(8, 6, 6, 250)])))
         label(c, title, W / 2, 400, kit.fit_size(title, 150, W - 80), (232, 184, 74), align='center', stroke=14, stroke_col=(8, 6, 6))
-        if sub: label(c, sub, W / 2, 505, kit.fit_size(sub, 64, W - 100), (240, 234, 220), align='center', stroke=9, stroke_col=(8, 6, 6))
+        if sub: label(c, sub, W / 2, 505, kit.fit_size(sub, 64, W - 100), (240, 234, 220), align='center', stroke=9, stroke_col=(8, 6, 6), font=NUMF)
         txt = f"الجزء {i}"; fs = 118; tw = text_w(txt, fs, NUMF); cy = 690; hw = tw / 2 + 70; hh = 82
         c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(W / 2 - hw - 10, cy - hh - 10, W / 2 + hw + 10, cy + hh + 10), hh + 10, hh + 10), skia.Paint(Color=skia.Color(8, 6, 6), AntiAlias=True))
         c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(W / 2 - hw, cy - hh, W / 2 + hw, cy + hh), hh, hh), skia.Paint(Color=skia.Color(0xD8, 0x30, 0x2A), AntiAlias=True))
