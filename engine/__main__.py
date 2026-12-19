@@ -16,6 +16,8 @@
   shorts    <P> [--n 3] [--min 30] [--max 60] [--res 1080] [--plan] [--only N]
             the best 30-60 s moments, re-rendered 9:16 with key-word captions -> P/out/shorts/short_N.mp4
   parts     <P>                 the cut times of the story's "parts" (series video you cut yourself) -> P/out/cuts.txt
+  cut       <P> [--video F] [--subscribe F]   one MP4 per part -> P/out/parts/ (the subscribe button laid in, story "subscribe")
+  thumbs    <P>                 one thumbnail per part from story "thumbs" -> P/out/thumbs/
   catalog                       list every shot kind, set, icon, document, outfit, hat, item, weather, grade, transition, camera move,
                                 sound effect, ambience and music mood you can use in story.json   (python3 -m engine catalog .)
   doctor                        check the install (packages, ffmpeg, fonts)
@@ -165,6 +167,10 @@ def main():
         if "--undo" in sys.argv: return undo(P)
         if "--history" in sys.argv: return history(P)
         return apply_edit(P, int(sys.argv[3]), sys.argv[4:])
+    if cmd == "cut":      # 4.24: one MP4 per part, the subscribe button laid in
+        from .publish import cut; cut(P, arg("--video"), arg("--subscribe")); return
+    if cmd == "thumbs":   # 4.24: one thumbnail per part, same design, only the number changes
+        from .publish import thumbs; thumbs(P); return
     if cmd == "parts":    # 4.14: where each part of a series video starts and ends -> P/out/cuts.txt
         return write_cuts(P, True)
     if cmd == "shorts":   # 4.11: the best 30-60 s moments, re-rendered 9:16 with key-word captions

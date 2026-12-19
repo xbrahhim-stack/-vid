@@ -120,6 +120,11 @@ class DynView:
         return math.degrees(x0), lat(y0), math.degrees(x1), lat(y1)
 
 
+def _box_ar(box):
+    """4.24: the frame's own aspect in 9:16 (in 16:9 None keeps the old framing)."""
+    return ((box[2] - box[0]) / max(1, box[3] - box[1])) if NARROW else None
+
+
 def fit_bbox(box, bbox, pad=0.0):
     w, s, e, n = bbox; x0, y0 = geo31.merc(w, s); x1, y1 = geo31.merc(e, n); bw, bh = box[2] - box[0], box[3] - box[1]
     wu = max((x1 - x0), (y1 - y0) * bw / bh) * (1 + pad); return ((x0 + x1) / 2, (y0 + y1) / 2, max(wu, math.radians(.05)))
@@ -191,6 +196,7 @@ class Dyn:
         self.keys = self._compile_camera(sp.get("camera", jcam))
         self.hist = {}
         self.dyn_labels = []
+        from . import syria2 as SY2; self.SY2 = SY2; SY2.map_setup(self, shot)   # 4.24: spotlight, sneak
 
     # ------------------------------------------------------------------ camera
     def _view_spec(self, v):
@@ -215,7 +221,7 @@ class Dyn:
         if "city" in v or "lat" in v:
             p = geo31.resolve_place(v); return city_view(box, p["lon"], p["lat"], float(v.get("span", 4.0)))
         if "places" in v:
-            pl = [geo31.resolve_place(p) for p in v["places"]]; return fit_bbox(box, geo.bbox_for_places(pl, v.get("pad", .25), min_span=(2, 1.2)))
+            pl = [geo31.resolve_place(p) for p in v["places"]]; return fit_bbox(box, geo.bbox_for_places(pl, v.get("pad", .25), min_span=(2, 1.2), ar=_box_ar(box)))
         if "route" in v:
             r = self.routes[int(v["route"])]; lo = [q[0] for q in r["ll"]]; la = [q[1] for q in r["ll"]]; return fit_bbox(box, (min(lo), min(la), max(lo), max(la)), v.get("pad", .25))
         if "follow" in v: return ("follow", int(v["follow"]), math.radians(float(v.get("span", 8))))
@@ -230,7 +236,7 @@ class Dyn:
             if sp.get("bbox"): v = fit_bbox(self.box, tuple(sp["bbox"]))
             elif sp.get("region"): v = fit_bbox(self.box, geo.region_box(sp["region"]))
             elif self.places or self.routes:
-                pl = self.places + [p for r in self.routes for p in r["places_res"]]; v = fit_bbox(self.box, geo.bbox_for_places(pl, sp.get("pad", .3), min_span=(4, 2.5)))
+                pl = self.places + [p for r in self.routes for p in r["places_res"]]; v = fit_bbox(self.box, geo.bbox_for_places(pl, sp.get("pad", .3), min_span=(4, 2.5), ar=_box_ar(self.box)))
             else: v = fit_bbox(self.box, geo.REGIONS["world"])
             return [dict(t=0, dur=0, view=v, fly=False)]
         if isinstance(cam, dict): cam = cam.get("keys", [cam])
@@ -331,15 +337,17 @@ class Dyn:
         for o in self.over:
             if o["kind"] == "poly": c.drawPath(o["path"], fp(o["color"], int(255 * o["alpha"]))); c.drawPath(o["path"], ink(px(3), o["color"], 255))
             elif o["kind"] == "line": c.drawPath(o["path"], ink(px(4), o["color"], 255))
+        self.SY2.map_control(self, c, t, px)   # 4.24: the area a side holds, spreading
         # routes (in map space so they follow the camera)
         for r in self.routes: self._route(c, v, r, t, px)
         c.restore()
         # ---- screen-space layers: labels, cities, markers, vehicles
-        occ = []
+        occ = list(self.SY2.occ_rects(self))   # 4.24: names keep off the calendar block
         self._place_markers(c, v, t, occ)
         if self.L["labels"]: self._labels(c, v, t, occ)
         if self.era: self.GH.draw_names(self, c, v, t, occ)
         for r in self.routes: self._route_head(c, v, r, t, occ)
+        self.SY2.map_extras(self, c, v, t)
         if self.sp.get("compass") or S.get("compass"): self._compass(c)
         if self.sp.get("scalebar"): self._scalebar(c, v)
         if self.era: self.GH.draw_legend(self, c, t)
@@ -421,7 +429,7 @@ class Dyn:
         label(c, txt, xc, y, size, S.get("label", INK) if color is None else color, font=self.face, align=align, stroke=(size * .32 if halo else 0), stroke_col=S.get("halo", "#FFFFFF"), skew=0, alpha=max(0.0, min(1.0, alpha))); return True
 
     def _place_markers(self, c, v, t, occ):
-        S = self.style; dark = S["dark"]
+        S = self.style; dark = S["dark"]; jobs = []
         for p in self.places:
             if t < p["t"]: continue
             kk = back(K(t, p["t"], .35), 1.6); x, y = v.xy(p["lon"], p["lat"])
@@ -430,10 +438,19 @@ class Dyn:
             pc = colr(p.get("color"), '#E8503A')
             if p.get("flag") or p.get("capture"): pc = self._city_flag(c, p, x, y, kk, t)
             circ(c, x, y, 13 * kk, pc, LW * .7)
+            jobs.append((p, x, y, kk))
+        for p, x, y, kk in jobs:   # 4.24: names after every pin and flag, so a later flag never covers an earlier name
             txt = p.get("label") or self.name(p["name_ar"], p["name_en"]); size = fit_size(txt, p.get("size", 50), 420, self.face)
             flg = bool(p.get("flag") or p.get("capture"))   # a flag stands above the pin: the name goes under it first
-            for dy_ in ((70, 70 + size, -120, -120 - size) if flg else (-34, 70, -34 - size, 70 + size)):
-                if self._put(c, txt, x, y + dy_ * kk, size * kk, None, occ, force=(dy_ == (-120 - size if flg else 70 + size))): break
+            fk = self.SY2.FLAG_K; up_ = -120 * fk
+            if flg:   # 4.24: under the pin, then beside it (the flag flies above), then above the flag
+                cands = [(x, y + 70 * kk, "center"), (x + 26 * kk, y + size * .35 * kk, "left"), (x - 26 * kk, y + size * .35 * kk, "right"),
+                         (x, y + (70 + size) * kk, "center"), (x, y + up_ * kk, "center"), (x, y + (up_ - size) * kk, "center")]
+                for j, (lx, ly, al) in enumerate(cands):
+                    if self._put(c, txt, lx, ly, size * kk, None, occ, align=al, force=(j == len(cands) - 1)): break
+                continue
+            for dy_ in (-34, 70, -34 - size, 70 + size):
+                if self._put(c, txt, x, y + dy_ * kk, size * kk, None, occ, force=(dy_ == 70 + size)): break
         # route endpoints (names), once the line reaches them
         for r in self.routes:
             if r.get("label", True) is False: continue
@@ -457,6 +474,7 @@ class Dyn:
         c0 = EP.banner_color(p.get("flag") or "fihri") or '#8E2B22'; c1 = EP.banner_color(p.get("capture")) if p.get("capture") else None
         ct = p.get("ct"); u = K(t, ct, .7) if (c1 and ct is not None) else 0.0
         col = c1 if u >= .5 else c0; sy = abs(1 - 2 * u) if 0 < u < 1 else 1.0
+        from . import syria2 as SY2; kk = kk * SY2.FLAG_K   # 4.24: bigger in 9:16
         ph = 92 * kk; fw, fh = 58 * kk, 38 * kk; top = y - ph
         c.drawLine(x, y, x, top, ink(7 * kk, INK)); c.drawLine(x, y, x, top, ink(3.5 * kk, '#8A6A44'))
         if sy > .03:

@@ -200,8 +200,8 @@ class Battle:
 def draw_flag(c, f, t, shot):
     fac = faction(f.get("faction") or f.get("color") or "umayyad"); colr = f.get("color") or fac["banner"]
     x = shot.vmap(f.get("x", 960)) if hasattr(shot, "vmap") else f.get("x", 960); y = f.get("y", 1010); s = f.get("s", 1.0); hgt = f.get("h", 560) * s
-    ra = f.get("_raise")
-    up = 1.0 if ra is None else ease_out(K(t, ra, 1.6))
+    from . import syria2 as SY2; des, up = SY2.flag_state(f, t)   # 4.24: "swap_to" / "swap_at" (one flag down, the other up)
+    if des: f = dict(f, design=des)
     c.drawLine(x, y, x, y - hgt, ink(14 * s, INK)); c.drawLine(x, y, x, y - hgt, ink(7 * s, '#8A6A44'))
     circ(c, x, y - hgt - 8 * s, 13 * s, GOLD, LW * .6 * s)
     fw, fh = 300 * s, 190 * s; top = y - hgt + 10 * s + (1 - up) * (hgt - fh - 40 * s); d = f.get("dir", 1)

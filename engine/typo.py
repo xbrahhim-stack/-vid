@@ -513,6 +513,8 @@ def _resolve_all(shot):
     items = getattr(shot, "_texts", [])
     for it in items: it._placed = True
     sw, sh_ = screen_size(); fixed = []            # (box, t0, t1, name)
+    from . import syria2 as _SY2
+    for zr, z0, z1 in _SY2.subscribe_zones(shot.tl, sw, sh_): fixed.append((zr, z0, z1, "subscribe button"))   # 4.24: kept free for the button
     cap = _caption_rect(shot)
     order = sorted(items, key=lambda i: (not i.manual, i.k))   # manual items are obstacles first
     for it in order:

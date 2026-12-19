@@ -461,7 +461,10 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         if show: HD.draw(c, 'ball' if it_ else HD.hand_of(a), hx_, hy_, math.atan2(hy_ - jy, hx_ - jx), side, spec['skin'], lw)
         if it_: KX.item(c, it_, hx_, hy_, lw, side, spec, clock)
     if outfit == 'armor': KX.shoulders(c, spec, lw, SHOULDER)
-    c.save(); c.translate(0, HEAD_CY); c.rotate(tilt); c.scale(spec.get('head_k', 1) * spec.get('head_w', 1), spec.get('head_k', 1) * spec.get('head_h', 1))
+    nk_ = float(spec.get('neck', 0) or 0)   # 4.24: a long neck lifts the head (a skin column shows above the collar)
+    if nk_ > 0:
+        nkp = skia.Path(); nkp.addRRect(skia.RRect.MakeRectXY(skia.Rect(-24, HEAD_CY - nk_ + R * .55, 24, BODY_TOP + 18), 10, 10)); shape(c, nkp, spec['skin'], lw * .8)
+    c.save(); c.translate(0, HEAD_CY - nk_); c.rotate(tilt); c.scale(spec.get('head_k', 1) * spec.get('head_w', 1), spec.get('head_k', 1) * spec.get('head_h', 1))
     head = skia.Path(); head.addCircle(0, 0, R); hair = spec.get('hair', 'short')
     if hair == 'bald':
         for sx in (-1, 1):
@@ -484,7 +487,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         shape(c, hp, spec['hair_col'], lw)
         shn = skia.Path(); shn.addArc(skia.Rect(-R + 20, -R + 14, R - 20, R - 14), 208 if light < 0 else 282, 50); c.drawPath(shn, ink(lw * 1.3, (92, 96, 122)))
     elif hair in ('short', 'bun', 'long', 'curly'):
-        _hair_cap(c, R, face, spec['hair_col'], lw, -58 if hair != 'curly' else -66, light)
+        _hair_cap(c, R, face, spec['hair_col'], lw, (-58 if hair != 'curly' else -66) - float(spec.get('forehead', 0) or 0), light)   # 4.24: "forehead" raises the hairline
     elif hair in PRO.HAIR3: PRO.hair_front(c, hair, spec, R, lw, face)
     c.drawPath(head, ink(lw))
     KX.R2.mask_back(c, spec, R, lw, head, face)

@@ -60,6 +60,8 @@ class GeoMap(Shot):
             if NARROW and (sp.get("journey") or sp.get("era")):   # vertical journey / historical map: use the tall frame, under the part card
                 from . import series as SER
                 nb = (nb[0], max(150, SER.bottom(self.tl) + 24), nb[2], 1000 if (self.tl.story or {}).get("captions") is False else 900)
+            if NARROW and not (sp.get("journey") or sp.get("era")):
+                from . import syria2 as SY2; nb = SY2.narrow_box(self.tl, nb)   # 4.24: under the calendar / day counter / part card
             self.box = tuple(sp.get("box", BOX if not NARROW else nb)); self.rt = self.cue(sp.get("at"), .15); self.mk = []; self.marks = []
             self.lang = i18n.LANG; self.time = "day"; self.night = False; self.view = geo.View(geo.REGIONS["world"], self.box, None)
             self.dyn = shots_geo31.Dyn(self); self.style = self.dyn.style; return

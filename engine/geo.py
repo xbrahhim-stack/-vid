@@ -203,12 +203,12 @@ class View:
         return abs(b[0] - a[0]) / max(1e-6, self.bbox[2] - self.bbox[0])
 
 
-def bbox_for_places(places, pad=.25, min_span=(8, 5)):
+def bbox_for_places(places, pad=.25, min_span=(8, 5), ar=None):
     lons = [p["lon"] for p in places]; lats = [p["lat"] for p in places]
     w, e, s, n = min(lons), max(lons), min(lats), max(lats)
     dw = max(e - w, min_span[0]); dh = max(n - s, min_span[1]); cx, cy = (w + e) / 2, (s + n) / 2
     # 16:9-ish frame, then pad
-    ar = 1780 / 780
+    ar = ar or 1780 / 780   # 4.24: a 9:16 map frame passes its own (tall) aspect
     if dw / dh < ar: dw = dh * ar
     else: dh = dw / ar
     dw *= 1 + pad * 2; dh *= 1 + pad * 2

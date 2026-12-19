@@ -498,9 +498,11 @@ def setup(shot):
     else: shot.city_sky = None
     if shot.city_sky is not None and shot.city_sky.get("city") == "moscow" and shot.city_sky.get("snow", True) and not getattr(shot, "weather", None):
         shot.weather = "snow"
+    from . import syria2 as SY2; SY2.setup(shot)   # 4.24
 
 
 def draw_pre(shot, c, t):
+    from . import syria2 as SY2; SY2.draw_pre(shot, c, t)
     if getattr(shot, "cellblock", None) is not None: cellblock_draw(c, shot, shot.cellblock, t)
     if getattr(shot, "prison_gate", None) is not None: gate_draw(c, shot, shot.prison_gate, t)
     if getattr(shot, "city_sky", None) is not None: city_skyline(c, shot, shot.city_sky, t)
@@ -509,6 +511,7 @@ def draw_pre(shot, c, t):
 
 def draw_post(shot, c, t):
     if getattr(shot, "verdict", None) is not None: verdict_draw(c, shot, shot.verdict, t)
+    from . import syria2 as SY2; SY2.draw_post(shot, c, t)
 
 
 def _register():
@@ -518,3 +521,4 @@ def _register():
 
 
 _register()
+from . import syria2 as _SY2  # noqa: E402,F401  (4.24: more roles, registered before the cast is built)
