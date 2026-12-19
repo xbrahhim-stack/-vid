@@ -32,10 +32,16 @@ FACTIONS = dict(
     regime=dict(banner="#CE1126", cloth="#5A6A4A", hat_col="#3A4A2A", design="syria", ar="النظام", en="the regime"),
     opposition=dict(banner="#007A3D", cloth="#6A6A4A", hat_col="#2A2A2A", design="syria_rev", ar="المعارضة", en="the opposition"),
     russia=dict(banner="#0039A6", cloth="#5A6A7A", hat_col="#3A4A5A", design="russia", ar="روسيا", en="Russia"),
-    iran=dict(banner="#239F40", cloth="#4A5A40", hat_col="#2A3A2A", design="iran", ar="إيران", en="Iran"))
+    iran=dict(banner="#239F40", cloth="#4A5A40", hat_col="#2A3A2A", design="iran", ar="إيران", en="Iran"),
+    # 4.26 (Yemen kit)
+    houthi=dict(banner="#C8323A", cloth="#6A6448", hat_col="#E8E0C8", design="houthi", ar="الحوثيون", en="the Houthis"),
+    government=dict(banner="#2E8B3E", cloth="#5A6A4A", hat_col="#3A4A2A", design="yemen", ar="الحكومة", en="the government"),
+    stc=dict(banner="#2F7FC4", cloth="#5A6A5A", hat_col="#2A3A4A", design="south_yemen", ar="الانتقالي الجنوبي", en="the STC"),
+    saleh=dict(banner="#E58A2B", cloth="#5A5A48", hat_col="#3A3A2A", design="yemen", ar="قوات صالح", en="Saleh's forces"))
 FACTION_AR = {"العباسيون": "abbasid", "العباسي": "abbasid", "الأمويون": "umayyad", "الأموي": "umayyad", "الفهري": "fihri", "اليمانية": "yemeni", "اليمنية": "yemeni",
               "البربر": "berber", "الروم": "byzantine", "الفرنجة": "franks", "abbasids": "abbasid", "umayyads": "umayyad", "byzantium": "byzantine",
-              "النظام": "regime", "المعارضة": "opposition", "الثوار": "opposition", "روسيا": "russia", "إيران": "iran"}
+              "النظام": "regime", "المعارضة": "opposition", "الثوار": "opposition", "روسيا": "russia", "إيران": "iran",
+              "الحوثيون": "houthi", "الحوثي": "houthi", "أنصار الله": "houthi", "الحكومة": "government", "الشرعية": "government", "الانتقالي": "stc", "صالح": "saleh"}
 
 
 def faction(v):

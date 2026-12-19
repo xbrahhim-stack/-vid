@@ -141,17 +141,21 @@ def map_control(dyn, c, t, px):
 
 
 # ================================================================== 2b. provinces (4.25): governorates coloured by who holds them
-PROV_COL = {"regime": "#D7262E", "opposition": "#1F9D4C", "sdf": "#E2B53A", "neutral": "#9A9A9A"}
-_GOV = None
+PROV_COL = {"regime": "#D7262E", "opposition": "#1F9D4C", "sdf": "#E2B53A", "neutral": "#9A9A9A",
+            "houthi": "#C8323A", "government": "#2E8B3E", "stc": "#2F7FC4", "saleh": "#E58A2B", "contested": "#B9A27A"}
+GOV_FILES = {"syria": "syria_gov.json", "yemen": "yemen_gov.json"}
+_GOV = {}
 
 
-def gov_data():
-    """The 14 Syrian governorates: [{"id", "ar", "en", "rings"}] (Natural Earth admin-1, simplified)."""
-    global _GOV
-    if _GOV is None:
+def gov_data(country="Syria"):
+    """A country's governorates: [{"id", "ar", "en", "rings"}] (Natural Earth admin-1, simplified). Syria (14), Yemen (21)."""
+    key = str(country or "Syria").lower()
+    if key not in _GOV:
         import json
-        _GOV = json.load(open(os.path.join(os.path.dirname(__file__), "data", "syria_gov.json"), encoding="utf-8"))["gov"]
-    return _GOV
+        f = GOV_FILES.get(key)
+        if not f: raise ValueError(f"no governorate data for '{country}'. Have: {', '.join(GOV_FILES)}")
+        _GOV[key] = json.load(open(os.path.join(os.path.dirname(__file__), "data", f), encoding="utf-8"))["gov"]
+    return _GOV[key]
 
 
 def _ring_area_centroid(r):
@@ -181,12 +185,12 @@ def prov_setup(dyn, shot):
     o = dyn.sp.get("provinces"); cfg = (shot.tl.story or {}).get("provinces")
     if not o or not cfg: dyn.prov = None; return
     from . import geo31
-    o = {} if o is True else dict(o); base = cfg.get("base", "regime"); side0 = {}
-    for g in gov_data(): side0[g["id"]] = base
+    o = {} if o is True else dict(o); base = cfg.get("base", "regime"); side0 = {}; country = cfg.get("country", "Syria")
+    for g in gov_data(country): side0[g["id"]] = base
     for sd, ids in (cfg.get("start") or {}).items():
         for i in ids: side0[i] = sd
     govs = []
-    for g in gov_data():
+    for g in gov_data(country):
         pth = skia.Path(); best = (0, None)
         for r in g["rings"]:
             pth.addPath(geo31._ring_path(r)); ar_, cc = _ring_area_centroid(r)
@@ -205,7 +209,8 @@ def prov_setup(dyn, shot):
                 if g is not None and g["path"].contains(*geo31.merc(p["lon"], p["lat"])): te = p["ct"] + float(ev.get("delay", 0))
         evs.append((te, ev["gov"], ev.get("side", "opposition")))
     evs.sort()
-    dyn.prov = dict(o=o, cfg=cfg, govs=govs, side0=side0, evs=evs)
+    cols = dict(PROV_COL, **(cfg.get("colors") or {}))
+    dyn.prov = dict(o=o, cfg=cfg, govs=govs, side0=side0, evs=evs, country=country, cols=cols)
 
 
 def prov_state(dyn, gid, t):
@@ -234,14 +239,15 @@ def map_provinces(dyn, c, t, px):
     a = float(P_["o"].get("alpha", P_["cfg"].get("alpha", .55)))
     from . import geo31
     clip = skia.Path()
-    for nm in geo31.group_countries("Syria"):
+    for nm in geo31.group_countries(P_.get("country", "Syria")):
         rec = dyn.countries.get(nm)
         if rec is not None: clip.addPath(rec["path"])
     c.save()
     if not clip.isEmpty(): c.clipPath(clip, doAntiAlias=True)
     for g in P_["govs"]:
         s0, s1, k, tc = prov_state(dyn, g["id"], t)
-        col = _mix(PROV_COL.get(s0, s0), PROV_COL.get(s1, s1), k) if s0 != s1 else _rgb(PROV_COL.get(s1, s1))
+        CL = P_.get("cols", PROV_COL)
+        col = _mix(CL.get(s0, s0), CL.get(s1, s1), k) if s0 != s1 else _rgb(CL.get(s1, s1))
         c.drawPath(g["path"], fp(col, int(255 * a)))
         if tc is not None and t - tc < 1.6:   # the moment it changes hands: a white flash fading out
             fl = math.sin(math.pi * min(1.0, (t - tc) / 1.6)); c.drawPath(g["path"], fp((255, 255, 255), int(120 * fl)))
@@ -263,8 +269,23 @@ def map_prov_names(dyn, c, v, t, occ):
         sz = 30 if NARROW else 40; tw = text_w(nm, sz); r = (x - tw / 2 - 6, y - sz * .9, x + tw / 2 + 6, y + sz * .35)
         if r[0] < 960 - (VW / 2 if NARROW else 960) + 4 or r[2] > 960 + (VW / 2 if NARROW else 960) - 4: continue
         if any(not (r[2] < q[0] or r[0] > q[2] or r[3] < q[1] or r[1] > q[3]) for q in occ): continue
-        s0, s1, k, tc = prov_state(dyn, g["id"], t)
         label(c, nm, x, y, sz, '#FFFFFF', align='center', stroke=7, stroke_col=(20, 16, 14), skew=0); occ.append(r)
+    prov_legend(dyn, c, t, occ)
+
+
+def prov_legend(dyn, c, t, occ):
+    """Screen space: story provinces "legend": {"houthi": "الحوثيون", "government": "الحكومة"} -> colour keys, bottom right."""
+    P_ = getattr(dyn, "prov", None); lg = (P_ or {}).get("cfg", {}).get("legend")
+    if not lg or P_["o"].get("legend") is False: return
+    sz = 28 if NARROW else 34; rows = list(lg.items()); w = max(text_w(v, sz) for _, v in rows) + 34 + sz
+    x1 = (960 + VW / 2 - 24) if NARROW else W - 40; y1 = H - (300 if NARROW else 150); h = len(rows) * sz * 1.45 + 24
+    x0, y0 = x1 - w, y1 - h
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x0, y0, x1, y1), 14, 14), fp('#000000', 175))
+    for i, (sd, txt) in enumerate(rows):
+        yy = y0 + 12 + i * sz * 1.45; col = P_["cols"].get(sd, sd)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x1 - 16 - sz, yy + 6, x1 - 16, yy + 6 + sz * .9), 6, 6), fp(col, 235))
+        label(c, txt, x1 - 26 - sz, yy + sz * 1.0, sz, '#FFFFFF', align='right', skew=0)
+    occ.append((x0, y0, x1, y1))
 
 
 # ================================================================== 3. 9:16 maps: under the calendar, bigger flags
@@ -573,3 +594,4 @@ def draw_post(shot, c, t):
 
 
 _register_roles()
+from . import yemen as _YE  # noqa: E402,F401  (4.26: Yemen roles, chapters, fact stamps)

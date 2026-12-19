@@ -413,7 +413,7 @@ def _thick(c, m, a, b, w, col):
     _uvpoly(c, m, [(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], col)
 
 
-FLAG_DESIGNS = ("usa", "uk", "iraq2003", "iraq", "syria", "syria_rev", "russia", "iran")   # 4.23: Syria (old), the revolution flag, Russia, Iran
+FLAG_DESIGNS = ("usa", "uk", "iraq2003", "iraq", "syria", "syria_rev", "russia", "iran", "yemen", "south_yemen", "houthi")   # 4.23: Syria (old), the revolution flag, Russia, Iran; 4.26: Yemen, South Yemen, a plain Houthi banner
 
 
 def flag_cloth(c, design, pts_t, pts_b, s=1.0):
@@ -446,6 +446,14 @@ def flag_cloth(c, design, pts_t, pts_b, s=1.0):
         for u in ((.33, .67) if design == "syria" else (.25, .5, .75)): x, y = m(u, .5); c.drawPath(_star(x, y, 15 * s), fp(star))
     elif design == "russia":
         _band(c, m, 0, 1, 0, 1 / 3, '#FFFFFF'); _band(c, m, 0, 1, 1 / 3, 2 / 3, '#0039A6'); _band(c, m, 0, 1, 2 / 3, 1, '#D52B1E')
+    elif design == "yemen":   # 4.26
+        _band(c, m, 0, 1, 0, 1 / 3, '#CE1126'); _band(c, m, 0, 1, 1 / 3, 2 / 3, '#FFFFFF'); _band(c, m, 0, 1, 2 / 3, 1, '#000000')
+    elif design == "south_yemen":   # the flag the southern movement flies: stripes and a light-blue triangle with a red star
+        _band(c, m, 0, 1, 0, 1 / 3, '#CE1126'); _band(c, m, 0, 1, 1 / 3, 2 / 3, '#FFFFFF'); _band(c, m, 0, 1, 2 / 3, 1, '#000000')
+        _uvpoly(c, m, [(0, 0), (.36, .5), (0, 1)], '#4FA3D9'); x, y = m(.12, .5); c.drawPath(_star(x, y, 12 * s), fp('#CE1126'))
+    elif design == "houthi":   # a plain banner, no slogan: white with red bands
+        _band(c, m, 0, 1, 0, 1, '#F4F1E6'); _band(c, m, 0, 1, 0, .16, '#C8323A'); _band(c, m, 0, 1, .84, 1, '#C8323A')
+        _band(c, m, .1, .9, .44, .56, '#C8323A')
     elif design == "iran":
         _band(c, m, 0, 1, 0, 1 / 3, '#239F40'); _band(c, m, 0, 1, 1 / 3, 2 / 3, '#FFFFFF'); _band(c, m, 0, 1, 2 / 3, 1, '#DA0000')
         x, y = m(.5, .5); r = 13 * s; e = skia.Path()   # the emblem, simplified: a red crescent-like tulip

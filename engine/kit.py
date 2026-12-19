@@ -414,6 +414,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     if seated: c.save(); c.clipRect(skia.Rect(-400, -2000, 400, BODY_BOT + 22))
     if outfit in PRO.LONG3: PRO.skirt3(c, spec, lw, BODY_BOT)
     elif outfit in KX.OUTFITS: KX.skirt(c, spec, lw, BODY_BOT)
+    if spec.get('maawaz'): KY.maawaz(c, spec, lw, BODY_BOT)   # 4.26: the Yemeni kilt
     if outfit == 'dress':
         sk = skia.Path(); sk.moveTo(-70, BODY_BOT - 70); sk.lineTo(70, BODY_BOT - 70); sk.lineTo(104, BODY_BOT + 30); sk.quadTo(0, BODY_BOT + 46, -104, BODY_BOT + 30); sk.close()
         shape(c, sk, spec['suit'], lw)
@@ -451,6 +452,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     if SHADING:   # the head casts a hard shadow on the chest (same darkness as the body's own shade)
         hs = skia.Path(); hs.addCircle(-light * 9, HEAD_CY + 22, HEAD_R * spec.get('head_k', 1) * spec.get('head_w', 1)); c.drawPath(hs, fp((0, 0, 0), 62))
     c.restore(); c.drawPath(body, ink(lw)); PRO.accessories(c, spec, lw, BODY_TOP, BODY_BOT, SHOULDER)
+    if spec.get('jambiya') or spec.get('jacket_over'): KY.body_over(c, spec, lw, BODY_TOP, BODY_BOT, body)   # 4.26: jacket over the thobe, belt + jambiya
     if legs_front: c.save(); c.setMatrix(m_legs); draw_legs(c, legs or ((-24, 0, 0), (24, 0, 0)), face, hipdrop, lw, spec); c.restore()
     for side, a in ((-1, arms[0]), (1, arms[1])):
         e, h, show = _arm(a); m = 1 if side < 0 else -1
@@ -497,6 +499,7 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
         c.drawRect(skia.Rect(-R, -86, R, -56), fp(spec['hat_band'])); c.drawLine(-R, -86, R, -86, ink(lw * .7)); c.restore()
         c.drawPath(crown, ink(lw)); oval(c, -R - 40, -70, R + 40, -40, spec['hat_col'], lw)
     elif hat in KX.HATS: KX.hat(c, hat, spec, R, lw, face)
+    elif hat == 'shal': KY.hat_shal(c, spec, R, lw, face)   # 4.26
     elif hat == 'cap':
         cp = skia.Path(); cp.moveTo(-R - 2, -40); cp.arcTo(skia.Rect(-R - 2, -R - 10, R + 2, R), 182, 176, False); cp.close(); shape(c, cp, spec['hat_col'], lw)
         d = 1 if face >= 0 else -1; br = skia.Path(); br.moveTo(d * 10, -44); br.quadTo(d * (R + 70), -52, d * (R + 76), -30); br.lineTo(d * 10, -34); br.close(); shape(c, br, spec['hat_col'], lw)
@@ -576,3 +579,4 @@ from . import kit_pro as PRO  # noqa: E402  (PRO 3.0: builds, hair, faces, emoti
 ARM.update(PRO.ARM3)
 from . import hands as HD  # noqa: E402  (4.9: hand shapes, gesture poses, talking hands)
 ARM.update(HD.ARM4); POSES.update(HD.POSES4)
+from . import kit_yemen as KY  # noqa: E402  (4.26: jambiya, jacket over the thobe, maawaz, shal)
