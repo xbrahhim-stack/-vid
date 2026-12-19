@@ -554,8 +554,22 @@ class Title(Shot):
         if self.sh["sents"]:
             a, b = self.tl.sent_span(self.sh["sents"][0]); b = self.tl.sent_span(self.sh["sents"][-1])[1]; t0, d = a, max(.3, b - a - .15)
         else: t0, d = self.t0 + .15, .45
-        typed(c, txt, t, t0, d, self.spec.get("size", 140) if not NARROW else min(self.spec.get("size", 140), 104), colr(self.spec.get("color"), '#FFFFFF'), y=H / 2 - (40 if sub else 0), max_w=1640 if not NARROW else self.cw - 50)
+        size = self.spec.get("size", 140) if not NARROW else min(self.spec.get("size", 140), 104); mw_ = 1640 if not NARROW else self.cw - 50
+        ty = H / 2 - (40 if sub else 0); ty, size = self._sub_title_y(txt, size, mw_, ty, sub)
+        typed(c, txt, t, t0, d, size, colr(self.spec.get("color"), '#FFFFFF'), y=ty, max_w=mw_)
         if sub and t > t0 + d: label(c, sub, W / 2, H / 2 + (150 if not NARROW else 230), fit_size(sub, 64, 1500 if not NARROW else self.cw - 40), GOLD, align='center', skew=-0.1, alpha=K(t, t0 + d, .3))
+
+    def _sub_title_y(self, txt, size, mw_, ty, sub):
+        """4.24.1: in a phone frame, a title card that overlaps a subscribe-button window sits (and shrinks if needed)
+        between the top cards (part card, calendar) and the button. Returns (y, size)."""
+        if not NARROW or sub: return ty, size
+        from . import syria2 as _SY2
+        zs = [r for r, z0, z1 in _SY2.subscribe_zones(self.tl, VW, H) if z0 < self.t1 and z1 > self.t0]
+        if not zs: return ty, size
+        top = min(r[1] for r in zs) - 50; up = max(150, _SY2.date_card_bottom(self.tl) + 40)
+        def blk(sz): n = len(wrap(txt, sz, mw_, FONT_HAND)); return sz * 1.25 * (n - 1) + sz * 1.15
+        while blk(size) > top - up and size > 64: size *= .92
+        return min(ty, (up + top) / 2), size
 
     def default_zoom(self): return 1.03
 
