@@ -109,7 +109,7 @@ def _km_units(km, lat): return km / 6371.0 / max(.2, math.cos(math.radians(lat))
 def map_control(dyn, c, t, px):
     """Called in map space (after overlays): the base side fills the country, the "side" spreads from its cities."""
     o = dyn.sp.get("control")
-    if not o: return
+    if not o or getattr(dyn, "prov", None): return   # 4.25: provinces replace the spreading blobs
     from . import geo31, epic as EP
     o = {"side": o} if isinstance(o, str) else o
     side = o.get("side", "opposition"); names = geo31.group_countries(o.get("country", "Syria"))
@@ -138,6 +138,133 @@ def map_control(dyn, c, t, px):
         col = EP.banner_color(side) or '#007A3D'
         c.drawPath(b, fp(col, int(255 * a))); c.drawPath(b, ink(px(3.0), shade(col, .7), 230))
     c.restore()
+
+
+# ================================================================== 2b. provinces (4.25): governorates coloured by who holds them
+PROV_COL = {"regime": "#D7262E", "opposition": "#1F9D4C", "sdf": "#E2B53A", "neutral": "#9A9A9A"}
+_GOV = None
+
+
+def gov_data():
+    """The 14 Syrian governorates: [{"id", "ar", "en", "rings"}] (Natural Earth admin-1, simplified)."""
+    global _GOV
+    if _GOV is None:
+        import json
+        _GOV = json.load(open(os.path.join(os.path.dirname(__file__), "data", "syria_gov.json"), encoding="utf-8"))["gov"]
+    return _GOV
+
+
+def _ring_area_centroid(r):
+    a = cx = cy = 0.0
+    for (x0, y0), (x1, y1) in zip(r, r[1:] + r[:1]):
+        f = x0 * y1 - x1 * y0; a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f
+    if abs(a) < 1e-12: return 0.0, (r[0][0], r[0][1])
+    return abs(a) / 2, (cx / (3 * a), cy / (3 * a))
+
+
+def prov_time(tl, ev):
+    """When a province event happens: "date" (one of the story's dates), or "at" (unit index / phrase / "12.5s")."""
+    from . import series as SER, modern2 as MW2
+    if ev.get("date") is not None:
+        want = str(ev["date"])
+        for d in (tl.story or {}).get("dates", []) or []:
+            if str(d.get("date")) == want:
+                at = d.get("at", 0); return float(at[:-1]) if isinstance(at, str) and at.endswith("s") else SER._at(tl, at)
+        return None
+    at = ev.get("at")
+    if at is None: return None
+    return float(at[:-1]) if isinstance(at, str) and at.endswith("s") else SER._at(tl, at)
+
+
+def prov_setup(dyn, shot):
+    """geomap "provinces": true (or {"names": false, "alpha": .5}) + story "provinces" -> dyn.prov."""
+    o = dyn.sp.get("provinces"); cfg = (shot.tl.story or {}).get("provinces")
+    if not o or not cfg: dyn.prov = None; return
+    from . import geo31
+    o = {} if o is True else dict(o); base = cfg.get("base", "regime"); side0 = {}
+    for g in gov_data(): side0[g["id"]] = base
+    for sd, ids in (cfg.get("start") or {}).items():
+        for i in ids: side0[i] = sd
+    govs = []
+    for g in gov_data():
+        pth = skia.Path(); best = (0, None)
+        for r in g["rings"]:
+            pth.addPath(geo31._ring_path(r)); ar_, cc = _ring_area_centroid(r)
+            if ar_ > best[0]: best = (ar_, cc)
+        govs.append(dict(g, path=pth, area=best[0], cen=tuple((o.get("label_at") or cfg.get("label_at") or {}).get(g["id"]) or best[1])))
+    govs.sort(key=lambda q: -q["area"])
+    evs = []
+    for ev in cfg.get("events", []) or []:
+        te = prov_time(shot.tl, ev)
+        if te is None: continue
+        te += float(ev.get("delay", 0))
+        # in step with a city of that province flipping its flag in this shot
+        for p in dyn.places:
+            if p.get("capture") == ev.get("side") and p.get("ct") is not None and abs(p["ct"] - te) < 30:
+                g = next((q for q in govs if q["id"] == ev["gov"]), None)
+                if g is not None and g["path"].contains(*geo31.merc(p["lon"], p["lat"])): te = p["ct"] + float(ev.get("delay", 0))
+        evs.append((te, ev["gov"], ev.get("side", "opposition")))
+    evs.sort()
+    dyn.prov = dict(o=o, cfg=cfg, govs=govs, side0=side0, evs=evs)
+
+
+def prov_state(dyn, gid, t):
+    """(side before, side now, k 0..1 of the change in progress, t of the last change)."""
+    P_ = dyn.prov; cur = P_["side0"].get(gid, "regime"); prev = cur; tc = None
+    for te, g, sd in P_["evs"]:
+        if g != gid or te > t: continue
+        prev, cur, tc = cur, sd, te
+    if tc is None: return cur, cur, 1.0, None
+    return prev, cur, ease(K(t, tc, .9)), tc
+
+
+def _mix(a, b, k):
+    ca, cb = skia.Color4f(skia.Color(*_rgb(a))), skia.Color4f(skia.Color(*_rgb(b)))
+    return tuple(int(255 * lerp(x, y, k)) for x, y in ((ca.fR, cb.fR), (ca.fG, cb.fG), (ca.fB, cb.fB)))
+
+
+def _rgb(h):
+    h = h.lstrip("#"); return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def map_provinces(dyn, c, t, px):
+    """Map space: every governorate filled with its holder's colour; a captured one turns over in ~1 s with a white pulse."""
+    P_ = getattr(dyn, "prov", None)
+    if not P_: return
+    a = float(P_["o"].get("alpha", P_["cfg"].get("alpha", .55)))
+    from . import geo31
+    clip = skia.Path()
+    for nm in geo31.group_countries("Syria"):
+        rec = dyn.countries.get(nm)
+        if rec is not None: clip.addPath(rec["path"])
+    c.save()
+    if not clip.isEmpty(): c.clipPath(clip, doAntiAlias=True)
+    for g in P_["govs"]:
+        s0, s1, k, tc = prov_state(dyn, g["id"], t)
+        col = _mix(PROV_COL.get(s0, s0), PROV_COL.get(s1, s1), k) if s0 != s1 else _rgb(PROV_COL.get(s1, s1))
+        c.drawPath(g["path"], fp(col, int(255 * a)))
+        if tc is not None and t - tc < 1.6:   # the moment it changes hands: a white flash fading out
+            fl = math.sin(math.pi * min(1.0, (t - tc) / 1.6)); c.drawPath(g["path"], fp((255, 255, 255), int(120 * fl)))
+            c.drawPath(g["path"], ink(px(6), (255, 255, 255), int(230 * fl)))
+    for g in P_["govs"]: c.drawPath(g["path"], ink(px(2.2), (255, 255, 255), 170))
+    c.restore()
+
+
+def map_prov_names(dyn, c, v, t, occ):
+    """Screen space: each governorate's Arabic name at its centre (skipped where it would sit on a city name or a card)."""
+    P_ = getattr(dyn, "prov", None)
+    if not P_ or not P_["o"].get("names", P_["cfg"].get("names", True)): return
+    shown = {(p.get("label") or p.get("name_ar") or p.get("name") or "") for p in dyn.places}
+    for g in P_["govs"]:
+        b = g["path"].computeTightBounds(); (x0, y0), (x1, y1) = v.uxy(b.left(), b.top()), v.uxy(b.right(), b.bottom())
+        if abs(x1 - x0) < 46 * (1.0 if NARROW else 1.4): continue      # too small on screen (Damascus city, Quneitra)
+        x, y = v.xy(*g["cen"]); nm = g["ar"]
+        if any(nm == s_ for s_ in shown): continue                       # the city of the same name is already labelled
+        sz = 30 if NARROW else 40; tw = text_w(nm, sz); r = (x - tw / 2 - 6, y - sz * .9, x + tw / 2 + 6, y + sz * .35)
+        if r[0] < 960 - (VW / 2 if NARROW else 960) + 4 or r[2] > 960 + (VW / 2 if NARROW else 960) - 4: continue
+        if any(not (r[2] < q[0] or r[0] > q[2] or r[3] < q[1] or r[1] > q[3]) for q in occ): continue
+        s0, s1, k, tc = prov_state(dyn, g["id"], t)
+        label(c, nm, x, y, sz, '#FFFFFF', align='center', stroke=7, stroke_col=(20, 16, 14), skew=0); occ.append(r)
 
 
 # ================================================================== 3. 9:16 maps: under the calendar, bigger flags

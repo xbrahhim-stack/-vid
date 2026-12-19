@@ -136,6 +136,17 @@ check("one subscribe band for a film without parts", len(z) == 1 and abs(z[0][1]
 check("the band sits a little under the middle", .5 < (z[0][0][1] + z[0][0][3]) / 2 / 1080 < .7)
 check("no subscribe key -> no band", SY2.subscribe_zones(TLp({}), 607.5, 1080) == [])
 
+# 4.25 provinces
+g = SY2.gov_data()
+check("4.25: 14 governorates with Arabic names", len(g) == 14 and all(q["ar"] and q["rings"] for q in g))
+class _D: pass
+d_ = _D(); d_.prov = dict(side0={"aleppo": "regime"}, evs=[(10.0, "aleppo", "opposition")])
+check("4.25: a province is red before its capture", SY2.prov_state(d_, "aleppo", 5)[1] == "regime")
+s0_, s1_, k_, tc_ = SY2.prov_state(d_, "aleppo", 10.45)
+check("4.25: it turns green during the capture", s0_ == "regime" and s1_ == "opposition" and 0 < k_ < 1)
+check("4.25: and stays green", SY2.prov_state(d_, "aleppo", 30)[1:3] == ("opposition", 1.0))
+check("4.25: colours regime red / opposition green", SY2.PROV_COL["regime"].lower() != SY2.PROV_COL["opposition"].lower())
+
 # cut + thumbs (tiny project, synthetic film)
 with tempfile.TemporaryDirectory() as P:
     st = {"title": "t", "parts": [{"from": 0, "title": "أ"}], "thumbs": {"title": "سقوط", "hero": "assad", "city": "damascus", "flag": "syria_rev", "parts": 2},

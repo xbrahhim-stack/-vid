@@ -197,6 +197,7 @@ class Dyn:
         self.hist = {}
         self.dyn_labels = []
         from . import syria2 as SY2; self.SY2 = SY2; SY2.map_setup(self, shot)   # 4.24: spotlight, sneak
+        SY2.prov_setup(self, shot)   # 4.25: governorates by holder
 
     # ------------------------------------------------------------------ camera
     def _view_spec(self, v):
@@ -337,6 +338,7 @@ class Dyn:
         for o in self.over:
             if o["kind"] == "poly": c.drawPath(o["path"], fp(o["color"], int(255 * o["alpha"]))); c.drawPath(o["path"], ink(px(3), o["color"], 255))
             elif o["kind"] == "line": c.drawPath(o["path"], ink(px(4), o["color"], 255))
+        self.SY2.map_provinces(self, c, t, px)   # 4.25: governorates coloured by who holds them
         self.SY2.map_control(self, c, t, px)   # 4.24: the area a side holds, spreading
         # routes (in map space so they follow the camera)
         for r in self.routes: self._route(c, v, r, t, px)
@@ -346,6 +348,7 @@ class Dyn:
         self._place_markers(c, v, t, occ)
         if self.L["labels"]: self._labels(c, v, t, occ)
         if self.era: self.GH.draw_names(self, c, v, t, occ)
+        self.SY2.map_prov_names(self, c, v, t, occ)   # 4.25
         for r in self.routes: self._route_head(c, v, r, t, occ)
         self.SY2.map_extras(self, c, v, t)
         if self.sp.get("compass") or S.get("compass"): self._compass(c)
