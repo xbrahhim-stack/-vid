@@ -160,7 +160,7 @@ Spoken (`s` given): the words type in with the voice (from the right), which sui
 - **`quote`**: `text`, `author`, `sub` (role or source), `size`, `bg`, `color`. The words type in with the voice. Use only quotes you have checked and attribute them honestly ("proverb" when unsure).
 - **`portrait`**: `who` (cast id), `name`, `dates`, `sub`, `wall` (hex), `backdrop` (hex). A framed bust with a name plate: the way to introduce a historical person (a generic puppet, never a likeness).
 - **`image`**: `file` (from `<P>/assets/`), `caption`, `frame` (`polaroid`|`ink`|`none`), `zoom` (1.14), `pan` (`[1, 0]` drifts right), `fit` (`cover`|`contain`), `tilt`. The user's own maps, photos and scans.
-- **`outro`**: silent or spoken end card: `text`, `lines: [...]`, `bg`, `color`. A silent one needs `hold` (seconds).
+- **`outro`**: silent or spoken end card: `text`, `lines: [...]`, `bg`, `color`, `"comment": true` (comment bubble), `"font": "bold"` (4.26: Lalezar, for documentaries). A silent one needs `hold` (seconds): text on screen after the voice ends.
 - **`map`** `vehicle`: now also `camel` and `horse`. **`crowd`** `style`: `arab|ancient|medieval|modern`. **`table`** item types: `scroll`, `decree`, `treasure_map`, `tablet` (stone tablet), `coin` (`text` = what is stamped on it), `postcard` (`title`, `text`).
 - **`icon`** names added: `camel horse falcon palm cactus tree pyramid tent mountain sun moon star fire campfire explosion lightning gem sword shield crown scroll compass ship castle dome treasure skull globe key rocket flag oil question check cross magnifier camera anchor balance book_open wheat dates drum handshake`.
 

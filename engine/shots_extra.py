@@ -279,12 +279,20 @@ class Outro(Shot):
 
     def world(self, c, t):
         self.draw_bg(c); u = t - self.t0; title = self.spec.get("text", ""); lines = self.spec.get("lines", [])
-        if title: label(c, title, 960, 220 - min(u * 40, 100) * (1 if lines else 0), fit_size(title, 130 if not NARROW else 104, 1600 if not NARROW else self.cw - 40, FONT_HAND), '#FFFFFF', font=FONT_HAND, align='center', skew=0, alpha=K(t, self.t0, .5))
-        y = 460
+        cm = bool(self.spec.get("comment")); bold = self.spec.get("font") == "bold"   # 4.26: "font": "bold" (Lalezar) for documentaries
+        tf = FONT_HAND
+        if bold:
+            from . import yemen2 as _Y2; tf = _Y2.numf()
+        if title:   # 4.26: the title stays inside the frame (it used to slide above the top edge)
+            ts = fit_size(title, (130 if not cm else 104) if not NARROW else 96, 1600 if not NARROW else self.cw - 40, tf)
+            ty = (240 - min(u * 40, 50)) if lines else 300
+            label(c, title, 960, ty, ts, '#FFFFFF', font=tf, align='center', skew=0, alpha=K(t, self.t0, .5))
+        y = 460 + (250 if cm else 0)
         for i, ln in enumerate(lines):
-            a = K(t, self.t0 + .4 + i * .35, .4); label(c, str(ln), 960, y + i * 84 + (180 if self.spec.get("comment") else 0), fit_size(str(ln), 58, 1500 if not NARROW else self.cw - 40), colr(self.spec.get("color"), GOLD) if i % 2 == 0 else '#E8E0C8', align='center', skew=0, alpha=a)
+            a = K(t, self.t0 + .4 + i * .35, .4); f_ = tf if bold else None
+            label(c, str(ln), 960, y + i * 84, fit_size(str(ln), 58, 1500 if not NARROW else self.cw - 40, *( [tf] if bold else [])), colr(self.spec.get("color"), GOLD) if i % 2 == 0 else '#E8E0C8', align='center', skew=0, alpha=a, **({"font": f_} if bold else {}))
 
-        if self.spec.get("comment"): comment_icon(c, 960, 470, K(t, self.t0 + .2, .5), t)
+        if cm: comment_icon(c, 960, 410, K(t, self.t0 + .2, .5), t)
 
     def default_zoom(self): return 1.02
 
