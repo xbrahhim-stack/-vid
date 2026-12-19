@@ -559,7 +559,11 @@ class Title(Shot):
         else: t0, d = self.t0 + .15, .45
         size = self.spec.get("size", 140) if not NARROW else min(self.spec.get("size", 140), 104); mw_ = 1640 if not NARROW else self.cw - 50
         ty = H / 2 - (40 if sub else 0); ty, size = self._sub_title_y(txt, size, mw_, ty, sub)
-        typed(c, txt, t, t0, d, size, colr(self.spec.get("color"), '#FFFFFF'), y=ty, max_w=mw_)
+        tf = None
+        if self.spec.get("font") == "bold":   # 4.26: documentary titles in the bold title face, typed in "type" seconds
+            from . import yemen2 as _Y2; tf = _Y2.numf(); size = min(size, self.spec.get("size", 104))
+        if self.spec.get("type"): d = min(d, float(self.spec["type"]))
+        typed(c, txt, t, t0, d, size, colr(self.spec.get("color"), '#FFFFFF'), y=ty, max_w=mw_, font=tf)
         if sub and t > t0 + d: label(c, sub, W / 2, H / 2 + (150 if not NARROW else 230), fit_size(sub, 64, 1500 if not NARROW else self.cw - 40), GOLD, align='center', skew=-0.1, alpha=K(t, t0 + d, .3))
 
     def _sub_title_y(self, txt, size, mw_, ty, sub):
