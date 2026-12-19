@@ -398,14 +398,15 @@ def office_draw(c, shot, o, t):
 def subscribe_cfg(tl):
     o = (tl.story or {}).get("subscribe")
     if not o: return None
-    o = {} if o is True else dict(o); o.setdefault("after", 9.0); o.setdefault("dur", 7.2); o.setdefault("y", .6); o.setdefault("w", .9); o.setdefault("aspect", .32)
+    o = {} if o is True else dict(o); o.setdefault("after", 9.0); o.setdefault("y", .6); o.setdefault("w", .6); o.setdefault("aspect", .32)
+    o.setdefault("speed", 1.6); o.setdefault("dur", 7.2 / float(o["speed"]))
     return o
 
 
 def subscribe_zones(tl, sw, sh_):
     """[(screen rect, t0, t1)]: where the subscribe button will be laid in, in every part (or once for a film without parts)."""
     o = subscribe_cfg(tl)
-    if not o: return []
+    if not o or not o.get("clear"): return []   # 4.24.1: by default nothing moves for the button; `cut` times it into a free gap
     from . import series as SER
     starts = [q[0] for q in SER.spans(tl)] if (tl.story or {}).get("parts") else [0.0]
     bw = sw * float(o["w"]); bh = bw * float(o["aspect"]); cy = sh_ * float(o["y"])

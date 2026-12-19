@@ -45,6 +45,41 @@ def _probe(f, what):
     return r.stdout.strip().split("\n")[0]
 
 
+def _busy(P, band):
+    """4.24.1: [(t0, t1)] when some text (shot label, stamp, bubble, title card, typo text) crosses the band (y0, y1) of the
+    phone frame (1080 high). Built from the shots themselves, without rendering."""
+    from . import render as R, shots as SH
+    R.setup(P); tl = R._G["tl"]; y0, y1 = band; out = []
+    for sh in tl.shots:
+        try: shot = SH.build(sh, tl, R._G["cast"], R._G["env"])
+        except Exception: continue
+        sp_ = shot.spec; t0, t1 = shot.t0, shot.t1
+        if sp_.get("kind") == "title" or sp_.get("texts"): out.append((t0, t1)); continue
+        try: z, fx, fy = shot.camera(.5)[:3]
+        except Exception: z, fy = 1.0, 540
+        try: shot._narrow_slots()
+        except Exception: pass
+        items = [(L, L.get("size", 120), L.get("t", t0)) for L in (shot.labels or [])]
+        if shot.stamp: items.append((shot.stamp, shot.stamp.get("size", 130), shot.stamp.get("t", t0)))
+        for L, size, ts in items:
+            sz = size * .8; sy = (L.get("y", 640) - fy) * z + 540
+            if sy + sz * .3 > y0 - 12 and sy - sz * .9 < y1 + 12: out.append((max(t0, ts - .2), t1))
+        b = sp_.get("bubble")
+        if b: out.append((shot.cue(b.get("at"), .1), t1))
+    return out
+
+
+def _pick(s0, s1, D, pref, busy, lo=4.0):
+    """The start in [s0+lo, s1-D-.5] whose window [a, a+D] overlaps text least; ties -> nearest to s0+pref."""
+    best = None; a = s0 + lo
+    while a <= s1 - D - .5:
+        ov = sum(max(0.0, min(a + D, b1) - max(a, b0)) for b0, b1 in busy)
+        k = (round(ov, 2), abs(a - (s0 + pref)))
+        if best is None or k < best[0]: best = (k, a)
+        a += .1
+    return (best[1] - s0, best[0][0]) if best else (min(pref, max(0.0, s1 - s0 - D - .5)), None)
+
+
 def cut(P, video=None, button=None):
     from . import series, syria2 as SY2
     st = _story(P); tl = _timeline(P)
@@ -67,23 +102,30 @@ def cut(P, video=None, button=None):
     name = (st.get("thumbs") or {}).get("title") or st.get("title", "film")
     flt = None
     if btn:
-        cfg = SY2.subscribe_cfg(tl) or dict(after=9.0, dur=7.2, y=.6, w=.9, aspect=.32)
+        cfg = SY2.subscribe_cfg(tl) or dict(after=9.0, y=.6, w=.6, aspect=.32, speed=1.6)
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", btn], capture_output=True, text=True)
-        bd = float(r.stdout.strip() or 7.2); bb = _alpha_bbox(btn, bd)
+        bd = float(r.stdout.strip() or 7.2); bb = _alpha_bbox(btn, bd); spd = float(cfg.get("speed", 1.6)); D = bd / spd
         bw = int(W_ * float(cfg["w"])) // 2 * 2
         crop = f"crop={bb[2] - bb[0]}:{bb[3] - bb[1]}:{bb[0]}:{bb[1]}," if bb else ""
-        flt = (f"[1:v]{crop}scale={bw}:-2,format=rgba,setpts=PTS-STARTPTS+{float(cfg['after']):.3f}/TB[b];"
-               f"[0:v][b]overlay=x=(W-w)/2:y=H*{float(cfg['y']):.3f}-h/2:eof_action=pass:format=auto[v]")
+        bh1080 = (bw * ((bb[3] - bb[1]) / (bb[2] - bb[0]) if bb else float(cfg["aspect"]))) * 1080 / H_
+        cy = 1080 * float(cfg["y"]); busy = _busy(P, (cy - bh1080 / 2, cy + bh1080 / 2)) if cfg.get("auto", True) else []
+        def flt_for(after):
+            return (f"[1:v]{crop}scale={bw}:-2,format=rgba,setpts=(PTS-STARTPTS)/{spd:.3f}+{after:.3f}/TB[b];"
+                    f"[0:v][b]overlay=x=(W-w)/2:y=H*{float(cfg['y']):.3f}-h/2:eof_action=pass:format=auto[v]")
+        flt = True
     made = []
     for i, (t0, t1, p) in enumerate(spans):
         t1 = min(t1, tl.duration)
         if t1 - t0 < .5: continue
         dst = os.path.join(out, f"{name}_الجزء_{i + 1}.mp4" if st.get("parts") else f"{name}.mp4")
-        cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", video]
-        if flt: cmd += ["-i", btn, "-filter_complex", flt, "-map", "[v]", "-map", "0:a?"]
+        cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", video]; note = ""
+        if flt:
+            after, ov = _pick(t0, t1, D, float(cfg["after"]), busy) if busy or cfg.get("auto", True) else (float(cfg["after"]), None)
+            note = f"  button {after:.1f}s -> {after + D:.1f}s" + (f" (text under it {ov:.1f}s)" if ov else "")
+            cmd += ["-i", btn, "-filter_complex", flt_for(after), "-map", "[v]", "-map", "0:a?"]
         else: cmd += ["-map", "0:v", "-map", "0:a?"]
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", dst]
-        subprocess.run(cmd, check=True); made.append(dst); print(f"part {i + 1}: {t0:.2f} -> {t1:.2f}  {dst}")
+        subprocess.run(cmd, check=True); made.append(dst); print(f"part {i + 1}: {t0:.2f} -> {t1:.2f}{note}  {dst}")
     return made
 
 

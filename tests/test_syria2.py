@@ -124,7 +124,13 @@ class TLp(TL):
     def __init__(self, st): super().__init__(st); self.shots = []
 
 
-tlp = TLp({"subscribe": {"after": 9}})
+check("4.24.1: by default nothing is kept free (cut times the button into a gap)", SY2.subscribe_zones(TLp({"subscribe": {"after": 9}}), 607.5, 1080) == [])
+cfg = SY2.subscribe_cfg(TLp({"subscribe": {"after": 9}}))
+check("4.24.1: smaller, faster button", cfg["w"] == .6 and cfg["speed"] == 1.6 and abs(cfg["dur"] - 4.5) < .01)
+from engine import publish as PB0
+a, ov = PB0._pick(0, 30, 4.5, 9, [(7, 12), (14, 20)])
+check("4.24.1: the button goes in a window with no text, nearest to 'after'", ov == 0 and (a + 4.5 <= 7 or 12 <= a <= 14 - 4.5 or a >= 20))
+tlp = TLp({"subscribe": {"after": 9, "clear": True}})
 z = SY2.subscribe_zones(tlp, 607.5, 1080)
 check("one subscribe band for a film without parts", len(z) == 1 and abs(z[0][1] - 8.7) < 1e-6)
 check("the band sits a little under the middle", .5 < (z[0][0][1] + z[0][0][3]) / 2 / 1080 < .7)
