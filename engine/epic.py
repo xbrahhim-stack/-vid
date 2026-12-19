@@ -27,9 +27,15 @@ FACTIONS = dict(
     yemeni=dict(banner="#2F6B4A", cloth="#5E7A52", hat_col="#EDE4CC", ar="اليمانية", en="Yemenis"),
     berber=dict(banner="#C9A04A", cloth="#8A6A4A", hat_col="#5A4632", hat="hood", ar="البربر", en="Berbers"),
     byzantine=dict(banner="#6A3F94", cloth="#7A5A9A", hat="helmet", hat_col="#9AA0A8", ar="الروم", en="Byzantines"),
-    franks=dict(banner="#3E6AA8", cloth="#56708E", hat="helmet", hat_col="#9AA0A8", ar="الفرنجة", en="Franks"))
+    franks=dict(banner="#3E6AA8", cloth="#56708E", hat="helmet", hat_col="#9AA0A8", ar="الفرنجة", en="Franks"),
+    # 4.23 (Syria kit): modern sides fly their real flag ("design") on maps and banners
+    regime=dict(banner="#CE1126", cloth="#5A6A4A", hat_col="#3A4A2A", design="syria", ar="النظام", en="the regime"),
+    opposition=dict(banner="#007A3D", cloth="#6A6A4A", hat_col="#2A2A2A", design="syria_rev", ar="المعارضة", en="the opposition"),
+    russia=dict(banner="#0039A6", cloth="#5A6A7A", hat_col="#3A4A5A", design="russia", ar="روسيا", en="Russia"),
+    iran=dict(banner="#239F40", cloth="#4A5A40", hat_col="#2A3A2A", design="iran", ar="إيران", en="Iran"))
 FACTION_AR = {"العباسيون": "abbasid", "العباسي": "abbasid", "الأمويون": "umayyad", "الأموي": "umayyad", "الفهري": "fihri", "اليمانية": "yemeni", "اليمنية": "yemeni",
-              "البربر": "berber", "الروم": "byzantine", "الفرنجة": "franks", "abbasids": "abbasid", "umayyads": "umayyad", "byzantium": "byzantine"}
+              "البربر": "berber", "الروم": "byzantine", "الفرنجة": "franks", "abbasids": "abbasid", "umayyads": "umayyad", "byzantium": "byzantine",
+              "النظام": "regime", "المعارضة": "opposition", "الثوار": "opposition", "روسيا": "russia", "إيران": "iran"}
 
 
 def faction(v):

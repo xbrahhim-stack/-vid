@@ -133,6 +133,8 @@ def draw_dates(shot, c, t):
         sz = w * .2; lw_ = text_w(lab, sz) + 30; lx = x0; ly = y0 + h + 12
         c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(lx, ly, lx + max(w, lw_), ly + sz * 1.5), 8, 8), fp('#000000', 210))
         label(c, lab, lx + max(w, lw_) / 2, ly + sz * 1.08, sz, '#F2E6C6', align='center', skew=0)
+    from . import syria as SY   # 4.23: "day N of 12" under the page (and under the label)
+    SY.day_chip(shot, c, t, dt, x0, y0 + h + 12 + ((w * .2 * 1.5 + 8) if lab else 0), w, ar)
     return True
 
 
@@ -362,6 +364,8 @@ def aircraft_draw(c, shot, t):
                 c.drawLine(x - d * 260 * s, yy, x - d * 1160 * s, yy, _trail(10 * s, x - d * 260 * s, x - d * 1160 * s))
                 c.save(); c.translate(x, yy); c.scale(s * d, s); jet_shape(c, a.get("color", '#8A929C'))
                 c.drawCircle(-262, 0, 16 + 6 * math.sin(t * 60), fp('#FFB040', 220, blur=4)); c.restore()
+        elif typ == "cargo":
+            from . import syria as SY; SY.cargo_draw(c, shot, a, t)
         else:
             if t < a["_t"]: continue
             x, y, d, u = heli_pos(shot, a, t)
@@ -409,7 +413,7 @@ def _thick(c, m, a, b, w, col):
     _uvpoly(c, m, [(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], col)
 
 
-FLAG_DESIGNS = ("usa", "uk", "iraq2003", "iraq")
+FLAG_DESIGNS = ("usa", "uk", "iraq2003", "iraq", "syria", "syria_rev", "russia", "iran")   # 4.23: Syria (old), the revolution flag, Russia, Iran
 
 
 def flag_cloth(c, design, pts_t, pts_b, s=1.0):
@@ -436,6 +440,16 @@ def flag_cloth(c, design, pts_t, pts_b, s=1.0):
             for word, (x, y) in (("الله", right), ("أكبر", left)): _flag_text(c, word, x, y, 26 * s, g, mir)
         else:
             x, y = m(.5, .52); _flag_text(c, "الله أكبر", x, y, 34 * s, g, mir)
+    elif design in ("syria", "syria_rev"):   # 4.23
+        top, star = ('#CE1126', '#007A3D') if design == "syria" else ('#007A3D', '#CE1126')
+        _band(c, m, 0, 1, 0, 1 / 3, top); _band(c, m, 0, 1, 1 / 3, 2 / 3, '#FFFFFF'); _band(c, m, 0, 1, 2 / 3, 1, '#000000')
+        for u in ((.33, .67) if design == "syria" else (.25, .5, .75)): x, y = m(u, .5); c.drawPath(_star(x, y, 15 * s), fp(star))
+    elif design == "russia":
+        _band(c, m, 0, 1, 0, 1 / 3, '#FFFFFF'); _band(c, m, 0, 1, 1 / 3, 2 / 3, '#0039A6'); _band(c, m, 0, 1, 2 / 3, 1, '#D52B1E')
+    elif design == "iran":
+        _band(c, m, 0, 1, 0, 1 / 3, '#239F40'); _band(c, m, 0, 1, 1 / 3, 2 / 3, '#FFFFFF'); _band(c, m, 0, 1, 2 / 3, 1, '#DA0000')
+        x, y = m(.5, .5); r = 13 * s; e = skia.Path()   # the emblem, simplified: a red crescent-like tulip
+        e.addCircle(x, y, r); c.drawPath(e, ink(4 * s, '#DA0000')); c.drawLine(x, y - r * 1.15, x, y + r * 1.15, ink(4 * s, '#DA0000'))
 
 
 def _flag_text(c, txt, x, y, size, col, mir):
@@ -832,6 +846,7 @@ def setup(shot):
     for a in sp_.get("aircraft") or []:
         a = dict(a); a["_t"] = shot.cue(a.get("at"), 0.0); a["_t1"] = shot.cue(a.get("until"), 1.0)
         if a.get("type", "jet") == "jet": shot.events.append(("jet", max(shot.t0, a["_t"] - .4)))
+        elif a.get("type") == "cargo": pass   # 4.23: the Syria kit times its drone and lights
         else: shot.events += [("helicopter", a["_t"] + i * 2.9) for i in range(max(1, int((shot.t1 - a["_t"]) / 2.9)))]
         shot.aircraft_.append(a)
     o = on("court")
@@ -869,6 +884,7 @@ def setup(shot):
         elif typ == "board":
             n = len(i.get("items") or []); dur = float(i.get("dur", 4.0))
             shot.events += [("pop", i["_t"] + .3 + k * dur / max(1, n)) for k in range(n)] + ([("sting", i["_t"] + .8 + dur)] if n else [])
+    from . import syria as SY; SY.setup(shot)   # 4.23: the Syria kit
 
 
 def _sfx_names():
@@ -876,6 +892,7 @@ def _sfx_names():
 
 
 def draw_pre(shot, c, t):
+    from . import syria as SY; SY.draw_pre(shot, c, t)
     if getattr(shot, "podium", None) is not None: podium_back(c, shot, shot.podium, t)
     if getattr(shot, "court", None) is not None and shot.court.get("room", True): court_room(c, shot, shot.court, t)
     if getattr(shot, "skyline", None) is not None: skyline(c, shot, shot.skyline, t)
@@ -889,6 +906,7 @@ def draw_post(shot, c, t):
     if getattr(shot, "court", None) is not None: court_front(c, shot, shot.court, t)
     if getattr(shot, "podium", None) is not None: podium_front(c, shot, shot.podium, t)
     if getattr(shot, "aircraft_", None): heli_light(c, shot, t)
+    from . import syria as SY; SY.draw_post(shot, c, t)
 
 
 def _register():

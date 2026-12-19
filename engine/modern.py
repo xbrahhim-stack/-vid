@@ -160,6 +160,7 @@ VEH = {"tank": (tank, 720), "humvee": (humvee, 560), "recovery": (lambda c, t, c
 
 
 ANTENNA = {"tank": (-240, -460), "humvee": (-250, -430), "recovery": (-120, -470)}
+RECOILS = set()   # vehicle kinds whose drawer takes recoil= (the Syria kit adds "howitzer")
 
 
 def draw_vehicle(c, kind, x, y, s, d, t, col=DESERT, roll=0.0, recoil=0.0, flag=None):
@@ -170,6 +171,7 @@ def draw_vehicle(c, kind, x, y, s, d, t, col=DESERT, roll=0.0, recoil=0.0, flag=
     if flag and kind != "tank":
         ax, ay = ANTENNA.get(kind, ANTENNA["tank"]); c.drawLine(ax + 10, ay + 260, ax, ay, ink(LW * .45, INK))
     if kind == "tank": px, py = tank(c, t, col, roll, recoil=recoil)
+    elif kind in RECOILS: px, py = fn(c, t, col, roll, recoil=recoil)   # 4.23: the field gun draws its own recoil / flash
     else: px, py = fn(c, t, col, roll)
     if flag:
         from . import modern2 as MW2
@@ -213,12 +215,12 @@ def vehicles_draw(c, shot, front, t):
         mv = v.get("move"); u = ease(K(t, v["_t"], max(.3, v["_t1"] - v["_t"]))) if mv else 0
         x = lerp(mv[0], mv[1], u) if mv else float(v.get("x", 960))
         if hasattr(shot, "vmap") and not v.get("raw_x"): x = shot.vmap(x)
-        fa = v.get("_fire"); rec = 0.0
+        fa = max([f for f in v.get("_fires") or [] if f <= t] or [v.get("_fire")]) if v.get("_fires") else v.get("_fire"); rec = 0.0
         if fa is not None and t >= fa: rec = max(0.0, 1 - (t - fa) / .35)
         roll = (x - (mv[0] if mv else x)) * 1.0
         mz = draw_vehicle(c, v.get("type", "tank"), x, y, s, d, t, v.get("color", DESERT), roll, rec, flag=v.get("flag"))
         if mv and 0 < u < 1: _dust(c, x - d * 300 * s, y, d, t, s * 2.2)
-        if fa is not None and fa <= t < fa + 1.6: _muzzle(c, mz, d, s, t - fa)
+        if fa is not None and fa <= t < fa + 1.6 and v.get("type", "tank") not in RECOILS: _muzzle(c, mz, d, s, t - fa)
 
 
 def _muzzle(c, p, d, s, a):
@@ -464,8 +466,13 @@ def setup(shot):
     shot.vehicles_ = []
     for v in sp_.get("vehicles") or []:
         v = dict(v); v["_t"] = shot.cue(v.get("at"), 0.0); v["_t1"] = shot.cue(v.get("until"), 1.0)
-        v["_fire"] = shot.cue(v["fire_at"]) if v.get("fire_at") is not None else None
-        if v["_fire"] is not None: shot.events += [("boom", v["_fire"]), ("explosion", v["_fire"] + .05)]; shot.shakes.append(v["_fire"]) if hasattr(shot, "shakes") else None
+        fa_ = v.get("fire_at"); fa_ = fa_ if isinstance(fa_, list) else ([fa_] if fa_ is not None else [])   # 4.23: a list fires again and again
+        if v.get("fire_every") and fa_:
+            k0 = shot.cue(fa_[0]); fa_ = [f"+{k0 - shot.t0 + i * float(v['fire_every']):.3f}" for i in range(max(1, int((shot.t1 - k0) / float(v["fire_every"])) + 1))]
+        v["_fires"] = sorted(shot.cue(f) for f in fa_); v["_fire"] = v["_fires"][0] if v["_fires"] else None
+        for f in v["_fires"]:
+            shot.events += ([("artillery", f)] if v.get("type") in RECOILS else [("boom", f), ("explosion", f + .05)])
+            if hasattr(shot, "shakes"): shot.shakes.append(f)
         if v.get("move"): shot.events.append(("rumble", v["_t"] + .1))
         shot.vehicles_.append(v)
     o = sp_.get("statue")
@@ -510,3 +517,5 @@ def _register():
 
 
 _register()
+
+from . import syria as _SY  # noqa: E402,F401  (4.23: the Syria kit registers its roles, vehicles and the radar insert)

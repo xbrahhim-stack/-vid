@@ -2,6 +2,7 @@
 gunfire (a rifle burst), gunshot, aa (anti-aircraft guns), jet (a flyby), helicopter (rotor), air_raid (rising and falling siren),
 missile (a falling whistle and a blast), gavel, news (a TV news sting), card (a card flick).
 Ambience: warzone (distant bursts and rumbles), city_night (a far air-raid siren under a low hum).
+4.23: artillery, shell (incoming), radar (a ping), steel_door, cargo (a transport plane).
 Registered into audio.SFX / audio_extra.AMB at import (see audio.py)."""
 import numpy as np
 from .audio import SR, rng, lp, hp, bp
@@ -105,3 +106,42 @@ def amb_city_night(n):
 
 SFX_MODERN = dict(gunfire=gunfire, gunshot=gunshot, aa=aa, jet=jet, helicopter=helicopter, air_raid=air_raid, missile=missile, gavel=gavel, news=news, card=card)
 AMB_MODERN = dict(warzone=amb_warzone, city_night=amb_city_night)
+
+# ------------------------------------------------------------------ PRO 4.23 (the Syria kit)
+def artillery():
+    """A field gun: a deep thump, a sharp crack and a long rolling tail."""
+    t = _t(2.2); crack = hp(rng.standard_normal(len(t)), 1200) * np.exp(-t * 55) * .7
+    thump = np.sin(2 * np.pi * (48 + 70 * np.exp(-t * 18)) * t) * np.exp(-t * 6) * 1.1
+    tail = lp(rng.standard_normal(len(t)), 260) * np.exp(-t * 1.8) * .6
+    x = crack + thump + tail; return x / max(1.0, np.abs(x).max() / 1.05)
+
+
+def shell():
+    """An incoming shell: a short falling whistle, then the impact."""
+    t = _t(1.0); f = 1900 - 1300 * t; w = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.linspace(.15, .55, len(t))
+    out = np.zeros(int(2.4 * SR)); out[:len(t)] += w; b = artillery(); i = len(t); out[i:i + len(b)] += b[:len(out) - i] * .9; return out
+
+
+def radar():
+    """One radar return: a soft sonar-like ping."""
+    t = _t(.9); x = (np.sin(2 * np.pi * 1180 * t) + .35 * np.sin(2 * np.pi * 2360 * t)) * np.exp(-t * 7) * _env(len(t), .004, .2)
+    return x * .45
+
+
+def steel_door():
+    """A heavy steel door: a bolt snaps back, the hinge groans, a clang."""
+    t = _t(1.6); bolt = hp(rng.standard_normal(len(t)), 2000) * np.exp(-t * 60) * .8
+    groan = bp(rng.standard_normal(len(t)), 300, 700) * np.clip(np.sin(np.pi * t / 1.1), 0, None) * .5 * (t < 1.1)
+    clang = np.zeros(len(t)); i = int(1.05 * SR); tt = t[:len(t) - i]
+    clang[i:] = (np.sin(2 * np.pi * 180 * tt) + .7 * np.sin(2 * np.pi * 437 * tt) + .4 * np.sin(2 * np.pi * 911 * tt)) * np.exp(-tt * 6) * .55
+    x = bolt + groan + clang; return x / max(1.0, np.abs(x).max() / 1.0)
+
+
+def cargo(dur=4.0):
+    """A four-engine transport passing high overhead: a low drone that swells and fades."""
+    t = _t(dur); e = np.sin(np.pi * t / dur) ** 1.5
+    drone = lp(rng.standard_normal(len(t)), 220) * 1.4 + np.sin(2 * np.pi * 72 * t) * .25 + np.sin(2 * np.pi * 108 * t) * .15
+    return drone * e * .6
+
+
+SFX_MODERN.update(artillery=artillery, shell=shell, radar=radar, steel_door=steel_door, cargo=cargo)

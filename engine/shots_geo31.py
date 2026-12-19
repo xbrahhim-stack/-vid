@@ -466,7 +466,13 @@ class Dyn:
             f.moveTo(x, mid - (fh / 2) * sy)
             for (px, py) in pts_t: f.lineTo(px, mid + (py - mid) * sy)
             for (px, py) in reversed(pts_t): f.lineTo(px, mid + (py + fh - mid) * sy)
-            f.close(); shape(c, f, col, LW * .5 * kk)
+            f.close()
+            fa = EP.faction(p.get("capture") if u >= .5 and p.get("capture") else (p.get("flag") or "fihri")) or {}
+            if fa.get("design"):   # 4.23: a real flag (the regime's / the opposition's ...) painted on the cloth
+                from . import modern2 as MW2
+                pt = [(px, mid + (py - mid) * sy) for (px, py) in pts_t]; pb = [(px, mid + (py + fh - mid) * sy) for (px, py) in pts_t]
+                c.save(); c.clipPath(f, doAntiAlias=True); MW2.flag_cloth(c, fa["design"], pt, pb, .5 * kk); c.restore(); c.drawPath(f, ink(LW * .5 * kk, INK))
+            else: shape(c, f, col, LW * .5 * kk)
         if c1 and ct is not None and t >= ct + .35:
             g = K(t, ct + .35, .9)
             if g < 1: c.drawCircle(x, y, (20 + 90 * ease_out(g)) * kk, ink(7 * kk, c1 if c1.upper() not in ("#F7F4EA", "#FFFFFF") else GOLD, int(220 * (1 - g))))
