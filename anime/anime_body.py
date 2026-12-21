@@ -181,8 +181,8 @@ def chair_front(c, wood="#5A4030"):
     for sd in (-1, 1): fill(c, path([('M', sd * 200 - 16, -520), ('L', sd * 200 + 16, -520), ('L', sd * 196 + 14, 0), ('L', sd * 196 - 14, 0), ('Z',)]), wood)
 
 def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0, 0), blink=0.0, talk=0.0, head_tilt=0.0, extra=None,
-              sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False, bed=False, outfit=None, items=None):
-    """Front view. walk = phase (cycles at 1.0) when walking toward the camera. sit: seated on a chair (upper body drops 470).
+              sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False, bed=False, outfit=None, items=None, back=False):
+    """Front view (back=True: seen from behind). walk = phase (cycles at 1.0) when walking toward the camera. sit: seated on a chair (upper body drops 470).
     turn: 3/4 view (-1..1). reach: {"L"|"R": (x, y[, open])} hand targets in this character's unscaled coordinates (IK).
     arms/body: draw only some parts (to layer two characters: A body+one arm, B, then A's other arm)."""
     ch = dict(A.CHARS[key], **(extra or {})); o = dict(OUTFIT.get(key, OUTFIT["minato"]), **(OUTFITS.get(outfit, outfit) if outfit else {})); P = POSES[pose] if isinstance(pose, str) else pose
@@ -226,7 +226,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
     c.translate(0, D)
     S = 185 * k; L_ = o["coat_len"]
     L_ = L_ + (min(L_, HIP_Y + 60) - L_) * sk
-    if body and ch["style"] in ("long", "bun"):     # back hair sits behind the torso
+    if body and ch["style"] in ("long", "bun") and not back:     # back hair sits behind the torso
         c.save(); c.translate(0, HEAD_Y); c.scale(1 / tk, 1); c.scale(HEAD_K, HEAD_K); c.rotate(head_tilt); c.translate(10 * turn, 0)
         turned(c, turn, lambda cv: A.draw_hair_back(cv, ch, t), box=(-300, -330, 300, 560)); c.restore()
     if body:
@@ -242,24 +242,29 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
                       ('L', -S + (10 if L_ > -900 else 40), L_), ('Q', 0, L_ + 24, S - (10 if L_ > -900 else 40), L_), ('L', S - 30 + (20 if L_ < -900 else -20), WAIST_Y + 40),
                       ('C', S - 20, WAIST_Y - 120, S + 8, SH_Y + 200, S, SH_Y + 40), ('C', S - 25, SH_Y - 10, 90 * k, SH_Y - 24, 40, SH_Y - 30), ('Z',)])
         fill(c, torso, o["top"])
+        if back:     # seen from behind: a centre seam, the collar band and shoulder-blade shading instead of lapels and tie
+            for sd in (-1, 1): stroke(c, path([('M', 60 * sd, SH_Y + 40), ('Q', 130 * sd, SH_Y + 120, 140 * sd, SH_Y + 300)]), C(LINE, 60), 2.5)     # shoulder-blade folds
+            stroke(c, path([('M', 0, SH_Y - 20), ('L', 0, L_ + 10)]), C(LINE, 120), 3)
+            if L_ > WAIST_Y + 80 and not fem: stroke(c, path([('M', 0, WAIST_Y + 120), ('L', 0, L_ + 10)]), C(LINE, 200), 4)          # back vent
+            col_ = path([('M', -70, SH_Y - 34), ('Q', 0, SH_Y - 60, 70, SH_Y - 34), ('L', 76, SH_Y + 6), ('Q', 0, SH_Y - 18, -76, SH_Y + 6), ('Z',)]); fill(c, col_, o["top_sh"]); stroke(c, col_, LINE, 3.5)
         inner = path([('M', -42, SH_Y - 30), ('L', 0, SH_Y + 90), ('L', 42, SH_Y - 30), ('Z',)])
         if not fem: inner = path([('M', -46, SH_Y - 30), ('L', -30, WAIST_Y + 40), ('L', 30, WAIST_Y + 40), ('L', 46, SH_Y - 30), ('Z',)])
-        fill(c, inner, o["inner"])
-        if o.get("tie"):
+        if not back: fill(c, inner, o["inner"])
+        if o.get("tie") and not back:
             t_ = path([('M', -11, SH_Y - 14), ('L', 11, SH_Y - 14), ('L', 17, SH_Y + 200), ('L', 0, SH_Y + 226), ('L', -17, SH_Y + 200), ('Z',)]); fill(c, t_, o["tie"]); stroke(c, t_, LINE, 3)
-        if ch.get("chain"):
+        if ch.get("chain") and not back:
             for i in range(15): a_ = math.pi * (.15 + .7 * i / 14); c.drawCircle(math.cos(a_) * 34, SH_Y - 20 + math.sin(a_) * 60, 4.2, skia.Paint(Color=C('#E8C25A'), AntiAlias=True))
-        for sd in (-1, 1):
+        for sd in ((-1, 1) if not back else ()):
             lap = path([('M', 44 * sd, SH_Y - 30), ('C', 70 * sd, SH_Y - 20, 96 * sd, SH_Y, 104 * sd, SH_Y + 30), ('L', 60 * sd, SH_Y + 70), ('L', 30 * sd, WAIST_Y + 40), ('L', 46 * sd, SH_Y - 30), ('Z',)])
             fill(c, lap, o["top_sh"]); stroke(c, lap, LINE, 3.5)
-        if not fem: stroke(c, path([('M', -34, WAIST_Y + 40), ('L', -34 * 1.1, L_ + 10)]), C(LINE, 150), 3); stroke(c, path([('M', 34, WAIST_Y + 40), ('L', 34 * 1.1, L_ + 10)]), C(LINE, 150), 3)
+        if not fem and not back: stroke(c, path([('M', -34, WAIST_Y + 40), ('L', -34 * 1.1, L_ + 10)]), C(LINE, 150), 3); stroke(c, path([('M', 34, WAIST_Y + 40), ('L', 34 * 1.1, L_ + 10)]), C(LINE, 150), 3)
         c.save(); c.clipPath(torso, doAntiAlias=True)
         fill(c, path([('M', 60, SH_Y + 120), ('C', 120, SH_Y + 90, S - 10, SH_Y + 100, S + 30, SH_Y + 110), ('L', S + 30, 0), ('L', 100, 0), ('Z',)]), skia.Color(0, 0, 0, 50))
         if turn: fill(c, path([('M', -S - 40, SH_Y - 60), ('L', -S + 90, SH_Y - 60), ('L', -S + 60, 200), ('L', -S - 40, 200), ('Z',)]) if turn > 0 else
                         path([('M', S + 40, SH_Y - 60), ('L', S - 90, SH_Y - 60), ('L', S - 60, 200), ('L', S + 40, 200), ('Z',)]), skia.Color(0, 0, 0, int(50 * abs(turn))))
         c.restore()
         stroke(c, torso, LINE, 5)
-        if o.get("stetho"):
+        if o.get("stetho") and not back:
             stroke(c, path([('M', -70, SH_Y - 20), ('C', -110, SH_Y + 160, -60, SH_Y + 330, -20, SH_Y + 380)]), C('#2A2C30'), 9)
             stroke(c, path([('M', 70, SH_Y - 20), ('C', 110, SH_Y + 160, 60, SH_Y + 300, 30, SH_Y + 360)]), C('#2A2C30'), 9)
             c.drawCircle(-14, SH_Y + 392, 22, skia.Paint(Color=C('#B8BEC6'), AntiAlias=True)); c.drawCircle(-14, SH_Y + 392, 22, skia.Paint(Color=C(LINE), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=3))
@@ -299,6 +304,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
             neck = path([('M', -28 + nx, 95), ('L', -30 + nx * .4, 200), ('L', 30 + nx * .4, 200), ('L', 28 + nx, 95), ('Z',)]); fill(cv, neck, skin)
             fill(cv, path([('M', -30 + nx, 110), ('Q', nx, 165, 30 + nx, 110), ('L', 30 + nx * .4, 180), ('Q', nx * .4, 192, -30 + nx * .4, 180), ('Z',)]), ch["skin_sh"])
             stroke(cv, path([('M', -28 + nx, 112), ('L', -30 + nx * .4, 196)]), LINE, 4); stroke(cv, path([('M', 28 + nx, 112), ('L', 30 + nx * .4, 196)]), LINE, 4)
+            if back: A.draw_head_back(cv, ch, t); return
             A.draw_face(cv, ch, t, blink, None, look, emotion, talk)
             A.draw_hair_front(cv, ch, t)
             if ch.get("cap"): A.draw_cap(cv, ch)

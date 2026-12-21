@@ -103,6 +103,42 @@ def draw_hair_back(c, ch, t):
         bun = skia.Path(); bun.addCircle(0, -158, 44); fill(c, bun, col); stroke(c, bun, LINE, 4)
         stroke(c, path([('M', -30, -150), ('Q', 0, -130, 30, -150)]), C(LINE, 150), 2.5)
 
+def draw_head_back(c, ch, t):
+    """The head seen from behind: ears, nape, and the hair covering the back of the skull (long hair falls over the back)."""
+    st = ch["style"]; sway = math.sin(t * 1.6) * 3; skin = ch["skin"]; fem = ch["sex"] == "f"
+    for s in (-1, 1):
+        ear = path([('M', 90 * s, 0), ('C', 112 * s, -6, 116 * s, 40, 88 * s, 58), ('Z',)]); fill(c, ear, skin); stroke(c, ear, LINE, 3.5)
+    fp = face_path(ch["sex"]); fill(c, fp, skin); fill(c, fp, C(ch["skin_sh"], 150)); stroke(c, fp, LINE, 4)
+    if st == "long":
+        p = path([('M', -112, -40), ('C', -150, 60, -165 + sway, 230, -150 + sway, 380), ('L', -120 + sway, 350), ('L', -96 + sway, 392), ('L', -60 + sway, 356),
+                  ('L', -30 + sway, 398), ('L', 0, 360), ('L', 30 + sway, 398), ('L', 60 + sway, 356), ('L', 96 + sway, 392), ('L', 120 + sway, 350), ('L', 150 + sway, 380),
+                  ('C', 165 + sway, 230, 150, 60, 112, -40), ('C', 128, -130, 70, -190, 0, -190), ('C', -70, -190, -128, -130, -112, -40), ('Z',)])
+    elif st == "bun":       # pulled up: tight over the skull, short at the nape, the bun on the back of the head
+        p = path([('M', -66, 92), ('C', -90, 60, -96, 20, -98, -20), ('C', -128, -100, -96, -192, 0, -194), ('C', 96, -192, 128, -100, 98, -20),
+                  ('C', 96, 20, 90, 60, 66, 92), ('Q', 0, 70, -66, 92), ('Z',)])
+    else:
+        nape = {"messy": 128, "part_right": 116, "side_long": 140, "crop": 96, "slick": 104}.get(st, 116)
+        p = path([('M', -70, nape - 14), ('C', -92, 70, -96, 20, -98, -20), ('C', -128, -100, -96, -192, 0, -194), ('C', 96, -192, 128, -100, 98, -20),
+                  ('C', 96, 20, 92, 70, 70, nape - 14), ('Q', 36, nape + 8, 0, nape), ('Q', -36, nape + 8, -70, nape - 14), ('Z',)])
+        if st in ("messy", "side_long"):
+            L = [p] + [blade(x, nape - 40, x * 1.15 + sway * .5, nape + 30, 20) for x in (-56, -20, 16, 52)] + [blade(-100, -90, -150, -50, 18), blade(100, -90, 150, -50, 18)]
+            p = union(L)
+    b = p.getBounds()
+    c.drawPath(p, skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, b.top()), (0, b.bottom())], [C(ch["hair_hi"]), C(ch["hair"]), C(ch["hair"])], [0, .3, 1]), AntiAlias=True))
+    c.save(); c.clipPath(p, doAntiAlias=True)
+    ring = path([('M', -96, -122), ('Q', 0, -160, 96, -122), ('Q', 0, -140, -96, -108), ('Z',)]); fill(c, ring, C('#FFFFFF', 60))
+    for x in (-70, -35, 0, 35, 70): stroke(c, path([('M', x * .4, -186), ('Q', x * 1.1, -60, x * 1.05, b.bottom() - 30)]), C(LINE, 70), 2)       # strands from the crown
+    if ch.get("age"):
+        for x in (-50, -15, 25, 60): stroke(c, path([('M', x * .4, -186), ('Q', x * 1.1, -80, x * 1.1, 20)]), C('#A8A2A4', 200), 2.2)
+    c.restore(); stroke(c, p, LINE, 4.2)
+    if st == "bun":
+        bun = skia.Path(); bun.addCircle(0, -118, 54); fill(c, bun, ch["hair"]); stroke(c, bun, LINE, 4)
+        for a_ in (-30, 10): stroke(c, path([('M', -40, -130 + a_ * .3), ('Q', 0, -100 + a_, 40, -130 + a_ * .3)]), C(LINE, 120), 2.5)
+    if ch.get("bandage"):
+        band = path([('M', -112, -70), ('Q', 0, -100, 112, -70), ('L', 112, -40), ('Q', 0, -70, -112, -40), ('Z',)]); fill(c, band, '#F4F4F0'); stroke(c, band, LINE, 3.5)
+    if ch.get("cap"):
+        cp = path([('M', -70, -170), ('Q', 0, -200, 70, -170), ('L', 60, -130), ('Q', 0, -150, -60, -130), ('Z',)]); fill(c, cp, '#FFFFFF'); stroke(c, cp, LINE, 3.5)
+
 def blade(rx, ry, tx, ty, w, curl=0.0):
     """A curved, pointed hair lock: wide root hidden inside the hair mass, sharp tip."""
     mx, my = (rx + tx) / 2, (ry + ty) / 2
