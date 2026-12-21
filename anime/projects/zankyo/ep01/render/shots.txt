@@ -1,0 +1,8 @@
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S01.mp4'
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S02.mp4'
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S03.mp4'
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S04.mp4'
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S05.mp4'
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S06.mp4'
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S07.mp4'
+file '/home/user/-vid/anime/projects/zankyo/ep01/render/S08.mp4'

@@ -108,7 +108,7 @@ def assemble(subs):
     ov = sub_overlays(subs); inp = ["-i", raw, "-i", os.path.join(R, "opening_mix.wav")]; fl = []; last = "0:v"
     for i, (p, a, b) in enumerate(ov):
         inp += ["-loop", "1", "-t", f"{TOTAL:.2f}", "-i", p]; j = i + 2
-        fl.append(f"[{j}:v]format=rgba,fade=t=in:st={a:.2f}:d=.2:alpha=1,fade=t=out:st={b - .2:.2f}:d=.2:alpha=1[s{i}]")
+        fl.append(f"[{j}:v]format=rgba,fade=t=in:st={a:.2f}:d=0.2:alpha=1,fade=t=out:st={b - .2:.2f}:d=0.2:alpha=1[s{i}]")
         fl.append(f"[{last}][s{i}]overlay=0:0:enable='between(t,{a:.2f},{b:.2f})'[v{i}]"); last = f"v{i}"
     out = os.path.join(R, "ZANKYO_ep01_opening_preview.mp4")
     subprocess.run(["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", ";".join(fl), "-map", f"[{last}]", "-map", "1:a",
