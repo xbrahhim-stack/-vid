@@ -1,0 +1,9 @@
+{
+ "title_layer": "S08_title_layer.png",
+ "fonts": [
+  "NotoSerifJP-Bold (OFL)",
+  "Cinzel (OFL)"
+ ],
+ "anchor": "frame centre",
+ "camera": "the title is not affected by the push-in (fixed for readability), with a fade-in and a gentle glow"
+}

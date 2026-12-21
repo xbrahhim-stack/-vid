@@ -1,0 +1,67 @@
+{
+ "shot": "S06",
+ "key": "S06_ren_elena.png",
+ "src_size": [
+  1671,
+  941
+ ],
+ "work_size": [
+  2088,
+  1174
+ ],
+ "scale": 1.2495511669658887,
+ "offset": [
+  0,
+  1
+ ],
+ "frame": [
+  1920,
+  1080
+ ],
+ "char_box": [
+  150,
+  47,
+  1973,
+  1173
+ ],
+ "char_foot": [
+  1061,
+  1173
+ ],
+ "layers": [
+  {
+   "file": "S06_L0.png",
+   "depth": [
+    0.0,
+    0.1
+   ]
+  },
+  {
+   "file": "S06_L1.png",
+   "depth": [
+    0.1,
+    0.3
+   ]
+  },
+  {
+   "file": "S06_L2.png",
+   "depth": [
+    0.3,
+    1.0
+   ]
+  }
+ ],
+ "characters": [
+  {
+   "name": "ren",
+   "file": "S06_ren.png",
+   "order": 0
+  },
+  {
+   "name": "elena",
+   "file": "S06_elena.png",
+   "order": 1,
+   "note": "in front of Ren"
+  }
+ ]
+}

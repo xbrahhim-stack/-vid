@@ -11,21 +11,34 @@ Writes layers/<S>_char_lit.png (full working canvas, aligned) and <S>_comp_previ
 """
 import argparse, json, os, sys
 import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from artanim import decontam
 
 LIGHTS = {"backfire": dict(rim=(60, 150, 255), rim_k=.85, dark=.84, tint=(.92, .97, 1.06), top=.6, foot_dark=.22),
           "moon": dict(rim=(255, 220, 190), rim_k=.6, dark=.9, tint=(1.06, 1.0, .94), top=.8)}
 
-def relight(rgba, kind):
-    L = LIGHTS[kind]; rgb = rgba[..., :3].astype(np.float32); a = rgba[..., 3].astype(np.float32) / 255
+def relight(rgba, kind, env=None):
+    """env: the blurred background behind the character at the same size; the rim light takes its colour and strength from the fire actually behind each edge point."""
+    L = LIGHTS[kind]; rgba = decontam(rgba)
+    rgb = rgba[..., :3].astype(np.float32); a = rgba[..., 3].astype(np.float32) / 255; h = a.shape[0]
     rgb = rgb * L["dark"] * np.array(L["tint"], np.float32)
-    h = a.shape[0]; s = max(2, int(h * .012))
-    inner = cv2.erode(a, np.ones((s, s), np.uint8)); edge = np.clip(a - cv2.GaussianBlur(inner, (0, 0), s * .7), 0, 1)
-    edge = cv2.GaussianBlur(edge, (0, 0), s * .35)
-    yy = np.linspace(1, 0, h)[:, None]; edge *= (1 - L["top"]) + L["top"] * yy                    # stronger on the upper outline (hair, shoulders)
-    rim = np.array(L["rim"], np.float32)[None, None, :]
-    rgb = rgb + rim * (edge * L["rim_k"])[..., None]
-    glow = cv2.GaussianBlur(edge, (0, 0), s * 2.5) * .35                                          # light wrapping just inside the edge
-    rgb = rgb * (1 - glow[..., None]) + rim * glow[..., None] * .9 + rgb * glow[..., None] * .1
+    rgb = rgb * np.linspace(1, 1 - L.get("foot_dark", 0), h)[:, None, None]                    # the lower body further from the light
+    s = max(2, int(h * .010))
+    inner = cv2.erode(a, np.ones((s, s), np.uint8))
+    edge = np.clip(a - cv2.GaussianBlur(inner, (0, 0), s * .6), 0, 1)                            # a thin band on the silhouette's outline
+    wide = np.clip(a - cv2.GaussianBlur(cv2.erode(a, np.ones((3 * s, 3 * s), np.uint8)), (0, 0), s * 2), 0, 1)
+    yy = np.linspace(0, 1, h)[:, None]
+    zone = np.interp(yy, [0, .33, .45, .7, 1], [1.0, 1.0, .85, .45, .25])                        # hair, then shoulders, then lower body
+    if env is not None:
+        e = env.astype(np.float32); lum = e.max(2, keepdims=True)
+        col = e / np.maximum(lum, 1) * 255                                                       # the hue of the flames behind
+        col = col * np.array([.55, .85, 1.0], np.float32) + np.array([0, 20, 40], np.float32)   # push toward fire orange (BGR)
+        k = np.clip((lum[..., 0] - 40) / 150, .35, 1.0)                                          # the brighter the fire behind, the stronger the edge
+    else:
+        col = np.broadcast_to(np.array(L["rim"], np.float32), rgb.shape); k = np.ones_like(a)
+    rim = edge * zone * k * L["rim_k"]; glow = wide * zone * k * .28
+    rgb = rgb + col * rim[..., None]                                                             # additive light on the outline
+    rgb = rgb * (1 - glow[..., None]) + (rgb * .4 + col * .6) * glow[..., None]                  # light wrapping just inside the edge (hair translucency)
     return np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8)
 
 def main(argv):
@@ -40,9 +53,12 @@ def main(argv):
     src = cv2.imread(os.path.join(a.shot_dir, a.char), cv2.IMREAD_UNCHANGED)
     ys, xs = np.where(src[..., 3] > 8); src = src[ys.min():ys.max() + 1, xs.min():xs.max() + 1]          # trim the empty canvas
     k = a.height * FH / src.shape[0]; ch = cv2.resize(src, None, fx=k, fy=k, interpolation=cv2.INTER_LANCZOS4 if k > 1 else cv2.INTER_AREA)
-    lit = relight(ch, a.light)
     cx = fx0 + a.x * FW; by = fy0 + a.bottom * FH
-    X0, Y0 = int(round(cx - lit.shape[1] / 2)), int(round(by - lit.shape[0]))
+    X0, Y0 = int(round(cx - ch.shape[1] / 2)), int(round(by - ch.shape[0]))
+    envf = cv2.GaussianBlur(plate, (0, 0), 28)
+    pad = cv2.copyMakeBorder(envf, ch.shape[0], ch.shape[0], ch.shape[1], ch.shape[1], cv2.BORDER_REPLICATE)
+    env = pad[Y0 + ch.shape[0]:Y0 + 2 * ch.shape[0], X0 + ch.shape[1]:X0 + 2 * ch.shape[1]]
+    lit = relight(ch, a.light, env)
     canvas = np.zeros((H, W, 4), np.uint8)
     x0, y0, x1, y1 = max(0, X0), max(0, Y0), min(W, X0 + lit.shape[1]), min(H, Y0 + lit.shape[0])
     canvas[y0:y1, x0:x1] = lit[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0]

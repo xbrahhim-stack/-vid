@@ -1,0 +1,61 @@
+{
+ "characters": {
+  "ren": {
+   "layer": "S06_ren.png",
+   "eyes": [
+    [
+     656.0,
+     336.4
+    ],
+    [
+     781.0,
+     313.9
+    ]
+   ],
+   "hair_mask": "S06_mask_ren_hair.png",
+   "cloak_mask": "S06_mask_ren_cloak.png",
+   "breath": {
+    "amp_px": 1.6,
+    "period_s": 3.6
+   }
+  },
+  "elena": {
+   "layer": "S06_elena.png",
+   "eyes": [
+    [
+     1408.2,
+     461.3
+    ],
+    [
+     1539.4,
+     423.8
+    ]
+   ],
+   "hair_mask": "S06_mask_elena_hair.png",
+   "cloak_mask": "S06_mask_elena_cloak.png",
+   "breath": {
+    "amp_px": 1.4,
+    "period_s": 3.1,
+    "phase": 0.4
+   }
+  }
+ },
+ "blink": {
+  "mode": "variant",
+  "files": [
+   "S06_blink_ren.png",
+   "S06_blink_elena.png"
+  ]
+ },
+ "camera": {
+  "zoom": [
+   1.0,
+   1.035
+  ],
+  "pan_px": [
+   -14,
+   0
+  ]
+ },
+ "particles": "slow ash/dust in two layers + fog at the bottom of the frame"
+}

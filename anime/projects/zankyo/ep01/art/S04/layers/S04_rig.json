@@ -1,0 +1,58 @@
+{
+ "eyes": [
+  {
+   "side": "right_eye(viewer_left)",
+   "iris": [
+    955.3,
+    268.5
+   ],
+   "r": 17.5,
+   "box": [
+    880.4,
+    253.5,
+    995.3,
+    297.2
+   ]
+  },
+  {
+   "side": "left_eye(viewer_right)",
+   "iris": [
+    1152.6,
+    315.9
+   ],
+   "r": 16.2,
+   "box": [
+    1115.2,
+    284.7,
+    1183.9,
+    339.7
+   ]
+  }
+ ],
+ "eye_move_px": 2.0,
+ "hair_mask": "S04_mask_hair.png",
+ "hair_pivot": [
+  1024.0,
+  212.3
+ ],
+ "blink": {
+  "mode": "variant",
+  "file": "S04_blink.png",
+  "fallback": "none — no synthetic blink unless the user approves it"
+ },
+ "camera": {
+  "zoom": [
+   1.0,
+   1.045
+  ],
+  "center": [
+   999.0,
+   374.6
+  ],
+  "char_parallax": 1.0,
+  "bg_parallax": 0.35
+ },
+ "keep": [
+  "the face and scar unchanged — no warping touches the area between the eyes and the chin except the iris inside the eye"
+ ]
+}

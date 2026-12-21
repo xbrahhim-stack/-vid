@@ -1,0 +1,105 @@
+{
+ "key": "S03_bg.png",
+ "layers": [
+  {
+   "name": "sky",
+   "seg": [
+    "sky"
+   ],
+   "y_max": 300,
+   "depth": 0.0
+  },
+  {
+   "name": "mountains",
+   "poly": [
+    [
+     355,
+     185
+    ],
+    [
+     885,
+     175
+    ],
+    [
+     885,
+     300
+    ],
+    [
+     700,
+     300
+    ],
+    [
+     600,
+     325
+    ],
+    [
+     355,
+     330
+    ]
+   ],
+   "not": [
+    "sky",
+    "flag"
+   ],
+   "depth": 0.035
+  },
+  {
+   "name": "castle",
+   "above": [
+    [
+     0,
+     0
+    ],
+    [
+     860,
+     0
+    ],
+    [
+     880,
+     335
+    ],
+    [
+     1672,
+     300
+    ]
+   ],
+   "not": [
+    "sky"
+   ],
+   "depth": [
+    0.07,
+    0.11
+   ]
+  },
+  {
+   "name": "city",
+   "rest": true,
+   "depth": [
+    0.11,
+    0.3
+   ]
+  },
+  {
+   "name": "bridge",
+   "depth_gt": 0.13,
+   "or_seg": [
+    "floor"
+   ],
+   "depth": "model",
+   "depth_map": [
+    0.1,
+    0.75,
+    0.3,
+    1.0
+   ]
+  }
+ ],
+ "fx": {
+  "windows": true,
+  "fog": true,
+  "torches_in": "bridge",
+  "fog_not": [
+   "bridge"
+  ]
+ }
+}

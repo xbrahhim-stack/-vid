@@ -1,0 +1,35 @@
+{
+ "vortex": {
+  "center": [
+   1049.0,
+   537.0
+  ],
+  "radius": 537,
+  "rot_deg_per_s": 1.2,
+  "mask": "S08_mask_smoke.png"
+ },
+ "light_core": {
+  "mask": "S08_mask_light_core.png",
+  "pulse_period_s": 2.4,
+  "amp": 0.15
+ },
+ "embers": {
+  "mask": "S08_mask_embers.png",
+  "particles": 60,
+  "drift": "up and to the right slowly"
+ },
+ "title": {
+  "layer": "../S08_title_layer.png",
+  "fade_in_s": [
+   0.6,
+   1.6
+  ],
+  "fixed": true
+ },
+ "camera": {
+  "zoom": [
+   1.0,
+   1.04
+  ]
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "shot": "S03",
+ "key": "S03_bg.png",
+ "src_size": [
+  1672,
+  941
+ ],
+ "work_size": [
+  2088,
+  1174
+ ],
+ "scale": 1.2488038277511961,
+ "offset": [
+  0,
+  0
+ ],
+ "frame": [
+  1920,
+  1080
+ ],
+ "fx_masks": [
+  "torch",
+  "windows",
+  "fog"
+ ],
+ "named_layers": [
+  {
+   "file": "S03_sky.png",
+   "name": "sky"
+  },
+  {
+   "file": "S03_mountains.png",
+   "name": "mountains"
+  },
+  {
+   "file": "S03_castle.png",
+   "name": "castle"
+  },
+  {
+   "file": "S03_city.png",
+   "name": "city"
+  },
+  {
+   "file": "S03_bridge.png",
+   "name": "bridge"
+  }
+ ],
+ "depth_syn": "S03_depth_syn.png"
+}

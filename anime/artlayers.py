@@ -71,9 +71,13 @@ def cut_character(img, box, d=None):
     from rembg import remove, new_session
     pw, ph = int((x1 - x0) * .6), int((y1 - y0) * .6)
     X0, Y0, X1, Y1 = max(0, x0 - pw), max(0, y0 - ph), min(img.shape[1], x1 + pw), min(img.shape[0], y1 + ph)
+    if (x1 - x0) > img.shape[1] * .45: X0, Y0, X1, Y1 = 0, 0, img.shape[1], img.shape[0]      # a large figure: the model sees the whole image (cropping breaks it)
     crop = img[Y0:Y1, X0:X1]
-    rgba = remove(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB), session=new_session("isnet-anime"), post_process_mask=True)
+    k = min(1.0, 1600 / max(crop.shape[:2]))                                  # the model fails on very large images: run it at ≤1600 then scale the mask up
+    small = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else crop
+    rgba = remove(cv2.cvtColor(small, cv2.COLOR_BGR2RGB), session=new_session("isnet-anime"), post_process_mask=True)
     a = np.asarray(rgba)[..., 3].astype(np.float32) / 255
+    if k < 1: a = cv2.resize(a, (crop.shape[1], crop.shape[0]), interpolation=cv2.INTER_CUBIC).clip(0, 1)
     keep = np.zeros_like(a); keep[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0] = 1
     a *= cv2.GaussianBlur(keep, (0, 0), 3)
     full = np.zeros(img.shape[:2], np.float32); full[Y0:Y1, X0:X1] = a
@@ -135,6 +139,7 @@ def main(argv):
     plate = work
     if a.char:
         x0, y0, x1, y1 = [int(round(float(v) * s)) for v in a.char.split(",")]; x0 -= ox; x1 -= ox; y0 -= oy; y1 -= oy
+        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)                                   # rounding can push the box outside the canvas
         al = cut_character(work, (x0, y0, x1, y1), depth(work))
         rgba = np.dstack([work, (al * 255).astype(np.uint8)]); cv2.imwrite(os.path.join(out, f"{S}_char.png"), rgba)
         cv2.imwrite(os.path.join(out, f"{S}_char_mask.png"), (al * 255).astype(np.uint8))

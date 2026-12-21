@@ -1,0 +1,36 @@
+{
+ "eyes": [
+  {
+   "iris": [
+    1098.4,
+    336.4
+   ],
+   "r": 21.2
+  },
+  {
+   "iris": [
+    1280.8,
+    283.9
+   ],
+   "r": 18.7
+  }
+ ],
+ "eye_move_px": 2.0,
+ "blink": {
+  "mode": "variant",
+  "file": "S05_blink.png"
+ },
+ "hair_mask": "S05_mask_hair.png",
+ "cloak_mask": "S05_mask_cloak.png",
+ "keep_still": [
+  "the pendant and the blue gem — not inside any warp",
+  "the face between the eyes and the chin"
+ ],
+ "camera": {
+  "zoom": [
+   1.0,
+   1.04
+  ]
+ },
+ "fog": "procedural fog layers behind her (the background plate) and thin before her at the bottom of the frame only"
+}

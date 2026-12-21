@@ -1,0 +1,49 @@
+{
+ "shot": "S08",
+ "key": "S08_title_bg.png",
+ "src_size": [
+  1672,
+  941
+ ],
+ "work_size": [
+  2088,
+  1174
+ ],
+ "scale": 1.2488038277511961,
+ "offset": [
+  0,
+  0
+ ],
+ "frame": [
+  1920,
+  1080
+ ],
+ "layers": [
+  {
+   "file": "S08_L0.png",
+   "depth": [
+    0.0,
+    0.15
+   ]
+  },
+  {
+   "file": "S08_L1.png",
+   "depth": [
+    0.15,
+    0.45
+   ]
+  },
+  {
+   "file": "S08_L2.png",
+   "depth": [
+    0.45,
+    1.0
+   ]
+  }
+ ],
+ "fx_masks": [
+  "fire",
+  "fire_reflect",
+  "smoke"
+ ]
+}

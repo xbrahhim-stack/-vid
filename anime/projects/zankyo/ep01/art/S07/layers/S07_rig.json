@@ -1,0 +1,46 @@
+{
+ "eyes": [
+  {
+   "iris": [
+    780.5,
+    412.1
+   ],
+   "r": 25.0
+  },
+  {
+   "iris": [
+    1311.2,
+    412.1
+   ],
+   "r": 25.0
+  }
+ ],
+ "eye_move_px": 1.2,
+ "smoke_mask": "S07_mask_smoke.png",
+ "crimson_mask": "S07_mask_crimson.png",
+ "face_protect": "S07_mask_face_protect.png",
+ "pulse": {
+  "period_s": 1.6,
+  "amp": 0.18,
+  "color": "crimson"
+ },
+ "embers": {
+  "color": [
+   255,
+   40,
+   30
+  ],
+  "count": 70,
+  "around": "Ren, in front of and behind him"
+ },
+ "camera": {
+  "zoom": [
+   1.0,
+   1.05
+  ],
+  "center": [
+   1044.0,
+   524.5
+  ]
+ }
+}
