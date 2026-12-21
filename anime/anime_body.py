@@ -82,25 +82,55 @@ def fk(origin, angles, lengths):
         a += ang; x += math.sin(math.radians(a)) * L; y += math.cos(math.radians(a)) * L; pts.append((x, y))
     return pts, a
 
-def hand(c, x, y, ang, skin, s=1.0, side=1, open_=False):
+def _finger(base, ang, segs, w):
+    """A finger as a chain of capsules: base point, start angle (deg from straight down), [(len, bend)...], width."""
+    x, y = base; a = ang; ps = []
+    for L, bend in segs:
+        a += bend; nx = x + math.sin(math.radians(a)) * L; ny = y + math.cos(math.radians(a)) * L
+        q = skia.Path(); q.moveTo(x, y); q.lineTo(nx, ny)
+        st = skia.Paint(Style=skia.Paint.kStroke_Style, StrokeWidth=w, StrokeCap=skia.Paint.kRound_Cap)
+        o = skia.Path(); st.getFillPath(q, o); ps.append(o); x, y = nx, ny; w *= .92
+    return A.union(ps), (x, y)
+
+# hand shapes: per finger (index..pinky) the segment list [(len, bend)], plus the thumb chain
+_HS = {
+    "relax": dict(f=[[(24, 4), (19, 14), (14, 14)], [(26, 2), (21, 14), (14, 16)], [(24, 0), (19, 16), (13, 16)], [(19, -4), (15, 16), (11, 14)]],
+                  spread=(-6, -2, 2, 6), th=[(20, 30), (18, 14)]),
+    "open":  dict(f=[[(26, 0), (22, 2), (16, 2)], [(28, 0), (23, 2), (16, 2)], [(26, 0), (22, 2), (15, 2)], [(21, 0), (17, 2), (12, 2)]],
+                  spread=(-14, -5, 5, 14), th=[(22, 52), (20, 6)]),
+}
+
+def _fist(c, skin, kind, top=50):
+    """Closed hand: palm block, rounded knuckle row, finger creases and a thumb folded across."""
+    q = [('M', -23, -4), ('L', 22, -4), ('C', 27, 20, 28, 46, 26, top + 18), ('C', 24, top + 34, 14, top + 32, 9, top + 26),
+         ('C', 4, top + 34, -4, top + 34, -7, top + 26), ('C', -11, top + 34, -20, top + 32, -21, top + 24), ('C', -28, top + 22, -28, 10, -23, -4), ('Z',)]
+    body = path(q)
+    if kind == "point":
+        f, _ = _finger((-15, top + 8), -2, [(28, 0), (24, 0), (18, 0)], 13.5); body = A.union([body, f])
+    fill(c, body, skin); stroke(c, body, LINE, 3.6)
+    for x0 in ((-10, 1, 13) if kind != "point" else (1, 13)):
+        stroke(c, path([('M', x0 - 3, top + 4), ('Q', x0 - 1, top + 14, x0, top + 22)]), C(LINE, 140), 2.2)
+    if kind == "grip": th = [(22, 20), (20, -40)]
+    else: th = [(22, 30), (22, -70), (12, -40)]
+    t_, _ = _finger((19, 16), 0, th, 15); fill(c, t_, skin); stroke(c, t_, LINE, 3.4)
+
+def hand(c, x, y, ang, skin, s=1.0, side=1, open_=False, shape=None, tremble=0.0, t=0.0):
+    """Wrist at (x,y); the hand hangs along `ang`. shape: relax/open/fist/point/grip; tremble 0..1 shakes it."""
+    shape = shape or ("open" if open_ is True else open_ if isinstance(open_, str) else "relax")
+    if tremble: ang += tremble * (3.2 * math.sin(t * 61) + 2.1 * math.sin(t * 37 + 1))
     c.save(); c.translate(x, y); c.rotate(-ang); c.scale(s * side, s)
-    if open_:
-        p = path([('M', -26, 0), ('C', -34, 40, -30, 80, -14, 104), ('L', 18, 104), ('C', 30, 80, 32, 40, 24, 0), ('Z',)])
-        fill(c, p, skin); stroke(c, p, LINE, 4)
-        for k in (-8, 4, 15): stroke(c, path([('M', k, 70), ('L', k + 1, 102)]), C(LINE, 140), 2.2)
-        th = path([('M', 22, 14), ('C', 46, 28, 50, 52, 40, 62), ('C', 30, 50, 26, 38, 20, 32), ('Z',)]); fill(c, th, skin); stroke(c, th, LINE, 3.5)
-    else:
-        p = path([('M', -26, 0), ('C', -36, 34, -30, 66, -6, 76), ('C', 18, 80, 34, 60, 26, 0), ('Z',)])
-        fill(c, p, skin); stroke(c, p, LINE, 4)
-        stroke(c, path([('M', -22, 46), ('Q', 0, 54, 22, 44)]), C(LINE, 120), 2.2)
-        th = path([('M', 22, 10), ('C', 38, 24, 36, 44, 24, 50), ('C', 20, 36, 18, 24, 16, 18), ('Z',)]); fill(c, th, skin); stroke(c, th, LINE, 3.5)
+    if shape in ("fist", "point", "pointer", "grip"):
+        _fist(c, skin, "point" if shape == "pointer" else shape); c.restore(); return
+    H = _HS.get(shape, _HS["relax"]); xs = (-16, -5.5, 5, 15); top = 50
+    parts = [path([('M', -22, -4), ('L', 22, -4), ('C', 26, 20, 26, 40, 22, top + 4), ('L', -22, top + 4), ('C', -26, 40, -26, 20, -22, -4), ('Z',)])]
+    for i in range(3, -1, -1):
+        p, _ = _finger((xs[i], top - 2 + (0, -2, 0, 4)[i]), H["spread"][i], H["f"][i], (13, 13.5, 13, 11)[i]); parts.append(p)
+    body = A.union(parts); fill(c, body, skin); stroke(c, body, LINE, 3.6)
+    th, _ = _finger((19, 12), 0, H["th"], 14.5); fill(c, th, skin); stroke(c, th, LINE, 3.4)
     c.restore()
 
-def point_hand(c, x, y, ang, skin, s=1.0, side=1):
-    c.save(); c.translate(x, y); c.rotate(-ang); c.scale(s * side, s)
-    p = path([('M', -24, 0), ('C', -30, 30, -24, 56, -4, 62), ('C', 16, 64, 28, 44, 24, 0), ('Z',)]); fill(c, p, skin); stroke(c, p, LINE, 4)
-    f = path([('M', -6, 54), ('L', -8, 128), ('Q', 2, 138, 10, 128), ('L', 12, 54), ('Z',)]); fill(c, f, skin); stroke(c, f, LINE, 3.5)
-    c.restore()
+def point_hand(c, x, y, ang, skin, s=1.0, side=1, tremble=0.0, t=0.0):
+    hand(c, x, y, ang, skin, s, side, shape="point", tremble=tremble, t=t)
 
 # ====================================================================== FRONT RIG
 POSES = {
@@ -127,6 +157,37 @@ def ik(sh, tgt, l1=330, l2=290, side=1):
     L = math.hypot(tx - ex, ty - ey) or 1; hx, hy = ex + (tx - ex) / L * l2, ey + (ty - ey) / L * l2
     end = math.degrees(math.atan2(hx - ex, hy - ey))
     return [(sx, sy), (ex, ey), (hx, hy)], end
+
+
+def pose_angles(tx, ty, S=185, ln=1.0):
+    """FK angles (shoulder, elbow) for the right arm whose wrist should reach (tx, ty) in body coordinates.
+    ln < 1 foreshortens the upper arm (elbow pointing toward the camera)."""
+    sx, sy = S - 18, SH_Y + 40; pts, end = ik((sx, sy), (tx, ty), 330 * ln, 290, 1)
+    a1 = math.degrees(math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]))
+    a2 = math.degrees(math.atan2(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]))
+    return (a1, a2 - a1)
+
+def _ikpose(R=None, L=None, **kw):
+    d = dict(L=(8, -6), R=(8, -6)); d.update(kw)
+    if R: d["R"] = pose_angles(R[0], R[1], ln=d.get("R_len", 1.0))
+    if L: d["L"] = pose_angles(-L[0], L[1], ln=d.get("L_len", 1.0))
+    return d
+
+POSES.update({
+    "think":     _ikpose(R=(20, -1690), R_hand="grip", R_len=.62, front="R"),
+    "chin":      _ikpose(R=(20, -1690), R_hand="grip", R_len=.62, front="R"),
+    "face":      _ikpose(R=(45, -1800), L=(-45, -1800), R_hand="open", L_hand="open", R_len=.5, L_len=.5, front="LR", R_flip=True, L_flip=True),
+    "cover_mouth": _ikpose(R=(20, -1700), R_hand="open", R_len=.62, front="R", R_flip=True),
+    "arms_crossed": _ikpose(R=(-80, -1410), L=(80, -1390), R_hand="grip", L_hand="grip"),
+    "hips":      _ikpose(R=(170, -1110), L=(-170, -1110), R_hand="fist", L_hand="fist"),
+    "fists":     dict(L=(12, -8), R=(12, -8), L_hand="fist", R_hand="fist"),
+    "shrug":     _ikpose(R=(330, -1420), L=(-330, -1420), L_hand="open", R_hand="open"),
+    "reach_out": dict(L=(8, -6), R=(70, -25), R_hand="open"),
+    "stop":      _ikpose(R=(300, -1600), R_hand="open"),
+    "hand_chest": _ikpose(R=(-50, -1500), R_hand="open"),
+    "hand_heart": _ikpose(R=(-60, -1500), L=(-10, -1440), R_hand="open", L_hand="open"),
+})
+POSES["point"]["R_hand"] = "point"; POSES["wave"]["R_hand"] = "open"; POSES["arms_out"].update(L_hand="open", R_hand="open"); POSES["chest"]["R_hand"] = "grip"
 
 def turned(c, turn, draw_fn, box=(-300, -330, 300, 470), R=104):
     """Draws draw_fn() (head coordinates) rotated on a cylinder: turn in -1..1 (+ = toward the viewer's right).
@@ -181,7 +242,7 @@ def chair_front(c, wood="#5A4030"):
     for sd in (-1, 1): fill(c, path([('M', sd * 200 - 16, -520), ('L', sd * 200 + 16, -520), ('L', sd * 196 + 14, 0), ('L', sd * 196 - 14, 0), ('Z',)]), wood)
 
 def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0, 0), blink=0.0, talk=0.0, head_tilt=0.0, extra=None,
-              sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False, bed=False, outfit=None, items=None, back=False):
+              sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False, bed=False, outfit=None, items=None, back=False, tremble=0.0):
     """Front view (back=True: seen from behind). walk = phase (cycles at 1.0) when walking toward the camera. sit: seated on a chair (upper body drops 470).
     turn: 3/4 view (-1..1). reach: {"L"|"R": (x, y[, open])} hand targets in this character's unscaled coordinates (IK).
     arms/body: draw only some parts (to layer two characters: A body+one arm, B, then A's other arm)."""
@@ -270,31 +331,35 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
             c.drawCircle(-14, SH_Y + 392, 22, skia.Paint(Color=C('#B8BEC6'), AntiAlias=True)); c.drawCircle(-14, SH_Y + 392, 22, skia.Paint(Color=C(LINE), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=3))
     if bed and body:
         c.save(); c.translate(0, -D); bed_blanket(c); c.restore()
-    # ---- arms
-    for side, sk_ in ((-1, "L"), (1, "R")):
-        if sk_ not in arms: continue
-        sh_a, el_b = P[sk_]
-        if sk > 0 and P.get("rest", pose == "idle"): sh_a, el_b = sh_a + (2 - sh_a) * sk, el_b + (-28 - el_b) * sk     # forearms come to rest on the lap
-        if ph is not None and not P.get("pockets"):
-            sw = math.sin(ph * 2 * math.pi + (math.pi if side < 0 else 0))
-            sh_a, el_b = 10 - 4 * sw, -8 - 14 * max(0, sw)
-        sx = (S - 18) * side; sy = SH_Y + 40
-        rt = (reach or {}).get(sk_)
-        if rt:
-            tx, ty = (rt[0] + 14 * turn) / tk, rt[1] - D - bob
-            pts, end = ik((sx, sy), (tx, ty), 330, 290, side)
-        else:
-            pts, end = fk((sx, sy), [sh_a * side, el_b * side], [330, 290])
-        if P.get("pockets") and not rt:
-            pts = [(sx, sy), (sx + 30 * side, sy + 320), (sx - 40 * side, WAIST_Y + 120)]
-        limb(c, pts, 64 * k, o["top"])
-        cuff = pts[-1]
-        if P.get("pockets") and not rt:
-            fill(c, path([('M', cuff[0] - 50, cuff[1] - 10), ('L', cuff[0] + 50, cuff[1] - 10), ('L', cuff[0] + 46, cuff[1] + 16), ('L', cuff[0] - 46, cuff[1] + 16), ('Z',)]), o["top_sh"])
-            continue
-        if P.get(sk_ + "_point") and not rt: point_hand(c, cuff[0], cuff[1] - 6, end, skin, .95, side)
-        else: hand(c, cuff[0], cuff[1] - 6, end, skin, .95, side, (rt[2] if rt and len(rt) > 2 else P.get(sk_ + "_open", False)))
-        if items and items.get(sk_): draw_item(c, items[sk_], cuff[0], cuff[1] + 40, end)
+    # ---- arms (arms listed in P["front"] are drawn after the head: hands over the face)
+    front_arms = P.get("front", "") if not back else ""
+    def draw_arms(which):
+        for side, sk_ in ((-1, "L"), (1, "R")):
+            if sk_ not in arms or sk_ not in which: continue
+            sh_a, el_b = P[sk_]
+            if sk > 0 and P.get("rest", pose == "idle"): sh_a, el_b = sh_a + (2 - sh_a) * sk, el_b + (-28 - el_b) * sk     # forearms come to rest on the lap
+            if ph is not None and not P.get("pockets"):
+                sw = math.sin(ph * 2 * math.pi + (math.pi if side < 0 else 0))
+                sh_a, el_b = 10 - 4 * sw, -8 - 14 * max(0, sw)
+            sx = (S - 18) * side; sy = SH_Y + 40
+            rt = (reach or {}).get(sk_)
+            if rt:
+                tx, ty = (rt[0] + 14 * turn) / tk, rt[1] - D - bob
+                pts, end = ik((sx, sy), (tx, ty), 330, 290, side)
+            else:
+                pts, end = fk((sx, sy), [sh_a * side, el_b * side], [330 * P.get(sk_ + "_len", 1.0), 290])
+            if P.get("pockets") and not rt:
+                pts = [(sx, sy), (sx + 30 * side, sy + 320), (sx - 40 * side, WAIST_Y + 120)]
+            limb(c, pts, 64 * k, o["top"])
+            cuff = pts[-1]
+            if P.get("pockets") and not rt:
+                fill(c, path([('M', cuff[0] - 50, cuff[1] - 10), ('L', cuff[0] + 50, cuff[1] - 10), ('L', cuff[0] + 46, cuff[1] + 16), ('L', cuff[0] - 46, cuff[1] + 16), ('Z',)]), o["top_sh"])
+                continue
+            shp = (rt[2] if rt and len(rt) > 2 and isinstance(rt[2], str) else "open" if rt and len(rt) > 2 and rt[2] else "grip" if rt else
+                   ("grip" if items and items.get(sk_) else None) or P.get(sk_ + "_hand") or ("point" if P.get(sk_ + "_point") else "open" if P.get(sk_ + "_open") else "relax"))
+            hand(c, cuff[0], cuff[1] - 6, end, skin, .95, -side if P.get(sk_ + "_flip") else side, shape=shp, tremble=tremble, t=t + side * .37)
+            if items and items.get(sk_): draw_item(c, items[sk_], cuff[0], cuff[1] + 40, end)
+    draw_arms([a for a in ("L", "R") if a not in front_arms])
     if body:
         c.save(); c.translate(0, HEAD_Y); c.scale(1 / tk, 1); c.scale(HEAD_K, HEAD_K)
         c.rotate(head_tilt); c.translate(10 * turn, 0)
@@ -311,6 +376,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
             if ch.get("bandage"): A.draw_bandage(cv, ch)
         turned(c, turn, head)
         c.restore()
+    if front_arms: draw_arms(front_arms)
     c.restore()
 
 def shoulder_at(x, y, s, side, fem=False, sit=False):

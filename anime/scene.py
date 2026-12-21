@@ -42,7 +42,7 @@ _BG = {}
 RAIN = PL.Rain()
 ROUTE = {("front", "side"): ["front", "side"], ("side", "front"): ["side", "front"], ("front", "back"): ["front", "side", "back"],
          ("back", "front"): ["back", "side", "front"], ("side", "back"): ["side", "back"], ("back", "side"): ["back", "side"]}
-NUMERIC = ("x", "y", "size", "turn", "sit", "lean", "head_tilt", "facing")
+NUMERIC = ("x", "y", "size", "turn", "sit", "lean", "head_tilt", "facing", "tremble")
 
 def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 def bg_image(name, blur=0):
@@ -109,6 +109,8 @@ def blend_pose(p0, p1, u):
     for side in ("L", "R"):
         a0, a1 = P0[side], P1[side]
         out[side] = (a0[0] + (a1[0] - a0[0]) * u, a0[1] + (a1[1] - a0[1]) * u)
+        l0, l1 = P0.get(side + "_len", 1.0), P1.get(side + "_len", 1.0)
+        if l0 != l1: out[side + "_len"] = l0 + (l1 - l0) * u
     if u < 1 and (P0.get("pockets") or P1.get("pockets")): out["pockets"] = (P1 if u >= .5 else P0).get("pockets", False)
     return out
 
@@ -206,7 +208,7 @@ class Scene:
     # ---- character state at time lt of a shot
     def state(self, sh, who, lt):
         tr = sh["_cast"][who]; sp = tr.spec
-        st = {k: tr.num(k, lt, d) for k, d in (("x", W / 2), ("y", 1040), ("size", .42), ("turn", 0.0), ("sit", 0.0), ("lean", 0.0), ("head_tilt", 0.0), ("facing", 1))}
+        st = {k: tr.num(k, lt, d) for k, d in (("x", W / 2), ("y", 1040), ("size", .42), ("turn", 0.0), ("sit", 0.0), ("lean", 0.0), ("head_tilt", 0.0), ("facing", 1), ("tremble", 0.0))}
         if not any("sit" in k for k in tr.keys) and "sit" not in sp: st["sit"] = None
         p0, p1, u, _ = tr.step("pose", lt, "idle"); st["pose"] = blend_pose(p0, p1, u) if p0 != p1 else p1
         e0, e1, _, ts = tr.step("emotion", lt, sp.get("emotion", "neutral")); st["emotion"] = e1; st["_emo_t"] = ts
@@ -341,7 +343,8 @@ class Scene:
         if layer == "over" and not over_arms: return
         walk = (t / 1.0) if (abs(st["vx"]) > 20 or st.get("walk") is True and abs(self._dsize(sh, who, lt)) > 1e-4) else None
         args = dict(pose=st["pose"], walk=walk, look=look, head_tilt=st["head_tilt"], sit=st["sit"] or 0, turn=st["turn"], reach=reach or None,
-                    chair=st.get("chair"), bed=st.get("bed"), back=st["view"] == "back", **kw)
+                    chair=st.get("chair"), bed=st.get("bed"), back=st["view"] == "back",
+                    tremble=st["tremble"] or (.35 if st.get("emotion") in ("sob", "cry", "pain", "shock") else 0.0), **kw)
         if layer == "base": args.update(arms=tuple(a for a in ("L", "R") if a not in over_arms))
         if layer == "over": args.update(arms=over_arms, body=False, chair=False)
         B.draw_full(c, key, t, x, y, s, **args)

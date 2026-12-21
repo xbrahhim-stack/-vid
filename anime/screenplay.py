@@ -14,8 +14,11 @@ Format (one instruction per line; '#' starts a comment):
     akari [cry]: Thank God... || الحمد لله... || よかった…           a line: who [emotion] : English || Arabic || Japanese
     (minato): Who is she...? || مين هذي...؟                           inner voice (no mouth movement)
     akari -> close: Hayate... || هاياتي...                             force a camera: wide full medium close extreme two ots
+    akari [sob] {face}: ... || ...                                       a gesture during the line: think face cover_mouth arms_crossed hips
+                                                                        fists shrug reach_out stop hand_chest hand_heart point wave chest arms_out pockets
     minato: ... @ voices/ep01_031.wav                                   a voice file (its length sets the timing)
     DO akari walk x=980 ; minato turn=.4 sit=1                         an action shot: walk/run to x, or set any key
+    DO minato view=back ; akari pose=fists tremble=.6                   view front/side/back (turns smoothly), pose, tremble 0..1
     WAIT 1.5                                    a silent beat on the last listener (reaction)
     SFX door_close [gain=.6]                    an effect at the start of the next shot
     INSERT phone sender=颯 msg="今夜十一時…" clock=22:30 missed=3 wet=1
@@ -55,7 +58,7 @@ def _kv(tokens, spec):
         else: spec[tk] = True
     return spec
 
-LINE = re.compile(r"^(\()?\s*([a-z_]+)\s*\)?\s*(\[([a-z_]+)\])?\s*(->\s*([a-z]+))?\s*:\s*(.*)$")
+LINE = re.compile(r"^(\()?\s*([a-z_]+)\s*\)?\s*(\[([a-z_]+)\])?\s*(\{([a-z_]+)\})?\s*(->\s*([a-z]+))?\s*:\s*(.*)$")
 
 def parse(path):
     lines = open(path, encoding="utf-8").read().splitlines()
@@ -74,7 +77,7 @@ def parse(path):
     def cast_now(extra=None):
         out = {}
         for w, s in st["who"].items():
-            c = {k: v for k, v in s.items() if k not in ("turn_set",)}
+            c = {k: v for k, v in s.items() if k not in ("turn_set", "_view_next")}
             out[w] = c
         for w, ks in (extra or {}).items(): out.setdefault(w, {}).update(ks)
         return out
@@ -140,6 +143,7 @@ def parse(path):
                     kd = kd or max(.8, dx / spd); mover = mover or w
                     if s.get("view", "front") == "front" and (k.get("walk") or k.get("run")) and dx > 60: k.setdefault("_side", True)
                 kd = kd or .8; dur = max(dur, kd + .2)
+                if "view" in k: s["_view_next"] = k["view"]
                 key = {"t": .2, "dur": kd, **{a: b for a, b in k.items() if not a.startswith("_")}}
                 if k.get("_side"):          # people walk across the frame in profile, then face front again
                     keys.setdefault(w, []).append({"t": 0, "view": "side"})
@@ -152,12 +156,18 @@ def parse(path):
                     for a, b in kk.items():
                         if a not in ("t", "dur", "walk", "run", "view"): st["who"][w][a] = b
                         if a == "turn": st["who"][w]["turn_set"] = True
+            for w in keys:
+                v = st["who"][w].pop("_view_next", None)
+                if v: st["who"][w]["view"] = v
             faces()
             on = mover or next(iter(keys))
             push({"dur": round(dur + .6, 2), "camera": {"shot": "full", "on": on}, "cast": cast}); continue
         m = LINE.match(ln)
         if not m: raise SyntaxError(f"{path}: can't read: {raw}")
-        vo, who, _, e_, _, cam, text = m.groups(); e_ = emo(e_) if e_ else None
+        vo, who, _, e_, _, gest, _, cam, text = m.groups(); e_ = emo(e_) if e_ else None
+        if gest:
+            import anime_body as B
+            if gest not in B.POSES: print(f"screenplay: unknown gesture '{gest}' (use one of {', '.join(sorted(B.POSES))})"); gest = None
         voice = None
         if " @ " in text: text, voice = [x.strip() for x in text.rsplit(" @ ", 1)]
         parts = [x.strip() for x in text.split("||")] + ["", ""]
@@ -180,6 +190,8 @@ def parse(path):
         else: camera = {"shot": "medium", "on": who}
         if camera.get("shot") == "ots": camera = {"shot": "close", "on": who, "ots": listener}
         shot = {"dur": round(est + .6, 2), "camera": camera, "cast": cast_now(), "lines": [line]}
+        if gest and who in shot["cast"]:          # a gesture for this line only: forms during the line, the next shot starts from rest
+            shot["cast"][who].setdefault("keys", []).append({"t": .1, "pose": gest, "dur": .45})
         if voice: shot.pop("dur"); shot["_voice_dur"] = True
         push(shot)
         st["k"] += 1; st["last"] = who; st["listener"] = listener

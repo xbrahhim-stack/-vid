@@ -1,0 +1,13 @@
+# Gestures, turning and the back view
+TITLE TEST — gestures
+CUE sad
+SCENE corridor cold
+AT minato x=700 ; akari x=1260
+akari [worried] {hand_chest}: Are you really okay? || أنت بخير فعلاً؟
+minato [neutral] {shrug}: I don't know anymore. || ما عاد أدري.
+DO minato view=back
+(minato) [sad]: I can't look at her. || ما أقدر أطالع فيها.
+akari [sob] {face}: Please... don't leave again. || تكفى... لا تروح مرة ثانية.
+DO minato view=front ; akari pose=fists tremble=.7
+minato [shock] {cover_mouth}: ...Akari? || ...أكاري؟
+akari [angry] {point}: You promised me! || وعدتني!
