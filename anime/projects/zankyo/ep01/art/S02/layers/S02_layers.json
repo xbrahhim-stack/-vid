@@ -1,0 +1,70 @@
+{
+ "shot": "S02",
+ "key": "S02_bg.png",
+ "src_size": [
+  1672,
+  941
+ ],
+ "work_size": [
+  2088,
+  1174
+ ],
+ "scale": 1.2488038277511961,
+ "offset": [
+  0,
+  0
+ ],
+ "frame": [
+  1920,
+  1080
+ ],
+ "layers": [
+  {
+   "file": "S02_L0.png",
+   "depth": [
+    0.0,
+    0.08
+   ]
+  },
+  {
+   "file": "S02_L1.png",
+   "depth": [
+    0.08,
+    0.25
+   ]
+  },
+  {
+   "file": "S02_L2.png",
+   "depth": [
+    0.25,
+    0.55
+   ]
+  },
+  {
+   "file": "S02_L3.png",
+   "depth": [
+    0.55,
+    1.0
+   ]
+  }
+ ],
+ "fx_masks": [
+  "fire",
+  "fire_reflect",
+  "smoke"
+ ],
+ "char_layer": {
+  "file": "S02_char_lit.png",
+  "source": "S02_ren_child.png",
+  "x": 0.5,
+  "bottom": 1.02,
+  "height": 0.74,
+  "light": "backfire",
+  "box": [
+   803,
+   350,
+   1285,
+   1149
+  ]
+ }
+}
