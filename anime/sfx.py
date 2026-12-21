@@ -250,22 +250,36 @@ def _amb(name, sec):
         i = int(sec * .55 * SR); m = int(2.4 * SR); tt = np.arange(m) / SR
         ch_ = sum((tt > d) * np.sin(2 * np.pi * f * (tt - d)) * np.exp(-np.maximum(0, tt - d) * 2.5) for f, d in ((659, 0), (523, .4), (587, .8), (392, 1.2)))
         ch_ = reverb(ch_, 2.6, .8, 13)[:m] * .012; out[0, i:i + m] += ch_; out[1, i:i + m] += ch_
+    elif name == "wind":            # cold mountain wind: a low roar that swells into howling gusts
+        for ch in range(2):
+            g = (.45 + .55 * np.sin(2 * np.pi * (.05 + ch * .013) * t + ch * 1.7) ** 2)
+            out[ch] += lp(pink(n, rng), 500) * .5 * g
+            how = bp(pink(n, rng), 600 + 300 * ch, 1400 + 300 * ch) * .12 * g ** 3
+            out[ch] += how
+    elif name == "town_night":      # a sleeping old town: soft wind between the houses, a far bell now and then
+        for ch in range(2): out[ch] += bp(pink(n, rng), 200, 1800) * .16 * (.5 + .5 * np.sin(2 * np.pi * .06 * t + ch)) ** 2
+        for at in (sec * .2, sec * .7):
+            i = int(at * SR); m = int(4 * SR); tt = np.arange(m) / SR
+            bell = sum(np.sin(2 * np.pi * f * tt) * a_ for f, a_ in ((220, 1), (440 * 1.19, .5), (660 * 1.33, .3))) * np.exp(-tt * 1.1)
+            bell = reverb(bell, 3.0, .7, 17)[:m] * .012; out[0, i:i + m] += bell; out[1, i:i + m] += bell * .8
     else: raise KeyError(name)
     # make it loop seamlessly: crossfade the last second into the first
     f = SR; w = np.linspace(0, 1, f)
     out[:, :f] = out[:, :f] * w + out[:, -f:] * (1 - w)
     return out[:, :-f].astype(np.float32)
 
-AMB_GAIN = {"cafe": .6, "tower": .55, "cemetery": .6, "station": .55, "rain": .5, "port": .55, "warehouse": .55, "fire": .5, "hospital": .45, "corridor": .45, "street": .5, "office": .6, "room": .7}
+AMB_GAIN = {"wind": .55, "town_night": .6, "cafe": .6, "tower": .55, "cemetery": .6, "station": .55, "rain": .5, "port": .55, "warehouse": .55, "fire": .5, "hospital": .45, "corridor": .45, "street": .5, "office": .6, "room": .7}
 def ambience(name, seconds):
     """A stereo bed of the given length, looped from a 24-second cached loop."""
     loop = _amb(name, 25.0); reps = int(math.ceil(seconds * SR / loop.shape[1])) + 1
     return np.tile(loop, (1, reps))[:, : int(seconds * SR)] * AMB_GAIN.get(name, .5)
 
 STEP_FOR_PLACE = {"port": "wet", "street": "wet", "warehouse": "hard", "hospital": "hard", "corridor": "hard", "office": "soft", "dining": "soft", "mirror": "soft",
-                  "cafe": "soft", "tower": "hard", "cemetery": "soft", "station": "hard", "apartment": "soft", "washitsu": "soft"}
+                  "cafe": "soft", "tower": "hard", "cemetery": "soft", "station": "hard", "apartment": "soft", "washitsu": "soft",
+                  "snow_peaks": "soft", "gothic_town": "hard", "burning_village": "soft", "cliff_dusk": "soft"}
 AMB_FOR_PLACE = {"port": "port", "warehouse": "warehouse", "hospital": "hospital", "corridor": "corridor", "street": "street", "office": "office",
-                 "dining": "room", "mirror": "room", "cafe": "cafe", "tower": "tower", "cemetery": "cemetery", "station": "station", "apartment": "room", "washitsu": "room"}
+                 "dining": "room", "mirror": "room", "cafe": "cafe", "tower": "tower", "cemetery": "cemetery", "station": "station", "apartment": "room", "washitsu": "room",
+                 "snow_peaks": "wind", "gothic_town": "town_night", "burning_village": "fire", "cliff_dusk": "wind"}
 
 if __name__ == "__main__":
     names = ["step_hard", "step_wet", "run_hard", "explosion", "impact", "beam_crash", "body_fall", "rustle", "ecg_beep", "phone_buzz", "phone_ding",

@@ -24,6 +24,12 @@ OUTFIT = {
     "inukai": dict(top="#E6E2DA", top_sh="#BEB8AC", inner="#5A2A6A", pants="#D8D4CA", shoes="#6A4A2A", coat_len=-930),
     "mio": dict(top="#C98A5A", top_sh="#A86E44", inner="#F4EEE2", skirt="#4E4440", pants=None, shoes="#5A3A2A", coat_len=-1000, legs="#EED0BE", apron="#EDE4D4"),
     "takamiya": dict(top="#26262C", top_sh="#16161A", inner="#E8E4DC", tie="#7A1E2A", pants="#202024", shoes="#0E0E10", coat_len=-1010, vest="#33333A"),
+    # ZANKYO 残響 — Ren: dark layered clothes under a torn black cloak, belts, a sword at the hip
+    "ren": dict(top="#26262A", top_sh="#16161A", inner="#46464C", pants="#1C1C20", shoes="#4A3426", coat_len=-1000, belt="#5A3E2A", strap=True, pouches=True,
+                sword=True, cloak="#1A1A1E", cloak_sh="#0E0E12", cloak_len=-330, ragged=True, emblem="wing"),
+    # Elena: cream tunic and layered skirt, dark tights, brown boots, burgundy cloak, the compass pendant
+    "elena": dict(top="#E6E0D6", top_sh="#C6BEB0", inner="#F2EEE6", skirt="#DCD6CC", pants=None, legs="#2A2A30", shoes="#5A3E2C", coat_len=-1000,
+                  belt="#5A3E2A", pouches=True, pendant=True, cloak="#5A1E26", cloak_sh="#3E1218", cloak_in="#2A0C10", cloak_len=-360, emblem="rune"),
     "himuro": dict(top="#16181E", top_sh="#0C0D11", inner="#22252C", tie="#9AA4B0", pants="#14161B", shoes="#08090B", coat_len=-930),
 }
 
@@ -43,7 +49,9 @@ OUTFITS = {   # named overrides, e.g. outfit="gown"
     "kid_b": dict(top="#4A8AD0", top_sh="#356CAA", inner="#F6F0E4", tie=None, coat_len=-1150, pants="#4A4A52", shoes="#D84A3A"),
     "home": dict(top="#7A6A5A", top_sh="#5E5044", inner="#E8E0D2", tie=None, coat_len=-1040),
     "hayate_coat": dict(top="#2E3A52", top_sh="#1E273A", coat_len=-930),          # Minato wearing his brother's coat
-    "suit": dict(top="#2B3346", top_sh="#1C2232", coat_len=-1010),               # Hayate without the long coat
+    "suit": dict(top="#2B3346", top_sh="#1C2232", coat_len=-1010),
+    "ren_kid": dict(top="#5A4A3A", top_sh="#3E3428", inner="#D8CCB8", pants="#3A3430", shoes="#2A2018", coat_len=-1150,      # Ren as a boy, the night the village burned
+                    cloak=None, sword=False, belt=None, strap=False, pouches=False),               # Hayate without the long coat
 }
 
 def draw_item(c, kind, x, y, ang=0.0):
@@ -255,6 +263,139 @@ def chair_front(c, wood="#5A4030"):
     fill(c, path([('M', -170, -1520), ('Q', 0, -1550, 170, -1520), ('L', 160, -1440), ('Q', 0, -1470, -160, -1440), ('Z',)]), C('#FFFFFF', 30))
     for sd in (-1, 1): fill(c, path([('M', sd * 200 - 16, -520), ('L', sd * 200 + 16, -520), ('L', sd * 196 + 14, 0), ('L', sd * 196 - 14, 0), ('Z',)]), wood)
 
+# ---- cloaks (dark-fantasy wear): outfit keys cloak / cloak_sh / cloak_len / ragged / emblem / belt / sword / pendant
+def _cloak_wind(t, ph=None):
+    w = math.sin(t * 1.7) * .7 + math.sin(t * 2.9 + 1.3) * .3
+    if ph is not None: w += math.sin(ph * 2 * math.pi) * .6
+    return w
+
+def _hem(xa, xb, y, n, ragged, t, seed=0):
+    """Points along the hem from xa to xb. ragged: torn, uneven teeth that flutter."""
+    pts = []
+    for i in range(n + 1):
+        u = i / n; x = xa + (xb - xa) * u
+        if ragged:
+            j = (i * 37 + seed * 11) % 23
+            dy = (j * 2.6 if i % 2 else -10 - j) + math.sin(t * 3.1 + i * 1.7) * 7
+        else:
+            dy = math.sin(u * math.pi) * 26 + math.sin(t * 2.3 + i) * 4
+        pts.append((x, y + dy))
+    return pts
+
+def cloak_back_panel(c, o, t, S, ph=None):
+    """Front view: the part of the cloak hanging behind the body, seen around the legs."""
+    w = _cloak_wind(t, ph) * 26; Y = o.get("cloak_len", -380)
+    hem = _hem(S + 150 + w, -S - 150 + w, Y, 14, o.get("ragged"), t)
+    cm = [('M', -S - 10, SH_Y + 40), ('Q', 0, SH_Y + 10, S + 10, SH_Y + 40), ('C', S + 60, SH_Y + 500, S + 120 + w * .5, -900, hem[0][0], hem[0][1])]
+    cm += [('L', x, y) for x, y in hem[1:]]
+    cm += [('C', -S - 120 + w * .5, -900, -S - 60, SH_Y + 500, -S - 10, SH_Y + 40), ('Z',)]
+    p = path(cm); fill(c, p, o.get("cloak_in", o["cloak_sh"])); fill(c, p, skia.Color(0, 0, 0, 60)); stroke(c, p, LINE, 4.5)
+
+def cloak_front_flaps(c, o, t, S, ph=None):
+    """Front view: the two open edges of the cloak falling from the shoulders, outside the arms' line."""
+    w = _cloak_wind(t, ph) * 18; Y = o.get("cloak_len", -380)
+    for sd in (-1, 1):
+        hem = _hem((S - 30) * sd, (S + 130) * sd + w, Y + 10, 5, o.get("ragged"), t, seed=3 if sd > 0 else 7)
+        cm = [('M', (S - 70) * sd, SH_Y - 10), ('C', (S + 10) * sd, SH_Y + 300, (S - 20) * sd, -1000, hem[0][0], hem[0][1])]
+        cm += [('L', x, y) for x, y in hem[1:]]
+        cm += [('C', (S + 120) * sd + w * .6, -900, (S + 70) * sd, SH_Y + 300, (S + 40) * sd, SH_Y + 40), ('Z',)]
+        fp = path(cm); fill(c, fp, o["cloak"])
+        c.save(); c.clipPath(fp, doAntiAlias=True)
+        for k_ in (0, 1): stroke(c, path([('M', (S + 10 + k_ * 50) * sd, SH_Y + 200), ('Q', (S + 30 + k_ * 60) * sd + w * .4, -900, (S + 20 + k_ * 70) * sd + w, Y)]), C(LINE, 80), 3)
+        fill(c, path([('M', (S - 40) * sd, SH_Y), ('L', (S + 200) * sd, SH_Y), ('L', (S + 200) * sd, Y + 60), ('L', (S + 60) * sd, Y + 60), ('Z',)]), skia.Color(0, 0, 0, 40 if sd > 0 else 0))
+        c.restore(); stroke(c, fp, LINE, 4.5)
+
+def cloak_hood(c, o, S, back=False):
+    """The hood lying around the neck (drawn before the head, so the head sits in front of it)."""
+    if back:
+        hp = path([('M', -120, SH_Y - 70), ('C', -150, SH_Y + 60, -90, SH_Y + 230, 0, SH_Y + 260), ('C', 90, SH_Y + 230, 150, SH_Y + 60, 120, SH_Y - 70), ('Q', 0, SH_Y - 40, -120, SH_Y - 70), ('Z',)])
+        fill(c, hp, o["cloak"]); stroke(c, hp, LINE, 4.5)
+        stroke(c, path([('M', -80, SH_Y + 20), ('Q', 0, SH_Y + 170, 80, SH_Y + 20)]), C(LINE, 110), 3)
+        return
+    hp = path([('M', -S + 20, SH_Y + 10), ('C', -S + 10, SH_Y - 90, -100, SH_Y - 130, 0, SH_Y - 130), ('C', 100, SH_Y - 130, S - 10, SH_Y - 90, S - 20, SH_Y + 10),
+               ('Q', S - 60, SH_Y + 40, 70, SH_Y - 10), ('Q', 0, SH_Y + 30, -70, SH_Y - 10), ('Q', -S + 60, SH_Y + 40, -S + 20, SH_Y + 10), ('Z',)])
+    fill(c, hp, o["cloak"]); fill(c, hp, skia.Color(0, 0, 0, 30)); stroke(c, hp, LINE, 4.5)
+    for sd in (-1, 1): stroke(c, path([('M', 40 * sd, SH_Y - 100), ('Q', 110 * sd, SH_Y - 70, (S - 50) * sd, SH_Y)]), C(LINE, 110), 3)
+
+def cloak_back_full(c, o, t, S, ph=None):
+    """Back view: the cloak covers the back and the arms, with the owner's emblem between the shoulders."""
+    w = _cloak_wind(t, ph) * 24; Y = o.get("cloak_len", -380)
+    hem = _hem(S + 140 + w, -S - 140 + w, Y, 16, o.get("ragged"), t, seed=5)
+    cm = [('M', -S + 10, SH_Y - 30), ('Q', 0, SH_Y - 60, S - 10, SH_Y - 30), ('C', S + 90, SH_Y + 20, S + 110, SH_Y + 400, S + 110, -1000), ('C', S + 120, -800, hem[0][0] - 20, -600, hem[0][0], hem[0][1])]
+    cm += [('L', x, y) for x, y in hem[1:]]
+    cm += [('C', -S - 140 + w, -600, -S - 120, -800, -S - 110, -1000), ('C', -S - 110, SH_Y + 400, -S - 90, SH_Y + 20, -S + 10, SH_Y - 30), ('Z',)]
+    p = path(cm); fill(c, p, o["cloak"])
+    c.save(); c.clipPath(p, doAntiAlias=True)
+    for x_ in (-150, -60, 50, 140): stroke(c, path([('M', x_ * .5, SH_Y + 300), ('Q', x_ * 1.1, -1000, x_ * 1.35 + w, Y)]), C(LINE, 70), 3)
+    fill(c, path([('M', 0, SH_Y - 80), ('L', S + 200, SH_Y - 80), ('L', S + 200, Y + 80), ('L', 30, Y + 80), ('Z',)]), skia.Color(0, 0, 0, 45))
+    c.restore(); stroke(c, p, LINE, 5)
+    em = o.get("emblem"); cy = SH_Y + 520
+    if em == "wing":      # a winged blade, stitched in grey
+        col = C('#8A8C92'); c.save(); c.translate(0, cy)
+        stroke(c, path([('M', 0, -110), ('L', 0, 120)]), col, 7); fill(c, path([('M', -14, -110), ('L', 0, -150), ('L', 14, -110), ('Z',)]), col)
+        for sd in (-1, 1):
+            for k_ in range(4): stroke(c, path([('M', 8 * sd, -40 + k_ * 26), ('Q', (60 + k_ * 18) * sd, -90 + k_ * 20, (120 - k_ * 14) * sd, -60 + k_ * 34)]), col, 6 - k_)
+        stroke(c, path([('M', -40, 40), ('L', 40, 40)]), col, 6); c.restore()
+    elif em == "rune":    # a star-rune embroidered in gold-white
+        col = C('#D8C8B0', 220); c.save(); c.translate(0, cy + 300)
+        for a_ in range(8):
+            r1 = 90 if a_ % 2 == 0 else 55; ang = a_ * math.pi / 4
+            stroke(c, path([('M', 0, 0), ('L', math.sin(ang) * r1, -math.cos(ang) * r1)]), col, 4)
+        cr = skia.Path(); cr.addCircle(0, 0, 40); stroke(c, cr, col, 3)
+        stroke(c, path([('M', 0, 95), ('L', 0, 210)]), col, 3); stroke(c, path([('M', -30, 180), ('L', 30, 180)]), col, 3); c.restore()
+
+def cloak_side(c, o, t, walk=None, run=None, front=False):
+    """Profile: the cloak streams back from the shoulders. front=False: the long drape behind everything; True: the panel over the back of the torso."""
+    ph = (walk if walk is not None else run)
+    w = _cloak_wind(t, ph) * 30 + (90 if run is not None else 30 if walk is not None else 0)
+    Y = o.get("cloak_len", -380) + (120 if run is not None else 0)
+    if not front:
+        hem = _hem(140, -260 - w, Y, 10, o.get("ragged"), t, seed=2)
+        cm = [('M', 40, SH_Y - 20), ('C', 120, SH_Y + 300, 150, -900, hem[0][0], hem[0][1])] + [('L', x, y) for x, y in hem[1:]]
+        cm += [('C', -230 - w * .6, -900, -170, SH_Y + 200, -90, SH_Y - 40), ('Z',)]
+        p = path(cm); fill(c, p, o.get("cloak_in", o["cloak_sh"])); fill(c, p, skia.Color(0, 0, 0, 50)); stroke(c, p, LINE, 4.5)
+        return
+    hem = _hem(20, -210 - w * .8, Y + 40, 7, o.get("ragged"), t, seed=9)
+    cm = [('M', 60, SH_Y - 30), ('C', 70, SH_Y + 200, 40, -1000, hem[0][0], hem[0][1])] + [('L', x, y) for x, y in hem[1:]]
+    cm += [('C', -190 - w * .5, -1000, -150, SH_Y + 150, -96, SH_Y - 46), ('Q', -20, SH_Y - 80, 60, SH_Y - 30), ('Z',)]
+    p = path(cm); fill(c, p, o["cloak"])
+    c.save(); c.clipPath(p, doAntiAlias=True)
+    for k_ in range(3): stroke(c, path([('M', -40 - k_ * 40, SH_Y + 200), ('Q', -60 - k_ * 50 - w * .3, -1000, -40 - k_ * 70 - w * .7, Y)]), C(LINE, 80), 3)
+    c.restore(); stroke(c, p, LINE, 4.5)
+    hd = path([('M', -100, SH_Y - 50), ('C', -150, SH_Y - 30, -150, SH_Y + 110, -80, SH_Y + 130), ('Q', -20, SH_Y + 60, 40, SH_Y - 40), ('Q', -30, SH_Y - 70, -100, SH_Y - 50), ('Z',)])
+    fill(c, hd, o["cloak"]); fill(c, hd, skia.Color(0, 0, 0, 40)); stroke(c, hd, LINE, 4)
+
+def draw_gear(c, o, S, side=False):
+    """Belts, the sheathed sword and the pendant (front view unless side=True)."""
+    if o.get("belt"):
+        if side:
+            b = path([('M', -112, WAIST_Y + 10), ('L', 100, WAIST_Y + 10), ('L', 100, WAIST_Y + 50), ('L', -112, WAIST_Y + 50), ('Z',)]); fill(c, b, o["belt"]); stroke(c, b, LINE, 3)
+        else:
+            b = path([('M', -S + 28, WAIST_Y + 10), ('L', S - 28, WAIST_Y + 10), ('L', S - 26, WAIST_Y + 54), ('L', -S + 26, WAIST_Y + 54), ('Z',)]); fill(c, b, o["belt"]); stroke(c, b, LINE, 3)
+            bk = skia.Rect(-22, WAIST_Y + 6, 22, WAIST_Y + 58); c.drawRect(bk, skia.Paint(Color=C('#9A8A6A'), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=6))
+            if o.get("strap"): stroke(c, path([('M', S - 50, SH_Y + 40), ('L', -S + 50, WAIST_Y - 40)]), C(o["belt"]), 22); stroke(c, path([('M', S - 50, SH_Y + 30), ('L', -S + 50, WAIST_Y - 50)]), C(LINE, 120), 2)
+            for sd in (-1, 1):
+                if o.get("pouches"):
+                    pk = path([('M', (S - 80) * sd, WAIST_Y + 50), ('L', (S - 20) * sd, WAIST_Y + 50), ('L', (S - 24) * sd, WAIST_Y + 150), ('L', (S - 76) * sd, WAIST_Y + 150), ('Z',)])
+                    fill(c, pk, o["belt"]); stroke(c, pk, LINE, 3)
+    if o.get("sword"):
+        if side:
+            c.save(); c.translate(-50, WAIST_Y + 50); c.rotate(14)
+        else:
+            c.save(); c.translate(-S + 30, WAIST_Y + 40); c.rotate(8)
+        sc = path([('M', -16, 0), ('L', 16, 0), ('L', 13, 620), ('L', 0, 652), ('L', -13, 620), ('Z',)]); fill(c, sc, '#2A2420'); stroke(c, sc, LINE, 3.5)
+        stroke(c, path([('M', -14, 570), ('L', 14, 570)]), C('#8A7A5A'), 5)
+        gd = path([('M', -48, -6), ('L', 48, -6), ('L', 44, 10), ('L', -44, 10), ('Z',)]); fill(c, gd, '#7A7468'); stroke(c, gd, LINE, 3)
+        hl = path([('M', -10, -10), ('L', 10, -10), ('L', 9, -140), ('L', -9, -140), ('Z',)]); fill(c, hl, '#3A2A22'); stroke(c, hl, LINE, 3)
+        for k_ in range(5): stroke(c, path([('M', -9, -24 - k_ * 24), ('L', 9, -34 - k_ * 24)]), C('#6A5A4A'), 2.5)
+        c.drawCircle(0, -150, 14, skia.Paint(Color=C('#7A7468'), AntiAlias=True)); c.restore()
+    if o.get("pendant") and not side:
+        stroke(c, path([('M', -50, SH_Y - 26), ('Q', 0, SH_Y + 120, 50, SH_Y - 26)]), C('#B8A47A'), 3)
+        c.save(); c.translate(0, SH_Y + 150)
+        st_ = path([(('M' if i == 0 else 'L'), math.sin(i * math.pi / 4) * (40 if i % 2 == 0 else 15), -math.cos(i * math.pi / 4) * (40 if i % 2 == 0 else 15)) for i in range(8)] + [('Z',)])
+        fill(c, st_, '#C8B080'); stroke(c, st_, LINE, 2.5)
+        c.drawCircle(0, 0, 13, skia.Paint(Color=C('#4A8AD8'), AntiAlias=True)); c.drawCircle(-4, -4, 4, skia.Paint(Color=C('#FFFFFF', 200), AntiAlias=True)); c.restore()
+
 def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0, 0), blink=0.0, talk=0.0, head_tilt=0.0, extra=None,
               sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False, bed=False, outfit=None, items=None, back=False, tremble=0.0):
     """Front view (back=True: seen from behind). walk = phase (cycles at 1.0) when walking toward the camera. sit: seated on a chair (upper body drops 470).
@@ -275,6 +416,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
     tk = 1 - .13 * abs(turn); c.scale(tk, 1); c.translate(-14 * turn, 0)
     if body and not bed:
         c.drawOval(skia.Rect(-210, -30 - bob, 210, 30 - bob), skia.Paint(Color=skia.Color(0, 0, 0, 70), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 14)))
+        if o.get("cloak") and not back and sk < .5: cloak_back_panel(c, o, t, 185 * k, ph)
         # ---- legs
         for side in (-1, 1):
             hx = 72 * side * k
@@ -357,6 +499,8 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
                 for sd in (-1, 1): stroke(c, path([('M', 80 * sd, SH_Y + 110), ('L', 70 * sd, SH_Y - 30)]), C(o["apron"]), 12)
                 pk = path([('M', -70, WAIST_Y + 60), ('L', 70, WAIST_Y + 60), ('L', 66, WAIST_Y + 180), ('L', -66, WAIST_Y + 180), ('Z',)]); stroke(c, pk, C(LINE, 150), 2.5)
                 stroke(c, path([('M', 0, WAIST_Y + 60), ('L', 0, WAIST_Y + 180)]), C(LINE, 150), 2.5)
+        if not back: draw_gear(c, o, S)
+        if o.get("cloak") and not back: cloak_front_flaps(c, o, t, S, ph)
         if o.get("stetho") and not back:
             stroke(c, path([('M', -70, SH_Y - 20), ('C', -110, SH_Y + 160, -60, SH_Y + 330, -20, SH_Y + 380)]), C('#2A2C30'), 9)
             stroke(c, path([('M', 70, SH_Y - 20), ('C', 110, SH_Y + 160, 60, SH_Y + 300, 30, SH_Y + 360)]), C('#2A2C30'), 9)
@@ -392,6 +536,9 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
             hand(c, cuff[0], cuff[1] - 6, end, skin, .95, -side if P.get(sk_ + "_flip") else side, shape=shp, tremble=tremble, t=t + side * .37)
             if items and items.get(sk_): draw_item(c, items[sk_], cuff[0], cuff[1] + 40, end)
     draw_arms([a for a in ("L", "R") if a not in front_arms])
+    if body and o.get("cloak"):
+        if back: cloak_back_full(c, o, t, S, ph)
+        cloak_hood(c, o, S, back)
     if body:
         c.save(); c.translate(0, HEAD_Y - (ch.get('head_k', 1) - 1) * 130); c.scale(1 / tk, 1); c.scale(HEAD_K * ch.get('head_k', 1), HEAD_K * ch.get('head_k', 1))
         c.rotate(head_tilt); c.translate(10 * turn, 0)
@@ -667,6 +814,8 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
         if items and not far and (items.get("R") or items.get("near")): draw_item(c, items.get("R") or items.get("near"), pts[-1][0], pts[-1][1] + 40, end)
         if far: c.drawPaint(skia.Paint(Color=skia.Color(0, 0, 0, 40), BlendMode=skia.BlendMode.kSrcATop))
         c.restore()
+    if "body" in parts and o.get("cloak"):
+        c.save(); c.translate(0, D); cloak_side(c, o, t, walk, run, front=False); c.restore()
     if "far" in parts:
         c.saveLayer(None, None); armdraw(aB, True, armB); c.restore()
         c.saveLayer(None, None); legdraw(tB, kB, fB, True); c.restore()
@@ -712,6 +861,8 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
         if not o.get("skirt") or L_ < WAIST_Y:
             col_ = path([('M', -86, SH_Y - 30), ('L', -76, SH_Y - 96), ('Q', -10, SH_Y - 104, 40, SH_Y - 70), ('L', 70, SH_Y - 26), ('Q', -10, SH_Y - 50, -86, SH_Y - 30), ('Z',)])
             fill(c, col_, o["top"]); fill(c, col_, C('#000000', 30)); stroke(c, col_, LINE, 3.5)
+        draw_gear(c, o, 0, side=True)
+        if o.get("cloak"): cloak_side(c, o, t, walk, run, front=True)
         if float(sit or 0) > .5 and not o.get("skirt") and o["coat_len"] > HIP_Y + 60:     # coat tail lying over the thigh
             ext = (o["coat_len"] - HIP_Y) * .8
             fl = path([('M', -130, HIP_Y - 30), ('L', 90, HIP_Y - 50), ('L', 60 + ext, HIP_Y - 70), ('L', 70 + ext, HIP_Y + 20), ('L', -150, HIP_Y + 70), ('Z',)])

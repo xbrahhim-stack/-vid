@@ -50,6 +50,12 @@ CHARS = {
     # 鷹宮 剛三 Takamiya Gozo: 64, owner of the shipping company. Silver hair combed back, hard square face, calm and frightening.
     "takamiya": dict(sex="m", hair="#8E9098", hair_hi="#D6D8DE", eyes="#2C2A2C", skin="#EAC8B0", skin_sh="#C99C84", style="slick",
                      coat="#26262C", coat_sh="#16161A", shirt="#E8E4DC", tie="#7A1E2A", jaw="square", brow_angle=9, age=True, bags=True),
+    # ZANKYO 残響 — 蓮 Ren, 19: messy black hair, grey eyes, three claw scars on the cheek, hard and quiet
+    "ren": dict(sex="m", hair="#121216", hair_hi="#34363E", eyes="#7C8088", skin="#EECBB2", skin_sh="#D2A48A", style="messy", wild=True,
+                coat="#26262A", coat_sh="#16161A", shirt="#46464C", tie=None, scar="claw", brow_angle=7),
+    # エレナ Elena, 18: long silver hair with a side braid, blue eyes, a small scar on the cheek
+    "elena": dict(sex="f", hair="#C2C6D0", hair_hi="#F2F4F8", eyes="#3E78C0", skin="#F6DCCC", skin_sh="#E2B8A4", style="long", braid=True,
+                  coat="#5A1E26", coat_sh="#3E1218", shirt="#E6E0D6", tie=None, scar="nick", brow_angle=-1, lips="#D88A84"),
 }
 
 # passers-by / extras: a few looks to fill streets, offices, the hospital and the station
@@ -152,6 +158,11 @@ def draw_head_back(c, ch, t):
     if ch.get("age"):
         for x in (-50, -15, 25, 60): stroke(c, path([('M', x * .4, -186), ('Q', x * 1.1, -80, x * 1.1, 20)]), C('#A8A2A4', 200), 2.2)
     c.restore(); stroke(c, p, LINE, 4.2)
+    if ch.get("braid"):      # the braid wraps from the temple to the back of the head, tied with a black ribbon
+        draw_braid(c, ch, [(-118, -60), (-80, -112), (-30, -130), (20, -126)], 20)
+        for sd in (-1, 1):
+            rb = path([('M', 24, -126), ('Q', 24 + 40 * sd, -150, 24 + 54 * sd, -116), ('Q', 24 + 30 * sd, -110, 24, -126), ('Z',)]); fill(c, rb, '#16161A'); stroke(c, rb, LINE, 2.5)
+        stroke(c, path([('M', 24, -124), ('Q', 30, -60, 40, 10)]), C('#16161A'), 7); stroke(c, path([('M', 24, -124), ('Q', 10, -50, 12, 20)]), C('#16161A'), 6)
     if st == "bun":
         bun = skia.Path(); bun.addCircle(0, -118, 54); fill(c, bun, ch["hair"]); stroke(c, bun, LINE, 4)
         for a_ in (-30, 10): stroke(c, path([('M', -40, -130 + a_ * .3), ('Q', 0, -100 + a_, 40, -130 + a_ * .3)]), C(LINE, 120), 2.5)
@@ -176,8 +187,11 @@ def hair_shapes(ch, t):
         for a in [(-96, -60, -116, 45, 24, -8), (-72, -84, -84, 8, 26, 6), (-44, -92, -52, 14, 24, -4), (-14, -96, -8, 2, 24, 4),
                   (16, -95, 26, 12, 22, -6), (46, -90, 60, 8, 24, 6), (76, -76, 98, 30, 22, -4), (100, -50, 118, 66, 16, 4), (-106, -30, -122, 78, 14, 0)]:
             add(*a)
-        for a in [(-40, -160, -66, -194, 18, 4), (40, -158, 70, -186, 16, 6)]:
+        for a in ([(-40, -160, -66, -194, 18, 4), (40, -158, 70, -186, 16, 6)] if not ch.get("wild") else []):
             add(*a, sw=.2)
+        if ch.get("wild"):      # untamed: extra locks flaring out at the crown, the temples and over the brow
+            for a in [(-116, 0, -138, 74, 16, 6), (116, 4, 138, 78, 15, -6)]:
+                add(*a, sw=.6)
     elif st == "part_right":
         for a in [(34, -100, -54, -8, 56, 14), (-20, -96, -96, 16, 46, 10), (-72, -78, -114, 52, 26, 4), (52, -94, 72, -18, 22, -4),
                   (78, -80, 102, 14, 20, -4), (100, -50, 114, 54, 14, 0), (-104, -36, -118, 66, 13, 0)]:
@@ -232,6 +246,19 @@ def draw_hair_front(c, ch, t):
         c.save(); c.clipPath(shape, doAntiAlias=True)
         for x in (-50, -20, 30, 60): stroke(c, path([('M', x, -170), ('Q', x - 15, -120, x - 28, -60)]), C('#A8A2A4', 210), 2.2)
         c.restore()
+    if ch.get("braid"): draw_braid(c, ch, [(36, -178), (80, -152), (108, -100), (118, -44), (116, 10)], 15)
+
+def draw_braid(c, ch, pts, w=22):
+    """A three-strand braid along a polyline: overlapping lobes, alternating sides."""
+    seg = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        for k in range(3): seg.append((x0 + (x1 - x0) * k / 3, y0 + (y1 - y0) * k / 3, math.atan2(y1 - y0, x1 - x0)))
+    for i, (x, y, a) in enumerate(seg):
+        side = 1 if i % 2 else -1; nx, ny = -math.sin(a) * side * w * .35, math.cos(a) * side * w * .35
+        c.save(); c.translate(x + nx, y + ny); c.rotate(math.degrees(a) + 35 * side)
+        lobe = skia.Path(); lobe.addOval(skia.Rect(-w * .95, -w * .55, w * .95, w * .55))
+        fill(c, lobe, C(ch["hair"])); fill(c, path([('M', -w * .8, -w * .3), ('Q', 0, -w * .6, w * .8, -w * .3), ('Q', 0, -w * .1, -w * .8, -w * .3), ('Z',)]), C(ch["hair_hi"], 170))
+        stroke(c, lobe, LINE, 2.6); c.restore()
 
 # ---------------------------------------------------------------- expressions
 EXPR = {
@@ -414,7 +441,11 @@ def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0
         x0, x1 = 22 * s, 70 * s
         y0 = -6 + ba * .6 + bi; y1 = -10 - ba * .2 + bo
         stroke(c, path([('M', x0, y0), ('Q', (x0 + x1) / 2, (y0 + y1) / 2 - 7, x1, y1)]), LINE, 4.5 if sex == "m" else 3.5)
-    if ch.get("scar"):
+    if ch.get("scar") == "claw":      # three parallel slashes across the cheek
+        for k in range(3): stroke(c, path([('M', -92 + k * 13, 36 + k * 6), ('Q', -76 + k * 13, 58 + k * 6, -58 + k * 13, 86 + k * 6)]), C('#A85A52'), 3.2 - k * .4)
+    elif ch.get("scar") == "nick":    # a small healed cut under the eye
+        stroke(c, path([('M', -86, 58), ('L', -64, 80)]), C('#C07870'), 2.6); stroke(c, path([('M', -78, 72), ('L', -70, 66)]), C('#C07870'), 2)
+    elif ch.get("scar"):
         stroke(c, path([('M', -78, -28), ('L', -40, 18)]), C('#B07068'), 3)
         for k in range(3): stroke(c, path([('M', -70 + k * 12, -14 + k * 14), ('L', -60 + k * 12, -22 + k * 14)]), C('#B07068'), 2)
     stroke(c, path([('M', 4, 70), ('L', -2, 84), ('L', 6, 86)]), C(ch["skin_sh"]), 3)

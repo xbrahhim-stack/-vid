@@ -31,6 +31,7 @@ import zlib, paths as PA
 import lighting as LT
 import json, math, os, sys, subprocess, wave
 import numpy as np, skia
+import places_fantasy as PF
 import anime_draw as A, anime_body as B, places as PL, inserts as I, sfx as S, score as SC
 import trailer as T
 
@@ -41,7 +42,8 @@ GRADES = {"night": T.G_NIGHT, "lamp": T.G_LAMP, "day": T.G_DAY, "cold": T.G_COLD
           "flashback": T.M(.55, .3, .1, 0, .08, .22, .55, .1, 0, .07, .2, .3, .4, 0, .05, 0, 0, 0, 1, 0)}                       # faded sepia memories
 PLACES = {"port": PL.port_night, "warehouse": PL.warehouse, "hospital": PL.hospital, "corridor": PL.corridor, "street": PL.street_night,
           "office": PL.office, "mirror": PL.mirror_room, "dining": PL.dining, "cafe": PL.cafe, "tower": PL.tower, "cemetery": PL.cemetery,
-          "station": PL.station, "apartment": PL.apartment, "washitsu": PL.washitsu}
+          "station": PL.station, "apartment": PL.apartment, "washitsu": PL.washitsu,
+          "snow_peaks": PF.snow_peaks, "gothic_town": PF.gothic_town, "burning_village": PF.burning_village, "cliff_dusk": PF.cliff_dusk}
 _BG = {}
 RAIN = PL.Rain()
 ROUTE = {("front", "side"): ["front", "side"], ("side", "front"): ["side", "front"], ("front", "back"): ["front", "side", "back"],
@@ -401,6 +403,7 @@ class Scene:
         if "ecg" in fx: PL.ecg(c, t, -80, -40)
         if "lamp" in fx: PL.lamp_cone(c, t, sh.get("lamp_x", 1000))
         if "rain" in fx: RAIN.back(c, t)
+        if "snow" in fx: PF.SNOW.back(c, t, sh.get("wind", .4))
         if "fire_back" in fx: c.save(); c.translate(0, -230); PL.fire(c, t, 1.15); c.restore()     # a wall of fire behind the characters
         if "news" in fx: PL.news_screen(c, t, 1150, 90, 720, 405)                                    # big outdoor screen across the street
         if "news_full" in fx: PL.news_screen(c, t, -80, -40, PL.BW, PL.BH, full=True)
@@ -442,6 +445,9 @@ class Scene:
         if "smoke" in fx: PL.smoke(c, t)
         c.restore()
         if "rain" in fx: RAIN.front(c, t)
+        if "snow" in fx: PF.SNOW.front(c, t, sh.get("wind", .4))
+        if "embers" in fx: PF.EMBERS.draw(c, t, sh.get("embers", 1.0))
+        if "ash" in fx: PF.EMBERS.draw(c, t + 7, .8, ash=True)
         if "blinds" in fx: PL.blinds_shadow(c)
         # over-the-shoulder foreground: the listener, huge, dark and soft at the edge of frame
         ots = (sh.get("camera") or {}).get("ots")

@@ -23,7 +23,12 @@ def auto_light(sh):
     L = sh.get("light")
     if L == "none": return None
     fx = set(sh.get("fx", [])); g = sh.get("grade", "none"); place = sh.get("place")
-    if fx & {"fire", "fire_back", "fire_low"} or g == "fire":
+    if place == "burning_village": fx = fx | {"fire"}
+    if place == "cliff_dusk" and not fx & {"fire", "fire_back", "fire_low"}:
+        base = dict(x=W * .29, rim="#FFC890", shade="#5A3A5E", k=1.0, back=True)          # the low sun behind, on the left
+    elif place in ("snow_peaks", "gothic_town") and not fx & {"fire", "fire_back", "fire_low"}:
+        base = dict(x=W * (.77 if place == "snow_peaks" else .54), rim="#C8DCFF", shade="#3A4A70", k=1.0, back=True)   # cold moonlight
+    elif fx & {"fire", "fire_back", "fire_low"} or g == "fire":
         base = dict(x=W / 2, rim="#FFB060", shade="#6E3E4E", k=1.0, back=True, up="#FF8A3A", flicker=True)
     elif g == "dusk" or place == "cemetery":
         base = dict(x=W * .75, rim="#FFC080", shade="#6A4A6A", k=.95)

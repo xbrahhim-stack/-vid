@@ -1,0 +1,333 @@
+{
+ "title": "ZANKYO 残響 — EP01 cold open (30 s)",
+ "cue": "mystery",
+ "music_volume": 0.5,
+ "cast": {
+  "ren": {},
+  "elena": {}
+ },
+ "shots": [
+  {
+   "id": "S01",
+   "dur": 4.5,
+   "place": "snow_peaks",
+   "fx": [
+    "snow"
+   ],
+   "wind": 0.7,
+   "in": "fade",
+   "camera": {
+    "shot": "wide",
+    "to": {
+     "shot": "wide",
+     "on": "ren"
+    },
+    "lock": false
+   },
+   "cast": {
+    "ren": {
+     "view": "side",
+     "x": 420,
+     "y": 930,
+     "size": 0.2,
+     "emotion": "cold",
+     "keys": [
+      {
+       "t": 0,
+       "x": 760,
+       "walk": true,
+       "dur": 4.5
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "id": "ZK01_001",
+     "who": "elena",
+     "t": 0.6,
+     "dur": 3.4,
+     "vo": true,
+     "jp": "音は消えても…残響は、消えない。",
+     "en": "Sounds fade... but their echo never does.",
+     "ar": "الأصوات تتلاشى… لكنّ صداها لا يزول."
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "dur": 4.0,
+   "place": "burning_village",
+   "fx": [
+    "fire_back",
+    "embers",
+    "smoke"
+   ],
+   "in": "flash",
+   "cue": "tension",
+   "camera": {
+    "shot": "full",
+    "on": "ren"
+   },
+   "cast": {
+    "ren": {
+     "view": "back",
+     "x": 960,
+     "size": 0.27,
+     "outfit": "ren_kid",
+     "extra": {
+      "head_k": 1.4
+     }
+    }
+   },
+   "lines": [
+    {
+     "id": "ZK01_002",
+     "who": "ren",
+     "t": 0.5,
+     "dur": 3.0,
+     "vo": true,
+     "jp": "あの夜…すべてが燃えた。",
+     "en": "That night... everything burned.",
+     "ar": "في تلك الليلة… احترق كلّ شيء."
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "dur": 4.0,
+   "place": "gothic_town",
+   "grade": "night",
+   "fx": [
+    "snow"
+   ],
+   "wind": 0.25,
+   "in": "flash",
+   "cue": "mystery",
+   "camera": {
+    "shot": "wide",
+    "to": {
+     "shot": "medium",
+     "on": "ren"
+    },
+    "lock": false
+   },
+   "cast": {
+    "ren": {
+     "view": "front",
+     "x": 960,
+     "size": 0.3,
+     "emotion": "cold",
+     "keys": [
+      {
+       "t": 0,
+       "size": 0.4,
+       "walk": true,
+       "dur": 4.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "S04",
+   "dur": 3.5,
+   "place": "gothic_town",
+   "grade": "night",
+   "fx": [
+    "snow"
+   ],
+   "wind": 0.25,
+   "camera": {
+    "shot": "close",
+    "on": "ren"
+   },
+   "cast": {
+    "ren": {
+     "view": "front",
+     "x": 960,
+     "size": 0.42,
+     "emotion": "cold",
+     "turn": 0.15,
+     "keys": [
+      {
+       "t": 1.9,
+       "turn": -0.1,
+       "dur": 0.9
+      },
+      {
+       "t": 2.0,
+       "emotion": "sad"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "id": "ZK01_003",
+     "who": "ren",
+     "t": 0.7,
+     "dur": 1.9,
+     "jp": "…まだ、聞こえる。",
+     "en": "...I can still hear it.",
+     "ar": "…ما زلتُ أسمعه."
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "dur": 4.0,
+   "place": "gothic_town",
+   "grade": "night",
+   "fx": [
+    "snow"
+   ],
+   "wind": 0.25,
+   "camera": {
+    "shot": "medium",
+    "on": "elena",
+    "to": {
+     "shot": "close",
+     "on": "elena"
+    },
+    "lock": false
+   },
+   "cast": {
+    "elena": {
+     "view": "front",
+     "x": 1000,
+     "size": 0.4,
+     "turn": -0.2,
+     "emotion": "worried",
+     "pose": "hand_chest",
+     "keys": [
+      {
+       "t": 2.6,
+       "emotion": "soft"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "id": "ZK01_004",
+     "who": "elena",
+     "t": 0.6,
+     "dur": 2.4,
+     "jp": "レン…一人で行かないで。",
+     "en": "Ren... don't go alone.",
+     "ar": "رين… لا تذهب وحدك."
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "dur": 3.5,
+   "place": "gothic_town",
+   "grade": "night",
+   "fx": [
+    "snow"
+   ],
+   "wind": 0.25,
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "ren",
+     "elena"
+    ]
+   },
+   "cast": {
+    "ren": {
+     "view": "back",
+     "x": 700,
+     "size": 0.46
+    },
+    "elena": {
+     "view": "front",
+     "x": 1260,
+     "size": 0.37,
+     "turn": -0.25,
+     "emotion": "worried",
+     "pose": "hand_chest",
+     "keys": [
+      {
+       "t": 2.7,
+       "emotion": "smile"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "id": "ZK01_005",
+     "who": "ren",
+     "t": 0.4,
+     "dur": 2.4,
+     "jp": "…ついて来るなら、勝手にしろ。",
+     "en": "...If you're coming, suit yourself.",
+     "ar": "…إن كنتِ ستأتين، فافعلي ما تشائين."
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "dur": 3.0,
+   "place": "gothic_town",
+   "grade": "red",
+   "fx": [
+    "embers"
+   ],
+   "in": "flash",
+   "cue": "climax",
+   "camera": {
+    "shot": "extreme",
+    "on": "ren",
+    "shake": 3
+   },
+   "cast": {
+    "ren": {
+     "view": "front",
+     "x": 960,
+     "size": 0.42,
+     "emotion": "angry"
+    }
+   },
+   "lines": [
+    {
+     "id": "ZK01_006",
+     "who": "ren",
+     "t": 0.3,
+     "dur": 2.4,
+     "vo": true,
+     "jp": "残響が…俺を呼んでいる。",
+     "en": "The echo... is calling me.",
+     "ar": "الصدى… يناديني."
+    }
+   ],
+   "sfx": [
+    {
+     "t": 0,
+     "s": "impact",
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "dur": 3.5,
+   "card": {
+    "jp": "残響",
+    "en": "ZANKYO",
+    "ar": "الصدى"
+   },
+   "in": "flash",
+   "sfx": [
+    {
+     "t": 0,
+     "s": "impact",
+     "gain": 0.6
+    }
+   ]
+  }
+ ]
+}
