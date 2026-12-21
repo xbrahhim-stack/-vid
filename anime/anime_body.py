@@ -1,0 +1,448 @@
+"""Full-body anime characters: a front rig (poses, walking toward the camera) and a side rig (profile head, walk cycle).
+Units: the same as the bust (head half-width ~100). Feet on y = 0, head centre at HEAD_Y."""
+import paths as PA
+import math, skia
+import anime_draw as A
+from anime_draw import C, path, fill, stroke, LINE
+
+HEAD_Y = -1930
+HEAD_K = 1.22          # head centre (face coordinates are relative to it)
+SH_Y = -1690            # shoulder line
+WAIST_Y = -1150
+HIP_Y = -1010
+KNEE_Y = -520
+ANK_Y = -55
+
+OUTFIT = {
+    "minato": dict(top="#2A2D36", top_sh="#1A1C22", inner="#3B3F4A", pants="#23252B", shoes="#141518", coat_len=-760, hands_in_pockets=True),
+    "hayate": dict(top="#2E3A52", top_sh="#1E273A", inner="#F2F2F5", tie="#6A2A3A", pants="#26304A", shoes="#16130F", coat_len=-930),
+    "akari": dict(top="#E8DCCB", top_sh="#C9B8A0", inner="#FFFFFF", skirt="#7A8EA8", pants=None, shoes="#6A4A3A", coat_len=-900, legs="#F2D2C0"),
+    "shizue": dict(top="#6E7B6A", top_sh="#525C4F", inner="#EDE6DA", skirt="#4A4440", pants=None, shoes="#2A2420", coat_len=-940, legs="#D8BCA8"),
+    "soma": dict(top="#8C7E64", top_sh="#6E624C", inner="#D8D4C8", tie="#3A4A5A", pants="#4A4A44", shoes="#221E1A", coat_len=-560),
+    "inukai": dict(top="#E6E2DA", top_sh="#BEB8AC", inner="#5A2A6A", pants="#D8D4CA", shoes="#6A4A2A", coat_len=-930),
+    "himuro": dict(top="#16181E", top_sh="#0C0D11", inner="#22252C", tie="#9AA4B0", pants="#14161B", shoes="#08090B", coat_len=-930),
+}
+
+def limb(c, pts, w, col, outline=7):
+    """A chain of joints drawn as one tube: all outlines first, then all fills, so joints merge cleanly."""
+    p = skia.Path(); p.moveTo(*pts[0])
+    for q in pts[1:]: p.lineTo(*q)
+    c.drawPath(p, skia.Paint(Color=C(LINE), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=w + outline, StrokeCap=skia.Paint.kRound_Cap, StrokeJoin=skia.Paint.kRound_Join))
+    c.drawPath(p, skia.Paint(Color=C(col), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=w, StrokeCap=skia.Paint.kRound_Cap, StrokeJoin=skia.Paint.kRound_Join))
+
+def tapered(c, a, b, w0, w1, col, outline=3.5):
+    """A tapered segment (thigh/shin) as a filled quad with round ends."""
+    dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
+    q = path([('M', a[0] + nx * w0, a[1] + ny * w0), ('L', b[0] + nx * w1, b[1] + ny * w1), ('L', b[0] - nx * w1, b[1] - ny * w1), ('L', a[0] - nx * w0, a[1] - ny * w0), ('Z',)])
+    c1 = skia.Path(); c1.addCircle(a[0], a[1], w0); c2 = skia.Path(); c2.addCircle(b[0], b[1], w1)
+    p = A.union([q, c1, c2])
+    fill(c, p, col); stroke(c, p, LINE, outline)
+
+def fk(origin, angles, lengths):
+    """Forward kinematics; angles in degrees from straight down, accumulated."""
+    x, y = origin; a = 0.0; pts = [(x, y)]
+    for ang, L in zip(angles, lengths):
+        a += ang; x += math.sin(math.radians(a)) * L; y += math.cos(math.radians(a)) * L; pts.append((x, y))
+    return pts, a
+
+def hand(c, x, y, ang, skin, s=1.0, side=1, open_=False):
+    c.save(); c.translate(x, y); c.rotate(-ang); c.scale(s * side, s)
+    if open_:
+        p = path([('M', -26, 0), ('C', -34, 40, -30, 80, -14, 104), ('L', 18, 104), ('C', 30, 80, 32, 40, 24, 0), ('Z',)])
+        fill(c, p, skin); stroke(c, p, LINE, 4)
+        for k in (-8, 4, 15): stroke(c, path([('M', k, 70), ('L', k + 1, 102)]), C(LINE, 140), 2.2)
+        th = path([('M', 22, 14), ('C', 46, 28, 50, 52, 40, 62), ('C', 30, 50, 26, 38, 20, 32), ('Z',)]); fill(c, th, skin); stroke(c, th, LINE, 3.5)
+    else:
+        p = path([('M', -26, 0), ('C', -36, 34, -30, 66, -6, 76), ('C', 18, 80, 34, 60, 26, 0), ('Z',)])
+        fill(c, p, skin); stroke(c, p, LINE, 4)
+        stroke(c, path([('M', -22, 46), ('Q', 0, 54, 22, 44)]), C(LINE, 120), 2.2)
+        th = path([('M', 22, 10), ('C', 38, 24, 36, 44, 24, 50), ('C', 20, 36, 18, 24, 16, 18), ('Z',)]); fill(c, th, skin); stroke(c, th, LINE, 3.5)
+    c.restore()
+
+def point_hand(c, x, y, ang, skin, s=1.0, side=1):
+    c.save(); c.translate(x, y); c.rotate(-ang); c.scale(s * side, s)
+    p = path([('M', -24, 0), ('C', -30, 30, -24, 56, -4, 62), ('C', 16, 64, 28, 44, 24, 0), ('Z',)]); fill(c, p, skin); stroke(c, p, LINE, 4)
+    f = path([('M', -6, 54), ('L', -8, 128), ('Q', 2, 138, 10, 128), ('L', 12, 54), ('Z',)]); fill(c, f, skin); stroke(c, f, LINE, 3.5)
+    c.restore()
+
+# ====================================================================== FRONT RIG
+POSES = {
+    "idle":    dict(L=(8, -6), R=(8, -6)),
+    "pockets": dict(L=(14, 32), R=(14, 32), pockets=True),
+    "wave":    dict(L=(8, -6), R=(150, 40), R_open=True),
+    "point":   dict(L=(8, -6), R=(78, 6), R_point=True),
+    "chest":   dict(L=(8, -6), R=(-12, -80)),
+    "hold_hands": dict(L=(-20, 60), R=(-20, 60)),
+    "arms_out": dict(L=(55, 10), R=(55, 10), L_open=True, R_open=True),
+}
+
+def ik(sh, tgt, l1=330, l2=290, side=1):
+    """Two-bone IK: shoulder -> target. The elbow bends outward (away from the body centre, toward `side`)."""
+    sx, sy = sh; tx, ty = tgt; dx, dy = tx - sx, ty - sy
+    d = max(1.0, min(math.hypot(dx, dy), l1 + l2 - 1)); base = math.atan2(dy, dx)
+    a = math.acos(max(-1, min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
+    best = None
+    for sg in (1, -1):
+        ex, ey = sx + math.cos(base + sg * a) * l1, sy + math.sin(base + sg * a) * l1
+        score = ex * side + ey * .3
+        if best is None or score > best[0]: best = (score, ex, ey)
+    _, ex, ey = best
+    L = math.hypot(tx - ex, ty - ey) or 1; hx, hy = ex + (tx - ex) / L * l2, ey + (ty - ey) / L * l2
+    end = math.degrees(math.atan2(hx - ex, hy - ey))
+    return [(sx, sy), (ex, ey), (hx, hy)], end
+
+def turned(c, turn, draw_fn, box=(-300, -330, 300, 470), R=104):
+    """Draws draw_fn() (head coordinates) rotated on a cylinder: turn in -1..1 (+ = toward the viewer's right).
+    The head is rendered offscreen and remapped with a triangle mesh, so the eyes, nose, mouth and hair all move together."""
+    if abs(turn) < .02: draw_fn(c); return
+    m = c.getTotalMatrix(); sc = max(.2, math.hypot(m.getScaleX(), m.getSkewY())) * 1.15
+    x0, y0, x1, y1 = box; wpx, hpx = int((x1 - x0) * sc) + 2, int((y1 - y0) * sc) + 2
+    surf = skia.Surface(wpx, hpx); cc = surf.getCanvas(); cc.clear(skia.Color(0, 0, 0, 0))
+    cc.scale(sc, sc); cc.translate(-x0, -y0)
+    draw_fn(cc)
+    img = surf.makeImageSnapshot()
+    phi = math.radians(30 * max(-1, min(1, turn)))
+    def X(x):
+        if abs(x) >= R: return x - math.copysign(R, x) + R * math.sin(max(-math.pi / 2, min(math.pi / 2, math.copysign(math.pi / 2, x) + phi)))
+        th = math.asin(x / R) + phi; th = max(-math.pi / 2, min(math.pi / 2, th)); return R * math.sin(th)
+    shift = -(R - R * math.cos(phi)) / 2 * math.copysign(1, turn) * .9
+    NX, NY = 28, 6; pos = []; tex = []; idx = []
+    for j in range(NY + 1):
+        for i in range(NX + 1):
+            u = x0 + (x1 - x0) * i / NX; v = y0 + (y1 - y0) * j / NY
+            pos.append(skia.Point(X(u) + shift, v)); tex.append(skia.Point((u - x0) * sc, (v - y0) * sc))
+    for j in range(NY):
+        for i in range(NX):
+            a = j * (NX + 1) + i; b = a + 1; d = a + NX + 1; e = d + 1
+            idx += [a, b, e, a, e, d]
+    vt = skia.Vertices(skia.Vertices.kTriangles_VertexMode, pos, tex, None, idx)
+    p = skia.Paint(AntiAlias=True, Shader=img.makeShader(skia.TileMode.kClamp, skia.TileMode.kClamp, skia.SamplingOptions(skia.FilterMode.kLinear)))
+    c.drawVertices(vt, p)
+
+def chair_front(c, wood="#5A4030"):
+    back = path([('M', -210, -1560), ('Q', 0, -1600, 210, -1560), ('L', 200, -520), ('L', -200, -520), ('Z',)]); fill(c, back, wood); stroke(c, back, LINE, 5)
+    fill(c, path([('M', -170, -1520), ('Q', 0, -1550, 170, -1520), ('L', 160, -1440), ('Q', 0, -1470, -160, -1440), ('Z',)]), C('#FFFFFF', 30))
+    for sd in (-1, 1): fill(c, path([('M', sd * 200 - 16, -520), ('L', sd * 200 + 16, -520), ('L', sd * 196 + 14, 0), ('L', sd * 196 - 14, 0), ('Z',)]), wood)
+
+def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0, 0), blink=0.0, talk=0.0, head_tilt=0.0, extra=None,
+              sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False):
+    """Front view. walk = phase (cycles at 1.0) when walking toward the camera. sit: seated on a chair (upper body drops 470).
+    turn: 3/4 view (-1..1). reach: {"L"|"R": (x, y[, open])} hand targets in this character's unscaled coordinates (IK).
+    arms/body: draw only some parts (to layer two characters: A body+one arm, B, then A's other arm)."""
+    ch = dict(A.CHARS[key], **(extra or {})); o = OUTFIT.get(key, OUTFIT["minato"]); P = POSES[pose] if isinstance(pose, str) else pose
+    skin = ch["skin"]; fem = ch["sex"] == "f"; k = .86 if fem else 1.0
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ph = (walk % 1.0) if walk is not None else None
+    bob = -abs(math.sin(ph * 2 * math.pi)) * 22 if ph is not None else math.sin(t * 2.1) * 3
+    sway = math.sin(ph * 2 * math.pi) * 8 if ph is not None else 0
+    D = 470 if sit else 0
+    c.translate(sway, bob)
+    if chair and body: chair_front(c)
+    tk = 1 - .13 * abs(turn); c.scale(tk, 1); c.translate(-14 * turn, 0)
+    if body:
+        c.drawOval(skia.Rect(-210, -30 - bob, 210, 30 - bob), skia.Paint(Color=skia.Color(0, 0, 0, 70), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 14)))
+        # ---- legs
+        for side in (-1, 1):
+            hx = 72 * side * k
+            col = o.get("pants") or o.get("legs", skin); w0, w1, w2 = (78 * k, 62 * k, 50 * k) if o.get("pants") else (52, 40, 30)
+            if sit:
+                hip = (hx, HIP_Y + D); kx, ky = hx * 1.25 + 10 * side, HIP_Y + D + 110; ax, ay = hx * 1.15 + 6 * side, ANK_Y; scale = 1.0
+                tapered(c, (kx, ky), (ax, ay), w1, w2, col)
+                tapered(c, hip, (kx, ky - 10), w0 * 1.08, w1 * 1.18, col)
+                stroke(c, path([('M', kx - w1 * .8, ky - 6), ('Q', kx, ky + 20, kx + w1 * .8, ky - 6)]), C(LINE, 130), 3)
+            else:
+                if ph is not None:
+                    st = math.sin(ph * 2 * math.pi + (0 if side < 0 else math.pi))
+                    fy = -bob + st * 26 + (max(0, -st) * -60); kx = hx + 18 * side + max(0, -st) * 22 * side
+                    ky = KNEE_Y + max(0, -st) * 40; scale = 1 + st * .05
+                else:
+                    fy, kx, ky, scale = 0, hx + 8 * side, KNEE_Y, 1.0
+                ax, ay = hx + 6 * side, ANK_Y + fy
+                tapered(c, (hx, HIP_Y), (kx, ky), w0, w1, col); tapered(c, (kx, ky), (ax, ay), w1, w2, col)
+            shoe = path([('M', ax - 52 * scale, ay - 10), ('C', ax - 60 * scale, ay + 46, ax + 60 * scale, ay + 46, ax + 52 * scale, ay - 10),
+                         ('Q', ax, ay - 34, ax - 52 * scale, ay - 10), ('Z',)])
+            fill(c, shoe, o["shoes"]); stroke(c, shoe, LINE, 4)
+            fill(c, path([('M', ax - 30, ay + 4), ('Q', ax, ay - 10, ax + 30, ay + 4), ('Q', ax, ay + 2, ax - 30, ay + 4), ('Z',)]), C('#FFFFFF', 40))
+    c.translate(0, D)
+    S = 185 * k; L_ = o["coat_len"]
+    if sit: L_ = min(L_, HIP_Y + 60)
+    if body and ch["style"] in ("long", "bun"):     # back hair sits behind the torso
+        c.save(); c.translate(0, HEAD_Y); c.scale(1 / tk, 1); c.scale(HEAD_K, HEAD_K); c.rotate(head_tilt); c.translate(10 * turn, 0)
+        turned(c, turn, lambda cv: A.draw_hair_back(cv, ch, t), box=(-300, -330, 300, 560)); c.restore()
+    if body:
+        if o.get("skirt"):
+            if sit:
+                sk = path([('M', -150 * k, WAIST_Y), ('L', 150 * k, WAIST_Y), ('C', 200, WAIST_Y + 120, 220, HIP_Y + 100, 200, HIP_Y + 150), ('Q', 0, HIP_Y + 175, -200, HIP_Y + 150), ('C', -220, HIP_Y + 100, -200, WAIST_Y + 120, -150 * k, WAIST_Y), ('Z',)])
+            else:
+                sk = path([('M', -150 * k, WAIST_Y), ('L', 150 * k, WAIST_Y), ('C', 210, -700, 230, -560, 240 + sway, -470), ('Q', 0, -440, -240 + sway, -470), ('C', -230, -560, -210, -700, -150 * k, WAIST_Y), ('Z',)])
+            fill(c, sk, o["skirt"]); stroke(c, sk, LINE, 4.5)
+            if not sit:
+                for kx_ in (-120, -40, 40, 120): stroke(c, path([('M', kx_ * .6, WAIST_Y + 40), ('Q', kx_ * .9, -700, kx_ * 1.4 + sway, -480)]), C(LINE, 90), 2.5)
+        torso = path([('M', -40, SH_Y - 30), ('C', -90 * k, SH_Y - 24, -S + 25, SH_Y - 10, -S, SH_Y + 40), ('C', -S - 8, SH_Y + 200, -S + 20, WAIST_Y - 120, -S + 30 - (20 if L_ < -900 else -20), WAIST_Y + 40),
+                      ('L', -S + (10 if L_ > -900 else 40), L_), ('Q', 0, L_ + 24, S - (10 if L_ > -900 else 40), L_), ('L', S - 30 + (20 if L_ < -900 else -20), WAIST_Y + 40),
+                      ('C', S - 20, WAIST_Y - 120, S + 8, SH_Y + 200, S, SH_Y + 40), ('C', S - 25, SH_Y - 10, 90 * k, SH_Y - 24, 40, SH_Y - 30), ('Z',)])
+        fill(c, torso, o["top"])
+        inner = path([('M', -42, SH_Y - 30), ('L', 0, SH_Y + 90), ('L', 42, SH_Y - 30), ('Z',)])
+        if not fem: inner = path([('M', -46, SH_Y - 30), ('L', -30, WAIST_Y + 40), ('L', 30, WAIST_Y + 40), ('L', 46, SH_Y - 30), ('Z',)])
+        fill(c, inner, o["inner"])
+        if o.get("tie"):
+            t_ = path([('M', -11, SH_Y - 14), ('L', 11, SH_Y - 14), ('L', 17, SH_Y + 200), ('L', 0, SH_Y + 226), ('L', -17, SH_Y + 200), ('Z',)]); fill(c, t_, o["tie"]); stroke(c, t_, LINE, 3)
+        if ch.get("chain"):
+            for i in range(15): a_ = math.pi * (.15 + .7 * i / 14); c.drawCircle(math.cos(a_) * 34, SH_Y - 20 + math.sin(a_) * 60, 4.2, skia.Paint(Color=C('#E8C25A'), AntiAlias=True))
+        for sd in (-1, 1):
+            lap = path([('M', 44 * sd, SH_Y - 30), ('C', 70 * sd, SH_Y - 20, 96 * sd, SH_Y, 104 * sd, SH_Y + 30), ('L', 60 * sd, SH_Y + 70), ('L', 30 * sd, WAIST_Y + 40), ('L', 46 * sd, SH_Y - 30), ('Z',)])
+            fill(c, lap, o["top_sh"]); stroke(c, lap, LINE, 3.5)
+        if not fem: stroke(c, path([('M', -34, WAIST_Y + 40), ('L', -34 * 1.1, L_ + 10)]), C(LINE, 150), 3); stroke(c, path([('M', 34, WAIST_Y + 40), ('L', 34 * 1.1, L_ + 10)]), C(LINE, 150), 3)
+        c.save(); c.clipPath(torso, doAntiAlias=True)
+        fill(c, path([('M', 60, SH_Y + 120), ('C', 120, SH_Y + 90, S - 10, SH_Y + 100, S + 30, SH_Y + 110), ('L', S + 30, 0), ('L', 100, 0), ('Z',)]), skia.Color(0, 0, 0, 50))
+        if turn: fill(c, path([('M', -S - 40, SH_Y - 60), ('L', -S + 90, SH_Y - 60), ('L', -S + 60, 200), ('L', -S - 40, 200), ('Z',)]) if turn > 0 else
+                        path([('M', S + 40, SH_Y - 60), ('L', S - 90, SH_Y - 60), ('L', S - 60, 200), ('L', S + 40, 200), ('Z',)]), skia.Color(0, 0, 0, int(50 * abs(turn))))
+        c.restore()
+        stroke(c, torso, LINE, 5)
+    # ---- arms
+    for side, sk_ in ((-1, "L"), (1, "R")):
+        if sk_ not in arms: continue
+        sh_a, el_b = P[sk_]
+        if sit and pose == "idle": sh_a, el_b = 2, -28     # forearms resting on the lap
+        if ph is not None and not P.get("pockets"):
+            sw = math.sin(ph * 2 * math.pi + (math.pi if side < 0 else 0))
+            sh_a, el_b = 10 - 4 * sw, -8 - 14 * max(0, sw)
+        sx = (S - 18) * side; sy = SH_Y + 40
+        rt = (reach or {}).get(sk_)
+        if rt:
+            tx, ty = (rt[0] + 14 * turn) / tk, rt[1] - D - bob
+            pts, end = ik((sx, sy), (tx, ty), 330, 290, side)
+        else:
+            pts, end = fk((sx, sy), [sh_a * side, el_b * side], [330, 290])
+        if P.get("pockets") and not rt:
+            pts = [(sx, sy), (sx + 30 * side, sy + 320), (sx - 40 * side, WAIST_Y + 120)]
+        limb(c, pts, 64 * k, o["top"])
+        cuff = pts[-1]
+        if P.get("pockets") and not rt:
+            fill(c, path([('M', cuff[0] - 50, cuff[1] - 10), ('L', cuff[0] + 50, cuff[1] - 10), ('L', cuff[0] + 46, cuff[1] + 16), ('L', cuff[0] - 46, cuff[1] + 16), ('Z',)]), o["top_sh"])
+            continue
+        if P.get(sk_ + "_point") and not rt: point_hand(c, cuff[0], cuff[1] - 6, end, skin, .95, side)
+        else: hand(c, cuff[0], cuff[1] - 6, end, skin, .95, side, (rt[2] if rt and len(rt) > 2 else P.get(sk_ + "_open", False)))
+    if body:
+        c.save(); c.translate(0, HEAD_Y); c.scale(1 / tk, 1); c.scale(HEAD_K, HEAD_K)
+        c.rotate(head_tilt); c.translate(10 * turn, 0)
+        def head(cv=None):
+            cv = cv or c
+            nx = -24 * turn
+            neck = path([('M', -28 + nx, 95), ('L', -30 + nx * .4, 200), ('L', 30 + nx * .4, 200), ('L', 28 + nx, 95), ('Z',)]); fill(cv, neck, skin)
+            fill(cv, path([('M', -30 + nx, 110), ('Q', nx, 165, 30 + nx, 110), ('L', 30 + nx * .4, 180), ('Q', nx * .4, 192, -30 + nx * .4, 180), ('Z',)]), ch["skin_sh"])
+            stroke(cv, path([('M', -28 + nx, 112), ('L', -30 + nx * .4, 196)]), LINE, 4); stroke(cv, path([('M', 28 + nx, 112), ('L', 30 + nx * .4, 196)]), LINE, 4)
+            A.draw_face(cv, ch, t, blink, None, look, emotion, talk)
+            A.draw_hair_front(cv, ch, t)
+            if ch.get("bandage"): A.draw_bandage(cv, ch)
+        turned(c, turn, head)
+        c.restore()
+    c.restore()
+
+def shoulder_at(x, y, s, side, fem=False, sit=False):
+    """World position of a front-rig character's shoulder top (for a hand placed on it)."""
+    k = .86 if fem else 1.0
+    return x + (185 * k - 12) * side * s, y + (SH_Y + 0 + (470 if sit else 0)) * s
+# ====================================================================== SIDE RIG (profile, facing right)
+def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
+    ex = A.EXPR.get(emotion or "neutral", A.EXPR["neutral"]); fem = ch["sex"] == "f"; skin = ch["skin"]
+    st = ch["style"]; sway = math.sin(t * 1.6) * 3
+    # back hair masses
+    if st == "long":
+        p = path([('M', -40, -150), ('C', -170, -120, -190 + sway, 120, -150 + sway, 330), ('L', -40, 300), ('C', -60, 150, -30, 40, 10, -40), ('Z',)]); fill(c, p, ch["hair"]); stroke(c, p, LINE, 4)
+    if st == "bun":
+        b = skia.Path(); b.addCircle(-110, -110, 50); fill(c, b, ch["hair"]); stroke(c, b, LINE, 4)
+    # face profile (nose to the right)
+    face = path([('M', -20, -150), ('C', 60, -158, 104, -100, 100, -30), ('C', 100, 0, 104, 20, 116, 48), ('L', 128, 62), ('Q', 118, 70, 106, 70),
+                 ('C', 108, 84, 104, 92, 106, 100), ('Q', 100, 108, 104, 116), ('C', 100, 140, 86, 150, 62, 152), ('C', 40, 150, 10, 132, -10, 110),
+                 ('L', -30, 60), ('C', -90, 40, -110, -60, -20, -150), ('Z',)])
+    fill(c, face, skin)
+    c.save(); c.clipPath(face, doAntiAlias=True)
+    fill(c, path([('M', -120, -200), ('L', 140, -200), ('L', 140, -60), ('Q', 40, -40, -120, -70), ('Z',)]), ch["skin_sh"])
+    fill(c, path([('M', -40, 60), ('C', 10, 130, 50, 150, 70, 160), ('L', -60, 200), ('Z',)]), ch["skin_sh"]); c.restore()
+    stroke(c, face, LINE, 4.5)
+    # ear
+    ear = path([('M', -6, 10), ('C', -34, 0, -40, 50, -8, 62), ('Z',)]); fill(c, ear, skin); stroke(c, ear, LINE, 3.5)
+    # eye (profile): a wedge with the iris at the front
+    ok = ex.get("open", 1.0) * (1 - blink)
+    if ex.get("squeeze") or ex.get("happy") or ok < .14:
+        stroke(c, path([('M', 50, 30), ('Q', 66, 38 if not ex.get("happy") else 20, 84, 30)]), LINE, 5)
+    else:
+        hh = (24 if fem else 18) * ok
+        w_ = path([('M', 52, 30), ('Q', 70, 30 - hh, 86, 22), ('L', 84, 34), ('Q', 70, 30 + hh * .7, 52, 30), ('Z',)])
+        c.save(); c.clipPath(w_, doAntiAlias=True); fill(c, w_, '#FFFFFF')
+        ir = skia.Path(); ir.addOval(skia.Rect(68, 30 - hh * .9, 82, 30 + hh * .9)); fill(c, ir, ch["eyes"])
+        pu = skia.Path(); pu.addOval(skia.Rect(73, 30 - hh * .4, 80, 30 + hh * .4)); fill(c, pu, LINE)
+        c.drawCircle(76, 30 - hh * .4, 2.6, skia.Paint(Color=C('#FFFFFF'), AntiAlias=True)); c.restore()
+        stroke(c, path([('M', 50, 32), ('Q', 70, 30 - hh - 2, 88, 20)]), LINE, 6)
+        if fem: stroke(c, path([('M', 86, 22), ('L', 96, 14)]), LINE, 4)
+    bi, bo = ex.get("brow", (0, 0))
+    stroke(c, path([('M', 48, -4 + bo * .6), ('Q', 70, -14 + (bi + bo) * .3, 92, -8 + bi * .6)]), LINE, 4)
+    # mouth
+    mk = ex.get("mouth", "line")
+    if talk > .05 or mk in ("shout", "o", "smile_open", "sob", "grit_open"):
+        op = max(talk, .7 if mk in ("shout", "sob") else .4)
+        m = path([('M', 104, 98), ('L', 86, 100), ('Q', 92, 100 + 22 * op, 102, 100 + 14 * op), ('Z',)]); fill(c, m, '#6E3030'); stroke(c, m, LINE, 2.5)
+    elif mk in ("smile", "smirk", "grin"): stroke(c, path([('M', 102, 100), ('Q', 94, 104, 86, 96)]), LINE, 3)
+    elif mk == "frown": stroke(c, path([('M', 102, 100), ('Q', 94, 96, 86, 102)]), LINE, 3)
+    else: stroke(c, path([('M', 102, 100), ('L', 88, 100)]), LINE, 3)
+    if ex.get("tears"):
+        tr = path([('M', 60, 44), ('C', 56, 80, 64, 110, 58, 140), ('L', 64, 140), ('C', 70, 110, 62, 80, 66, 44), ('Z',)]); fill(c, tr, C('#BFE6FF', 180))
+    if ex.get("blush") or fem:
+        c.drawOval(skia.Rect(46, 58, 84, 74), skia.Paint(Color=C('#F07A7A', 90), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 5)))
+    # front hair (profile silhouettes)
+    cap = path([('M', -120, 40), ('C', -150, -120, -60, -196, 20, -190), ('C', 90, -186, 120, -120, 108, -60), ('L', 80, -70), ('C', 40, -110, -20, -100, -40, -40),
+                ('L', -30, 50), ('Z',)])
+    L = [cap]
+    if st == "messy":
+        for a in [(60, -110, 112, -10, 22), (20, -120, 70, -20, 22), (-70, -140, -128, -150, 22), (-100, -60, -138, 10, 20), (-20, -176, -34, -214, 18)]:
+            L.append(A.blade(a[0], a[1], a[2] + sway * .5, a[3], a[4]))
+    elif st == "part_right":
+        for a in [(40, -130, 110, -40, 34), (-80, -110, -140, -40, 20), (-100, -50, -140, 20, 16)]: L.append(A.blade(*a))
+    elif st == "long":
+        for a in [(40, -126, 104, -10, 28), (0, -140, 70, -40, 26)]: L.append(A.blade(a[0], a[1], a[2] + sway * .4, a[3], a[4]))
+        L.append(path([('M', -30, -60), ('C', -60, 60, -40 + sway, 200, -60 + sway, 300), ('L', -20 + sway, 290), ('C', -10, 180, -10, 40, 10, -60), ('Z',)]))
+    elif st == "bun":
+        for a in [(40, -120, 100, -60, 36), (-60, -120, -120, -100, 30)]: L.append(A.blade(*a))
+    elif st == "slick":
+        L[0] = path([('M', -120, 40), ('C', -150, -120, -60, -200, 20, -196), ('C', 80, -192, 104, -140, 96, -100), ('C', 40, -120, -20, -100, -40, -40), ('L', -30, 50), ('Z',)])
+    elif st == "side_long":
+        for a in [(40, -120, 116, 40, 34), (-60, -130, -140, -40, 26), (-90, -60, -140, 40, 20)]: L.append(A.blade(a[0], a[1], a[2] + sway * .4, a[3], a[4]))
+    elif st == "crop":
+        for a in [(40, -130, 96, -80, 26), (-40, -170, -110, -150, 22), (-90, -90, -140, -60, 18)]: L.append(A.blade(*a))
+    hair = A.union(L)
+    b = hair.getBounds()
+    c.drawPath(hair, skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, b.top()), (0, b.bottom())], [C(ch["hair_hi"]), C(ch["hair"]), C(ch["hair"])], [0, .35, 1]), AntiAlias=True))
+    c.save(); c.clipPath(hair, doAntiAlias=True); fill(c, path([('M', -110, -130), ('Q', -20, -176, 70, -150), ('Q', -20, -160, -110, -116), ('Z',)]), C('#FFFFFF', 70)); c.restore()
+    stroke(c, hair, LINE, 4.2)
+    if ch.get("bandage"):
+        band = path([('M', -128, -60), ('Q', 0, -110, 104, -70), ('L', 104, -40), ('Q', 0, -80, -128, -30), ('Z',)]); fill(c, band, '#F4F4F0'); stroke(c, band, LINE, 3.5)
+
+def walk_angles(ph):
+    """Side walk cycle. Returns (thighA, kneeA, footA, thighB, kneeB, footB, armA, armB, bob)."""
+    w = 2 * math.pi * ph
+    def leg(p):
+        thigh = 26 * math.sin(p)                                   # + = forward
+        swing = max(0.0, math.sin(p + math.pi / 2))                 # bend the knee while the leg swings forward
+        knee = -(8 + 52 * swing ** 1.5)
+        foot = 0 if math.cos(p) > 0 else -15 * math.sin(p)
+        return thigh, knee, foot
+    a, b = leg(w), leg(w + math.pi)
+    bob = -14 * abs(math.cos(w))
+    return a, b, -24 * math.sin(w), 24 * math.sin(w), bob
+
+def run_angles(ph):
+    """Side run cycle: high knees, long stride, bent pumping arms. Returns legs A/B, arms A/B (shoulder, elbow)."""
+    w = 2 * math.pi * ph
+    def leg(p):
+        thigh = 14 + 36 * math.sin(p)
+        swing = max(0.0, math.cos(p))
+        knee = -(22 + 100 * swing ** 1.2)
+        foot = -22 * max(0.0, -math.sin(p)) * max(0.0, -math.cos(p)) * 2
+        return thigh, knee, foot
+    a, b = leg(w), leg(w + math.pi)
+    return a, b, (-48 * math.sin(w), 92 + 10 * math.sin(w)), (48 * math.sin(w), 92 - 10 * math.sin(w))
+
+THIGH_L, SHIN_L = HIP_Y * -1 + KNEE_Y, -KNEE_Y + ANK_Y
+
+def _ank_y(th, kn):
+    return HIP_Y + THIGH_L * math.cos(math.radians(th)) + SHIN_L * math.cos(math.radians(th + kn))
+
+def chair_side(c, wood="#5A4030"):
+    seat = path([('M', -190, -470), ('L', 300, -470), ('L', 300, -425), ('L', -190, -425), ('Z',)])
+    for lx in (-170, 270): fill(c, path([('M', lx, -440), ('L', lx + 26, -440), ('L', lx + 22, 0), ('L', lx + 4, 0), ('Z',)]), wood)
+    bk = path([('M', -200, -470), ('L', -160, -470), ('L', -150, -1280), ('Q', -180, -1300, -205, -1270), ('Z',)])
+    fill(c, bk, wood); stroke(c, bk, LINE, 4); fill(c, seat, wood); stroke(c, seat, LINE, 4)
+    fill(c, path([('M', -190, -470), ('L', 300, -470), ('L', 300, -460), ('L', -190, -460), ('Z',)]), C('#FFFFFF', 40))
+
+def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, talk=0.0, extra=None, arm_pose=None,
+              run=None, sit=False, lean=None, near_arm=None, far_arm=None, parts=("far", "body", "near"), chair=False, head_turn=0.0):
+    """Profile rig facing +x (facing=-1 mirrors). walk/run = cycle phase. sit: on a chair (hip at knee height).
+    near_arm/far_arm = (shoulder, elbow) angles from down (+ = forward). parts: draw only some layers (for hugs)."""
+    ch = dict(A.CHARS[key], **(extra or {})); o = OUTFIT.get(key, OUTFIT["minato"]); skin = ch["skin"]; fem = ch["sex"] == "f"; k = .9 if fem else 1.0
+    c.save(); c.translate(x, y); c.scale(s * facing, s)
+    armA = armB = None
+    if run is not None:
+        (tA, kA, fA), (tB, kB, fB), armA, armB = run_angles(run % 1.0); aA = aB = 0
+        low = max(_ank_y(tA, kA), _ank_y(tB, kB))
+        bob = (ANK_Y - low) - 34 * max(0.0, math.sin(4 * math.pi * (run % 1.0) - .6)) ** 2
+        lean = 16 if lean is None else lean
+    elif walk is not None:
+        (tA, kA, fA), (tB, kB, fB), aA, aB, bob = walk_angles(walk % 1.0)
+    elif sit:
+        (tA, kA, fA), (tB, kB, fB), aA, aB, bob = (86, -84, 0), (80, -78, 0), 0, 0, 0
+        armA, armB = (10, 30), (6, 34)
+    else:
+        (tA, kA, fA), (tB, kB, fB), aA, aB, bob = (3, -6, 0), (-3, -6, 0), 4, -4, math.sin(t * 2.1) * 3
+    armA = near_arm or armA; armB = far_arm or armB
+    lean = lean or 0; D = (HIP_Y * -1 + KNEE_Y) if sit else 0          # sitting: hips drop to knee height
+    if chair and "body" in parts: chair_side(c)
+    if "body" in parts and not sit:
+        c.drawOval(skia.Rect(-190, -26, 190, 26), skia.Paint(Color=skia.Color(0, 0, 0, int(70 * (1 + min(0, bob) / 120))), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 14)))
+    c.translate(0, bob)
+    hipY = HIP_Y + D
+    def legdraw(th, kn, ft, far):
+        pts, end = fk((0, hipY), [th, kn], [THIGH_L, SHIN_L])
+        col = o.get("pants") or o.get("legs", skin)
+        w0, w1 = (74, 56) if o.get("pants") else (46, 34)
+        tapered(c, pts[0], pts[1], w0 * k, (w0 - 12) * k, col); tapered(c, pts[1], pts[2], (w0 - 12) * k, w1 * k, col)
+        ax, ay = pts[2]
+        c.save(); c.translate(ax, ay); c.rotate(-ft)
+        shoe = path([('M', -46, -30), ('C', -60, 10, -50, 44, -30, 50), ('L', 120, 50), ('C', 140, 50, 146, 20, 120, 4), ('C', 80, -14, 40, -24, 30, -40), ('Z',)])
+        fill(c, shoe, o["shoes"]); stroke(c, shoe, LINE, 4); fill(c, path([('M', -40, 38), ('L', 128, 38), ('L', 124, 50), ('L', -32, 50), ('Z',)]), C('#000000', 80))
+        c.restore()
+        if far: c.drawPath(path([('M', -400, hipY - 200), ('L', 700, hipY - 200), ('L', 700, 160), ('L', -400, 160), ('Z',)]), skia.Paint(Color=skia.Color(0, 0, 0, 55), BlendMode=skia.BlendMode.kSrcATop))
+    def upper():          # lean the upper body around the hip; sitting lowers it
+        c.translate(0, D); c.translate(0, HIP_Y); c.rotate(lean); c.translate(0, -HIP_Y)
+    def armdraw(sw, far, ang=None):
+        c.save(); upper()
+        sh = (6, SH_Y + 40)
+        if arm_pose == "pockets" and ang is None: pts = [sh, (30, SH_Y + 330), (60, WAIST_Y + 90)]; end = 0
+        elif ang is not None and ang[0] == "ik":       # ("ik", x, y[, open]): hand target in this rig's facing-right coordinates
+            gx, gy = ang[1], ang[2] - D - bob
+            gx, gy = (gx * math.cos(math.radians(-lean)) - (gy - HIP_Y) * math.sin(math.radians(-lean)), gx * math.sin(math.radians(-lean)) + (gy - HIP_Y) * math.cos(math.radians(-lean)) + HIP_Y)
+            pts, end = ik(sh, (gx, gy), 320, 280, -1); ang = (0, 0, ang[3] if len(ang) > 3 else True)
+        elif ang is not None: pts, end = fk(sh, [ang[0], ang[1]], [320, 280])
+        else: pts, end = fk(sh, [sw, 12 + max(0, sw) * .6], [320, 280])
+        limb(c, pts, 62 * k, o["top"] if not far else o["top_sh"])
+        if arm_pose != "pockets" or ang is not None: hand(c, pts[-1][0], pts[-1][1] - 6, end, skin, .9, 1, bool(ang and len(ang) > 2 and ang[2]))
+        if far: c.drawPaint(skia.Paint(Color=skia.Color(0, 0, 0, 40), BlendMode=skia.BlendMode.kSrcATop))
+        c.restore()
+    if "far" in parts:
+        c.saveLayer(None, None); armdraw(aB, True, armB); c.restore()
+        c.saveLayer(None, None); legdraw(tB, kB, fB, True); c.restore()
+    if "body" in parts:
+        legdraw(tA, kA, fA, False)
+        c.save(); upper()
+        L_ = o["coat_len"]
+        if o.get("skirt"):
+            if sit:
+                sk = path([('M', -100, WAIST_Y), ('L', 90, WAIST_Y), ('C', 200, HIP_Y - 40, 360, HIP_Y - 20, 470, HIP_Y + 30), ('L', 470, HIP_Y + 100), ('L', -150, HIP_Y + 90), ('C', -150, HIP_Y - 20, -120, WAIST_Y + 60, -100, WAIST_Y), ('Z',)])
+            else:
+                sk = path([('M', -80, WAIST_Y), ('L', 90, WAIST_Y), ('C', 150, -760, 170, -600, 190 + (40 if run is not None else 0), -470), ('Q', 0, -440, -170 - (60 if run is not None else 0), -470), ('C', -150, -600, -110, -760, -80, WAIST_Y), ('Z',)])
+            fill(c, sk, o["skirt"]); stroke(c, sk, LINE, 4.5)
+        if sit: L_ = min(L_, HIP_Y + 40)
+        torso = path([('M', -60, SH_Y - 30), ('C', 40, SH_Y - 40, 110 * k, SH_Y + 40, 100 * k, SH_Y + 260), ('C', 96, WAIST_Y - 120, 80, WAIST_Y, 96, WAIST_Y + 60),
+                      ('L', 110 + (20 if L_ < -900 else 0), L_), ('L', -120 - (20 if L_ < -900 else 0), L_), ('L', -96, WAIST_Y + 60), ('C', -110, WAIST_Y - 120, -120, SH_Y + 140, -60, SH_Y - 30), ('Z',)])
+        if run is not None and L_ > HIP_Y + 100:   # the coat tail flies back while running
+            fl = path([('M', -100, WAIST_Y + 40), ('L', 60, WAIST_Y + 60), ('L', -60 + math.sin(t * 14) * 15, L_ - 40), ('L', -260 + math.sin(t * 11) * 20, L_ - 90), ('Z',)])
+            fill(c, fl, o["top_sh"]); stroke(c, fl, LINE, 4)
+        fill(c, torso, o["top"])
+        c.save(); c.clipPath(torso, doAntiAlias=True); fill(c, path([('M', -200, SH_Y), ('L', -30, SH_Y), ('L', -40, 0), ('L', -200, 0), ('Z',)]), skia.Color(0, 0, 0, 50))
+        fill(c, path([('M', 60, SH_Y - 40), ('L', 110, SH_Y - 40), ('L', 96, SH_Y + 140), ('Z',)]), C(o["inner"])); c.restore()
+        stroke(c, torso, LINE, 5)
+        stroke(c, path([('M', 70, SH_Y - 10), ('L', 40, SH_Y + 140), ('L', 70, WAIST_Y + 60)]), C(LINE, 150), 3)
+        if sit and not o.get("skirt") and o["coat_len"] > HIP_Y + 60:     # coat tail lying over the thigh
+            ext = (o["coat_len"] - HIP_Y) * .8
+            fl = path([('M', -130, HIP_Y - 30), ('L', 90, HIP_Y - 50), ('L', 60 + ext, HIP_Y - 70), ('L', 70 + ext, HIP_Y + 20), ('L', -150, HIP_Y + 70), ('Z',)])
+            fill(c, fl, o["top"]); stroke(c, fl, LINE, 4)
+        c.restore()
+    if "near" in parts: armdraw(aA, False, armA)
+    if "body" in parts:
+        c.save(); upper()
+        c.translate(0, HEAD_Y); c.scale(HEAD_K, HEAD_K)
+        neck = path([('M', -20, 90), ('L', -26, 210), ('L', 36, 210), ('L', 36, 120), ('Z',)]); fill(c, neck, skin); stroke(c, neck, LINE, 3.5)
+        c.rotate((2 if (walk is not None or run is not None) else 0) - lean * .5 + head_turn)
+        profile_head(c, ch, t, blink, emotion, talk)
+        c.restore()
+    c.restore()

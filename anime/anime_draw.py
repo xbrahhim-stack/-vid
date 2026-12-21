@@ -1,0 +1,333 @@
+"""Anime-style bust renderer (test). Units: head centre at (0,0), head half-width ~100."""
+import paths as PA
+import math, random, skia
+
+def C(h, a=255):
+    h = h.lstrip('#'); return skia.Color(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+def fill(c, p, col, aa=True):
+    c.drawPath(p, skia.Paint(Color=col if not isinstance(col, str) else C(col), AntiAlias=aa))
+
+def stroke(c, p, col, w, cap=skia.Paint.kRound_Cap):
+    c.drawPath(p, skia.Paint(Color=col if not isinstance(col, str) else C(col), AntiAlias=True, Style=skia.Paint.kStroke_Style,
+                             StrokeWidth=w, StrokeCap=cap, StrokeJoin=skia.Paint.kRound_Join))
+
+def path(cmds):
+    p = skia.Path()
+    for cmd in cmds:
+        op, *a = cmd
+        if op == 'M': p.moveTo(*a)
+        elif op == 'L': p.lineTo(*a)
+        elif op == 'Q': p.quadTo(*a)
+        elif op == 'C': p.cubicTo(*a)
+        elif op == 'Z': p.close()
+    return p
+
+LINE = '#2B1D1F'
+
+CHARS = {
+    "minato": dict(sex="m", hair="#1C2030", hair_hi="#3C4560", eyes="#3E4C66", skin="#F4D6C2", skin_sh="#DDB09A",
+                   style="messy", coat="#2A2D36", coat_sh="#1A1C22", shirt="#3B3F4A", tie=None, burn=True, brow_angle=8),
+    "hayate": dict(sex="m", hair="#1C2030", hair_hi="#3C4560", eyes="#4A5874", skin="#F4D6C2", skin_sh="#DDB09A",
+                   style="part_right", coat="#2E3A52", coat_sh="#1E273A", shirt="#F2F2F5", tie="#6A2A3A", burn=False, brow_angle=2),
+    "akari": dict(sex="f", hair="#5A3A2E", hair_hi="#8A5E48", eyes="#7A4A2E", skin="#F8DDCC", skin_sh="#E6B8A2",
+                  style="long", coat="#E8DCCB", coat_sh="#C9B8A0", shirt="#FFFFFF", tie=None, burn=False, brow_angle=-2, lips="#D9867E"),
+    "soma": dict(sex="m", hair="#4A4A50", hair_hi="#8A8A92", eyes="#4A4036", skin="#EACAB4", skin_sh="#CDA088", style="crop", coat="#8C7E64",
+                 coat_sh="#6E624C", shirt="#D8D4C8", tie="#3A4A5A", stubble=True, bags=True, jaw="square", brow_angle=-3, age=True),
+    "inukai": dict(sex="m", hair="#2A2422", hair_hi="#5A4E48", eyes="#6A5A2A", skin="#E8C4A8", skin_sh="#C89A80", style="slick", coat="#E6E2DA",
+                   coat_sh="#BEB8AC", shirt="#5A2A6A", tie=None, scar=True, jaw="square", brow_angle=6, chain=True),
+    "himuro": dict(sex="m", hair="#B8C0CC", hair_hi="#EEF2F8", eyes="#7A9AB0", skin="#F2DCCE", skin_sh="#D6B4A2", style="side_long", coat="#16181E",
+                   coat_sh="#0C0D11", shirt="#22252C", tie="#9AA4B0", brow_angle=4),
+    "shizue": dict(sex="f", hair="#3A3436", hair_hi="#6A6264", eyes="#4A3A30", skin="#F0D2BE", skin_sh="#D6A890",
+                   style="bun", coat="#6E7B6A", coat_sh="#525C4F", shirt="#EDE6DA", tie=None, burn=False, brow_angle=-4, age=True, lips="#C98878"),
+}
+
+def face_path(sex):
+    w = 92 if sex == "m" else 88
+    chin = 148 if sex == "m" else 140
+    jaw = 62 if sex == "m" else 52
+    return path([('M', -w, -40), ('C', -w - 2, 25, -w + 10, 80, -jaw, 118), ('Q', -18, chin - 4, 0, chin), ('Q', 18, chin - 4, jaw, 118),
+                 ('C', w - 10, 80, w + 2, 25, w, -40), ('C', w, -125, -w, -125, -w, -40), ('Z',)])
+
+def union(paths):
+    out = paths[0]
+    for p in paths[1:]:
+        r = skia.Op(out, p, skia.PathOp.kUnion_PathOp)
+        if r is not None: out = r
+    return out
+
+def draw_body(c, ch, t):
+    sex = ch["sex"]; k = 1.0 if sex == "m" else .84
+    breath = math.sin(t * 2.1) * 2.0
+    c.save(); c.translate(0, breath - 18)
+    neck = path([('M', -28, 95), ('L', -30, 220), ('L', 30, 220), ('L', 28, 95), ('Z',)])
+    fill(c, neck, ch["skin"])
+    fill(c, path([('M', -30, 110), ('Q', 0, 165, 30, 110), ('L', 30, 180), ('Q', 0, 192, -30, 180), ('Z',)]), ch["skin_sh"])
+    stroke(c, path([('M', -28, 112), ('L', -30, 205)]), LINE, 4); stroke(c, path([('M', 28, 112), ('L', 30, 205)]), LINE, 4)
+    S = 185 * k
+    torso = path([('M', -36, 192), ('C', -80 * k, 196, -S + 25, 215, -S, 262), ('C', -S - 18, 300, -S - 20, 420, -S - 24, 560),
+                  ('L', S + 24, 560), ('C', S + 20, 420, S + 18, 300, S, 262), ('C', S - 25, 215, 80 * k, 196, 36, 192), ('Z',)])
+    fill(c, torso, ch["coat"])
+    shirt = path([('M', -40, 192), ('L', 0, 300), ('L', 40, 192), ('Q', 0, 210, -40, 192), ('Z',)])
+    fill(c, shirt, ch["shirt"]); stroke(c, shirt, C(LINE, 120), 2)
+    if ch.get("tie"):
+        knot = path([('M', -12, 200), ('L', 12, 200), ('L', 9, 216), ('L', -9, 216), ('Z',)])
+        tie = path([('M', -9, 214), ('L', 9, 214), ('L', 16, 290), ('L', 0, 310), ('L', -16, 290), ('Z',)])
+        fill(c, tie, ch["tie"]); stroke(c, tie, LINE, 3); fill(c, knot, ch["tie"]); stroke(c, knot, LINE, 3)
+    for s_ in (-1, 1):
+        lap = path([('M', 40 * s_, 192), ('C', 62 * s_, 200, 84 * s_, 214, 96 * s_, 236), ('L', 58 * s_, 266), ('L', 0, 330), ('Z',)])
+        fill(c, lap, ch["coat_sh"]); stroke(c, lap, LINE, 3.5)
+    if ch.get("chain"):
+        for k in range(15):
+            a_ = math.pi * (.15 + .7 * k / 14); c.drawCircle(math.cos(a_) * 34, 200 + math.sin(a_) * 62, 4.2, skia.Paint(Color=C('#E8C25A'), AntiAlias=True))
+    c.save(); c.clipPath(torso, doAntiAlias=True)
+    fill(c, path([('M', 70, 330), ('C', 120, 300, S - 10, 290, S + 30, 300), ('L', S + 30, 560), ('L', 110, 560), ('Z',)]), skia.Color(0, 0, 0, 55))
+    stroke(c, path([('M', -S + 30, 330), ('Q', -S + 50, 420, -S + 40, 540)]), C(LINE, 90), 3)
+    stroke(c, path([('M', S - 30, 330), ('Q', S - 50, 420, S - 40, 540)]), C(LINE, 90), 3)
+    c.restore()
+    stroke(c, torso, LINE, 5)
+    c.restore()
+
+def draw_hair_back(c, ch, t):
+    st = ch["style"]; col = ch["hair"]
+    if st == "long":
+        sway = math.sin(t * 1.3) * 4
+        p = path([('M', -108, -60), ('C', -150, 60, -165 + sway, 230, -150 + sway, 380), ('Q', -75, 400, 0, 380), ('Q', 75, 400, 150 + sway, 380),
+                  ('C', 165 + sway, 230, 150, 60, 108, -60), ('Z',)])
+        fill(c, p, C(col)); fill(c, p, skia.Color(0, 0, 0, 60)); stroke(c, p, LINE, 4.5)
+    elif st == "bun":
+        bun = skia.Path(); bun.addCircle(0, -158, 44); fill(c, bun, col); stroke(c, bun, LINE, 4)
+        stroke(c, path([('M', -30, -150), ('Q', 0, -130, 30, -150)]), C(LINE, 150), 2.5)
+
+def blade(rx, ry, tx, ty, w, curl=0.0):
+    """A curved, pointed hair lock: wide root hidden inside the hair mass, sharp tip."""
+    mx, my = (rx + tx) / 2, (ry + ty) / 2
+    return path([('M', rx - w, ry), ('Q', mx - w * .55 + curl, my, tx, ty), ('Q', mx + w * .55 + curl, my, rx + w, ry), ('Z',)])
+
+def hair_shapes(ch, t):
+    st = ch["style"]; sway = math.sin(t * 1.6) * 3
+    cap = path([('M', -112, -15), ('C', -128, -125, -72, -182, 0, -184), ('C', 72, -182, 128, -125, 112, -15),
+                ('C', 100, -60, 60, -88, 0, -90), ('C', -60, -88, -100, -60, -112, -15), ('Z',)])
+    L = [cap]; strands = []
+    def add(rx, ry, tx, ty, w, curl=0.0, sw=1.0):
+        L.append(blade(rx, ry, tx + sway * sw, ty, w, curl)); strands.append((rx, ry, tx + sway * sw, ty, curl))
+    if st == "messy":
+        for a in [(-96, -60, -116, 45, 24, -8), (-72, -84, -84, 8, 26, 6), (-44, -92, -52, 14, 24, -4), (-14, -96, -8, 2, 24, 4),
+                  (16, -95, 26, 12, 22, -6), (46, -90, 60, 8, 24, 6), (76, -76, 98, 30, 22, -4), (100, -50, 118, 66, 16, 4), (-106, -30, -122, 78, 14, 0)]:
+            add(*a)
+        for a in [(-40, -160, -66, -194, 18, 4), (40, -158, 70, -186, 16, 6)]:
+            add(*a, sw=.2)
+    elif st == "part_right":
+        for a in [(34, -100, -54, -8, 56, 14), (-20, -96, -96, 16, 46, 10), (-72, -78, -114, 52, 26, 4), (52, -94, 72, -18, 22, -4),
+                  (78, -80, 102, 14, 20, -4), (100, -50, 114, 54, 14, 0), (-104, -36, -118, 66, 13, 0)]:
+            add(*a, sw=.4)
+    elif st == "long":
+        for a in [(-78, -84, -70, 10, 30, -6), (-40, -94, -30, 18, 30, 4), (0, -98, 8, 12, 28, -4), (38, -94, 46, 18, 28, 6), (76, -82, 80, 8, 28, -4)]:
+            add(*a, sw=.5)
+        for s_ in (-1, 1):
+            side = path([('M', 96 * s_, -80), ('C', 128 * s_, 20, 120 * s_ + sway, 160, 104 * s_ + sway, 262), ('L', 86 * s_ + sway, 240),
+                         ('C', 96 * s_, 130, 98 * s_, 30, 70 * s_, -70), ('Z',)])
+            L.append(side)
+    elif st == "bun":
+        for a in [(-60, -86, -100, -18, 42, 10), (-10, -96, -64, -46, 48, 6), (40, -94, 90, -26, 44, -8), (96, -52, 106, 14, 14, 0), (-100, -48, -108, 12, 13, 0)]:
+            add(*a, sw=0)
+    elif st == "slick":   # combed back, high hairline, two loose strands
+        L[0] = path([('M', -112, -15), ('C', -128, -125, -72, -186, 0, -188), ('C', 72, -186, 128, -125, 112, -15),
+                     ('C', 104, -80, 70, -112, 0, -114), ('C', -70, -112, -104, -80, -112, -15), ('Z',)])
+        for a in [(-20, -110, -34, -40, 10, 6), (10, -112, 4, -56, 8, -4)]: add(*a, sw=.6)
+        for k in range(-4, 5): strands.append((k * 22, -112, k * 30, -176, 0))
+    elif st == "side_long":   # a long fringe over one eye
+        for a in [(-70, -88, -104, 30, 26, 6), (30, -100, 10, 66, 70, -16), (80, -84, 96, 70, 26, -6), (104, -50, 118, 96, 16, 0), (-104, -40, -118, 86, 14, 0)]:
+            add(*a, sw=.5)
+    elif st == "crop":   # short, a bit messy, greying
+        for a in [(-80, -84, -96, -18, 22, 4), (-44, -96, -50, -34, 22, -4), (-8, -100, -2, -40, 22, 4), (30, -98, 40, -36, 22, -4),
+                  (66, -88, 86, -26, 20, 4), (98, -58, 112, 10, 14, 0), (-102, -46, -114, 10, 13, 0)]:
+            add(*a, sw=.2)
+    return union(L), strands
+
+def draw_hair_front(c, ch, t):
+    shape, strands = hair_shapes(ch, t)
+    b = shape.getBounds()
+    sh = skia.GradientShader.MakeLinear([(0, b.top()), (0, b.bottom())], [C(ch["hair_hi"]), C(ch["hair"]), C(ch["hair"])], [0, .35, 1])
+    c.drawPath(shape, skia.Paint(Shader=sh, AntiAlias=True))
+    c.save(); c.clipPath(shape, doAntiAlias=True)
+    # angel ring highlight
+    ring = path([('M', -96, -112), ('Q', -40, -142, 10, -134), ('Q', 60, -140, 98, -108), ('Q', 60, -124, 10, -118), ('Q', -40, -126, -96, -100), ('Z',)])
+    fill(c, ring, C('#FFFFFF', 70))
+    # inner strand lines
+    for rx, ry, tx, ty, curl in strands:
+        stroke(c, path([('M', rx, ry - 10), ('Q', (rx + tx) / 2 + curl, (ry + ty) / 2, tx + (rx - tx) * .25, ty + (ry - ty) * .25)]), C(LINE, 110), 2)
+    c.restore()
+    stroke(c, shape, LINE, 4.2)
+    if ch.get("age"):
+        c.save(); c.clipPath(shape, doAntiAlias=True)
+        for x in (-50, -20, 30, 60): stroke(c, path([('M', x, -170), ('Q', x - 15, -120, x - 28, -60)]), C('#A8A2A4', 210), 2.2)
+        c.restore()
+
+# ---------------------------------------------------------------- expressions
+EXPR = {
+    "neutral": dict(brow=(0, 0), open=1.0, mouth="line"),
+    "soft":    dict(brow=(4, 2), open=.85, mouth="flat"),
+    "tired":   dict(brow=(-2, 4), open=.55, mouth="flat"),
+    "sad":     dict(brow=(-13, 6), open=.72, mouth="frown", look=(0, 4)),
+    "cry":     dict(brow=(-15, 8), open=.62, mouth="wavy", tears=True, blush=True, shine=True, look=(0, 3)),
+    "sob":     dict(brow=(-16, 10), squeeze=True, mouth="sob", tears=True, blush=True),
+    "shock":   dict(brow=(-18, -16), open=1.28, pupil=.5, mouth="o", gloom=True),
+    "angry":   dict(brow=(15, -8), open=.72, mouth="grit", pupil=.85),
+    "shout":   dict(brow=(13, -6), open=.95, mouth="shout", pupil=.8),
+    "smile":   dict(brow=(2, 0), open=.92, mouth="smile"),
+    "happy":   dict(brow=(-5, -4), happy=True, mouth="smile_open", blush=True),
+    "smirk":   dict(brow=(8, -6), open=.62, mouth="smirk"),
+    "grin":    dict(brow=(10, -8), open=.55, mouth="grin", pupil=.7),
+    "pain":    dict(brow=(-13, 10), squeeze=True, mouth="grit_open"),
+    "cold":    dict(brow=(5, 0), open=.56, mouth="line", pupil=.8),
+    "worried": dict(brow=(-12, 2), open=.9, mouth="flat"),
+}
+
+def draw_eye(c, x, y, ch, side, blink, look=(0, 0), ex=None, t=0.0):
+    ex = ex or {}; sex = ch["sex"]; w = 30 if sex == "m" else 31; h = 20 if sex == "m" else 27
+    if ch.get("age"): h -= 5
+    o = 1 if side > 0 else -1
+    if ex.get("squeeze"):   # > <  eyes shut tight
+        stroke(c, path([('M', x - w * o * .9, y - 10), ('L', x + w * o * .5, y + 2), ('L', x - w * o * .9, y + 12)]), LINE, 5.5); return
+    if ex.get("happy"):     # ^ ^ curved closed eyes
+        stroke(c, path([('M', x - w, y + 6), ('Q', x, y - 14, x + w, y + 6)]), LINE, 5.5); return
+    openk = ex.get("open", 1.0) * (1 - blink)
+    if openk < .14:
+        stroke(c, path([('M', x - w, y + 4), ('Q', x, y + 12, x + w, y + 2)]), LINE, 5); return
+    hh = h * openk
+    white = path([('M', x - w, y), ('C', x - w * .6, y - hh, x + w * .6, y - hh * 1.05, x + w, y - 2), ('C', x + w * .6, y + hh * .9, x - w * .6, y + hh * .9, x - w, y), ('Z',)])
+    c.save(); c.clipPath(white, doAntiAlias=True)
+    fill(c, white, '#FFFFFF')
+    lk = ex.get("look", (0, 0)); ix, iy = x + look[0] + lk[0] + 2 * side, y + 2 + look[1] + lk[1]
+    ps = ex.get("pupil", 1.0)
+    rx, ry = ((16, 20) if sex == "m" else (18, 24)); rx *= ps ** .5; ry *= ps ** .5
+    iris = skia.Path(); iris.addOval(skia.Rect(ix - rx, iy - ry, ix + rx, iy + ry))
+    sh = skia.GradientShader.MakeLinear([(ix, iy - ry), (ix, iy + ry)], [C(LINE), C(ch["eyes"]), C(ch["eyes"])], [0, .45, 1])
+    c.drawPath(iris, skia.Paint(Shader=sh, AntiAlias=True))
+    pr = 7 * ps; pup = skia.Path(); pup.addOval(skia.Rect(ix - pr, iy - pr * 1.25, ix + pr, iy + pr * 1.25)); fill(c, pup, C(LINE))
+    fill(c, path([('M', x - w, y - hh), ('L', x + w, y - hh), ('L', x + w, y - hh * .45), ('Q', x, y - hh * .2, x - w, y - hh * .45), ('Z',)]), C('#8A93B0', 90))
+    hls = [(-6, -9, 5.5), (6, 7, 2.6)] if ps > .6 else [(-3, -4, 2.6)]
+    if ex.get("shine"):   # watery eyes: bigger, trembling highlights + a water line
+        j = math.sin(t * 23) * 1.2; hls = [(-6 + j, -9, 6.5), (6, 7 + j, 3.5), (-2, 10, 2.2)]
+        fill(c, path([('M', x - w, y + hh * .35), ('Q', x, y + hh * .55 + math.sin(t * 9) * 1.5, x + w, y + hh * .3), ('L', x + w, y + hh), ('L', x - w, y + hh), ('Z',)]), C('#DDF2FF', 150))
+    for (dx, dy, r) in hls:
+        hl = skia.Path(); hl.addCircle(ix + dx, iy + dy, r); fill(c, hl, '#FFFFFF')
+    c.restore()
+    lw = 7 if sex == "m" else 8.5
+    stroke(c, path([('M', x - w - 2, y + 1), ('C', x - w * .6, y - hh - 3, x + w * .6, y - hh * 1.1 - 3, x + w + 3, y - 4)]), LINE, lw)
+    if sex == "f":
+        ox = x + w * o; stroke(c, path([('M', ox, y - 4), ('L', ox + 10 * o, y - 12)]), LINE, 5)
+    stroke(c, path([('M', x - w * .5, y + hh * .85), ('Q', x, y + hh * 1.0, x + w * .6, y + hh * .8)]), C(LINE, 160), 2.2)
+    if ch.get("bags"):
+        stroke(c, path([('M', x - w * .6, y + hh + 6), ('Q', x, y + hh + 12, x + w * .6, y + hh + 5)]), C(ch["skin_sh"]), 2.5)
+
+def draw_mouth(c, ch, kind, talk=0.0, t=0.0):
+    y = 112
+    if talk > .05 and kind in ("line", "flat", "frown", "smile", "smirk", "cold"):
+        hgt = 4 + 16 * talk
+        m = path([('M', -13, y), ('Q', 0, y - 3, 13, y), ('Q', 0, y + hgt * 1.4, -13, y), ('Z',)]); fill(c, m, '#6E3030'); stroke(c, m, LINE, 3); return
+    if kind in ("line", "cold"): stroke(c, path([('M', -14, y), ('Q', 0, y + 1, 14, y)]), LINE, 3.5)
+    elif kind == "flat": stroke(c, path([('M', -12, y), ('L', 12, y)]), LINE, 3.2)
+    elif kind == "frown": stroke(c, path([('M', -14, y + 3), ('Q', 0, y - 5, 14, y + 3)]), LINE, 3.5)
+    elif kind == "smile": stroke(c, path([('M', -16, y - 2), ('Q', 0, y + 9, 16, y - 2)]), LINE, 3.5)
+    elif kind == "smirk": stroke(c, path([('M', -14, y + 2), ('Q', 4, y + 4, 16, y - 6)]), LINE, 3.5)
+    elif kind == "o":
+        m = skia.Path(); m.addOval(skia.Rect(-8, y - 6, 8, y + 12)); fill(c, m, '#6E3030'); stroke(c, m, LINE, 3)
+    elif kind in ("smile_open", "shout", "sob", "grin_open"):
+        big = {"smile_open": 14, "shout": 34, "sob": 22, "grin_open": 16}[kind]; wid = {"smile_open": 18, "shout": 22, "sob": 20, "grin_open": 22}[kind]
+        top = y - (4 if kind != "sob" else -2)
+        m = path([('M', -wid, top), ('Q', 0, top + (6 if kind == "smile_open" else -4), wid, top), ('Q', wid * .6, top + big, 0, top + big + 2), ('Q', -wid * .6, top + big, -wid, top), ('Z',)])
+        fill(c, m, '#6E3030')
+        c.save(); c.clipPath(m, doAntiAlias=True)
+        fill(c, path([('M', -wid, top - 4), ('L', wid, top - 4), ('L', wid, top + 5), ('L', -wid, top + 5), ('Z',)]), '#FFFFFF')
+        tg = skia.Path(); tg.addOval(skia.Rect(-12, top + big - 10, 12, top + big + 10)); fill(c, tg, '#D9767A')
+        c.restore(); stroke(c, m, LINE, 3)
+    elif kind in ("grit", "grit_open", "grin"):
+        hh = {"grit": 9, "grit_open": 16, "grin": 10}[kind]; wid = 22 if kind != "grin" else 26
+        top = y - 4 - (3 if kind == "grin" else 0)
+        m = path([('M', -wid, top + (4 if kind == "grin" else 0)), ('Q', 0, top - 3, wid, top - (6 if kind == "grin" else 0)), ('L', wid - 3, top + hh), ('Q', 0, top + hh + 3, -wid + 3, top + hh), ('Z',)])
+        fill(c, m, '#FFFFFF')
+        c.save(); c.clipPath(m, doAntiAlias=True)
+        stroke(c, path([('M', -wid, top + hh / 2 + 1), ('L', wid, top + hh / 2 - 1)]), C(LINE, 200), 2)
+        for k in range(-2, 3): stroke(c, path([('M', k * 8, top - 2), ('L', k * 8, top + hh + 2)]), C(LINE, 120), 1.5)
+        c.restore(); stroke(c, m, LINE, 3)
+    elif kind == "wavy":
+        stroke(c, path([('M', -14, y + 2), ('Q', -7, y - 3, 0, y + 2), ('Q', 7, y + 6, 14, y)]), LINE, 3.2)
+
+def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0.0):
+    ex = EXPR.get(emotion or "neutral", EXPR["neutral"]); sex = ch["sex"]
+    fp_ = face_path(sex)
+    if ch.get("jaw") == "square":
+        fp_ = path([('M', -94, -40), ('C', -96, 30, -88, 90, -64, 124), ('Q', -24, 146, 0, 148), ('Q', 24, 146, 64, 124), ('C', 88, 90, 96, 30, 94, -40), ('C', 94, -125, -94, -125, -94, -40), ('Z',)])
+    fill(c, fp_, ch["skin"])
+    for s in (-1, 1):
+        ear = path([('M', 92 * s, 0), ('C', 112 * s, -6, 116 * s, 40, 90 * s, 55), ('Z',)]); fill(c, ear, ch["skin"]); stroke(c, ear, LINE, 3.5)
+    c.save(); c.clipPath(fp_, doAntiAlias=True)
+    if ch.get("style") != "slick":
+        fill(c, path([('M', -110, -60), ('Q', -40, -10, 0, -30), ('Q', 50, -5, 110, -50), ('L', 110, -130), ('L', -110, -130), ('Z',)]), ch["skin_sh"])
+    fill(c, path([('M', 70, -20), ('C', 95, 40, 80, 95, 40, 128), ('L', 120, 160), ('L', 120, -30), ('Z',)]), ch["skin_sh"])
+    if ch.get("stubble"):
+        rr = random.Random(11)
+        for _ in range(90):
+            a_ = rr.uniform(.15, 2.99); r_ = rr.uniform(.82, .98)
+            px, py = math.cos(a_) * 80 * r_, 60 + math.sin(a_) * 82 * r_
+            if py > 85: c.drawCircle(px, py, 1.4, skia.Paint(Color=C('#5A4A48', 150), AntiAlias=True))
+    if ex.get("gloom"):   # anime shock: vertical blue lines over the upper face
+        for k in range(-5, 6): stroke(c, path([('M', k * 16, -80), ('L', k * 16, -10 - abs(k) * 4)]), C('#3A4AA0', 120), 3)
+    c.restore()
+    stroke(c, fp_, LINE, 4.5)
+    if sex == "f" or ex.get("blush"):
+        for s in (-1, 1):
+            b = skia.Path(); b.addOval(skia.Rect(52 * s - 20, 60, 52 * s + 20, 76))
+            c.drawPath(b, skia.Paint(Color=C('#F07A7A', 120 if ex.get("blush") else 90), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 5)))
+            if ex.get("blush"):
+                for k in range(3): stroke(c, path([('M', 52 * s - 12 + k * 9, 64), ('L', 52 * s - 16 + k * 9, 72)]), C('#D85A5A', 160), 1.8)
+    ey = 30
+    for s in (-1, 1): draw_eye(c, 44 * s, ey, ch, s, blink, look, ex, t)
+    bi, bo = ex.get("brow", (0, 0)); ba = ch.get("brow_angle", 0)
+    for s in (-1, 1):
+        x0, x1 = 22 * s, 70 * s
+        y0 = -6 + ba * .6 + bi; y1 = -10 - ba * .2 + bo
+        stroke(c, path([('M', x0, y0), ('Q', (x0 + x1) / 2, (y0 + y1) / 2 - 7, x1, y1)]), LINE, 4.5 if sex == "m" else 3.5)
+    if ch.get("scar"):
+        stroke(c, path([('M', -78, -28), ('L', -40, 18)]), C('#B07068'), 3)
+        for k in range(3): stroke(c, path([('M', -70 + k * 12, -14 + k * 14), ('L', -60 + k * 12, -22 + k * 14)]), C('#B07068'), 2)
+    stroke(c, path([('M', 4, 70), ('L', -2, 84), ('L', 6, 86)]), C(ch["skin_sh"]), 3)
+    draw_mouth(c, ch, mouth or ex.get("mouth", "line"), talk, t)
+    if ch.get("lips") and (mouth or ex.get("mouth")) in ("line", "flat", "smile", None):
+        stroke(c, path([('M', -8, 117), ('Q', 0, 119, 8, 117)]), C(ch["lips"], 160), 2.5)
+    if ch.get("age"):
+        for s in (-1, 1): stroke(c, path([('M', 30 * s, 96), ('Q', 36 * s, 106, 32 * s, 116)]), C(ch["skin_sh"]), 2.2)
+    if ex.get("tears"):   # streams from the eyes, a drop sliding down
+        for s in (-1, 1):
+            x0 = 44 * s + 18 * s
+            st = path([('M', x0 - 4, 44), ('C', x0 - 6, 70, x0 + 4 * s, 95, x0 + 2 * s, 125), ('L', x0 + 8 * s, 125), ('C', x0 + 10 * s, 95, x0 + 4, 70, x0 + 4, 44), ('Z',)])
+            fill(c, st, C('#BFE6FF', 170)); stroke(c, st, C('#7FB8E0', 160), 1.5)
+            dy = (t * 60 + (20 if s > 0 else 0)) % 80
+            d = path([('M', x0, 50 + dy), ('Q', x0 + 7, 62 + dy, x0, 66 + dy), ('Q', x0 - 7, 62 + dy, x0, 50 + dy), ('Z',)]); fill(c, d, C('#E8F7FF', 230))
+
+def draw_bandage(c, ch):
+    band = path([('M', -112, -70), ('Q', 0, -100, 112, -70), ('L', 114, -38), ('Q', 0, -66, -114, -38), ('Z',)])
+    fill(c, band, '#F4F4F0'); stroke(c, band, LINE, 3.5)
+    for k in range(-3, 4): stroke(c, path([('M', k * 30 - 8, -84 + abs(k) * 2), ('L', k * 30 + 8, -52 + abs(k) * 2)]), C('#C8C8C0'), 1.6)
+    g = path([('M', 28, 64), ('L', 66, 58), ('L', 70, 92), ('L', 32, 98), ('Z',)]); fill(c, g, '#FAFAF6'); stroke(c, g, LINE, 3)
+    stroke(c, path([('M', 28, 70), ('L', 18, 72)]), C('#D8D0C0'), 3); stroke(c, path([('M', 70, 84), ('L', 80, 82)]), C('#D8D0C0'), 3)
+
+def draw_bust(c, ch, t, x, y, s, blink=0.0, mouth=None, look=(0, 0), emotion=None, head_tilt=0.0, talk=0.0, flip=False):
+    c.save(); c.translate(x, y); c.scale(-s if flip else s, s)
+    draw_hair_back(c, ch, t)
+    draw_body(c, ch, t)
+    if ch.get("burn"):
+        b = path([('M', 12, 150), ('Q', 30, 145, 34, 165), ('Q', 20, 175, 10, 165), ('Z',)]); fill(c, b, C('#C9806E', 160))
+    c.save(); c.rotate(head_tilt)
+    draw_face(c, ch, t, blink, mouth, look, emotion, talk)
+    draw_hair_front(c, ch, t)
+    if ch.get("bandage"): draw_bandage(c, ch)
+    c.restore(); c.restore()
+
+def blink_at(t, period=3.4, phase=0.0):
+    u = (t + phase) % period
+    if u < .06: return u / .06
+    if u < .14: return 1 - (u - .06) / .08
+    return 0.0
