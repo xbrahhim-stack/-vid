@@ -312,15 +312,15 @@ def shoulder_at(x, y, s, side, fem=False, sit=False):
     k = .86 if fem else 1.0
     return x + (185 * k - 12) * side * s, y + (SH_Y + 0 + 470 * float(sit or 0)) * s
 # ====================================================================== SIDE RIG (profile, facing right)
-def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
+def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
     ex = A.EXPR.get(emotion or "neutral", A.EXPR["neutral"]); fem = ch["sex"] == "f"; skin = ch["skin"]
     st = ch["style"]; sway = math.sin(t * 1.6) * 3
     # back hair masses (behind the skull and the neck)
     if st in ("long", "side_long") or (fem and st not in ("bun", "crop")):
         ln = 330 if st == "long" else 170
-        bk = path([('M', 30, -196), ('C', -120, -200, -196, -90, -186, 40), ('C', -180, 150 + ln * .2, -150 + sway, ln - 40, -128 + sway, ln + 40),
+        bk = path(_wind([('M', 30, -196), ('C', -120, -200, -196, -90, -186, 40), ('C', -180, 150 + ln * .2, -150 + sway, ln - 40, -128 + sway, ln + 40),
                    ('L', -110 + sway, ln - 10), ('L', -86 + sway, ln + 28), ('L', -74 + sway * .6, ln - 30), ('L', -52 + sway * .5, ln + 4),
-                   ('C', -50, ln - 120, -40, 140, -30, 60), ('Z',)])
+                   ('C', -50, ln - 120, -40, 140, -30, 60), ('Z',)], wind, ln, t))
         fill(c, bk, ch["hair"]); fill(c, bk, C('#000000', 40)); stroke(c, bk, LINE, 4)
     if st == "bun":
         b = skia.Path(); b.addCircle(-150, -112, 56); fill(c, b, ch["hair"]); stroke(c, b, LINE, 4)
@@ -380,7 +380,7 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
         for a in [(-120, -60, -190, -10, 20), (-120, 20, -180, 70, 18)]: L.append(spike(*a))
     elif st == "long":
         L.append(A.blade(80, -140, 124 + sway * .4, 0, 28, 6))
-        L.append(path([('M', -20, -60), ('C', -30, 60, -20 + sway, 200, -40 + sway, 290), ('L', -8 + sway, 250), ('C', 10, 160, 14, 40, 16, -70), ('Z',)]))   # lock in front of the ear
+        L.append(path(_wind([('M', -20, -60), ('C', -30, 60, -20 + sway, 200, -40 + sway, 290), ('L', -8 + sway, 250), ('C', 10, 160, 14, 40, 16, -70), ('Z',)], wind, 330, t)))   # lock in front of the ear
     elif st == "bun":
         L[0] = path([('M', -150, 60), ('C', -196, -90, -96, -206, 22, -200), ('C', 104, -194, 132, -120, 114, -44), ('L', 96, -52),
                      ('C', 74, -96, 20, -100, -2, -54), ('L', -4, 14), ('L', -34, -2), ('C', -60, 30, -90, 60, -150, 60), ('Z',)])
@@ -409,6 +409,19 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
         stroke(c, path([('M', -30, -170), ('L', -24, -138)]), C('#D04848'), 8); stroke(c, path([('M', -42, -152), ('L', -12, -156)]), C('#D04848'), 8)
     if ch.get("bandage"):
         band = path([('M', -150, -70), ('Q', 0, -124, 110, -80), ('L', 108, -48), ('Q', 0, -92, -150, -38), ('Z',)]); fill(c, band, '#F4F4F0'); stroke(c, band, LINE, 3.5)
+
+def _wind(cmds, wind, ln, t):
+    """Blow hair back: points lower down the hair move back and up, with a flutter."""
+    if not wind: return cmds
+    out = []
+    for cm in cmds:
+        v = list(cm[1:])
+        for i in range(0, len(v), 2):
+            x, y = v[i], v[i + 1]; f = max(0.0, min(1.4, (y - 20) / ln))
+            v[i] = x - wind * (150 * f + 16 * math.sin(t * 15 + y * .02) * f)
+            v[i + 1] = y - wind * (80 * f * f + 12 * math.sin(t * 13 + x * .03) * f)
+        out.append((cm[0], *v))
+    return out
 
 def walk_angles(ph):
     """Side walk cycle. Returns (thighA, kneeA, footA, thighB, kneeB, footB, armA, armB, bob)."""
@@ -484,8 +497,12 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
     def legdraw(th, kn, ft, far):
         pts, end = fk((0, hipY), [th, kn], [THIGH_L, SHIN_L])
         col = o.get("pants") or o.get("legs", skin)
-        w0, w1 = (74, 56) if o.get("pants") else (46, 34)
-        lg = A.union([_seg(pts[0], pts[1], w0 * k, (w0 - 10) * k), _seg(pts[1], pts[2], (w0 - 10) * k, w1 * k)])
+        if o.get("pants"):
+            w0, w1 = 74, 56
+            lg = A.union([_seg(pts[0], pts[1], w0 * k, (w0 - 10) * k), _seg(pts[1], pts[2], (w0 - 10) * k, w1 * k)])
+        else:                   # bare legs: full thigh, slim knee, a calf, a thin ankle
+            kx, ky = pts[1]; ax_, ay_ = pts[2]; cm = (kx + (ax_ - kx) * .32, ky + (ay_ - ky) * .32)
+            lg = A.union([_seg(pts[0], pts[1], 60 * k, 36 * k), _seg(pts[1], cm, 36 * k, 42 * k), _seg(cm, pts[2], 42 * k, 22 * k)])
         fill(c, lg, col); stroke(c, lg, LINE, 4)
         if o.get("pants"):      # a crease and a knee fold
             stroke(c, path([('M', *pts[1]), ('L', pts[2][0] + (pts[1][0] - pts[2][0]) * .1, pts[2][1] - 60)]), C(LINE, 60), 3)
@@ -528,14 +545,19 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
             if float(sit or 0) > .5:
                 sk = path([('M', -100, WAIST_Y), ('L', 90, WAIST_Y), ('C', 200, HIP_Y - 40, 360, HIP_Y - 20, 470, HIP_Y + 30), ('L', 470, HIP_Y + 100), ('L', -150, HIP_Y + 90), ('C', -150, HIP_Y - 20, -120, WAIST_Y + 60, -100, WAIST_Y), ('Z',)])
             else:
-                sk = path([('M', -80, WAIST_Y), ('L', 90, WAIST_Y), ('C', 150, -760, 170, -600, 190 + (40 if run is not None else 0), -470), ('Q', 0, -440, -170 - (60 if run is not None else 0), -470), ('C', -150, -600, -110, -760, -80, WAIST_Y), ('Z',)])
+                fx_, bx_, fy_, by_ = 190, -170, -470, -470
+                if run is not None or walk is not None:      # the hem follows the knees
+                    kn_ = [fk((0, HIP_Y), [th_], [THIGH_L])[0][1] for th_ in (tA, tB)]
+                    fx_ = max(190, max(p[0] for p in kn_) + 70); bx_ = min(-170, min(p[0] for p in kn_) - 70)
+                    fy_ = -470 - (fx_ - 190) * .45; by_ = -470 + (bx_ + 170) * .35 + math.sin(t * 12) * 12
+                sk = path([('M', -80, WAIST_Y), ('L', 90, WAIST_Y), ('C', 150, -760, fx_ - 20, -600, fx_, fy_), ('Q', (fx_ + bx_) / 2, (fy_ + by_) / 2 + 34, bx_, by_), ('C', bx_ + 20, -600, -110, -760, -80, WAIST_Y), ('Z',)])
             fill(c, sk, o["skirt"]); stroke(c, sk, LINE, 4.5)
         if sit: L_ = L_ + (min(L_, HIP_Y + 40) - L_) * float(sit)
         fl_ = 26 if L_ < -900 else 8; bust = 26 if fem else 0
         torso = path([('M', -74, SH_Y - 40), ('C', -20, SH_Y - 62, 50, SH_Y - 52, 74, SH_Y - 30), ('C', 112 * k + bust, SH_Y + 30, 126 * k + bust, SH_Y + 170, 112 * k + bust * .4, SH_Y + 300),
                       ('C', 100, WAIST_Y - 160, 86, WAIST_Y - 40, 94, WAIST_Y + 60), ('L', 112 + fl_, L_), ('Q', -10, L_ + 10, -132 - fl_, L_), ('L', -112, WAIST_Y + 60),
                       ('C', -100, WAIST_Y - 60, -96, WAIST_Y - 220, -114, SH_Y + 280), ('C', -130 * k, SH_Y + 130, -124 * k, SH_Y - 10, -74, SH_Y - 40), ('Z',)])
-        if run is not None and L_ > HIP_Y + 100:   # the coat tail flies back while running
+        if run is not None and L_ > HIP_Y + 300:   # the coat tail flies back while running
             f1, f2 = math.sin(t * 13) * 18, math.sin(t * 9 + 1) * 24
             fl = path([('M', -110, WAIST_Y + 20), ('C', -170, WAIST_Y + 160, -240 + f1, L_ - 160, -300 + f2, L_ - 110), ('L', -250 + f2, L_ - 70), ('L', -230 + f1, L_ - 20),
                        ('L', -170 + f1, L_ - 40), ('Q', -60, L_ + 6, 40, L_ - 10), ('L', 40, WAIST_Y + 60), ('Z',)])
@@ -559,6 +581,6 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
         c.save(); upper()
         c.translate(0, HEAD_Y); c.scale(HEAD_K, HEAD_K)
         c.rotate((2 if (walk is not None or run is not None) else 0) - lean * .5 + head_turn)
-        profile_head(c, ch, t, blink, emotion, talk)
+        profile_head(c, ch, t, blink, emotion, talk, 1.0 if run is not None else (.3 if walk is not None else 0.0))
         c.restore()
     c.restore()
