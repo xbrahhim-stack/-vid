@@ -54,7 +54,10 @@
      "en": "This city... always smells like rain.",
      "ar": "هالمدينة… دايم ريحتها مطر.",
      "vo": true,
-     "dur": 3.4
+     "dur": 3.27,
+     "voice": "voices/ep01/001.wav",
+     "jp": "この街は、いつも雨の匂いがする。",
+     "id": "001"
     }
    ],
    "in": "fade"
@@ -98,7 +101,10 @@
      "en": "Five years. The first time my brother reached out to me.",
      "ar": "خمس سنين… أول مرة أخوي يتواصل معي.",
      "vo": true,
-     "dur": 3.6
+     "dur": 3.65,
+     "voice": "voices/ep01/002.wav",
+     "jp": "五年ぶりだった。兄貴から連絡が来たのは。",
+     "id": "002"
     }
    ]
   },
@@ -143,7 +149,7 @@
    "fx": [
     "rain"
    ],
-   "dur": 3.6,
+   "dur": 6.3,
    "camera": {
     "shot": "close",
     "on": "minato"
@@ -174,7 +180,10 @@
      "t": 0.3,
      "en": "\"Please,\" huh... Him, asking me for a favor? That's a laugh.",
      "ar": "\"تكفى\"… هو يطلب مني أنا؟ تضحّك.",
-     "dur": 3.1
+     "dur": 5.59,
+     "voice": "voices/ep01/003.wav",
+     "jp": "頼む、か…。あいつが俺に頼みごとなんて、笑えるな。",
+     "id": "003"
     }
    ]
   },
@@ -184,7 +193,7 @@
    "fx": [
     "rain"
    ],
-   "dur": 3.6,
+   "dur": 5.6,
    "camera": {
     "shot": "extreme",
     "on": "minato"
@@ -215,7 +224,10 @@
      "t": 0.3,
      "en": "Perfect. I've got a favor to ask too... money.",
      "ar": "زين. وأنا بعد عندي طلب… فلوس.",
-     "dur": 3.0
+     "dur": 4.68,
+     "voice": "voices/ep01/004.wav",
+     "jp": "ちょうどいい。こっちも頼みたいことがあるんだよ…金のな。",
+     "id": "004"
     }
    ],
    "out": "fade"
@@ -283,7 +295,10 @@
      "t": 0.4,
      "en": "...You came, Minato.",
      "ar": "…جيت، ميناتو.",
-     "dur": 2.3
+     "dur": 2.15,
+     "voice": "voices/ep01/005.wav",
+     "jp": "…来てくれたんだな、湊。",
+     "id": "005"
     }
    ]
   },
@@ -384,7 +399,10 @@
      "t": 0.3,
      "en": "...You're soaked. Here, put this on.",
      "ar": "…أنت مبلول كلك. خذ، البس هذا.",
-     "dur": 2.6
+     "dur": 2.79,
+     "voice": "voices/ep01/007.wav",
+     "jp": "…びしょ濡れじゃないか。ほら、これ着ろ。",
+     "id": "007"
     }
    ]
   },
@@ -446,7 +464,10 @@
      "t": 0.4,
      "en": "I know.",
      "ar": "أدري.",
-     "dur": 1.5
+     "dur": 0.77,
+     "voice": "voices/ep01/009.wav",
+     "jp": "知ってる。",
+     "id": "009"
     }
    ]
   },
@@ -492,7 +513,7 @@
     "lamp"
    ],
    "lamp_x": 960,
-   "dur": 3.8,
+   "dur": 5.1,
    "camera": {
     "shot": "close",
     "on": "hayate",
@@ -518,7 +539,10 @@
      "t": 0.3,
      "en": "Minato, there's no time. Listen carefully. What happened five years ago...",
      "ar": "ميناتو، ما عندنا وقت. اسمعني زين. اللي صار قبل خمس سنين…",
-     "dur": 3.3
+     "dur": 4.43,
+     "voice": "voices/ep01/010.wav",
+     "jp": "湊、時間がない。よく聞いてくれ。五年前のこと…",
+     "id": "010"
     }
    ]
   },
@@ -577,12 +601,12 @@
      "emotion": "worried",
      "keys": [
       {
-       "t": 1.7,
+       "t": 2.3,
        "emotion": "shock",
        "dur": 0.1
       },
       {
-       "t": 1.7,
+       "t": 2.3,
        "turn": 0.2,
        "dur": 0.3
       }
@@ -595,7 +619,10 @@
      "t": 0.2,
      "en": "No, I'm bringing it up. All this time I've—",
      "ar": "لا، بفتحها. أنا من زمان—",
-     "dur": 1.5
+     "dur": 2.31,
+     "voice": "voices/ep01/012.wav",
+     "jp": "いや、するんだ。俺はずっと——",
+     "id": "012"
     }
    ],
    "in": "cut",
@@ -628,7 +655,10 @@
      "t": 0.6,
      "en": "...Gasoline?",
      "ar": "…بنزين؟",
-     "dur": 1.4
+     "dur": 0.87,
+     "voice": "voices/ep01/013.wav",
+     "jp": "…ガソリン？",
+     "id": "013"
     }
    ],
    "in": "cut",
@@ -673,7 +703,10 @@
      "t": 0.1,
      "en": "Minato, get down!!",
      "ar": "ميناتو، انبطح!!",
-     "dur": 1.4
+     "dur": 1.14,
+     "voice": "voices/ep01/014.wav",
+     "jp": "湊、伏せろ！！",
+     "id": "014"
     }
    ],
    "in": "cut",
@@ -869,7 +902,10 @@
      "t": 0.3,
      "en": "Go...! Hurry...!",
      "ar": "روح…! بسرعة…!",
-     "dur": 2.2
+     "dur": 1.51,
+     "voice": "voices/ep01/016.wav",
+     "jp": "行け…！早く…！",
+     "id": "016"
     }
    ],
    "cue": "sad"
@@ -955,7 +991,10 @@
      "t": 0.4,
      "en": "Minato... take care... of Mom...",
      "ar": "ميناتو… أمي… أمانة عندك…",
-     "dur": 3.2
+     "dur": 2.86,
+     "voice": "voices/ep01/018.wav",
+     "jp": "湊…母さんを…頼む…",
+     "id": "018"
     }
    ],
    "out": "cut",
