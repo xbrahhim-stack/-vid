@@ -38,6 +38,10 @@ CHARS = {
                    coat_sh="#BEB8AC", shirt="#5A2A6A", tie=None, scar=True, jaw="square", brow_angle=6, chain=True),
     "himuro": dict(sex="m", hair="#B8C0CC", hair_hi="#EEF2F8", eyes="#7A9AB0", skin="#F2DCCE", skin_sh="#D6B4A2", style="side_long", coat="#16181E",
                    coat_sh="#0C0D11", shirt="#22252C", tie="#9AA4B0", brow_angle=4),
+    "nurse": dict(sex="f", hair="#2E2A2C", hair_hi="#5A5458", eyes="#4A3A34", skin="#F6DACA", skin_sh="#E2B49E", style="bun", coat="#EAF2F6",
+                  coat_sh="#C6D6E0", shirt="#FFFFFF", tie=None, brow_angle=-1, lips="#D88A80", cap=True),
+    "doctor": dict(sex="m", hair="#3A3A40", hair_hi="#7A7A84", eyes="#3A3A40", skin="#EECCB6", skin_sh="#D0A48C", style="part_right", coat="#F4F5F6",
+                   coat_sh="#CBD0D6", shirt="#5E7A96", tie="#2C3E58", brow_angle=0, glasses=True, age=True),
     "shizue": dict(sex="f", hair="#3A3436", hair_hi="#6A6264", eyes="#4A3A30", skin="#F0D2BE", skin_sh="#D6A890",
                    style="bun", coat="#6E7B6A", coat_sh="#525C4F", shirt="#EDE6DA", tie=None, burn=False, brow_angle=-4, age=True, lips="#C98878"),
 }
@@ -299,6 +303,7 @@ def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0
         stroke(c, path([('M', -8, 117), ('Q', 0, 119, 8, 117)]), C(ch["lips"], 160), 2.5)
     if ch.get("age"):
         for s in (-1, 1): stroke(c, path([('M', 30 * s, 96), ('Q', 36 * s, 106, 32 * s, 116)]), C(ch["skin_sh"]), 2.2)
+    if ch.get("glasses"): draw_glasses(c, ch)
     if ex.get("tears"):   # streams from the eyes, a drop sliding down
         for s in (-1, 1):
             x0 = 44 * s + 18 * s
@@ -306,6 +311,20 @@ def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0
             fill(c, st, C('#BFE6FF', 170)); stroke(c, st, C('#7FB8E0', 160), 1.5)
             dy = (t * 60 + (20 if s > 0 else 0)) % 80
             d = path([('M', x0, 50 + dy), ('Q', x0 + 7, 62 + dy, x0, 66 + dy), ('Q', x0 - 7, 62 + dy, x0, 50 + dy), ('Z',)]); fill(c, d, C('#E8F7FF', 230))
+
+def draw_glasses(c, ch):
+    for sd in (-1, 1):
+        r = skia.RRect.MakeRectXY(skia.Rect(44 * sd - 38, 8, 44 * sd + 38, 56), 14, 14)
+        c.drawRRect(r, skia.Paint(Color=C('#DDEEFF', 40), AntiAlias=True))
+        c.drawRRect(r, skia.Paint(Color=C('#3A3E46'), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=4.5))
+        stroke(c, path([('M', 44 * sd - 24, 18), ('L', 44 * sd - 8, 14)]), C('#FFFFFF', 150), 3)
+        stroke(c, path([('M', 82 * sd, 22), ('L', 96 * sd, 16)]), C('#3A3E46'), 4)
+    stroke(c, path([('M', -6, 24), ('Q', 0, 18, 6, 24)]), C('#3A3E46'), 4)
+
+def draw_cap(c, ch):
+    cap = path([('M', -70, -150), ('Q', 0, -175, 70, -150), ('L', 60, -105), ('Q', 0, -118, -60, -105), ('Z',)])
+    fill(c, cap, '#FFFFFF'); stroke(c, cap, LINE, 3.5)
+    stroke(c, path([('M', -60, -118), ('Q', 0, -130, 60, -118)]), C('#7FB0D0'), 5)
 
 def draw_bandage(c, ch):
     band = path([('M', -112, -70), ('Q', 0, -100, 112, -70), ('L', 114, -38), ('Q', 0, -66, -114, -38), ('Z',)])

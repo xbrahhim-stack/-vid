@@ -1,0 +1,1817 @@
+{
+ "title": "EP01 「火の夜」 Night of Fire — part 1 (opening + hospital)",
+ "music": "default",
+ "music_volume": 0.42,
+ "music_start": 0,
+ "cast": {
+  "akari": {
+   "emotion": "cry"
+  },
+  "shizue": {
+   "emotion": "sad"
+  },
+  "nurse": {},
+  "doctor": {}
+ },
+ "shots": [
+  {
+   "place": "port",
+   "grade": "night",
+   "fx": [
+    "rain"
+   ],
+   "dur": 5.5,
+   "camera": {
+    "shot": "wide",
+    "to": {
+     "shot": "full",
+     "on": "minato"
+    },
+    "lock": false
+   },
+   "cast": {
+    "minato": {
+     "view": "side",
+     "x": 200,
+     "size": 0.36,
+     "arm_pose": "pockets",
+     "emotion": "tired",
+     "extra": {
+      "hair": "#141826"
+     },
+     "keys": [
+      {
+       "t": 0,
+       "x": 900,
+       "walk": true,
+       "dur": 5.5
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.8,
+     "en": "This city... always smells like rain.",
+     "ar": "هالمدينة… دايم ريحتها مطر.",
+     "vo": true,
+     "dur": 3.4
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "place": "port",
+   "grade": "night",
+   "fx": [
+    "rain"
+   ],
+   "dur": 4.6,
+   "camera": {
+    "shot": "medium",
+    "on": "minato",
+    "lock": false
+   },
+   "cast": {
+    "minato": {
+     "view": "side",
+     "x": 900,
+     "size": 0.36,
+     "arm_pose": "pockets",
+     "emotion": "tired",
+     "extra": {
+      "hair": "#141826"
+     },
+     "keys": [
+      {
+       "t": 0,
+       "x": 1250,
+       "walk": true,
+       "dur": 4.6
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.5,
+     "en": "Five years. The first time my brother reached out to me.",
+     "ar": "خمس سنين… أول مرة أخوي يتواصل معي.",
+     "vo": true,
+     "dur": 3.6
+    }
+   ]
+  },
+  {
+   "dur": 3.0,
+   "insert": {
+    "kind": "phone",
+    "missed": 11,
+    "sender": "颯",
+    "clock": "22:30",
+    "arrive": 0.6,
+    "wet": true,
+    "sleeve": "#2A2D36"
+   }
+  },
+  {
+   "dur": 5.0,
+   "insert": {
+    "kind": "phone",
+    "msg": "今夜十一時、第七倉庫。一人で来てくれ。頼む。",
+    "sender": "颯",
+    "clock": "22:31",
+    "arrive": 0.5,
+    "wet": true,
+    "sleeve": "#2A2D36"
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 1.1,
+     "en": "Tonight, 11 PM. Warehouse 7. Come alone. Please.",
+     "ar": "الليلة الساعة 11، المستودع رقم 7. تعال لحالك. تكفى.",
+     "vo": true,
+     "dur": 3.7
+    }
+   ],
+   "in": "cut"
+  },
+  {
+   "place": "port",
+   "grade": "night",
+   "fx": [
+    "rain"
+   ],
+   "dur": 3.6,
+   "camera": {
+    "shot": "close",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "view": "front",
+     "x": 960,
+     "size": 0.42,
+     "arm_pose": "pockets",
+     "emotion": "tired",
+     "extra": {
+      "hair": "#141826"
+     },
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "smirk",
+       "turn": 0.3,
+       "pose": "pockets"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.3,
+     "en": "\"Please,\" huh... Him, asking me for a favor? That's a laugh.",
+     "ar": "\"تكفى\"… هو يطلب مني أنا؟ تضحّك.",
+     "dur": 3.1
+    }
+   ]
+  },
+  {
+   "place": "port",
+   "grade": "night",
+   "fx": [
+    "rain"
+   ],
+   "dur": 3.6,
+   "camera": {
+    "shot": "extreme",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "view": "front",
+     "x": 960,
+     "size": 0.42,
+     "arm_pose": "pockets",
+     "emotion": "tired",
+     "extra": {
+      "hair": "#141826"
+     },
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "cold",
+       "turn": 0.3,
+       "pose": "pockets"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.3,
+     "en": "Perfect. I've got a favor to ask too... money.",
+     "ar": "زين. وأنا بعد عندي طلب… فلوس.",
+     "dur": 3.0
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 4.2,
+   "camera": {
+    "shot": "wide"
+   },
+   "cast": {
+    "minato": {
+     "view": "side",
+     "x": -150,
+     "size": 0.38,
+     "arm_pose": "pockets",
+     "emotion": "cold",
+     "keys": [
+      {
+       "t": 0.4,
+       "x": 640,
+       "walk": true,
+       "dur": 3.2
+      }
+     ]
+    },
+    "hayate": {
+     "x": 1250,
+     "size": 0.4,
+     "emotion": "sad",
+     "pose": "idle",
+     "turn": -0.4
+    }
+   }
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 3.0,
+   "camera": {
+    "shot": "medium",
+    "on": "hayate"
+   },
+   "cast": {
+    "hayate": {
+     "x": 1250,
+     "size": 0.4,
+     "turn": -0.4,
+     "emotion": "soft"
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.4,
+     "en": "...You came, Minato.",
+     "ar": "…جيت، ميناتو.",
+     "dur": 2.3
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 4.4,
+   "camera": {
+    "shot": "close",
+    "on": "minato",
+    "ots": "hayate"
+   },
+   "cast": {
+    "minato": {
+     "x": 700,
+     "size": 0.4,
+     "turn": 0.4,
+     "emotion": "cold",
+     "pose": "pockets"
+    },
+    "hayate": {
+     "x": 1250,
+     "size": 0.4
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.3,
+     "en": "You're the one who called. So? What does my fine big brother want this late?",
+     "ar": "أنت اللي ناديتني. ها؟ وش يبي الأخ المحترم بنص الليل؟",
+     "dur": 3.8
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 5.4,
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "minato",
+     "hayate"
+    ]
+   },
+   "cast": {
+    "minato": {
+     "view": "side",
+     "x": 760,
+     "size": 0.4,
+     "facing": 1,
+     "emotion": "cold",
+     "keys": [
+      {
+       "t": 3.0,
+       "outfit": "hayate_coat"
+      },
+      {
+       "t": 3.0,
+       "emotion": "sad"
+      }
+     ]
+    },
+    "hayate": {
+     "view": "side",
+     "x": 1160,
+     "size": 0.4,
+     "facing": -1,
+     "outfit": "suit",
+     "emotion": "worried",
+     "items": {
+      "R": "coat:hayate"
+     },
+     "keys": [
+      {
+       "t": 0,
+       "lean": 4
+      },
+      {
+       "t": 3.0,
+       "items": null
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.3,
+     "en": "...You're soaked. Here, put this on.",
+     "ar": "…أنت مبلول كلك. خذ، البس هذا.",
+     "dur": 2.6
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 3.4,
+   "camera": {
+    "shot": "medium",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "x": 760,
+     "size": 0.4,
+     "turn": 0.35,
+     "outfit": "hayate_coat",
+     "emotion": "sad"
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.3,
+     "en": "...You haven't changed. That's what I hate about you.",
+     "ar": "…ما تغيّرت. هذا اللي أكرهه فيك.",
+     "dur": 2.9
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 2.2,
+   "camera": {
+    "shot": "close",
+    "on": "hayate"
+   },
+   "cast": {
+    "hayate": {
+     "x": 1160,
+     "size": 0.4,
+     "turn": -0.35,
+     "outfit": "suit",
+     "emotion": "smile"
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.4,
+     "en": "I know.",
+     "ar": "أدري.",
+     "dur": 1.5
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 3.0,
+   "camera": {
+    "shot": "wide",
+    "to": {
+     "shot": "two",
+     "on2": [
+      "minato",
+      "hayate"
+     ]
+    }
+   },
+   "cast": {
+    "minato": {
+     "x": 760,
+     "size": 0.4,
+     "turn": 0.35,
+     "outfit": "hayate_coat",
+     "emotion": "tired"
+    },
+    "hayate": {
+     "x": 1160,
+     "size": 0.4,
+     "turn": -0.35,
+     "outfit": "suit",
+     "emotion": "sad"
+    }
+   }
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 3.8,
+   "camera": {
+    "shot": "close",
+    "on": "hayate",
+    "ots": "minato"
+   },
+   "cast": {
+    "minato": {
+     "x": 760,
+     "size": 0.4,
+     "outfit": "hayate_coat"
+    },
+    "hayate": {
+     "x": 1160,
+     "size": 0.4,
+     "turn": -0.3,
+     "outfit": "suit",
+     "emotion": "worried"
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.3,
+     "en": "Minato, there's no time. Listen carefully. What happened five years ago...",
+     "ar": "ميناتو، ما عندنا وقت. اسمعني زين. اللي صار قبل خمس سنين…",
+     "dur": 3.3
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 2.2,
+   "camera": {
+    "shot": "close",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "x": 760,
+     "size": 0.4,
+     "turn": 0.35,
+     "outfit": "hayate_coat",
+     "emotion": "angry"
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.2,
+     "en": "Don't bring that up.",
+     "ar": "لا تفتح هالسالفة.",
+     "dur": 1.8
+    }
+   ],
+   "in": "cut",
+   "out": "cut"
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 2.6,
+   "camera": {
+    "shot": "close",
+    "on": "hayate"
+   },
+   "cast": {
+    "hayate": {
+     "x": 1160,
+     "size": 0.4,
+     "turn": -0.3,
+     "outfit": "suit",
+     "emotion": "worried",
+     "keys": [
+      {
+       "t": 1.7,
+       "emotion": "shock",
+       "dur": 0.1
+      },
+      {
+       "t": 1.7,
+       "turn": 0.2,
+       "dur": 0.3
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.2,
+     "en": "No, I'm bringing it up. All this time I've—",
+     "ar": "لا، بفتحها. أنا من زمان—",
+     "dur": 1.5
+    }
+   ],
+   "in": "cut",
+   "out": "cut"
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 2.4,
+   "camera": {
+    "shot": "extreme",
+    "on": "hayate"
+   },
+   "cast": {
+    "hayate": {
+     "x": 1160,
+     "size": 0.4,
+     "turn": 0.2,
+     "outfit": "suit",
+     "emotion": "shock"
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.6,
+     "en": "...Gasoline?",
+     "ar": "…بنزين؟",
+     "dur": 1.4
+    }
+   ],
+   "in": "cut",
+   "out": "cut"
+  },
+  {
+   "place": "warehouse",
+   "grade": "lamp",
+   "fx": [
+    "lamp"
+   ],
+   "lamp_x": 960,
+   "dur": 1.6,
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "minato",
+     "hayate"
+    ],
+    "shake": 6
+   },
+   "cast": {
+    "minato": {
+     "x": 760,
+     "size": 0.4,
+     "turn": 0.35,
+     "outfit": "hayate_coat",
+     "emotion": "shock"
+    },
+    "hayate": {
+     "x": 1160,
+     "size": 0.4,
+     "turn": -0.5,
+     "outfit": "suit",
+     "emotion": "shout",
+     "pose": "arms_out"
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.1,
+     "en": "Minato, get down!!",
+     "ar": "ميناتو، انبطح!!",
+     "dur": 1.4
+    }
+   ],
+   "in": "cut",
+   "out": "cut"
+  },
+  {
+   "place": "warehouse",
+   "grade": "fire",
+   "fx": [
+    "fire",
+    "smoke"
+   ],
+   "dur": 2.6,
+   "camera": {
+    "shot": "wide",
+    "shake": 14
+   },
+   "cast": {},
+   "in": "flash",
+   "out": "fade"
+  },
+  {
+   "place": "warehouse",
+   "grade": "fire",
+   "fx": [
+    "fire_back",
+    "fire_low",
+    "smoke"
+   ],
+   "dur": 3.2,
+   "camera": {
+    "zoom": 1.7,
+    "cx": 820,
+    "cy": 900
+   },
+   "cast": {
+    "minato": {
+     "view": "side",
+     "x": 1150,
+     "y": 1010,
+     "size": 0.4,
+     "rot": -90,
+     "outfit": "hayate_coat",
+     "emotion": "pain"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "place": "warehouse",
+   "grade": "fire",
+   "fx": [
+    "fire_back",
+    "fire_low",
+    "smoke"
+   ],
+   "dur": 3.4,
+   "camera": {
+    "shot": "wide",
+    "shake": 3
+   },
+   "beams": [
+    [
+     1180,
+     760,
+     1820,
+     1010
+    ],
+    [
+     1250,
+     900,
+     1700,
+     690
+    ]
+   ],
+   "cast": {
+    "hayate": {
+     "view": "side",
+     "x": 1700,
+     "y": 985,
+     "size": 0.4,
+     "rot": -90,
+     "facing": -1,
+     "outfit": "suit",
+     "emotion": "pain"
+    },
+    "minato": {
+     "view": "side",
+     "x": 620,
+     "y": 1040,
+     "size": 0.4,
+     "facing": 1,
+     "outfit": "hayate_coat",
+     "emotion": "shout",
+     "keys": [
+      {
+       "t": 0,
+       "x": 960,
+       "run": true,
+       "dur": 1.2
+      },
+      {
+       "t": 1.2,
+       "lean": 32,
+       "dur": 0.5
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.5,
+     "en": "Brother! Hey, brother!",
+     "ar": "أخوي! هيه، أخوي!",
+     "dur": 2.5
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "fire",
+   "fx": [
+    "fire_back",
+    "fire_low",
+    "smoke"
+   ],
+   "dur": 2.8,
+   "camera": {
+    "zoom": 2.6,
+    "cx": 1290,
+    "cy": 900
+   },
+   "beams": [
+    [
+     1180,
+     760,
+     1820,
+     1010
+    ],
+    [
+     1250,
+     900,
+     1700,
+     690
+    ]
+   ],
+   "cast": {
+    "hayate": {
+     "view": "side",
+     "x": 1700,
+     "y": 985,
+     "size": 0.4,
+     "rot": -90,
+     "facing": -1,
+     "outfit": "suit",
+     "emotion": "pain"
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.3,
+     "en": "Go...! Hurry...!",
+     "ar": "روح…! بسرعة…!",
+     "dur": 2.2
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "fire",
+   "fx": [
+    "fire_back",
+    "fire_low",
+    "smoke"
+   ],
+   "dur": 3.0,
+   "camera": {
+    "shot": "close",
+    "on": "minato",
+    "shake": 4
+   },
+   "cast": {
+    "minato": {
+     "x": 900,
+     "size": 0.4,
+     "turn": 0.4,
+     "outfit": "hayate_coat",
+     "emotion": "angry",
+     "pose": "arms_out"
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.3,
+     "en": "Don't be stupid! We're getting out together!",
+     "ar": "لا تستهبل! بنطلع سوا!",
+     "dur": 2.5,
+     "emotion": "shout"
+    }
+   ]
+  },
+  {
+   "place": "warehouse",
+   "grade": "fire",
+   "fx": [
+    "fire_back",
+    "fire_low",
+    "smoke"
+   ],
+   "dur": 4.0,
+   "camera": {
+    "zoom": 3.4,
+    "cx": 1290,
+    "cy": 905
+   },
+   "beams": [
+    [
+     1180,
+     760,
+     1820,
+     1010
+    ],
+    [
+     1250,
+     900,
+     1700,
+     690
+    ]
+   ],
+   "cast": {
+    "hayate": {
+     "view": "side",
+     "x": 1700,
+     "y": 985,
+     "size": 0.4,
+     "rot": -90,
+     "facing": -1,
+     "outfit": "suit",
+     "emotion": "sad"
+    }
+   },
+   "lines": [
+    {
+     "who": "hayate",
+     "t": 0.4,
+     "en": "Minato... take care... of Mom...",
+     "ar": "ميناتو… أمي… أمانة عندك…",
+     "dur": 3.2
+    }
+   ],
+   "out": "cut"
+  },
+  {
+   "dur": 1.0,
+   "card": {
+    "jp": "",
+    "en": "",
+    "ar": ""
+   },
+   "in": "flash",
+   "out": "cut"
+  },
+  {
+   "dur": 4.0,
+   "card": {
+    "jp": "",
+    "en": "",
+    "ar": ""
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.6,
+     "en": "Those were my brother's last words.",
+     "ar": "هذي كانت آخر كلمة قالها أخوي.",
+     "vo": true,
+     "dur": 3.0
+    }
+   ],
+   "in": "cut"
+  },
+  {
+   "dur": 5.0,
+   "card": {
+    "jp": "もう一つの名前",
+    "en": "THE SECOND NAME",
+    "ar": "الاسم الثاني"
+   }
+  },
+  {
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "dur": 4.0,
+   "camera": {
+    "shot": "wide",
+    "to": {
+     "shot": "two",
+     "on2": [
+      "minato",
+      "nurse"
+     ]
+    }
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4,
+     "emotion": "tired"
+    },
+    "nurse": {
+     "x": 1300,
+     "y": 1060,
+     "size": 0.38,
+     "turn": -0.4,
+     "emotion": "worried"
+    }
+   },
+   "lines": [
+    {
+     "who": "nurse",
+     "t": 1.2,
+     "en": "Kurose-san? Kurose-san, can you hear me?",
+     "ar": "سيد كوروسي؟ سيد كوروسي، تسمعني؟",
+     "dur": 2.6
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "dur": 3.0,
+   "camera": {
+    "shot": "close",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4,
+     "emotion": "tired",
+     "turn": 0.25
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.3,
+     "en": "Kurose... Right, that's my family name.",
+     "ar": "كوروسي… إيه، هذا اسم عائلتي.",
+     "vo": true,
+     "dur": 2.6
+    }
+   ]
+  },
+  {
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "dur": 3.0,
+   "camera": {
+    "shot": "medium",
+    "on": "nurse"
+   },
+   "cast": {
+    "nurse": {
+     "x": 1300,
+     "y": 1060,
+     "size": 0.38,
+     "emotion": "happy",
+     "keys": [
+      {
+       "t": 0.3,
+       "turn": 0.8,
+       "dur": 0.4
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "nurse",
+     "t": 0.6,
+     "en": "Doctor! Kurose Hayate-san is awake!",
+     "ar": "دكتور! كوروسي هاياتي صحى!",
+     "dur": 2.2,
+     "emotion": "happy"
+    }
+   ]
+  },
+  {
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "dur": 2.6,
+   "camera": {
+    "shot": "extreme",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4,
+     "emotion": "shock",
+     "turn": 0.1
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "t": 0.5,
+     "en": "...Hayate?",
+     "ar": "…هاياتي؟",
+     "vo": true,
+     "dur": 1.8
+    }
+   ],
+   "in": "cut"
+  },
+  {
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "dur": 6.0,
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "minato",
+     "doctor"
+    ]
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4,
+     "emotion": "worried",
+     "turn": 0.35
+    },
+    "doctor": {
+     "x": 1310,
+     "y": 1060,
+     "size": 0.4,
+     "turn": -0.4,
+     "emotion": "neutral"
+    }
+   },
+   "lines": [
+    {
+     "who": "doctor",
+     "t": 0.3,
+     "en": "Kurose-san, please don't try to talk. The smoke badly damaged your throat.",
+     "ar": "لا تحاول تتكلم. الدخان أذى حلقك واجد.",
+     "dur": 2.9
+    },
+    {
+     "who": "doctor",
+     "t": 3.3,
+     "en": "Your voice should come back in two or three weeks.",
+     "ar": "صوتك بيرجع بعد أسبوعين ثلاث.",
+     "dur": 2.5
+    }
+   ]
+  },
+  {
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "dur": 3.6,
+   "camera": {
+    "shot": "close",
+    "on": "doctor",
+    "ots": "minato"
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "doctor": {
+     "x": 1310,
+     "y": 1060,
+     "size": 0.4,
+     "turn": -0.3,
+     "emotion": "soft"
+    }
+   },
+   "lines": [
+    {
+     "who": "doctor",
+     "t": 0.3,
+     "en": "The burns on your face and hands are shallow, luckily. You were lucky.",
+     "ar": "والحروق اللي بوجهك ويدينك سطحية، الحمد لله. كنت محظوظ.",
+     "dur": 3.1
+    }
+   ]
+  },
+  {
+   "dur": 3.0,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "minato",
+    "to": {
+     "shot": "extreme",
+     "on": "minato"
+    }
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "sad",
+       "turn": 0.1
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 0.6,
+     "dur": 2.3,
+     "en": "\"Lucky\"...?",
+     "ar": "محظوظ…؟"
+    }
+   ]
+  },
+  {
+   "dur": 2.4,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "in": "cut",
+   "out": "cut",
+   "camera": {
+    "shot": "wide",
+    "shake": 3
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 1.0,
+       "turn": -0.5,
+       "dur": 0.5
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "akari": {
+     "view": "side",
+     "x": -250,
+     "emotion": "shout",
+     "keys": [
+      {
+       "t": 0,
+       "x": 560,
+       "run": true,
+       "dur": 1.6
+      }
+     ],
+     "y": 1060,
+     "size": 0.4
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 1.0,
+     "dur": 1.3,
+     "en": "Hayate!",
+     "ar": "هاياتي!",
+     "emotion": "shout"
+    }
+   ]
+  },
+  {
+   "dur": 3.6,
+   "place": "hospital",
+   "grade": "day",
+   "in": "cut",
+   "camera": {
+    "shot": "close",
+    "on": "akari",
+    "ots": "minato"
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "sob"
+      }
+     ],
+     "y": 1060,
+     "size": 0.4,
+     "x": 620
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 0.3,
+     "dur": 3.1,
+     "en": "Thank God... thank God! Three days you didn't wake up, and I... I...",
+     "ar": "الحمد لله… والله الحمد لله! ثلاث أيام ما صحيت، وأنا… أنا…",
+     "emotion": "sob"
+    }
+   ]
+  },
+  {
+   "dur": 3.4,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "akari",
+     "minato"
+    ],
+    "to": {
+     "shot": "two",
+     "on2": [
+      "akari",
+      "minato"
+     ]
+    },
+    "zoom_mul": 1.0
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "turn": -0.4
+      },
+      {
+       "t": 0.4,
+       "hold": "akari",
+       "dur": 1.0
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "turn": 0.4,
+       "emotion": "cry"
+      },
+      {
+       "t": 0.4,
+       "hold": "minato",
+       "dur": 1.0
+      }
+     ],
+     "x": 680,
+     "y": 1060,
+     "size": 0.4
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 1.2,
+     "dur": 2.0,
+     "en": "Who is she?",
+     "ar": "مين هذي؟"
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "close",
+    "on": "akari",
+    "ots": "minato",
+    "to": {
+     "shot": "close",
+     "on": "akari",
+     "zoom_mul": 1.1
+    }
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "smile",
+       "turn": 0.25
+      }
+     ],
+     "y": 1060,
+     "size": 0.4,
+     "x": 620
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 0.3,
+     "dur": 3.7,
+     "en": "The wedding invitations came yesterday... You promised we'd look at them together, remember?",
+     "ar": "بطاقات العرس وصلت أمس… مو وعدتني نشوفها سوا؟",
+     "emotion": "smile"
+    }
+   ]
+  },
+  {
+   "dur": 2.8,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "extreme",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "shock",
+       "turn": -0.2
+      },
+      {
+       "t": 1.6,
+       "emotion": "sad"
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 0.3,
+     "dur": 2.3,
+     "en": "A wedding... My brother's fiancée.",
+     "ar": "عرس… هذي خطيبة أخوي."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "wide"
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 1.5,
+       "turn": 0.5,
+       "dur": 0.9
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "worried",
+       "turn": 0.5
+      }
+     ],
+     "y": 1060,
+     "size": 0.4,
+     "x": 620
+    },
+    "shizue": {
+     "view": "side",
+     "x": 1880,
+     "emotion": "sad",
+     "keys": [
+      {
+       "t": 0.6,
+       "x": 1360,
+       "walk": true,
+       "dur": 3.4
+      }
+     ],
+     "y": 1060,
+     "size": 0.38
+    }
+   },
+   "lines": []
+  },
+  {
+   "dur": 3.8,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "minato",
+     "shizue"
+    ]
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "turn": 0.45,
+       "emotion": "sad"
+      },
+      {
+       "t": 0.3,
+       "hold": "shizue",
+       "dur": 1.4
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "shizue": {
+     "x": 1290,
+     "keys": [
+      {
+       "t": 0,
+       "turn": -0.45,
+       "emotion": "sad"
+      },
+      {
+       "t": 0.3,
+       "hold": "minato",
+       "dur": 1.4
+      }
+     ],
+     "y": 1060,
+     "size": 0.38
+    }
+   },
+   "lines": [
+    {
+     "who": "shizue",
+     "t": 1.8,
+     "dur": 1.8,
+     "en": "...Hayate.",
+     "ar": "…هاياتي.",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "dur": 3.2,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "close",
+    "on": "shizue",
+    "ots": "minato"
+   },
+   "cast": {
+    "minato": {
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "shizue": {
+     "x": 1290,
+     "keys": [
+      {
+       "t": 0,
+       "turn": -0.3,
+       "emotion": "cry"
+      }
+     ],
+     "y": 1060,
+     "size": 0.38
+    }
+   },
+   "lines": [
+    {
+     "who": "shizue",
+     "t": 0.5,
+     "dur": 2.3,
+     "en": "...Welcome home.",
+     "ar": "…الحمد لله على سلامتك.",
+     "emotion": "cry"
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "close",
+    "on": "minato",
+    "to": {
+     "shot": "extreme",
+     "on": "minato"
+    }
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "sad",
+       "turn": 0.3
+      },
+      {
+       "t": 2.2,
+       "emotion": "angry",
+       "dur": 0.3
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 0.2,
+     "dur": 2.0,
+     "en": "Mom. Five years... her face is so much smaller than I remember.",
+     "ar": "أمي. وجهها بعد خمس سنين أصغر بكثير من اللي أذكره."
+    },
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 2.3,
+     "dur": 2.0,
+     "en": "I have to tell them. I'm not Hayate.",
+     "ar": "لازم أقول لهم إني مب هاياتي."
+    }
+   ]
+  },
+  {
+   "dur": 3.4,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "in": "cut",
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "akari",
+     "minato"
+    ]
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "pain",
+       "turn": -0.3
+      }
+     ],
+     "outfit": "gown",
+     "extra": {
+      "bandage": true
+     },
+     "bed": true,
+     "x": 960,
+     "y": 1050,
+     "size": 0.4
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "worried",
+       "turn": 0.4
+      },
+      {
+       "t": 0.6,
+       "touch": "minato",
+       "dur": 0.8
+      }
+     ],
+     "x": 730,
+     "y": 1060,
+     "size": 0.4
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 0.5,
+     "dur": 2.7,
+     "en": "No, Hayate. You're not allowed to talk.",
+     "ar": "لا، هاياتي. ممنوع تتكلم.",
+     "emotion": "soft"
+    }
+   ]
+  }
+ ]
+}

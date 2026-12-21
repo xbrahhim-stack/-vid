@@ -17,6 +17,8 @@ OUTFIT = {
     "minato": dict(top="#2A2D36", top_sh="#1A1C22", inner="#3B3F4A", pants="#23252B", shoes="#141518", coat_len=-760, hands_in_pockets=True),
     "hayate": dict(top="#2E3A52", top_sh="#1E273A", inner="#F2F2F5", tie="#6A2A3A", pants="#26304A", shoes="#16130F", coat_len=-930),
     "akari": dict(top="#E8DCCB", top_sh="#C9B8A0", inner="#FFFFFF", skirt="#7A8EA8", pants=None, shoes="#6A4A3A", coat_len=-900, legs="#F2D2C0"),
+    "nurse": dict(top="#EAF2F6", top_sh="#C6D6E0", inner="#FFFFFF", pants="#EAF2F6", shoes="#F4F4F4", coat_len=-900),
+    "doctor": dict(top="#F4F5F6", top_sh="#CBD0D6", inner="#5E7A96", tie="#2C3E58", pants="#3A3F48", shoes="#1A1C20", coat_len=-640, stetho=True),
     "shizue": dict(top="#6E7B6A", top_sh="#525C4F", inner="#EDE6DA", skirt="#4A4440", pants=None, shoes="#2A2420", coat_len=-940, legs="#D8BCA8"),
     "soma": dict(top="#8C7E64", top_sh="#6E624C", inner="#D8D4C8", tie="#3A4A5A", pants="#4A4A44", shoes="#221E1A", coat_len=-560),
     "inukai": dict(top="#E6E2DA", top_sh="#BEB8AC", inner="#5A2A6A", pants="#D8D4CA", shoes="#6A4A2A", coat_len=-930),
@@ -26,7 +28,25 @@ OUTFIT = {
 OUTFITS = {   # named overrides, e.g. outfit="gown"
     "gown": dict(top="#C4D6E0", top_sh="#9FB6C4", inner="#D9E6EE", tie=None, coat_len=-1000, pants="#B8CCD8", shoes="#DADADA"),
     "home": dict(top="#7A6A5A", top_sh="#5E5044", inner="#E8E0D2", tie=None, coat_len=-1040),
+    "hayate_coat": dict(top="#2E3A52", top_sh="#1E273A", coat_len=-930),          # Minato wearing his brother's coat
+    "suit": dict(top="#2B3346", top_sh="#1C2232", coat_len=-1010),               # Hayate without the long coat
 }
+
+def draw_item(c, kind, x, y, ang=0.0):
+    """Something held in a hand (local rig units, hand at x, y). kind: "coat[:owner]", "phone"."""
+    c.save(); c.translate(x, y)
+    if kind.startswith("coat"):
+        own = kind.split(":")[1] if ":" in kind else "hayate"; col = OUTFIT.get(own, OUTFIT["hayate"])["top"]; sh = OUTFIT.get(own, OUTFIT["hayate"])["top_sh"]
+        p = path([('M', -70, 10), ('Q', 0, -20, 80, 10), ('C', 110, 240, 120, 520, 90, 720), ('Q', 0, 760, -110, 710), ('C', -120, 480, -100, 240, -70, 10), ('Z',)])
+        fill(c, p, col); c.save(); c.clipPath(p, doAntiAlias=True); fill(c, path([('M', 10, 0), ('L', 140, 0), ('L', 140, 800), ('L', 0, 800), ('Z',)]), sh); c.restore()
+        stroke(c, p, LINE, 4)
+        for k in (-40, 30): stroke(c, path([('M', k, 60), ('Q', k + 10, 400, k - 10, 700)]), C(LINE, 110), 2.5)
+    elif kind == "phone":
+        c.rotate(-ang); r = skia.RRect.MakeRectXY(skia.Rect(-30, 20, 30, 130), 10, 10)
+        c.drawRRect(r, skia.Paint(Color=C('#15171C'), AntiAlias=True)); c.drawRRect(r, skia.Paint(Color=C(LINE), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=3))
+        c.drawRect(skia.Rect(-24, 28, 24, 122), skia.Paint(Color=C('#9FC4FF', 200)))
+    c.restore()
+
 
 def limb(c, pts, w, col, outline=7):
     """A chain of joints drawn as one tube: all outlines first, then all fills, so joints merge cleanly."""
@@ -149,7 +169,7 @@ def chair_front(c, wood="#5A4030"):
     for sd in (-1, 1): fill(c, path([('M', sd * 200 - 16, -520), ('L', sd * 200 + 16, -520), ('L', sd * 196 + 14, 0), ('L', sd * 196 - 14, 0), ('Z',)]), wood)
 
 def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0, 0), blink=0.0, talk=0.0, head_tilt=0.0, extra=None,
-              sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False, bed=False, outfit=None):
+              sit=False, turn=0.0, reach=None, arms=("L", "R"), body=True, chair=False, bed=False, outfit=None, items=None):
     """Front view. walk = phase (cycles at 1.0) when walking toward the camera. sit: seated on a chair (upper body drops 470).
     turn: 3/4 view (-1..1). reach: {"L"|"R": (x, y[, open])} hand targets in this character's unscaled coordinates (IK).
     arms/body: draw only some parts (to layer two characters: A body+one arm, B, then A's other arm)."""
@@ -227,6 +247,10 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
                         path([('M', S + 40, SH_Y - 60), ('L', S - 90, SH_Y - 60), ('L', S - 60, 200), ('L', S + 40, 200), ('Z',)]), skia.Color(0, 0, 0, int(50 * abs(turn))))
         c.restore()
         stroke(c, torso, LINE, 5)
+        if o.get("stetho"):
+            stroke(c, path([('M', -70, SH_Y - 20), ('C', -110, SH_Y + 160, -60, SH_Y + 330, -20, SH_Y + 380)]), C('#2A2C30'), 9)
+            stroke(c, path([('M', 70, SH_Y - 20), ('C', 110, SH_Y + 160, 60, SH_Y + 300, 30, SH_Y + 360)]), C('#2A2C30'), 9)
+            c.drawCircle(-14, SH_Y + 392, 22, skia.Paint(Color=C('#B8BEC6'), AntiAlias=True)); c.drawCircle(-14, SH_Y + 392, 22, skia.Paint(Color=C(LINE), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=3))
     if bed and body:
         c.save(); c.translate(0, -D); bed_blanket(c); c.restore()
     # ---- arms
@@ -253,6 +277,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
             continue
         if P.get(sk_ + "_point") and not rt: point_hand(c, cuff[0], cuff[1] - 6, end, skin, .95, side)
         else: hand(c, cuff[0], cuff[1] - 6, end, skin, .95, side, (rt[2] if rt and len(rt) > 2 else P.get(sk_ + "_open", False)))
+        if items and items.get(sk_): draw_item(c, items[sk_], cuff[0], cuff[1] + 40, end)
     if body:
         c.save(); c.translate(0, HEAD_Y); c.scale(1 / tk, 1); c.scale(HEAD_K, HEAD_K)
         c.rotate(head_tilt); c.translate(10 * turn, 0)
@@ -264,6 +289,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
             stroke(cv, path([('M', -28 + nx, 112), ('L', -30 + nx * .4, 196)]), LINE, 4); stroke(cv, path([('M', 28 + nx, 112), ('L', 30 + nx * .4, 196)]), LINE, 4)
             A.draw_face(cv, ch, t, blink, None, look, emotion, talk)
             A.draw_hair_front(cv, ch, t)
+            if ch.get("cap"): A.draw_cap(cv, ch)
             if ch.get("bandage"): A.draw_bandage(cv, ch)
         turned(c, turn, head)
         c.restore()
@@ -306,6 +332,12 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
         c.drawCircle(76, 30 - hh * .4, 2.6, skia.Paint(Color=C('#FFFFFF'), AntiAlias=True)); c.restore()
         stroke(c, path([('M', 50, 32), ('Q', 70, 30 - hh - 2, 88, 20)]), LINE, 6)
         if fem: stroke(c, path([('M', 86, 22), ('L', 96, 14)]), LINE, 4)
+    if ch.get("glasses"):
+        lens = skia.RRect.MakeRectXY(skia.Rect(56, 10, 96, 52), 10, 10)
+        c.drawRRect(lens, skia.Paint(Color=C('#DDEEFF', 40), AntiAlias=True)); c.drawRRect(lens, skia.Paint(Color=C('#3A3E46'), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=4))
+        stroke(c, path([('M', 56, 26), ('L', -4, 20)]), C('#3A3E46'), 4)
+    if ch.get("cap"):
+        cp = path([('M', -60, -150), ('Q', 10, -178, 70, -140), ('L', 60, -100), ('Q', 0, -120, -50, -104), ('Z',)]); fill(c, cp, '#FFFFFF'); stroke(c, cp, LINE, 3.5)
     bi, bo = ex.get("brow", (0, 0))
     stroke(c, path([('M', 48, -4 + bo * .6), ('Q', 70, -14 + (bi + bo) * .3, 92, -8 + bi * .6)]), LINE, 4)
     # mouth
@@ -386,7 +418,7 @@ def chair_side(c, wood="#5A4030"):
     fill(c, path([('M', -190, -470), ('L', 300, -470), ('L', 300, -460), ('L', -190, -460), ('Z',)]), C('#FFFFFF', 40))
 
 def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, talk=0.0, extra=None, arm_pose=None,
-              run=None, sit=False, lean=None, near_arm=None, far_arm=None, parts=("far", "body", "near"), chair=False, head_turn=0.0, outfit=None):
+              run=None, sit=False, lean=None, near_arm=None, far_arm=None, parts=("far", "body", "near"), chair=False, head_turn=0.0, outfit=None, items=None):
     """Profile rig facing +x (facing=-1 mirrors). walk/run = cycle phase. sit: on a chair (hip at knee height).
     near_arm/far_arm = (shoulder, elbow) angles from down (+ = forward). parts: draw only some layers (for hugs)."""
     ch = dict(A.CHARS[key], **(extra or {})); o = dict(OUTFIT.get(key, OUTFIT["minato"]), **(OUTFITS.get(outfit, outfit) if outfit else {})); skin = ch["skin"]; fem = ch["sex"] == "f"; k = .9 if fem else 1.0
@@ -444,6 +476,7 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
         else: pts, end = fk(sh, [sw, 12 + max(0, sw) * .6], [320, 280])
         limb(c, pts, 62 * k, o["top"] if not far else o["top_sh"])
         if arm_pose != "pockets" or ang is not None: hand(c, pts[-1][0], pts[-1][1] - 6, end, skin, .9, 1, bool(ang and len(ang) > 2 and ang[2]))
+        if items and not far and (items.get("R") or items.get("near")): draw_item(c, items.get("R") or items.get("near"), pts[-1][0], pts[-1][1] + 40, end)
         if far: c.drawPaint(skia.Paint(Color=skia.Color(0, 0, 0, 40), BlendMode=skia.BlendMode.kSrcATop))
         c.restore()
     if "far" in parts:

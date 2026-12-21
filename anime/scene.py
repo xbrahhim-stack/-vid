@@ -191,7 +191,9 @@ class Scene:
         x_prev = tr.num("x", lt - 1 / FPS, st["x"]); st["vx"] = (st["x"] - x_prev) * FPS
         x0 = sp.get("x", W / 2); st["dist"] = abs(st["x"] - x0)
         for k in ("hold", "touch", "hug"): st[k] = tr.amount(k, lt)
-        for k in ("bed", "chair", "outfit", "extra", "key"): st[k] = sp.get(k)
+        for k in ("bed", "chair", "extra", "key"): st[k] = sp.get(k)
+        st["outfit"] = tr.step("outfit", lt, sp.get("outfit"))[1]; st["items"] = tr.step("items", lt, sp.get("items"))[1]
+        st["rot"] = tr.num("rot", lt, 0.0)
         st["talk"] = 0.0
         for ln in sh.get("lines", []):
             if ln.get("who") != who or ln.get("vo"): continue
@@ -248,7 +250,14 @@ class Scene:
         key = st.get("key") or who; s = st["size"]; x, y = st["x"], st["y"]
         blink = A.blink_at(t, 2.4 + (hash(who) % 7) * .23, (hash(who) % 11) * .3)
         if 0 <= lt - st["_emo_t"] < .12: blink = 1.0                                  # blink on an emotion change
-        kw = dict(emotion=st["emotion"], blink=blink, talk=st["talk"], extra=st.get("extra"), outfit=st.get("outfit"))
+        kw = dict(emotion=st["emotion"], blink=blink, talk=st["talk"], extra=st.get("extra"), outfit=st.get("outfit"), items=st.get("items"))
+        if st.get("rot"):      # lying down / falling: rotate the whole character around its feet
+            c.save(); c.translate(x, y); c.rotate(st["rot"]); c.translate(-x, -y)
+            try: return self._draw_char2(c, sh, who, st, lt, t, layer, others, key, s, x, y, blink, kw)
+            finally: c.restore()
+        return self._draw_char2(c, sh, who, st, lt, t, layer, others, key, s, x, y, blink, kw)
+
+    def _draw_char2(self, c, sh, who, st, lt, t, layer, others, key, s, x, y, blink, kw):
         look = (0, 0)
         if st.get("look_at") in others:
             dx = others[st["look_at"]]["x"] - x; look = (max(-10, min(10, dx / 60)), 1)
@@ -268,7 +277,7 @@ class Scene:
                 near, far = ("ik", n_[0], n_[1]), ("ik", f_[0], f_[1])
                 parts = {"base": ("far", "body"), "over": ("near",), "all": parts}[layer]
             elif layer == "over": return
-            B.draw_side(c, key, t, x, y, s, facing=facing, walk=walk, run=run, sit=st["sit"], lean=st["lean"] or None,
+            B.draw_side(c, key, t, x, y, s, facing=facing, walk=walk, run=run, sit=st["sit"], lean=st["lean"] or None, arm_pose=sh["_cast"][who].spec.get("arm_pose"),
                         near_arm=near, far_arm=far, parts=parts, chair=st.get("chair") and layer != "over", **kw)
             return
         # front view
@@ -337,6 +346,7 @@ class Scene:
         if "ecg" in fx: PL.ecg(c, t, -80, -40)
         if "lamp" in fx: PL.lamp_cone(c, t, sh.get("lamp_x", 1000))
         if "rain" in fx: RAIN.back(c, t)
+        if "fire_back" in fx: c.save(); c.translate(0, -230); PL.fire(c, t, 1.15); c.restore()     # a wall of fire behind the characters
         c.restore()
         # characters
         c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
@@ -350,11 +360,20 @@ class Scene:
                 blur = (z - 1.2) * 2.5 if (focus and w != focus and z > 1.4) else 0
                 if blur > .5: soft(c, lambda cc, w=w: self.draw_char(cc, sh, w, states[w], lt, t, layer, states), blur * z)
                 else: self.draw_char(c, sh, w, states[w], lt, t, layer, states)
+        for bm in sh.get("beams", []):         # fallen steel shelving: [x1, y1, x2, y2]
+            x1, y1, x2, y2 = bm; L = math.hypot(x2 - x1, y2 - y1); a = math.degrees(math.atan2(y2 - y1, x2 - x1))
+            c.save(); c.translate(x1, y1); c.rotate(a)
+            c.drawRect(skia.Rect(0, -26, L, 26), skia.Paint(Color=A.C('#3A3C42'), AntiAlias=True))
+            c.drawRect(skia.Rect(0, -26, L, -14), skia.Paint(Color=A.C('#6A6E78'), AntiAlias=True))
+            for k in range(int(L // 60)): c.drawCircle(30 + k * 60, 4, 5, skia.Paint(Color=A.C('#20222A'), AntiAlias=True))
+            c.drawRect(skia.Rect(0, -26, L, 26), skia.Paint(Color=A.C(A.LINE), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=4))
+            c.restore()
         rim = sh.get("rim")
         if rim:
             c.drawRect(skia.Rect(-2000, -2000, 4000, 4000), skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, 0), (W, 0)], [A.C(rim[0], 110), A.C(rim[0], 0), A.C(rim[1], 0), A.C(rim[1], 110)], [0, .4, .6, 1]), BlendMode=skia.BlendMode.kSrcATop))
         c.restore()
         if "fire" in fx: PL.fire(c, t, sh.get("fire", 1.0))
+        if "fire_low" in fx: PL.fire(c, t + 3.1, .32)                                              # low flames in the foreground
         if "smoke" in fx: PL.smoke(c, t)
         c.restore()
         if "rain" in fx: RAIN.front(c, t)

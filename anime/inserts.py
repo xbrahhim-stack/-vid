@@ -39,7 +39,7 @@ def vignette(c, k=170):
     c.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial((W / 2, H / 2), W * .62, [skia.Color(0, 0, 0, 0), skia.Color(0, 0, 0, k)], [0.55, 1.0])))
 
 # ---------------------------------------------------------------------------------------------- 1) the phone
-def phone_insert(c, t, msg="隠したか？", sender="非通知", clock="23:47", arrive=1.2, sleeve="#2E3A52"):
+def phone_insert(c, t, msg="隠したか？", sender="非通知", clock="23:47", arrive=1.2, sleeve="#2E3A52", app="メッセージ", missed=0, wet=False):
     """A left hand holds Hayate's phone in the dark; at `arrive` it buzzes and the message slides in."""
     c.clear(C('#07080C'))
     soft_light(c, W * .5, H * .5, 900, '#26324A', 140)
@@ -63,24 +63,35 @@ def phone_insert(c, t, msg="隠したか？", sender="非通知", clock="23:47",
     wp = skia.Paint(Color=C('#FFFFFF', 230), AntiAlias=True)
     def ctext(s, y, f, p):
         c.drawString(s, -f.measureText(s) / 2, y, f, p)
-    ctext(clock, -230, big, wp); ctext("12月4日 木曜日", -170, mid, skia.Paint(Color=C('#FFFFFF', 160), AntiAlias=True))
+    ctext(clock, -300, big, wp); ctext("12月4日 木曜日", -245, mid, skia.Paint(Color=C('#FFFFFF', 160), AntiAlias=True))
     if on > 0:   # the notification card slides down
-        yy = -110 + (1 - on) * -60
-        card = skia.RRect.MakeRectXY(skia.Rect(-pw / 2 + 44, yy, pw / 2 - 44, yy + 210), 30, 30)
+        yy = -205 + (1 - on) * -60
+        per = 8; rows = [msg[i:i + per] for i in range(0, len(msg), per)] or [""]
+        if missed: rows = [f"不在着信（{missed}件）"]
+        ch_ = 210 + 56 * (len(rows) - 1)
+        card = skia.RRect.MakeRectXY(skia.Rect(-pw / 2 + 44, yy, pw / 2 - 44, yy + ch_), 30, 30)
         c.drawRRect(card, skia.Paint(Color=C('#E9ECF2', int(235 * on)), AntiAlias=True))
         ic = skia.RRect.MakeRectXY(skia.Rect(-pw / 2 + 66, yy + 22, -pw / 2 + 116, yy + 72), 12, 12); c.drawRRect(ic, skia.Paint(Color=C('#3FBF6A', int(255 * on)), AntiAlias=True))
         dk = skia.Paint(Color=C('#1A1C22', int(255 * on)), AntiAlias=True); gr = skia.Paint(Color=C('#6A7080', int(255 * on)), AntiAlias=True)
-        c.drawString("メッセージ", -pw / 2 + 130, yy + 58, skia.Font(TF_UI, 28), gr); c.drawString("今", pw / 2 - 100, yy + 58, skia.Font(TF_UI, 28), gr)
+        if missed: c.drawRRect(ic, skia.Paint(Color=C('#3F8FE0', int(255 * on)), AntiAlias=True))
+        c.drawString("電話" if missed else app, -pw / 2 + 130, yy + 58, skia.Font(TF_UI, 28), gr); c.drawString("今", pw / 2 - 100, yy + 58, skia.Font(TF_UI, 28), gr)
         c.drawString(sender, -pw / 2 + 70, yy + 118, skia.Font(TF_UI, 36), dk)
-        n = len(msg) if t > arrive + .35 else 0
-        c.drawString(msg[:n], -pw / 2 + 70, yy + 176, skia.Font(TF_UI, 46), dk)
+        if t > arrive + .35:
+            fz = 46 if len(rows) == 1 else 42
+            for i, r in enumerate(rows): c.drawString(r, -pw / 2 + 70, yy + 176 + 56 * i, skia.Font(TF_UI, fz), dk)
     c.restore()
     if on > 0: soft_light(c, 0, -60, 560, '#B8CCFF', int(70 * on))
+    if wet:
+        rr = random.Random(5)
+        for _ in range(26):
+            dx_, dy_ = rr.uniform(-pw / 2 + 30, pw / 2 - 30), rr.uniform(-ph / 2 + 30, ph / 2 - 30) + (t * 40 * rr.uniform(0, 1)) % 60
+            r_ = rr.uniform(5, 13)
+            c.drawCircle(dx_, dy_, r_, skia.Paint(Color=C('#FFFFFF', 40), AntiAlias=True)); c.drawCircle(dx_ - r_ * .3, dy_ - r_ * .3, r_ * .3, skia.Paint(Color=C('#FFFFFF', 120), AntiAlias=True))
     # glass sheen + camera
     c.drawPath(path([('M', -pw / 2 + 30, -ph / 2 + 40), ('L', -pw / 2 + 140, -ph / 2 + 40), ('L', -pw / 2 + 30, -ph / 2 + 300), ('Z',)]), skia.Paint(Color=C('#FFFFFF', 18), AntiAlias=True))
     c.drawCircle(0, -ph / 2 + 44, 9, skia.Paint(Color=C('#000000'), AntiAlias=True))
     # LEFT hand: fingers wrap the left edge, thumb on the right edge
-    for i, (y0, ln) in enumerate(((90, 150), (190, 160), (290, 150), (380, 120))):
+    for i, (y0, ln) in enumerate(((170, 150), (255, 160), (335, 150), (405, 120))):
         a = (-pw / 2 - 40, y0 + 40); b = (-pw / 2 + ln * .55, y0 - 6)
         cap(c, a, b, 44 - i * 3, 36 - i * 3, SKIN, C(SKIN_SH), 4); nail(c, a, b, 34 - i * 3)
     th = cap(c, (pw / 2 + 50, 470), (pw / 2 - 70, 250), 58, 44, SKIN, C(SKIN_SH), 4); nail(c, (pw / 2 + 50, 470), (pw / 2 - 70, 250), 40)
