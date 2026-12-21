@@ -39,6 +39,8 @@ for _i, _o in enumerate(_EXO): OUTFIT[f"extra{_i + 1}"] = _o
 
 OUTFITS = {   # named overrides, e.g. outfit="gown"
     "gown": dict(top="#C4D6E0", top_sh="#9FB6C4", inner="#D9E6EE", tie=None, coat_len=-1000, pants="#B8CCD8", shoes="#DADADA"),
+    "kid_a": dict(top="#E8963A", top_sh="#C27626", inner="#F6F0E4", tie=None, coat_len=-1150, pants="#3A5A8A", shoes="#E4E4E4"),     # child's T-shirt
+    "kid_b": dict(top="#4A8AD0", top_sh="#356CAA", inner="#F6F0E4", tie=None, coat_len=-1150, pants="#4A4A52", shoes="#D84A3A"),
     "home": dict(top="#7A6A5A", top_sh="#5E5044", inner="#E8E0D2", tie=None, coat_len=-1040),
     "hayate_coat": dict(top="#2E3A52", top_sh="#1E273A", coat_len=-930),          # Minato wearing his brother's coat
     "suit": dict(top="#2B3346", top_sh="#1C2232", coat_len=-1010),               # Hayate without the long coat
@@ -300,7 +302,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
     S = 185 * k; L_ = o["coat_len"]
     L_ = L_ + (min(L_, HIP_Y + 60) - L_) * sk
     if body and ch["style"] in ("long", "bun") and not back:     # back hair sits behind the torso
-        c.save(); c.translate(0, HEAD_Y); c.scale(1 / tk, 1); c.scale(HEAD_K, HEAD_K); c.rotate(head_tilt); c.translate(10 * turn, 0)
+        c.save(); c.translate(0, HEAD_Y - (ch.get('head_k', 1) - 1) * 130); c.scale(1 / tk, 1); c.scale(HEAD_K * ch.get('head_k', 1), HEAD_K * ch.get('head_k', 1)); c.rotate(head_tilt); c.translate(10 * turn, 0)
         turned(c, turn, lambda cv: A.draw_hair_back(cv, ch, t), box=(-300, -330, 300, 560)); c.restore()
     if body:
         if o.get("skirt"):
@@ -391,7 +393,7 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
             if items and items.get(sk_): draw_item(c, items[sk_], cuff[0], cuff[1] + 40, end)
     draw_arms([a for a in ("L", "R") if a not in front_arms])
     if body:
-        c.save(); c.translate(0, HEAD_Y); c.scale(1 / tk, 1); c.scale(HEAD_K, HEAD_K)
+        c.save(); c.translate(0, HEAD_Y - (ch.get('head_k', 1) - 1) * 130); c.scale(1 / tk, 1); c.scale(HEAD_K * ch.get('head_k', 1), HEAD_K * ch.get('head_k', 1))
         c.rotate(head_tilt); c.translate(10 * turn, 0)
         def head(cv=None):
             cv = cv or c
@@ -671,7 +673,7 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
     if "body" in parts:
         legdraw(tA, kA, fA, False)
         c.save(); upper()
-        c.save(); c.translate(0, HEAD_Y); c.scale(HEAD_K, HEAD_K); c.rotate((2 if (walk is not None or run is not None) else 0) * .5 - lean * .25 + head_turn * .3)
+        c.save(); c.translate(0, HEAD_Y - (ch.get('head_k', 1) - 1) * 130); c.scale(HEAD_K * ch.get('head_k', 1), HEAD_K * ch.get('head_k', 1)); c.rotate((2 if (walk is not None or run is not None) else 0) * .5 - lean * .25 + head_turn * .3)
         neck = path([('M', -84, 10), ('C', -66, 130, -70, 190, -90, 250), ('L', 70, 250), ('C', 44, 200, 34, 160, 40, 118), ('L', 20, 30), ('Z',)])
         fill(c, neck, skin); c.save(); c.clipPath(neck, doAntiAlias=True); fill(c, path([('M', -90, 60), ('L', 60, 120), ('L', 60, 150), ('L', -90, 120), ('Z',)]), ch["skin_sh"]); c.restore()
         stroke(c, neck, LINE, 3.5); c.restore()
@@ -718,7 +720,7 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
     if "near" in parts: armdraw(aA, False, armA)
     if "body" in parts:
         c.save(); upper()
-        c.translate(0, HEAD_Y); c.scale(HEAD_K, HEAD_K)
+        c.translate(0, HEAD_Y - (ch.get('head_k', 1) - 1) * 130); c.scale(HEAD_K * ch.get('head_k', 1), HEAD_K * ch.get('head_k', 1))
         c.rotate((2 if (walk is not None or run is not None) else 0) - lean * .5 + head_turn)
         profile_head(c, ch, t, blink, emotion, talk, 1.0 if run is not None else (.3 if walk is not None else 0.0))
         c.restore()

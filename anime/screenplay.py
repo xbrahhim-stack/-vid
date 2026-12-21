@@ -51,14 +51,14 @@ def _kv(tokens, spec):
     for tk in tokens:
         if "=" in tk:
             k, v = tk.split("=", 1)
-            if k.startswith("extra."): spec.setdefault("extra", {})[k[6:]] = _val(v)
+            if "." in k: a, b = k.split(".", 1); spec.setdefault(a, {})[b] = _val(v)        # extra.bandage=1, items.R=phone
             else: spec[k] = _val(v)
         elif tk.startswith("[") and tk.endswith("]"): spec["emotion"] = emo(tk[1:-1])
         elif tk in ("side", "front"): spec["view"] = tk
         else: spec[tk] = True
     return spec
 
-LINE = re.compile(r"^(\()?\s*([a-z_]+)\s*\)?\s*(\[([a-z_]+)\])?\s*(\{([a-z_]+)\})?\s*(->\s*([a-z]+))?\s*:\s*(.*)$")
+LINE = re.compile(r"^(\()?\s*([a-z_0-9]+)\s*\)?\s*(\[([a-z_]+)\])?\s*(\{([a-z_]+)\})?\s*(->\s*([a-z]+))?\s*:\s*(.*)$")
 
 def parse(path):
     lines = open(path, encoding="utf-8").read().splitlines()
@@ -180,7 +180,7 @@ def parse(path):
         others = [o for o in st["who"] if o != who]
         listener = (st["last"] if st["last"] in others else (others[0] if others else None))
         k = st["k"]; strong = (e_ in STRONG)
-        if cam: camera = {"shot": cam, "on": who}
+        if cam: camera = {"shot": cam, "on": who if who in st["who"] else next(iter(st["who"]), who)}
         elif who not in st["who"]: camera = {"shot": "close", "on": listener or next(iter(st["who"]), who)}      # off-screen voice: stay on someone present
         elif not listener: camera = {"shot": "close" if (strong or vo) else "medium", "on": who}
         elif strong: camera = {"shot": "close", "on": who, "to": {"shot": "extreme", "on": who}}

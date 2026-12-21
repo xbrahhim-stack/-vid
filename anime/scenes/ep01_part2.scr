@@ -1,0 +1,139 @@
+# EP01 「火の夜」 Night of Fire — scenes 2-8 (after the hospital wake-up). Lines 037-092 of story/الحلقة_01_ليلة_النار_سيناريو.md
+TITLE EP01 「火の夜」 Night of Fire — part 2
+CUE hospital
+CAST minato outfit=gown extra.bandage=1
+
+# ---------------------------------------------------------------- scene 2: the detective
+SCENE hospital day ecg
+AT minato x=960 y=1050 size=.4 bed [tired] ; shizue x=1380 size=.38 [sad] ; akari x=560 size=.4 [worried] ; soma x=2250 size=.42 side facing=-1 [tired]
+SFX door_open gain=.5 pan=.6
+DO soma walk x=1640
+soma [tired]: Excuse me. Detective Soma, Toko Police. || اعذروني. المحقق سوما، شرطة توكو. || 失礼。灯港署の相馬です。
+soma [neutral]: Ma'am, just a minute. || يا أم، دقيقة بس. || お母さん、少しだけ。
+DO shizue walk x=1720 ; soma walk x=1300
+soma [neutral] -> close: Kurose Hayate-san. I know you can't talk. Just nod or shake your head. || سيد كوروسي هاياتي. أدري إنك ما تقدر تتكلم. حرّك راسك بس، يكفي. || 黒瀬颯さん。話せないのは聞いてます。首を振るだけでいい。
+soma [cold]: That night, you weren't alone in the warehouse. Were you? || تلك الليلة ما كنت لحالك في المستودع. صح؟ || あの夜、倉庫にいたのはあなた一人じゃなかった。そうですね？
+DO minato head_tilt=8 dur=.6
+WAIT 1.0
+soma [sad]: ...We found someone else in the ashes. A jacket beside him, a driver's license in the wallet. || …لقينا شخص ثاني بين الرماد. وجنبه جاكيت، وفي محفظته رخصة قيادة. || …焼け跡から、もう一人見つかりました。そばにあった上着の財布に、免許証が残っていた。
+soma [sad] -> close: Kurose Minato. Your younger brother, right? || كوروسي ميناتو. أخوك، صح؟ || 黒瀬湊。弟さんですね。
+akari [shock] {cover_mouth}: ...! || ...! || …！
+(minato) [shock] -> extreme: No. That's MY jacket. The one who was there was— || لا. هذا جاكيتي أنا. اللي كان هناك— || 違う。それは俺の上着だ。そこにいたのは——
+soma [sad] {hand_chest}: My condolences. ...I'll come back. When you're better, tell me everything, slowly. || عظّم الله أجركم. …برجع. لما ترتاح، بسمع منك على راحتك. || お悔やみ申し上げます。…また来ます。落ち着いたら、ゆっくり話を聞かせてください。
+DO soma walk x=2200
+SFX door_close gain=.5 pan=.7
+SCENE corridor cold NOWIDE
+AT soma x=1000 size=.46 [cold]
+(soma) [cold] {think} -> close: ...The fire spread too fast. || …النار انتشرت أسرع من اللازم. || …火の回りが早すぎる。
+
+# ---------------------------------------------------------------- scene 3: night in the hospital
+CUE sad
+SCENE hospital night ecg
+AT minato x=960 y=1050 size=.4 bed [tired] ; akari x=560 size=.4 sit=1 chair=1 [tired] head_tilt=10
+(minato) [sad]: My brother is dead. || أخوي مات. || 兄貴が死んだ。
+(minato) [sad]: And to the world, the one who died is me. || والناس كلها تحسب إن الميت أنا. || そして世間では、死んだのは俺になった。
+INSERT write text=俺は湊だ
+(minato) [tired]: Just write it. One line, that's all. || أكتبها وخلاص. سطر واحد بس. || 書けばいい。たった一行だ。
+WAIT 1.2
+(minato) [sad] -> close: ...But if I show her this... || …بس لو وريتها هذي… || …でも、これを見せたら。
+(minato) [sad]: She'll learn her fiance is dead. || هالبنت بتعرف إن خطيبها مات. || この人は、婚約者が死んだと知る。
+(minato) [cry] -> extreme: And Mom... will learn she lost the son she was proud of, and got the failure back. || وأمي… بتعرف إنها خسرت الولد اللي تفتخر فيه، وبقى لها الفاشل. || 母さんは…自慢の息子を失って、出来損ないの方が残ったと知る。
+SFX rustle gain=.6
+DO minato pose=fists dur=.5
+(minato) [sad]: Only for now. Until my voice comes back. ...Before then, I'll tell them. || بس الحين. لين يرجع صوتي. …وقبلها بقولها. || 今だけだ。声が戻るまで。…それまでに、ちゃんと言う。
+SFX phone_buzz gain=.7
+INSERT phone sender=非通知 msg=着信 clock=02:13 missed=1
+(minato) [shock]: My brother's phone... Who's calling at this hour? || جوال أخوي… مين يتصل بهالوقت؟ || 兄貴のスマホ…。誰だ、こんな時間に。
+SFX impact gain=.4
+CARD もう一つの名前 | THE SECOND NAME | الاسم الثاني
+
+# ---------------------------------------------------------------- scene 4: Inukai's office
+CUE tension
+SCENE office office smoke
+AT inukai x=1100 size=.44 [smirk] ; extra1 x=520 size=.42 [neutral]
+inukai [smirk]: Kurose Minato. 3.8 million yen. With interest, it's past four by now. || كوروسي ميناتو. 3 ملايين و800 ألف ين. ومع الفوايد عدّى الأربعة ملايين. || 黒瀬湊。三百八十万。利息込みで、もう四百は超えたな。
+extra1 [neutral]: His apartment's empty. Nobody's seen him for a week. || شقته فاضية. أسبوع محد شافه. || アパートはもぬけの殻です。一週間、誰も見てません。
+inukai [grin]: That guy was always fast at one thing: running away. || هالرجال من زمان ما يعرف إلا يهرب. || 逃げ足だけは昔から速ぇんだよ、あいつは。
+inukai [cold] -> extreme: Find him. Even if you have to dig up the ground. || دوّروه. ولو تحفرون الأرض. || 探せ。地面掘ってでもな。
+
+# ---------------------------------------------------------------- scene 5: the phone
+CUE warm
+SCENE hospital day ecg
+AT minato x=960 y=1050 size=.4 bed [neutral] ; akari x=600 size=.4 [smile] items.R=phone
+akari [smile] {reach_out}: Here, Hayate-kun, your phone. I charged it for you. || تفضل جوالك. شحنته لك. || はい、颯くんのスマホ。充電しといたよ。
+INSERT phone sender=颯 msg=パスコード clock=14:05
+akari [grin]: Again? You forgot? It's my birthday. Zero, three, one, two. || أفا، نسيت مرة ثانية؟ عيد ميلادي. صفر، ثلاثة، واحد، اثنين. || もう、また忘れたの？私の誕生日でしょ。ゼロ、サン、イチ、ニ。
+akari [smile]: You're always like this with these things. || أنت كذا دايم، تنسى هالأشياء. || 颯くん、こういうところ抜けてるんだから。
+(minato) [neutral]: My brother, forgetting something? Impossible. || أخوي ينسى شي؟ مستحيل. || 兄貴が、何かを忘れる？ありえない。
+(minato) [soft] -> close: ...So he only let his guard down in front of her. || …أو يمكن كان يرخي نفسه قدامها هي بس. || …あいつは、この人の前でだけ、隙を見せてたのか。
+akari [happy]: When you get out, first we write the names on the invitations. Then the last dress fitting. Then... || لما تطلع، أول شي نكتب الأسماء على البطاقات. وبعدين آخر قياس للفستان. وبعدين… || 退院したらね、まず招待状の宛名書き。それから、ドレスの最後の試着。それから…
+akari [sad] {hand_chest}: ...Sorry. After what happened to your brother, and I only talk about me. || …آسفة. صار اللي صار لأخوك، وأنا ما أتكلم إلا عن نفسي. || …ごめん。弟さんのことがあったのに、私ばっかり。
+DO minato head_tilt=-6 dur=.5
+akari [sad]: Minato-san... I never met him once. But you always said: "He's actually kinder than me." || ميناتو… عمري ما شفته. بس أنت دايم كنت تقول: "ترى هو بالحقيقة أطيب مني". || 湊さん…会ったこと、一度もなかったな。颯くん、いつも言ってた。「あいつは、本当は俺より優しいんだ」って。
+DO minato turn=-.6 emotion=cry dur=.8
+WAIT 2.4
+
+# ---------------------------------------------------------------- scene 6: apples, and a flashback
+CUE sad
+SCENE hospital day ecg
+AT minato x=960 y=1050 size=.4 bed [sad] ; shizue x=1320 size=.38 sit=1 chair=1 [soft]
+shizue [soft]: Remember? You two wouldn't eat apples unless they were cut like little rabbits. || تذكر؟ أنتوا الاثنين ما كنتوا تاكلون التفاح إلا مقطّع على شكل أرانب. || 覚えてる？あんたたち、うさぎのりんごじゃないと食べなかったでしょう。
+SCENE washitsu flashback
+AT hayate x=760 size=.24 [happy] outfit=kid_b extra.head_k=1.4 ; minato x=1100 size=.24 [grin] outfit=kid_a extra.bandage=0 extra.head_k=1.4 ; shizue x=1500 size=.38 [smile] extra.age=0
+hayate [happy] {wave}: Mom, look! I wrote my name! || ماما، شوفي! كتبت اسمي! || 母さん、見て！名前、書けたよ！
+minato [grin] {wave}: Me too! || وأنا بعد! || おれも！
+shizue [smile]: Oh Minato, writing with your left hand again. || أفا ميناتو، كتبت باليسار مرة ثانية. || あら湊、また左手で書いて。
+minato [angry] {hips}: 'Cause I write better with this one. || لأن باليسار أكتب أحسن. || だって、こっちの方が上手に書けるもん。
+shizue [soft]: ...You're right. Then that's fine. || …صح. خلاص، اكتب فيها. || …そうね。じゃあ、それでいいわ。
+hayate [angry] {point}: No fair! Then I'll write with my left too! || مب عدل! أجل أنا بعد بكتب باليسار! || ずるい！じゃあ僕も左で書く！
+DO hayate pose=arms_out emotion=happy ; minato pose=arms_out emotion=happy
+SCENE hospital day ecg NOWIDE
+AT minato x=960 y=1050 size=.4 bed [sad] ; shizue x=1320 size=.38 sit=1 chair=1 [soft]
+shizue [soft] {reach_out} -> two: Hayate. || هاياتي. || 颯。
+DO minato pose=reach_out emotion=shock dur=.5
+DO minato pose=idle emotion=neutral dur=.3
+WAIT 1.4
+shizue [sad] -> close: ...Eat plenty. || …كُل زين. || …たくさん食べなさい。
+
+# ---------------------------------------------------------------- scene 7: the bandages come off
+CUE warm
+SCENE hospital day ecg
+AT minato x=960 y=1050 size=.4 bed [neutral] extra.bandage=0 ; doctor x=1340 size=.4 [neutral] ; akari x=580 size=.4 [worried]
+doctor [soft]: All right, open your eyes slowly. || يلا، افتح عيونك على مهلك. || はい、ゆっくり目を開けて。
+akari [smile] -> close: ...Yeah. It's the Hayate-kun I know. || …إيه. هذا هاياتي اللي أعرفه. || …うん。いつもの颯くんだ。
+(minato) [neutral] -> extreme: In the mirror was my brother. || اللي كان في المراية أخوي. || 鏡の中にいたのは、兄貴だった。
+(minato) [sad]: ...No. The same face. Always has been. || …لا. نفس الوجه. من زمان، دايم. || …いや。同じ顔だ。昔から、ずっと。
+(minato) [sad]: Only what was inside was different. || الفرق كان باللي داخل بس. || 違ったのは、中身だけだ。
+akari [smile] {reach_out}: Your hair got long. Let's get it cut when you're out. Parted on the right, like always. || شعرك طال. لما تطلع نروح نقصه. وتفرقه يمين، مثل دايم. || 髪、伸びちゃったね。退院したら切りに行こ。いつもの、右分けにして。
+(minato) [neutral]: Right part. ...I need to remember that. || يمين… لازم أحفظها. || 右分け。…覚えておこう。
+DO akari x=760 head_tilt=12 dur=1.0
+akari [cry] -> close: If anything had happened to you, I couldn't have lived. || لو صار لك شي، أنا ما كنت بقدر أعيش. || 颯くんがいなくなったら、私、生きていけなかった。
+(minato) [sad] -> extreme: With that one sentence, the words that had reached my throat sank again. || بهالكلمة، الكلام اللي وصل لحلقي غرق مرة ثانية. || その一言で、喉まで出かかった言葉は、また沈んだ。
+
+# ---------------------------------------------------------------- scene 8: leaving the hospital
+CUE mystery
+SCENE street cold news
+AT minato x=640 size=.42 outfit=hayate_coat extra.bandage=0 [neutral] ; shizue x=900 size=.38 [neutral] ; akari x=1180 size=.4 [happy]
+akari [happy] {wave}: I'll bring the car around! || بجيب السيارة! || 車、回してくるね！
+DO akari run x=2300
+SCENE street cold news_full NOWIDE
+AT minato x=960 size=.02
+(news) [neutral] -> wide: Police have identified the man who died in the Toko No.7 warehouse fire as Kurose Minato, 27. || أعلنت الشرطة أن الرجل اللي توفى في حريق المستودع رقم 7 بميناء توكو هو كوروسي ميناتو، 27 سنة. || 灯港第七倉庫の火災で死亡した男性について、警察は市内に住む黒瀬湊さん、二十七歳と発表しました。
+(news) [neutral] -> wide: He is believed to have had debt troubles; police are investigating both crime and accident. || ويُعتقد أن عليه مشاكل ديون، والشرطة تحقق هل هي جريمة أو حادث. || 黒瀬さんには借金をめぐるトラブルがあったとみられ、警察は事件と事故の両面で捜査を進めています。
+SCENE street cold news NOWIDE
+AT minato x=640 size=.42 outfit=hayate_coat extra.bandage=0 [shock] ; shizue x=900 size=.38 [sad] turn=.5
+shizue [sad] -> close: ...They only had a picture like that of him. || …ما عندهم صورة له إلا هذي. || …あの子の写真、あんなのしかなかったのね。
+minato [cry] -> extreme: ...Mom. || …يمّه. || …母さん。
+DO shizue turn=-.4 dur=.8
+WAIT 2.6
+SFX phone_ding gain=.3
+shizue [soft] -> close: ...Let's go, Hayate. || …يلا نمشي، هاياتي. || …行きましょう、颯。
+DO minato walk x=1500 ; shizue walk x=1700
+SCENE street night rain NOWIDE
+AT minato x=1100 size=.14 outfit=hayate_coat extra.bandage=0 ; shizue x=1250 size=.13
+(minato) [neutral] -> wide: That day, in the middle of the city, I heard the news of my own funeral. || ذاك اليوم، سمعت خبر موتي في نص المدينة. || その日、俺は自分の葬式の知らせを、街の真ん中で聞いた。
+(minato) [neutral] -> wide: Kurose Minato is dead. || كوروسي ميناتو مات. || 黒瀬湊は死んだ。
+(minato) [neutral] -> wide: —And I came back to life under my brother's name. || —وأنا رجعت للحياة باسم أخوي. || ——そして俺は、兄貴の名前で、生き返った。
+CUE night
+SFX impact gain=.5
+CARD もう一つの名前 | THE SECOND NAME | الاسم الثاني

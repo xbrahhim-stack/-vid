@@ -402,6 +402,8 @@ class Scene:
         if "lamp" in fx: PL.lamp_cone(c, t, sh.get("lamp_x", 1000))
         if "rain" in fx: RAIN.back(c, t)
         if "fire_back" in fx: c.save(); c.translate(0, -230); PL.fire(c, t, 1.15); c.restore()     # a wall of fire behind the characters
+        if "news" in fx: PL.news_screen(c, t, 1150, 90, 720, 405)                                    # big outdoor screen across the street
+        if "news_full" in fx: PL.news_screen(c, t, -80, -40, PL.BW, PL.BH, full=True)
         c.restore()
         # characters
         c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
