@@ -175,25 +175,28 @@ def envelope(sig):
 class Scene:
     def __init__(self, path):
         self.path = path; self.dir = os.path.dirname(os.path.abspath(path))
-        self.d = json.load(open(path, encoding="utf-8"))
+        if path.endswith((".scr", ".txt")):
+            import screenplay; self.d = screenplay.parse(path)
+        else: self.d = json.load(open(path, encoding="utf-8"))
         self.name = os.path.splitext(os.path.basename(path))[0]
         self.shots = []; t = 0.0
         for i, sh in enumerate(self.d["shots"]):
-            sh = dict(sh); sh["_i"] = i; sh["_t0"] = t; t += sh["dur"]; sh["_t1"] = t
+            sh = dict(sh); sh["_i"] = i; sh["lines"] = [dict(x) for x in sh.get("lines", [])]
+            for ln in sh["lines"]:
+                if ln.get("voice"):
+                    vp = ln["voice"] if os.path.isabs(ln["voice"]) else os.path.join(self.dir, ln["voice"])
+                    if os.path.exists(vp):
+                        ln["_sig"] = load_audio(vp); ln["_env"] = envelope(ln["_sig"]); ln.setdefault("dur", len(ln["_sig"]) / SR)
+                    else: print("missing voice:", vp)
+                ln.setdefault("dur", max(1.2, .07 * len(ln.get("en", "")) + .6))
+            if sh.get("dur") == "voice": sh["dur"] = round(max([ln["t"] + ln["dur"] for ln in sh["lines"]] or [1.5]) + .5, 2)
+            sh["_t0"] = t; t += sh["dur"]; sh["_t1"] = t
             cast = {}
             for who, spec in (sh.get("cast") or {}).items():
                 base = dict(self.d.get("cast", {}).get(who, {}))
                 ex = dict(base.get("extra", {}), **spec.get("extra", {}))
                 base.update(spec); base["extra"] = ex; base.setdefault("key", spec.get("key", who)); cast[who] = Track(base)
             sh["_cast"] = cast
-            for ln in sh.get("lines", []):
-                if ln.get("voice"):
-                    vp = ln["voice"] if os.path.isabs(ln["voice"]) else os.path.join(self.dir, ln["voice"])
-                    if os.path.exists(vp):
-                        ln["_sig"] = load_audio(vp); ln["_env"] = envelope(ln["_sig"])
-                        ln.setdefault("dur", len(ln["_sig"]) / SR)
-                    else: print("missing voice:", vp)
-                ln.setdefault("dur", max(1.2, .07 * len(ln.get("en", "")) + .6))
             self.shots.append(sh)
         self.dur = t
 
@@ -516,25 +519,74 @@ class Scene:
         with wave.open(out_wav, "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix.T, -1, 1) * 32767).astype(np.int16).tobytes())
 
-    def render(self, out, shot_range=None):
-        t0, t1 = 0.0, self.dur
-        if shot_range:
-            a, b = shot_range; t0 = self.shots[a]["_t0"]; t1 = self.shots[b]["_t1"]
+    # ---- rendering: every shot is cached as its own video segment (keyed by its content + the code), then joined
+    def _code_hash(self):
+        import hashlib; h = hashlib.sha1()
+        for f in sorted(os.listdir(PA.HERE)):
+            if f.endswith(".py"): h.update(open(os.path.join(PA.HERE, f), "rb").read())
+        return h.hexdigest()[:12]
+
+    def _shot_key(self, sh, nframes, code):
+        import hashlib
+        clean = {k: v for k, v in sh.items() if not k.startswith("_")}
+        voices = [(ln.get("voice"), os.path.getsize(os.path.join(self.dir, ln["voice"])) if ln.get("voice") and os.path.exists(os.path.join(self.dir, ln["voice"])) else 0) for ln in sh.get("lines", [])]
+        blob = json.dumps([clean, self.d.get("cast", {}), nframes, voices, code, FPS, W, H], sort_keys=True, ensure_ascii=False)
+        return hashlib.sha1(blob.encode()).hexdigest()[:20]
+
+    def render(self, out, shot_range=None, cache=True):
+        a, b = shot_range or (0, len(self.shots) - 1)
+        t0, t1 = self.shots[a]["_t0"], self.shots[b]["_t1"]
         wav = PA.work(self.name + "_mix.wav"); self.audio(wav, (t0, t1))
-        ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
-                               "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-c:a", "aac", "-b:a", "192k", "-shortest", out], stdin=subprocess.PIPE)
-        times = [t0 + i / FPS for i in range(int(round((t1 - t0) * FPS)))]
-        jobs = max(1, int(os.environ.get("ANIME_JOBS", os.cpu_count() or 1)))
-        if jobs > 1:
-            import multiprocessing as mp
-            with mp.get_context("fork").Pool(jobs, initializer=_init_worker, initargs=(self.path,)) as pool:
-                for i, buf in enumerate(pool.imap(_render_frame, times, chunksize=4)):
-                    ff.stdin.write(buf)
-                    if i % 150 == 0: print(f"  {i}/{len(times)}", flush=True)
-        else:
-            for tt in times: ff.stdin.write(self.frame(tt).toarray(colorType=skia.kRGBA_8888_ColorType).tobytes())
-        ff.stdin.close(); ff.wait()
+        cdir = PA.work("shot_cache"); os.makedirs(cdir, exist_ok=True); code = self._code_hash()
+        jobs = max(1, int(os.environ.get("ANIME_JOBS", os.cpu_count() or 1))); pool = None
+        segs = []; done = fresh = 0
+        try:
+            for sh in self.shots[a:b + 1]:
+                f0, f1 = int(round(sh["_t0"] * FPS)), int(round(sh["_t1"] * FPS)); nf = f1 - f0
+                if nf <= 0: continue
+                seg = os.path.join(cdir, self._shot_key(sh, nf, code) + ".mp4"); segs.append(seg)
+                if cache and os.path.exists(seg): done += 1; continue
+                ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                                       "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-r", str(FPS), seg + ".tmp.mp4"], stdin=subprocess.PIPE)
+                times = [min(max((f0 + k) / FPS, sh["_t0"] + 1e-6), sh["_t1"] - 1e-6) for k in range(nf)]
+                if jobs > 1:
+                    if pool is None:
+                        import multiprocessing as mp
+                        pool = mp.get_context("fork").Pool(jobs, initializer=_init_worker, initargs=(self.path,))
+                    for buf in pool.imap(_render_frame, times, chunksize=4): ff.stdin.write(buf)
+                else:
+                    for tt in times: ff.stdin.write(self.frame(tt).toarray(colorType=skia.kRGBA_8888_ColorType).tobytes())
+                ff.stdin.close(); ff.wait(); os.replace(seg + ".tmp.mp4", seg); fresh += 1
+                print(f"  shot {sh['_i'] + 1}/{len(self.shots)} rendered ({nf} frames)", flush=True)
+        finally:
+            if pool: pool.close(); pool.join()
+        lst = PA.work(self.name + "_concat.txt")
+        with open(lst, "w") as f:
+            for sg in segs: f.write(f"file '{sg}'\n")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                        "-shortest", out], check=True)
+        print(f"  {fresh} shots rendered, {done} from cache")
+        self.write_srt(os.path.splitext(out)[0], t0, t1)
         return out
+
+    def write_srt(self, base, t0=0.0, t1=None):
+        """Subtitles as files for YouTube: <base>.en.srt, <base>.ar.srt and <base>.srt (English line above Arabic)."""
+        def ts(x):
+            x = max(0.0, x); h = int(x // 3600); m = int(x % 3600 // 60); s_ = x % 60
+            return f"{h:02d}:{m:02d}:{int(s_):02d},{int(round((s_ % 1) * 1000)) % 1000:03d}"
+        cues = []
+        for sh in self.shots:
+            for ln in sh.get("lines", []):
+                a = sh["_t0"] + ln["t"]; b = min(a + ln["dur"], sh["_t1"])
+                if t1 is not None and (b <= t0 or a >= t1): continue
+                cues.append((a - t0, b - t0, ln.get("en", ""), ln.get("ar", "")))
+        for suffix, pick in ((".en.srt", lambda c: c[2]), (".ar.srt", lambda c: c[3]), (".srt", lambda c: "\n".join(x for x in (c[2], c[3]) if x))):
+            with open(base + suffix, "w", encoding="utf-8") as f:
+                k = 0
+                for c in cues:
+                    txt = pick(c)
+                    if not txt: continue
+                    k += 1; f.write(f"{k}\n{ts(c[0])} --> {ts(c[1])}\n{txt}\n\n")
 
 _W = None
 def _init_worker(path):
@@ -546,8 +598,11 @@ def _render_frame(t):
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(); ap.add_argument("scene"); ap.add_argument("-o", "--out"); ap.add_argument("--at"); ap.add_argument("--shots")
+    ap.add_argument("--no-cache", action="store_true"); ap.add_argument("--json", help="screenplay only: write the generated scene JSON here")
     a = ap.parse_args(argv)
     sc = Scene(a.scene)
+    if a.json:
+        json.dump({k: v for k, v in sc.d.items()}, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print(a.json); return
     if a.at:
         for x in a.at.split(","):
             p = PA.out(f"{sc.name}_{float(x):05.1f}.jpg"); sc.frame(float(x)).save(p, skia.kJPEG); print(p)
@@ -556,7 +611,7 @@ def main(argv):
     if a.shots:
         p = a.shots.split("-"); rng = (int(p[0]) - 1, int(p[-1]) - 1)
     out = a.out or PA.out(sc.name + ".mp4")
-    print(sc.render(out, rng), f"{sc.dur:.1f}s")
+    print(sc.render(out, rng, cache=not a.no_cache), f"{sc.dur:.1f}s")
 
 if __name__ == "__main__":
     main(sys.argv[1:])

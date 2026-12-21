@@ -323,12 +323,12 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
                    ('C', -50, ln - 120, -40, 140, -30, 60), ('Z',)], wind, ln, t))
         fill(c, bk, ch["hair"]); fill(c, bk, C('#000000', 40)); stroke(c, bk, LINE, 4)
     if st == "bun":
-        b = skia.Path(); b.addCircle(-150, -112, 56); fill(c, b, ch["hair"]); stroke(c, b, LINE, 4)
-        stroke(c, path([('M', -186, -130), ('Q', -150, -96, -112, -120)]), C(LINE, 150), 3)
+        b = skia.Path(); b.addCircle(-92, -178, 52); fill(c, b, ch["hair"]); stroke(c, b, LINE, 4)
+        stroke(c, path([('M', -132, -192), ('Q', -92, -160, -52, -186)]), C(LINE, 150), 3)
     # skull + nape (skin under the hair; the nape shows below short hair)
     skull = skia.Path(); skull.addCircle(-30, -50, 120); fill(c, skull, skin)
     # face profile (nose to the right)
-    face = path([('M', -20, -150), ('C', 60, -158, 104, -100, 100, -30), ('C', 100, 0, 104, 20, 116, 48), ('L', 128, 62), ('Q', 118, 70, 106, 70),
+    face = path([('M', -20, -150), ('C', 60, -158, 104, -100, 100, -30), ('C', 100, 0, 104, 22, 114, 46), ('Q', 124, 58, 119, 64), ('Q', 113, 70, 105, 70),
                  ('C', 108, 84, 104, 92, 106, 100), ('Q', 100, 108, 104, 116), ('C', 100, 140, 86, 150, 62, 152), ('C', 40, 150, 10, 132, -10, 110),
                  ('L', -30, 60), ('C', -90, 40, -110, -60, -20, -150), ('Z',)])
     fill(c, face, skin)
@@ -336,25 +336,35 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
     fill(c, path([('M', -120, -200), ('L', 140, -200), ('L', 140, -60), ('Q', 40, -40, -120, -70), ('Z',)]), ch["skin_sh"])
     fill(c, path([('M', -40, 60), ('C', 10, 130, 50, 150, 70, 160), ('L', -60, 200), ('Z',)]), ch["skin_sh"]); c.restore()
     stroke(c, face, LINE, 4.5)
-    # eye (profile): a wedge with the iris at the front
-    ok = ex.get("open", 1.0) * (1 - blink)
+    # eye (profile): the same big anime eye as the front view, seen from the side ("<" shape, iris near the front)
+    ok = ex.get("open", 1.0) * (1 - blink); old = bool(ch.get("age"))
     if ex.get("squeeze") or ex.get("happy") or ok < .14:
-        stroke(c, path([('M', 50, 30), ('Q', 66, 38 if not ex.get("happy") else 20, 84, 30)]), LINE, 5)
+        stroke(c, path([('M', 46, 32), ('Q', 70, 40 if not ex.get("happy") else 18, 92, 28)]), LINE, 5.5)
     else:
-        hh = (24 if fem else 18) * ok
-        w_ = path([('M', 52, 30), ('Q', 70, 30 - hh, 86, 22), ('L', 84, 34), ('Q', 70, 30 + hh * .7, 52, 30), ('Z',)])
+        H_ = ((27 if fem else 20) - (5 if old else 0)) * ok
+        w_ = path([('M', 46, 32), ('C', 58, 32 - H_ * 1.05, 80, 30 - H_ * 1.15, 94, 20 - H_ * .25), ('L', 92, 32 + H_ * .3),
+                   ('C', 84, 30 + H_ * .95, 60, 34 + H_ * .7, 46, 32), ('Z',)])
         c.save(); c.clipPath(w_, doAntiAlias=True); fill(c, w_, '#FFFFFF')
-        ir = skia.Path(); ir.addOval(skia.Rect(68, 30 - hh * .9, 82, 30 + hh * .9)); fill(c, ir, ch["eyes"])
-        pu = skia.Path(); pu.addOval(skia.Rect(73, 30 - hh * .4, 80, 30 + hh * .4)); fill(c, pu, LINE)
-        c.drawCircle(76, 30 - hh * .4, 2.6, skia.Paint(Color=C('#FFFFFF'), AntiAlias=True)); c.restore()
-        stroke(c, path([('M', 50, 32), ('Q', 70, 30 - hh - 2, 88, 20)]), LINE, 6)
-        if fem: stroke(c, path([('M', 86, 22), ('L', 96, 14)]), LINE, 4)
+        lk = ex.get("look", (0, 0)); ps = ex.get("pupil", 1.0); ix, iy = 80 + lk[0] * .4, 32 + lk[1]
+        ry = (24 if fem else 20) * ps ** .5; rx = 11 * ps ** .5
+        ir = skia.Path(); ir.addOval(skia.Rect(ix - rx, iy - ry, ix + rx, iy + ry))
+        c.drawPath(ir, skia.Paint(Shader=skia.GradientShader.MakeLinear([(ix, iy - ry), (ix, iy + ry)], [C(LINE), C(ch["eyes"]), C(ch["eyes"])], [0, .45, 1]), AntiAlias=True))
+        pu = skia.Path(); pu.addOval(skia.Rect(ix - 4 * ps, iy - 8 * ps, ix + 4 * ps, iy + 8 * ps)); fill(c, pu, LINE)
+        fill(c, path([('M', 40, 0), ('L', 100, 0), ('L', 100, 30 - H_ * .5), ('Q', 70, 30 - H_ * .3, 40, 32 - H_ * .4), ('Z',)]), C('#8A93B0', 90))   # lid shadow
+        hls = [(-3, -9, 4.6), (3, 7, 2.2)] if ps > .6 else [(-2, -4, 2.2)]
+        if ex.get("shine"):
+            j = math.sin(t * 23) * 1.2; hls = [(-3 + j, -9, 5.5), (3, 7 + j, 3), (-1, 10, 2)]
+            fill(c, path([('M', 40, 32 + H_ * .35), ('Q', 70, 34 + H_ * .5 + math.sin(t * 9) * 1.5, 100, 30 + H_ * .3), ('L', 100, 60), ('L', 40, 60), ('Z',)]), C('#DDF2FF', 150))
+        for dx, dy, r in hls: c.drawCircle(ix + dx, iy + dy, r, skia.Paint(Color=C('#FFFFFF'), AntiAlias=True))
+        c.restore()
+        stroke(c, path([('M', 44, 33), ('C', 58, 32 - H_ * 1.1 - 3, 80, 30 - H_ * 1.2 - 3, 96, 19 - H_ * .25)]), LINE, 8.5 if fem else 7)     # upper lash line
+        if fem: stroke(c, path([('M', 46, 30), ('L', 34, 22)]), LINE, 5)
+        stroke(c, path([('M', 58, 34 + H_ * .6), ('Q', 76, 32 + H_ * .85, 90, 32 + H_ * .35)]), C(LINE, 160), 2.2)                 # lower lid
+        if ch.get("bags"): stroke(c, path([('M', 56, 40 + H_), ('Q', 72, 44 + H_, 88, 38 + H_)]), C(ch["skin_sh"]), 2.5)
     if ch.get("glasses"):
         lens = skia.RRect.MakeRectXY(skia.Rect(56, 10, 96, 52), 10, 10)
         c.drawRRect(lens, skia.Paint(Color=C('#DDEEFF', 40), AntiAlias=True)); c.drawRRect(lens, skia.Paint(Color=C('#3A3E46'), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=4))
         stroke(c, path([('M', 56, 26), ('L', -4, 20)]), C('#3A3E46'), 4)
-    bi, bo = ex.get("brow", (0, 0))
-    stroke(c, path([('M', 48, -4 + bo * .6), ('Q', 70, -14 + (bi + bo) * .3, 92, -8 + bi * .6)]), LINE, 4)
     # mouth
     mk = ex.get("mouth", "line")
     if talk > .05 or mk in ("shout", "o", "smile_open", "sob", "grit_open"):
@@ -392,6 +402,16 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
     elif st == "crop":
         L = [path([('M', -146, 50), ('C', -190, -90, -96, -200, 22, -196), ('C', 96, -192, 124, -130, 108, -70), ('L', 92, -76),
                    ('C', 70, -110, 20, -108, 0, -60), ('L', -4, 10), ('L', -34, -2), ('C', -60, 30, -90, 60, -146, 50), ('Z',)])]
+    FR = {   # the fringe over the forehead, matching the front view: zig-zag tips down to the brows
+        "messy": [(-20, -150), (112, -96), (118, -40), (102, -16), (106, 8), (88, -22), (74, 14), (62, -26), (42, 6), (34, -40), (10, -20), (-4, -70)],
+        "long": [(-20, -150), (112, -96), (116, -40), (110, 0), (98, -30), (88, 4), (76, -32), (62, 0), (50, -34), (34, -8), (24, -40), (-2, -60)],
+        "part_right": [(-20, -150), (116, -110), (126, -60), (118, -18), (104, -44), (92, -24), (80, -56), (56, -40), (30, -70), (-4, -70)],
+        "side_long": [(-20, -150), (116, -100), (124, -40), (122, 40), (104, -6), (90, -36), (60, -30), (30, -60), (-4, -70)],
+        "crop": [(-20, -150), (108, -110), (112, -70), (98, -50), (84, -70), (64, -56), (40, -76), (-4, -80)],
+    }.get(st)
+    if FR:
+        pts = [(x + (sway * .3 if y > -60 else 0), y) for x, y in FR]
+        L.append(path([('M', *pts[0])] + [('L', *p) for p in pts[1:]] + [('Z',)]))
     hair = A.union(L)
     b = hair.getBounds()
     c.drawPath(hair, skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, b.top()), (0, b.bottom())], [C(ch["hair_hi"]), C(ch["hair"]), C(ch["hair"])], [0, .35, 1]), AntiAlias=True))
@@ -404,6 +424,13 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
     # ear (in front of the hair)
     ear = path([('M', -4, 8), ('C', -40, -4, -50, 56, -8, 66), ('Z',)]); fill(c, ear, skin); stroke(c, ear, LINE, 3.5)
     stroke(c, path([('M', -14, 22), ('Q', -32, 30, -16, 50)]), C(ch["skin_sh"]), 4)
+    if ch.get("age"):          # grey streaks (as in the front view)
+        c.save(); c.clipPath(hair, doAntiAlias=True)
+        for x in (-110, -70, -30, 20): stroke(c, path([('M', x + 40, -196), ('Q', x - 10, -130, x - 40, -40)]), C('#A8A2A4', 210), 2.4)
+        c.restore()
+    bi, bo = ex.get("brow", (0, 0)); ba = ch.get("brow_angle", 0)        # brows sit over the fringe, like the front view
+    stroke(c, path([('M', 50, -6 + ba * .5 + bo * .6), ('Q', 72, -14 + (bi + bo) * .3, 96, -10 - ba * .2 + bi * .6)]), LINE, 4.5)
+    if ch.get("age"): stroke(c, path([('M', 104, 74), ('Q', 92, 90, 96, 108)]), C(ch["skin_sh"]), 2.4)
     if ch.get("cap"):
         cp = path([('M', -80, -170), ('Q', 10, -214, 84, -164), ('L', 70, -118), ('Q', 0, -146, -66, -128), ('Z',)]); fill(c, cp, '#FFFFFF'); stroke(c, cp, LINE, 3.5)
         stroke(c, path([('M', -30, -170), ('L', -24, -138)]), C('#D04848'), 8); stroke(c, path([('M', -42, -152), ('L', -12, -156)]), C('#D04848'), 8)
