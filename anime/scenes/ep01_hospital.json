@@ -1,0 +1,516 @@
+{
+ "title": "EP01 — Scene 1 (part): the hospital",
+ "music": "default",
+ "music_volume": 0.45,
+ "music_start": 4,
+ "cast": {
+  "minato": {
+   "key": "minato",
+   "outfit": "gown",
+   "extra": {
+    "bandage": true
+   },
+   "bed": true,
+   "x": 960,
+   "y": 1050,
+   "size": 0.4,
+   "emotion": "tired"
+  },
+  "akari": {
+   "x": 620,
+   "y": 1060,
+   "size": 0.4,
+   "emotion": "cry"
+  },
+  "shizue": {
+   "x": 1320,
+   "y": 1060,
+   "size": 0.38,
+   "emotion": "sad"
+  }
+ },
+ "shots": [
+  {
+   "dur": 3.2,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "wide",
+    "to": {
+     "shot": "medium",
+     "on": "minato"
+    }
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "tired"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 0.6,
+     "dur": 2.3,
+     "en": "\"Lucky\"...?",
+     "ar": "محظوظ…؟"
+    }
+   ]
+  },
+  {
+   "dur": 2.4,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "in": "cut",
+   "out": "cut",
+   "camera": {
+    "shot": "wide",
+    "shake": 3
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 1.0,
+       "turn": -0.5,
+       "dur": 0.5
+      }
+     ]
+    },
+    "akari": {
+     "view": "side",
+     "x": -250,
+     "emotion": "shout",
+     "keys": [
+      {
+       "t": 0,
+       "x": 560,
+       "run": true,
+       "dur": 1.6
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 1.0,
+     "dur": 1.3,
+     "en": "Hayate!",
+     "ar": "هاياتي!",
+     "emotion": "shout"
+    }
+   ]
+  },
+  {
+   "dur": 3.6,
+   "place": "hospital",
+   "grade": "day",
+   "in": "cut",
+   "camera": {
+    "shot": "close",
+    "on": "akari",
+    "ots": "minato"
+   },
+   "cast": {
+    "minato": {},
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "sob"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 0.3,
+     "dur": 3.1,
+     "en": "Thank God... thank God! Three days you didn't wake up, and I... I...",
+     "ar": "الحمد لله… والله الحمد لله! ثلاث أيام ما صحيت، وأنا… أنا…",
+     "emotion": "sob"
+    }
+   ]
+  },
+  {
+   "dur": 3.4,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "akari",
+     "minato"
+    ],
+    "to": {
+     "shot": "two",
+     "on2": [
+      "akari",
+      "minato"
+     ]
+    },
+    "zoom_mul": 1.0
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "turn": -0.4
+      },
+      {
+       "t": 0.4,
+       "hold": "akari",
+       "dur": 1.0
+      }
+     ]
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "turn": 0.4,
+       "emotion": "cry"
+      },
+      {
+       "t": 0.4,
+       "hold": "minato",
+       "dur": 1.0
+      }
+     ],
+     "x": 680
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 1.2,
+     "dur": 2.0,
+     "en": "Who is she?",
+     "ar": "مين هذي؟"
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "close",
+    "on": "akari",
+    "ots": "minato",
+    "to": {
+     "shot": "close",
+     "on": "akari",
+     "zoom_mul": 1.1
+    }
+   },
+   "cast": {
+    "minato": {},
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "smile",
+       "turn": 0.25
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 0.3,
+     "dur": 3.7,
+     "en": "The wedding invitations came yesterday... You promised we'd look at them together, remember?",
+     "ar": "بطاقات العرس وصلت أمس… مو وعدتني نشوفها سوا؟",
+     "emotion": "smile"
+    }
+   ]
+  },
+  {
+   "dur": 2.8,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "extreme",
+    "on": "minato"
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "shock",
+       "turn": -0.2
+      },
+      {
+       "t": 1.6,
+       "emotion": "sad"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 0.3,
+     "dur": 2.3,
+     "en": "A wedding... My brother's fiancée.",
+     "ar": "عرس… هذي خطيبة أخوي."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "wide"
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 1.5,
+       "turn": 0.5,
+       "dur": 0.9
+      }
+     ]
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "worried",
+       "turn": 0.5
+      }
+     ]
+    },
+    "shizue": {
+     "view": "side",
+     "x": 1880,
+     "emotion": "sad",
+     "keys": [
+      {
+       "t": 0.6,
+       "x": 1360,
+       "walk": true,
+       "dur": 3.4
+      }
+     ]
+    }
+   },
+   "lines": []
+  },
+  {
+   "dur": 3.8,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "minato",
+     "shizue"
+    ]
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "turn": 0.45,
+       "emotion": "sad"
+      },
+      {
+       "t": 0.3,
+       "hold": "shizue",
+       "dur": 1.4
+      }
+     ]
+    },
+    "shizue": {
+     "x": 1290,
+     "keys": [
+      {
+       "t": 0,
+       "turn": -0.45,
+       "emotion": "sad"
+      },
+      {
+       "t": 0.3,
+       "hold": "minato",
+       "dur": 1.4
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "shizue",
+     "t": 1.8,
+     "dur": 1.8,
+     "en": "...Hayate.",
+     "ar": "…هاياتي.",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "dur": 3.2,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "close",
+    "on": "shizue",
+    "ots": "minato"
+   },
+   "cast": {
+    "minato": {},
+    "shizue": {
+     "x": 1290,
+     "keys": [
+      {
+       "t": 0,
+       "turn": -0.3,
+       "emotion": "cry"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "shizue",
+     "t": 0.5,
+     "dur": 2.3,
+     "en": "...Welcome home.",
+     "ar": "…الحمد لله على سلامتك.",
+     "emotion": "cry"
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "place": "hospital",
+   "grade": "day",
+   "camera": {
+    "shot": "close",
+    "on": "minato",
+    "to": {
+     "shot": "extreme",
+     "on": "minato"
+    }
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "sad",
+       "turn": 0.3
+      },
+      {
+       "t": 2.2,
+       "emotion": "angry",
+       "dur": 0.3
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 0.2,
+     "dur": 2.0,
+     "en": "Mom. Five years... her face is so much smaller than I remember.",
+     "ar": "أمي. وجهها بعد خمس سنين أصغر بكثير من اللي أذكره."
+    },
+    {
+     "who": "minato",
+     "vo": true,
+     "t": 2.3,
+     "dur": 2.0,
+     "en": "I have to tell them. I'm not Hayate.",
+     "ar": "لازم أقول لهم إني مب هاياتي."
+    }
+   ]
+  },
+  {
+   "dur": 3.4,
+   "place": "hospital",
+   "grade": "day",
+   "fx": [
+    "ecg"
+   ],
+   "in": "cut",
+   "camera": {
+    "shot": "two",
+    "on2": [
+     "akari",
+     "minato"
+    ]
+   },
+   "cast": {
+    "minato": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "pain",
+       "turn": -0.3
+      }
+     ]
+    },
+    "akari": {
+     "keys": [
+      {
+       "t": 0,
+       "emotion": "worried",
+       "turn": 0.4
+      },
+      {
+       "t": 0.6,
+       "touch": "minato",
+       "dur": 0.8
+      }
+     ],
+     "x": 730
+    }
+   },
+   "lines": [
+    {
+     "who": "akari",
+     "t": 0.5,
+     "dur": 2.7,
+     "en": "No, Hayate. You're not allowed to talk.",
+     "ar": "لا، هاياتي. ممنوع تتكلم.",
+     "emotion": "soft"
+    }
+   ]
+  }
+ ]
+}

@@ -13,9 +13,13 @@ Procedural 2D anime renderer (pure skia-python + numpy + ffmpeg). Everything is 
 | `trailer.py` | The 60 s trailer. `python3 anime/trailer.py out.mp4 [t1,t2…]` (times = preview stills). |
 | `walk_demo.py`, `moves_demo.py` | Motion demos (walk; run/sit/touch/3-4 view/inserts). |
 | `poses_sheet.py`, `body_sheet.py`, `expr_sheet.py` | Model sheets. |
+| `scene.py` | **Scene renderer**: a JSON scene file → video. Cast with keyframes (x, size, turn, sit, lean, pose blending, emotion, walk/run, hold/touch/hug), camera presets (`wide`, `full`, `medium`, `close`, `extreme`, `two`), push-ins (`to`), over-the-shoulder foreground (`ots`), depth of field, grades, fx (rain, ecg, fire, smoke, lamp, blinds), wrapped EN/AR subtitles, voice files with lip-sync from their loudness, music ducked under speech, parallel rendering (all cores; `ANIME_JOBS=n`). Format documented at the top of the file. |
+| `scenes/` | Scene files. `ep01_hospital.json`: Episode 1, scene 1 (part), ~39 s. |
 | `story/` | Season bible (22 episodes) and the Episode 1 script (JP / romaji / Arabic). |
 
 ```bash
+python3 anime/scene.py anime/scenes/ep01_hospital.json            # -> anime/out/ep01_hospital.mp4
+python3 anime/scene.py anime/scenes/ep01_hospital.json --at 7.5    # preview still
 python3 anime/music.py                       # once
 python3 anime/moves_demo.py anime/out/moves.mp4
 python3 anime/moves_demo.py x 9.6,26         # preview stills -> anime/out/_md_*.jpg

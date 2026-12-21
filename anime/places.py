@@ -205,6 +205,19 @@ def mirror_room():
     return _finish(s, 6)
 
 # ------------------------------------------------------------------ rain (per frame)
+# ------------------------------------------------------------------ the family dining room (warm lamp)
+def dining():
+    s = skia.Surface(BW, BH); c = s.getCanvas()
+    c.drawPaint(skia.Paint(Shader=lin(0, 0, 0, BH, ['#6B5442', '#4A3A2E'])))
+    for i in range(9): c.drawRect(skia.Rect(i * 260, 0, i * 260 + 6, 760), P('#3A2C22', 120))                 # wall panels
+    win = skia.Rect(1250, 150, 1750, 560); c.drawRect(win, skia.Paint(Shader=lin(0, 150, 0, 560, ['#1A2440', '#2C3A60'])))
+    for k in range(1, 3): c.drawRect(skia.Rect(1250 + k * 166, 150, 1256 + k * 166, 560), P('#2A2018'))
+    c.drawRect(skia.Rect(1236, 140, 1764, 572), skia.Paint(Color=A.C('#2A2018'), Style=skia.Paint.kStroke_Style, StrokeWidth=16))
+    c.drawRect(skia.Rect(0, 760, BW, BH), skia.Paint(Shader=lin(0, 760, 0, BH, ['#3A2E26', '#241C16'])))
+    c.drawRect(skia.Rect(300, 240, 560, 520), P('#8A7A62')); c.drawRect(skia.Rect(318, 258, 542, 502), P('#C8B48E'))     # a framed photo
+    glow(c, 1000, 60, 420, '#FFD7A0', 110)
+    return _finish(s, 7)
+
 class Rain:
     def __init__(self, n=380, seed=3, near=45):
         r = random.Random(seed)

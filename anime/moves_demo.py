@@ -6,18 +6,7 @@ W, H, FPS = 1920, 1080, 30
 ONLY = [float(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2 else None
 PORT = PL.port_night(); CORR = PL.corridor(); HOSP = PL.hospital(); OFF = PL.office(); RAIN = PL.Rain()
 
-def dining():
-    s = skia.Surface(PL.BW, PL.BH); c = s.getCanvas()
-    c.drawPaint(skia.Paint(Shader=PL.lin(0, 0, 0, PL.BH, ['#6B5442', '#4A3A2E'])))
-    for i in range(9): c.drawRect(skia.Rect(i * 260, 0, i * 260 + 6, 760), PL.P('#3A2C22', 120))                 # wall panels
-    win = skia.Rect(1250, 150, 1750, 560); c.drawRect(win, skia.Paint(Shader=PL.lin(0, 150, 0, 560, ['#1A2440', '#2C3A60'])))
-    for k in range(1, 3): c.drawRect(skia.Rect(1250 + k * 166, 150, 1256 + k * 166, 560), PL.P('#2A2018'))
-    c.drawRect(skia.Rect(1236, 140, 1764, 572), skia.Paint(Color=A.C('#2A2018'), Style=skia.Paint.kStroke_Style, StrokeWidth=16))
-    c.drawRect(skia.Rect(0, 760, PL.BW, PL.BH), skia.Paint(Shader=PL.lin(0, 760, 0, PL.BH, ['#3A2E26', '#241C16'])))
-    c.drawRect(skia.Rect(300, 240, 560, 520), PL.P('#8A7A62')); c.drawRect(skia.Rect(318, 258, 542, 502), PL.P('#C8B48E'))     # a framed photo
-    PL.glow(c, 1000, 60, 420, '#FFD7A0', 110)
-    return PL._finish(s, 7)
-DIN = dining()
+DIN = PL.dining()
 
 def grade(c, g, fn):
     c.saveLayer(None, skia.Paint(ColorFilter=g)); fn(); c.restore()

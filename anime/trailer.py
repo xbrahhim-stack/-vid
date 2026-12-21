@@ -8,8 +8,8 @@ from engine import kit, artext
 
 W, H, FPS = 1920, 1080, 30
 DUR = 60.0
-OUT = sys.argv[1] if len(sys.argv) > 1 else PA.out("trailer.mp4")
-ONLY = [float(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2 else None   # preview: render stills at these times
+OUT = sys.argv[1] if __name__ == "__main__" and len(sys.argv) > 1 else PA.out("trailer.mp4")
+ONLY = [float(x) for x in sys.argv[2].split(",")] if __name__ == "__main__" and len(sys.argv) > 2 else None   # preview: render stills at these times
 
 AR = kit._face("pro31/Almarai-Bold.ttf", "pro31/Almarai-Bold.ttf")
 EN = kit._face("pro31/Poppins-SemiBold.ttf", "pro31/Poppins-SemiBold.ttf")
