@@ -28,6 +28,7 @@ pose (arm angles blend over "dur"), emotion (switches with a blink), walk/run (t
 hold (name: hold hands, front view), touch (name: hand on that character's shoulder), hug (name: side view), look_at (name).
 """
 import zlib, paths as PA
+import lighting as LT
 import json, math, os, sys, subprocess, wave
 import numpy as np, skia
 import anime_draw as A, anime_body as B, places as PL, inserts as I, sfx as S, score as SC
@@ -406,12 +407,19 @@ class Scene:
         focus = (sh.get("camera") or {}).get("focus") or (sh.get("camera") or {}).get("on")
         g = sh.get("grade", "none"); gcf = GRADES.get(g) if g != "fire" else T.G_FIRE(t)
         c.saveLayer(None, skia.Paint(ColorFilter=gcf) if gcf else None)
+        LIGHT = LT.auto_light(sh)
         for layer in ("base", "over"):
             for w in order:
                 if w == (sh.get("camera") or {}).get("ots"): continue          # drawn as the big foreground shoulder instead
+                st_ = states[w]; lit = LIGHT is not None
+                if lit:     # each character in its own layer: cel shadow, rim light, bold outer line on restore
+                    s_ = st_["size"]; side = 1 if LIGHT["x"] >= st_["x"] else -1
+                    bounds = None if st_.get("rot") else skia.Rect(st_["x"] - 900 * s_, st_["y"] - 2600 * s_, st_["x"] + 900 * s_, st_["y"] + 200 * s_)
+                    c.saveLayer(bounds, skia.Paint(ImageFilter=LT.make_filter(LIGHT, side, 2000 * s_ * z, t)))
                 blur = (z - 1.2) * 2.5 if (focus and w != focus and z > 1.4) else 0
                 if blur > .5: soft(c, lambda cc, w=w: self.draw_char(cc, sh, w, states[w], lt, t, layer, states), blur * z)
                 else: self.draw_char(c, sh, w, states[w], lt, t, layer, states)
+                if lit: LT.up_light(c, LIGHT, st_["x"], st_["y"], st_["size"], t); c.restore()
         for bm in sh.get("beams", []):         # fallen steel shelving: [x1, y1, x2, y2]
             x1, y1, x2, y2 = bm; L = math.hypot(x2 - x1, y2 - y1); a = math.degrees(math.atan2(y2 - y1, x2 - x1))
             c.save(); c.translate(x1, y1); c.rotate(a)
