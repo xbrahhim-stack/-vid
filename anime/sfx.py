@@ -223,21 +223,49 @@ def _amb(name, sec):
             for k in range(int(sec)):                           # wall clock
                 i = int(k * SR); m = 1500
                 if i + m < n: out[0, i:i + m] += bp(rng.standard_normal(m), 2500, 6000) * np.exp(-np.arange(m) / SR * 300) * .015
+    elif name == "cafe":            # low murmur, cups and spoons, the espresso machine now and then
+        for ch in range(2): out[ch] += bp(pink(n, rng), 180, 900) * .22 * (1 + .3 * lp(rng.standard_normal(n), 1.5) * 20)
+        for _ in range(int(sec * .9)):
+            i = rng.integers(0, n - 4000); m = 3000; tt = np.arange(m) / SR; f0 = rng.uniform(2400, 4200)
+            clink = np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 60) * rng.uniform(.01, .03); p = rng.uniform(-.7, .7)
+            out[0, i:i + m] += clink * (1 - p) / 2; out[1, i:i + m] += clink * (1 + p) / 2
+        for at in (sec * .4,):
+            i = int(at * SR); m = int(3 * SR); st_ = hp(lp(rng.standard_normal(m), 5000), 1500) * np.sin(np.pi * np.arange(m) / m) ** .5 * .04
+            out[0, i:i + m] += st_; out[1, i:i + m] += st_ * .7
+    elif name == "tower":           # sealed glass: air handling, a faint city far below
+        mono(lp(pink(n, rng), 90) * .3)
+        out[0] += hp(lp(pink(n, rng), 2500), 600) * .008; out[1] += hp(lp(pink(n, rng), 2500), 600) * .008
+    elif name == "cemetery":        # evening wind in the trees, crows far off
+        for ch in range(2): out[ch] += bp(pink(n, rng), 300, 2500) * .25 * (.5 + .5 * np.sin(2 * np.pi * .07 * t + ch)) ** 2
+        for _ in range(int(sec / 8)):
+            i = rng.integers(0, n - 2 * SR); m = int(.35 * SR); tt = np.arange(m) / SR
+            caw = bp(np.sin(2 * np.pi * np.cumsum(650 - 200 * tt) / SR) * (1 + rng.standard_normal(m) * .3), 500, 2500) * np.sin(np.pi * tt / .35) * .02
+            caw = reverb(caw, 2.0, .6, 5)[:m]; p = rng.uniform(-.8, .8); out[0, i:i + m] += caw * (1 - p); out[1, i:i + m] += caw * (1 + p)
+    elif name == "station":         # big hall: crowd wash, footsteps, the departure chime
+        mono(lp(pink(n, rng), 400) * .3)
+        for ch in range(2): out[ch] += bp(pink(n, rng), 300, 1500) * .12
+        for _ in range(int(sec * 2)):
+            i = rng.integers(0, n - 3000); m = 2000; p = rng.uniform(-1, 1)
+            st_ = bp(rng.standard_normal(m), 300, 3000) * np.exp(-np.arange(m) / SR * 120) * .02; out[0, i:i + m] += st_ * (1 - p) / 2; out[1, i:i + m] += st_ * (1 + p) / 2
+        i = int(sec * .55 * SR); m = int(2.4 * SR); tt = np.arange(m) / SR
+        ch_ = sum((tt > d) * np.sin(2 * np.pi * f * (tt - d)) * np.exp(-np.maximum(0, tt - d) * 2.5) for f, d in ((659, 0), (523, .4), (587, .8), (392, 1.2)))
+        ch_ = reverb(ch_, 2.6, .8, 13)[:m] * .012; out[0, i:i + m] += ch_; out[1, i:i + m] += ch_
     else: raise KeyError(name)
     # make it loop seamlessly: crossfade the last second into the first
     f = SR; w = np.linspace(0, 1, f)
     out[:, :f] = out[:, :f] * w + out[:, -f:] * (1 - w)
     return out[:, :-f].astype(np.float32)
 
-AMB_GAIN = {"rain": .5, "port": .55, "warehouse": .55, "fire": .5, "hospital": .45, "corridor": .45, "street": .5, "office": .6, "room": .7}
+AMB_GAIN = {"cafe": .6, "tower": .55, "cemetery": .6, "station": .55, "rain": .5, "port": .55, "warehouse": .55, "fire": .5, "hospital": .45, "corridor": .45, "street": .5, "office": .6, "room": .7}
 def ambience(name, seconds):
     """A stereo bed of the given length, looped from a 24-second cached loop."""
     loop = _amb(name, 25.0); reps = int(math.ceil(seconds * SR / loop.shape[1])) + 1
     return np.tile(loop, (1, reps))[:, : int(seconds * SR)] * AMB_GAIN.get(name, .5)
 
-STEP_FOR_PLACE = {"port": "wet", "street": "wet", "warehouse": "hard", "hospital": "hard", "corridor": "hard", "office": "soft", "dining": "soft", "mirror": "soft"}
+STEP_FOR_PLACE = {"port": "wet", "street": "wet", "warehouse": "hard", "hospital": "hard", "corridor": "hard", "office": "soft", "dining": "soft", "mirror": "soft",
+                  "cafe": "soft", "tower": "hard", "cemetery": "soft", "station": "hard", "apartment": "soft", "washitsu": "soft"}
 AMB_FOR_PLACE = {"port": "port", "warehouse": "warehouse", "hospital": "hospital", "corridor": "corridor", "street": "street", "office": "office",
-                 "dining": "room", "mirror": "room"}
+                 "dining": "room", "mirror": "room", "cafe": "cafe", "tower": "tower", "cemetery": "cemetery", "station": "station", "apartment": "room", "washitsu": "room"}
 
 if __name__ == "__main__":
     names = ["step_hard", "step_wet", "run_hard", "explosion", "impact", "beam_crash", "body_fall", "rustle", "ecg_beep", "phone_buzz", "phone_ding",

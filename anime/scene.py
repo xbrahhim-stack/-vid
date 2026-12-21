@@ -36,9 +36,12 @@ import trailer as T
 
 W, H, FPS, SR = 1920, 1080, 30, 48000
 GRADES = {"night": T.G_NIGHT, "lamp": T.G_LAMP, "day": T.G_DAY, "cold": T.G_COLD, "screen": T.G_SCREEN, "office": T.G_OFFICE,
-          "red": T.G_RED, "gray": T.GRAY, "none": None}
+          "red": T.G_RED, "gray": T.GRAY, "none": None,
+          "dusk": T.M(1.06, .04, 0, 0, .03, 0, .86, 0, 0, 0, 0, 0, .74, 0, .02, 0, 0, 0, 1, 0),                                  # sunset
+          "flashback": T.M(.55, .3, .1, 0, .08, .22, .55, .1, 0, .07, .2, .3, .4, 0, .05, 0, 0, 0, 1, 0)}                       # faded sepia memories
 PLACES = {"port": PL.port_night, "warehouse": PL.warehouse, "hospital": PL.hospital, "corridor": PL.corridor, "street": PL.street_night,
-          "office": PL.office, "mirror": PL.mirror_room, "dining": PL.dining}
+          "office": PL.office, "mirror": PL.mirror_room, "dining": PL.dining, "cafe": PL.cafe, "tower": PL.tower, "cemetery": PL.cemetery,
+          "station": PL.station, "apartment": PL.apartment, "washitsu": PL.washitsu}
 _BG = {}
 RAIN = PL.Rain()
 ROUTE = {("front", "side"): ["front", "side"], ("side", "front"): ["side", "front"], ("front", "back"): ["front", "side", "back"],

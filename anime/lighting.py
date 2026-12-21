@@ -25,6 +25,14 @@ def auto_light(sh):
     fx = set(sh.get("fx", [])); g = sh.get("grade", "none"); place = sh.get("place")
     if fx & {"fire", "fire_back", "fire_low"} or g == "fire":
         base = dict(x=W / 2, rim="#FFB060", shade="#6E3E4E", k=1.0, back=True, up="#FF8A3A", flicker=True)
+    elif g == "dusk" or place == "cemetery":
+        base = dict(x=W * .75, rim="#FFC080", shade="#6A4A6A", k=.95)
+    elif place == "cafe":
+        base = dict(x=W * .5, rim="#FFD49A", shade="#8A6050", k=.7)
+    elif place == "tower":
+        base = dict(x=W * .5, rim="#9EC2FF", shade="#3A4060", k=.9, back=True)
+    elif place in ("station", "apartment", "washitsu"):
+        base = dict(x=W * (.7 if place == "washitsu" else .3), rim="#FFF6E4" if place == "washitsu" else "#FFFFFF", shade="#9A98AE", k=.6)
     elif "lamp" in fx or g == "lamp":
         base = dict(x=sh.get("lamp_x", 1000), rim="#FFD9A0", shade="#5A5070", k=.85)
     elif g == "night" or place in ("port", "street") or "rain" in fx:

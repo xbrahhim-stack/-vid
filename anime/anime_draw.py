@@ -44,7 +44,22 @@ CHARS = {
                    coat_sh="#CBD0D6", shirt="#5E7A96", tie="#2C3E58", brow_angle=0, glasses=True, age=True),
     "shizue": dict(sex="f", hair="#3A3436", hair_hi="#6A6264", eyes="#4A3A30", skin="#F0D2BE", skin_sh="#D6A890",
                    style="bun", coat="#6E7B6A", coat_sh="#525C4F", shirt="#EDE6DA", tie=None, burn=False, brow_angle=-4, age=True, lips="#C98878"),
+    # 早瀬 澪 Hayase Mio: childhood friend, runs the little cafe. Chin-length bob, warm chestnut hair, green eyes.
+    "mio": dict(sex="f", hair="#6A3428", hair_hi="#A0604A", eyes="#3E7A5E", skin="#F8DECE", skin_sh="#E6B8A2", style="bob",
+                coat="#C98A5A", coat_sh="#A86E44", shirt="#F4EEE2", tie=None, brow_angle=-3, lips="#DA8A80"),
+    # 鷹宮 剛三 Takamiya Gozo: 64, owner of the shipping company. Silver hair combed back, hard square face, calm and frightening.
+    "takamiya": dict(sex="m", hair="#8E9098", hair_hi="#D6D8DE", eyes="#2C2A2C", skin="#EAC8B0", skin_sh="#C99C84", style="slick",
+                     coat="#26262C", coat_sh="#16161A", shirt="#E8E4DC", tie="#7A1E2A", jaw="square", brow_angle=9, age=True, bags=True),
 }
+
+# passers-by / extras: a few looks to fill streets, offices, the hospital and the station
+_EXTRA = [("m", "#2A2420", "#5A4A40", "crop", "#5A6470", "#F0D0BA"), ("m", "#1A1A20", "#40404A", "part_right", "#3A4A3A", "#E8C8B0"),
+          ("m", "#5A4232", "#8A6A54", "messy", "#7A6A58", "#F2D4C0"), ("m", "#3A3A3E", "#8A8A90", "slick", "#2E3440", "#E6C4AC"),
+          ("f", "#2A2226", "#5A4A50", "long", "#A86A6A", "#F6DACA"), ("f", "#6A4A2A", "#9A7A52", "bob", "#5A7A9A", "#F8DECE"),
+          ("f", "#1E1A1E", "#4A4450", "bun", "#6A5A7A", "#F2D4C2"), ("f", "#8A6A4A", "#BA9A72", "side_long", "#7A8A5A", "#F6DCCC")]
+for _i, (_sx, _h, _hh, _st, _co, _sk) in enumerate(_EXTRA):
+    CHARS[f"extra{_i + 1}"] = dict(sex=_sx, hair=_h, hair_hi=_hh, eyes="#3A3430", skin=_sk, skin_sh="#D6A890", style=_st, coat=_co, coat_sh=_co,
+                                   shirt="#E8E6E0", tie=None, brow_angle=0, extra=True, age=_st == "slick")
 
 def face_path(sex):
     w = 92 if sex == "m" else 88
@@ -99,6 +114,9 @@ def draw_hair_back(c, ch, t):
         p = path([('M', -108, -60), ('C', -150, 60, -165 + sway, 230, -150 + sway, 380), ('Q', -75, 400, 0, 380), ('Q', 75, 400, 150 + sway, 380),
                   ('C', 165 + sway, 230, 150, 60, 108, -60), ('Z',)])
         fill(c, p, C(col)); fill(c, p, skia.Color(0, 0, 0, 60)); stroke(c, p, LINE, 4.5)
+    elif st == "bob":
+        p = path([('M', -112, -60), ('C', -138, 20, -134, 90, -122, 130), ('Q', 0, 150, 122, 130), ('C', 134, 90, 138, 20, 112, -60), ('Z',)])
+        fill(c, p, C(col)); fill(c, p, skia.Color(0, 0, 0, 70)); stroke(c, p, LINE, 4.5)
     elif st == "bun":
         bun = skia.Path(); bun.addCircle(0, -158, 44); fill(c, bun, col); stroke(c, bun, LINE, 4)
         stroke(c, path([('M', -30, -150), ('Q', 0, -130, 30, -150)]), C(LINE, 150), 2.5)
@@ -113,6 +131,9 @@ def draw_head_back(c, ch, t):
         p = path([('M', -112, -40), ('C', -150, 60, -165 + sway, 230, -150 + sway, 380), ('L', -120 + sway, 350), ('L', -96 + sway, 392), ('L', -60 + sway, 356),
                   ('L', -30 + sway, 398), ('L', 0, 360), ('L', 30 + sway, 398), ('L', 60 + sway, 356), ('L', 96 + sway, 392), ('L', 120 + sway, 350), ('L', 150 + sway, 380),
                   ('C', 165 + sway, 230, 150, 60, 112, -40), ('C', 128, -130, 70, -190, 0, -190), ('C', -70, -190, -128, -130, -112, -40), ('Z',)])
+    elif st == "bob":
+        p = path([('M', -124, 130), ('C', -136, 60, -132, 0, -118, -40), ('C', -128, -130, -96, -192, 0, -194), ('C', 96, -192, 128, -130, 118, -40),
+                  ('C', 132, 0, 136, 60, 124, 130), ('Q', 60, 146, 0, 140), ('Q', -60, 146, -124, 130), ('Z',)])
     elif st == "bun":       # pulled up: tight over the skull, short at the nape, the bun on the back of the head
         p = path([('M', -66, 92), ('C', -90, 60, -96, 20, -98, -20), ('C', -128, -100, -96, -192, 0, -194), ('C', 96, -192, 128, -100, 98, -20),
                   ('C', 96, 20, 90, 60, 66, 92), ('Q', 0, 70, -66, 92), ('Z',)])
@@ -179,6 +200,14 @@ def hair_shapes(ch, t):
     elif st == "side_long":   # a long fringe over one eye
         for a in [(-70, -88, -104, 30, 26, 6), (30, -100, 10, 66, 70, -16), (80, -84, 96, 70, 26, -6), (104, -50, 118, 96, 16, 0), (-104, -40, -118, 86, 14, 0)]:
             add(*a, sw=.5)
+    elif st == "bob":    # chin length, a blunt fringe cut just above the brows, the ends curling in under the jaw
+        L.append(path([('M', -106, -72), ('C', -60, -104, 60, -104, 106, -72), ('L', 102, -12), ('L', 74, -4), ('L', 64, -20), ('L', 38, -2), ('L', 26, -18),
+                       ('L', 0, 0), ('L', -12, -18), ('L', -40, -2), ('L', -52, -20), ('L', -78, -4), ('L', -102, -12), ('Z',)]))
+        for x_ in (-64, -26, 14, 52): strands.append((x_, -96, x_ + 4, -6, 0))
+        for s_ in (-1, 1):
+            L.append(path([('M', 100 * s_, -96), ('C', 136 * s_, -10, 134 * s_, 70, 126 * s_ + sway * .4, 122), ('Q', 114 * s_, 136, 90 * s_, 128),
+                           ('L', 98 * s_, 108), ('C', 102 * s_, 40, 98 * s_, 0, 80 * s_, -60), ('Z',)]))
+            strands.append((110 * s_, -40, 118 * s_, 110, 0))
     elif st == "crop":   # short, a bit messy, greying
         for a in [(-80, -84, -96, -18, 22, 4), (-44, -96, -50, -34, 22, -4), (-8, -100, -2, -40, 22, 4), (30, -98, 40, -36, 22, -4),
                   (66, -88, 86, -26, 20, 4), (98, -58, 112, 10, 14, 0), (-102, -46, -114, 10, 13, 0)]:

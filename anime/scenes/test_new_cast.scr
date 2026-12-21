@@ -1,0 +1,22 @@
+# New cast and locations: Mio's cafe, Takamiya's tower, the station lockers, the cemetery at dusk
+TITLE TEST — new cast
+CUE warm
+SCENE cafe
+AT mio x=1250 [smile] ; minato x=650
+mio [smile]: The usual? || نفس كل مرة؟ || いつもの？
+minato [soft] {hand_chest}: ...Yes. Thank you. || ...إيه. شكراً. || …うん、ありがとう。
+(mio) [worried] {think}: He's holding the cup with his left hand. || ماسك الكوب بيده اليسار. || 左手でカップを持ってる…
+CUE tension
+SCENE tower night
+AT takamiya x=1150 [cold] ; minato x=700
+takamiya [cold]: Your brother was a careful man. || أخوك كان رجال حذر. || 君の兄は慎重な男だった。
+minato [worried] {fists}: Was. || كان. || …だった、か。
+SCENE station cold
+AT minato x=1100 ; extra1 x=300 size=.38 ; extra5 x=1700 size=.38
+DO extra1 walk x=1600 ; extra5 walk x=200
+minato [shock] {cover_mouth}: Locker 207... || خزانة ٢٠٧... || 207番…
+CUE sad
+SCENE cemetery dusk
+AT minato x=900 [sad] ; mio x=1350 [sad]
+DO minato view=back
+mio [cry]: He'd want you to live. || كان بيبيك تعيش. || 生きてほしいって、思ってるよ。

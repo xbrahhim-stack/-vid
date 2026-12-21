@@ -22,8 +22,20 @@ OUTFIT = {
     "shizue": dict(top="#6E7B6A", top_sh="#525C4F", inner="#EDE6DA", skirt="#4A4440", pants=None, shoes="#2A2420", coat_len=-940, legs="#D8BCA8"),
     "soma": dict(top="#8C7E64", top_sh="#6E624C", inner="#D8D4C8", tie="#3A4A5A", pants="#4A4A44", shoes="#221E1A", coat_len=-560),
     "inukai": dict(top="#E6E2DA", top_sh="#BEB8AC", inner="#5A2A6A", pants="#D8D4CA", shoes="#6A4A2A", coat_len=-930),
+    "mio": dict(top="#C98A5A", top_sh="#A86E44", inner="#F4EEE2", skirt="#4E4440", pants=None, shoes="#5A3A2A", coat_len=-1000, legs="#EED0BE", apron="#EDE4D4"),
+    "takamiya": dict(top="#26262C", top_sh="#16161A", inner="#E8E4DC", tie="#7A1E2A", pants="#202024", shoes="#0E0E10", coat_len=-1010, vest="#33333A"),
     "himuro": dict(top="#16181E", top_sh="#0C0D11", inner="#22252C", tie="#9AA4B0", pants="#14161B", shoes="#08090B", coat_len=-930),
 }
+
+_EXO = [dict(top="#5A6470", top_sh="#444C56", inner="#E8E6E0", pants="#2E3238", shoes="#1A1A1C", coat_len=-930),
+        dict(top="#3A4A3A", top_sh="#2A362A", inner="#DCD8CC", pants="#2A2A2A", shoes="#18140F", coat_len=-1010, tie="#4A3A2A"),
+        dict(top="#7A6A58", top_sh="#5E5244", inner="#2E2E34", pants="#3A4A60", shoes="#4A3A2A", coat_len=-1040),
+        dict(top="#2E3440", top_sh="#20242C", inner="#F0F0F0", pants="#22262E", shoes="#0E0E10", coat_len=-1010, tie="#2A3A6A"),
+        dict(top="#A86A6A", top_sh="#8A5252", inner="#F4EEE8", skirt="#2E2A30", pants=None, shoes="#2A2020", coat_len=-940, legs="#EED2C2"),
+        dict(top="#5A7A9A", top_sh="#46627E", inner="#FFFFFF", skirt="#C8B89A", pants=None, shoes="#6A5040", coat_len=-1000, legs="#F0D4C4"),
+        dict(top="#6A5A7A", top_sh="#544662", inner="#EAE6EE", pants="#2E2A34", shoes="#1A1618", coat_len=-900),
+        dict(top="#7A8A5A", top_sh="#626E48", inner="#F2EEE0", skirt="#4A4A52", pants=None, shoes="#3A2E26", coat_len=-1000, legs="#F0D6C6")]
+for _i, _o in enumerate(_EXO): OUTFIT[f"extra{_i + 1}"] = _o
 
 OUTFITS = {   # named overrides, e.g. outfit="gown"
     "gown": dict(top="#C4D6E0", top_sh="#9FB6C4", inner="#D9E6EE", tie=None, coat_len=-1000, pants="#B8CCD8", shoes="#DADADA"),
@@ -325,6 +337,24 @@ def draw_full(c, key, t, x, y, s, pose="idle", walk=None, emotion=None, look=(0,
                         path([('M', S + 40, SH_Y - 60), ('L', S - 90, SH_Y - 60), ('L', S - 60, 200), ('L', S + 40, 200), ('Z',)]), skia.Color(0, 0, 0, int(50 * abs(turn))))
         c.restore()
         stroke(c, torso, LINE, 5)
+        if o.get("vest") and not back:      # waistcoat under the jacket (three-piece suit)
+            v_ = path([('M', -40, SH_Y + 20), ('L', 0, SH_Y + 150), ('L', 40, SH_Y + 20), ('L', 60, WAIST_Y + 30), ('L', 0, WAIST_Y + 70), ('L', -60, WAIST_Y + 30), ('Z',)])
+            fill(c, v_, o["vest"]); stroke(c, v_, LINE, 3)
+            for k_ in range(3): c.drawCircle(0, SH_Y + 220 + k_ * 110, 6, skia.Paint(Color=C('#8A8A90'), AntiAlias=True))
+            if o.get("tie"): fill(c, path([('M', -11, SH_Y - 14), ('L', 11, SH_Y - 14), ('L', 8, SH_Y + 140), ('L', -8, SH_Y + 140), ('Z',)]), o["tie"])
+        if o.get("apron"):
+            if back:       # the ties: a bow at the small of the back
+                stroke(c, path([('M', -S + 40, WAIST_Y - 30), ('L', S - 40, WAIST_Y - 30)]), C(o["apron"]), 14)
+                for sd in (-1, 1):
+                    bw = path([('M', 0, WAIST_Y - 30), ('Q', 50 * sd, WAIST_Y - 80, 70 * sd, WAIST_Y - 30), ('Q', 50 * sd, WAIST_Y + 10, 0, WAIST_Y - 30), ('Z',)]); fill(c, bw, o["apron"]); stroke(c, bw, LINE, 3)
+                    stroke(c, path([('M', 0, WAIST_Y - 30), ('Q', 20 * sd, WAIST_Y + 60, 30 * sd, WAIST_Y + 120)]), C(o["apron"]), 10)
+            else:
+                ap = path([('M', -80, SH_Y + 110), ('L', 80, SH_Y + 110), ('L', 90, WAIST_Y - 40), ('L', S - 10, WAIST_Y - 20), ('L', S + 10, -560), ('Q', 0, -540, -S - 10, -560),
+                           ('L', -S + 10, WAIST_Y - 20), ('L', -90, WAIST_Y - 40), ('Z',)])
+                fill(c, ap, o["apron"]); stroke(c, ap, LINE, 3.5)
+                for sd in (-1, 1): stroke(c, path([('M', 80 * sd, SH_Y + 110), ('L', 70 * sd, SH_Y - 30)]), C(o["apron"]), 12)
+                pk = path([('M', -70, WAIST_Y + 60), ('L', 70, WAIST_Y + 60), ('L', 66, WAIST_Y + 180), ('L', -66, WAIST_Y + 180), ('Z',)]); stroke(c, pk, C(LINE, 150), 2.5)
+                stroke(c, path([('M', 0, WAIST_Y + 60), ('L', 0, WAIST_Y + 180)]), C(LINE, 150), 2.5)
         if o.get("stetho") and not back:
             stroke(c, path([('M', -70, SH_Y - 20), ('C', -110, SH_Y + 160, -60, SH_Y + 330, -20, SH_Y + 380)]), C('#2A2C30'), 9)
             stroke(c, path([('M', 70, SH_Y - 20), ('C', 110, SH_Y + 160, 60, SH_Y + 300, 30, SH_Y + 360)]), C('#2A2C30'), 9)
@@ -389,10 +419,12 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
     st = ch["style"]; sway = math.sin(t * 1.6) * 3
     # back hair masses (behind the skull and the neck)
     if st in ("long", "side_long") or (fem and st not in ("bun", "crop")):
-        ln = 330 if st == "long" else 170
+        ln = 330 if st == "long" else 110 if st == "bob" else 170
         bk = path(_wind([('M', 30, -196), ('C', -120, -200, -196, -90, -186, 40), ('C', -180, 150 + ln * .2, -150 + sway, ln - 40, -128 + sway, ln + 40),
                    ('L', -110 + sway, ln - 10), ('L', -86 + sway, ln + 28), ('L', -74 + sway * .6, ln - 30), ('L', -52 + sway * .5, ln + 4),
                    ('C', -50, ln - 120, -40, 140, -30, 60), ('Z',)], wind, ln, t))
+        if st == "bob":      # smooth, cut straight at the jaw line, ends turned under
+            bk = path(_wind([('M', 30, -196), ('C', -120, -200, -194, -90, -186, 10), ('C', -182, 80, -166, 124, -130, 138), ('Q', -80, 148, -30, 130), ('L', -30, 60), ('Z',)], wind, 120, t))
         fill(c, bk, ch["hair"]); fill(c, bk, C('#000000', 40)); stroke(c, bk, LINE, 4)
     if st == "bun":
         b = skia.Path(); b.addCircle(-92, -178, 52); fill(c, b, ch["hair"]); stroke(c, b, LINE, 4)
@@ -471,6 +503,8 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
                    ('L', -4, 14), ('L', -34, -2), ('C', -52, 30, -70, 84, -92, 106), ('Q', -126, 106, -150, 70), ('Z',)])]
     elif st == "side_long":
         for a in [(80, -130, 130 + sway * .4, 40, 34), (-100, -110, -200, -40, 26), (-120, -20, -196, 60, 22)]: L.append(spike(*a))
+    elif st == "bob":       # a curtain of hair over the ear down to the jaw
+        L.append(path(_wind([('M', -90, -80), ('C', -110, 20, -100, 100, -90 + sway * .4, 136), ('Q', -30, 146, 20, 128), ('C', 16, 60, 18, 0, 20, -80), ('Z',)], wind, 120, t)))
     elif st == "crop":
         L = [path([('M', -146, 50), ('C', -190, -90, -96, -200, 22, -196), ('C', 96, -192, 124, -130, 108, -70), ('L', 92, -76),
                    ('C', 70, -110, 20, -108, 0, -60), ('L', -4, 10), ('L', -34, -2), ('C', -60, 30, -90, 60, -146, 50), ('Z',)])]
@@ -479,6 +513,7 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
         "long": [(-20, -150), (112, -96), (116, -40), (110, 0), (98, -30), (88, 4), (76, -32), (62, 0), (50, -34), (34, -8), (24, -40), (-2, -60)],
         "part_right": [(-20, -150), (116, -110), (126, -60), (118, -18), (104, -44), (92, -24), (80, -56), (56, -40), (30, -70), (-4, -70)],
         "side_long": [(-20, -150), (116, -100), (124, -40), (122, 40), (104, -6), (90, -36), (60, -30), (30, -60), (-4, -70)],
+        "bob": [(-20, -150), (112, -98), (118, -40), (114, -10), (102, -24), (90, -6), (76, -24), (56, -8), (40, -30), (20, -40), (-4, -70)],
         "crop": [(-20, -150), (108, -110), (112, -70), (98, -50), (84, -70), (64, -56), (40, -76), (-4, -80)],
     }.get(st)
     if FR:
@@ -494,8 +529,9 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0, wind=0.0):
     c.restore()
     stroke(c, hair, LINE, 4.2)
     # ear (in front of the hair)
-    ear = path([('M', -4, 8), ('C', -40, -4, -50, 56, -8, 66), ('Z',)]); fill(c, ear, skin); stroke(c, ear, LINE, 3.5)
-    stroke(c, path([('M', -14, 22), ('Q', -32, 30, -16, 50)]), C(ch["skin_sh"]), 4)
+    if st != "bob":
+        ear = path([('M', -4, 8), ('C', -40, -4, -50, 56, -8, 66), ('Z',)]); fill(c, ear, skin); stroke(c, ear, LINE, 3.5)
+        stroke(c, path([('M', -14, 22), ('Q', -32, 30, -16, 50)]), C(ch["skin_sh"]), 4)
     if ch.get("age"):          # grey streaks (as in the front view)
         c.save(); c.clipPath(hair, doAntiAlias=True)
         for x in (-110, -70, -30, 20): stroke(c, path([('M', x + 40, -196), ('Q', x - 10, -130, x - 40, -40)]), C('#A8A2A4', 210), 2.4)
@@ -667,6 +703,10 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
         stroke(c, torso, LINE, 5)
         stroke(c, path([('M', 70, SH_Y - 10), ('L', 40, SH_Y + 140), ('L', 70, WAIST_Y + 60)]), C(LINE, 150), 3)
         stroke(c, path([('M', -40, SH_Y + 60), ('Q', -10, SH_Y + 400, -30, WAIST_Y + 40)]), C(LINE, 70), 3)               # side seam / fold
+        if o.get("apron"):
+            ap = path([('M', 70, SH_Y + 110), ('L', 118 + bust * .4, SH_Y + 130), ('C', 120, WAIST_Y - 100, 100, WAIST_Y, 112, WAIST_Y + 40), ('L', 150, -560), ('L', 60, -560), ('L', 60, SH_Y + 120), ('Z',)])
+            fill(c, ap, o["apron"]); stroke(c, ap, LINE, 3.5)
+            stroke(c, path([('M', 60, WAIST_Y - 30), ('L', -112, WAIST_Y - 30)]), C(o["apron"]), 12)
         if not o.get("skirt") or L_ < WAIST_Y:
             col_ = path([('M', -86, SH_Y - 30), ('L', -76, SH_Y - 96), ('Q', -10, SH_Y - 104, 40, SH_Y - 70), ('L', 70, SH_Y - 26), ('Q', -10, SH_Y - 50, -86, SH_Y - 30), ('Z',)])
             fill(c, col_, o["top"]); fill(c, col_, C('#000000', 30)); stroke(c, col_, LINE, 3.5)
