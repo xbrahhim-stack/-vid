@@ -1,8 +1,6 @@
 {
  "title": "EP01 「火の夜」 Night of Fire — part 1 (opening + hospital)",
- "music": "default",
- "music_volume": 0.42,
- "music_start": 0,
+ "music_volume": 0.45,
  "cast": {
   "akari": {
    "emotion": "cry"
@@ -256,7 +254,8 @@
      "pose": "idle",
      "turn": -0.4
     }
-   }
+   },
+   "cue": "mystery"
   },
   {
    "place": "warehouse",
@@ -554,7 +553,8 @@
     }
    ],
    "in": "cut",
-   "out": "cut"
+   "out": "cut",
+   "cue": "tension"
   },
   {
    "place": "warehouse",
@@ -693,7 +693,21 @@
    },
    "cast": {},
    "in": "flash",
-   "out": "fade"
+   "out": "fade",
+   "cue": "none",
+   "sfx": [
+    {
+     "t": 0,
+     "s": "explosion",
+     "gain": 1.0
+    },
+    {
+     "t": 0.9,
+     "s": "glass",
+     "gain": 0.4,
+     "pan": 0.4
+    }
+   ]
   },
   {
    "place": "warehouse",
@@ -720,7 +734,16 @@
      "emotion": "pain"
     }
    },
-   "in": "fade"
+   "in": "fade",
+   "cue": "climax",
+   "sfx": [
+    {
+     "t": 0.5,
+     "s": "beam_crash",
+     "gain": 0.6,
+     "pan": -0.3
+    }
+   ]
   },
   {
    "place": "warehouse",
@@ -791,6 +814,13 @@
      "ar": "أخوي! هيه، أخوي!",
      "dur": 2.5
     }
+   ],
+   "sfx": [
+    {
+     "t": 1.25,
+     "s": "body_fall",
+     "gain": 0.45
+    }
    ]
   },
   {
@@ -841,7 +871,8 @@
      "ar": "روح…! بسرعة…!",
      "dur": 2.2
     }
-   ]
+   ],
+   "cue": "sad"
   },
   {
    "place": "warehouse",
@@ -927,7 +958,16 @@
      "dur": 3.2
     }
    ],
-   "out": "cut"
+   "out": "cut",
+   "sfx": [
+    {
+     "t": 2.6,
+     "s": "beam_crash",
+     "gain": 0.4,
+     "pan": 0.3,
+     "var": 1
+    }
+   ]
   },
   {
    "dur": 1.0,
@@ -937,7 +977,8 @@
     "ar": ""
    },
    "in": "flash",
-   "out": "cut"
+   "out": "cut",
+   "cue": "none"
   },
   {
    "dur": 4.0,
@@ -956,7 +997,24 @@
      "dur": 3.0
     }
    ],
-   "in": "cut"
+   "in": "cut",
+   "sfx": [
+    {
+     "t": 0.2,
+     "s": "heartbeat",
+     "gain": 0.5
+    },
+    {
+     "t": 1.4,
+     "s": "heartbeat",
+     "gain": 0.4
+    },
+    {
+     "t": 2.6,
+     "s": "heartbeat",
+     "gain": 0.3
+    }
+   ]
   },
   {
    "dur": 5.0,
@@ -964,7 +1022,15 @@
     "jp": "もう一つの名前",
     "en": "THE SECOND NAME",
     "ar": "الاسم الثاني"
-   }
+   },
+   "cue": "night",
+   "sfx": [
+    {
+     "t": 0,
+     "s": "impact",
+     "gain": 0.5
+    }
+   ]
   },
   {
    "place": "hospital",
@@ -1012,7 +1078,8 @@
      "dur": 2.6
     }
    ],
-   "in": "fade"
+   "in": "fade",
+   "cue": "hospital"
   },
   {
    "place": "hospital",
@@ -1318,6 +1385,14 @@
      "ar": "هاياتي!",
      "emotion": "shout"
     }
+   ],
+   "sfx": [
+    {
+     "t": 0,
+     "s": "door_open",
+     "gain": 0.6,
+     "pan": -0.5
+    }
    ]
   },
   {
@@ -1584,7 +1659,8 @@
      "size": 0.38
     }
    },
-   "lines": []
+   "lines": [],
+   "cue": "sad"
   },
   {
    "dur": 3.8,
@@ -1813,5 +1889,6 @@
     }
    ]
   }
- ]
+ ],
+ "cue": "night"
 }

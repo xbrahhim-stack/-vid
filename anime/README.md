@@ -14,6 +14,8 @@ Procedural 2D anime renderer (pure skia-python + numpy + ffmpeg). Everything is 
 | `walk_demo.py`, `moves_demo.py` | Motion demos (walk; run/sit/touch/3-4 view/inserts). |
 | `poses_sheet.py`, `body_sheet.py`, `expr_sheet.py` | Model sheets. |
 | `scene.py` | **Scene renderer**: a JSON scene file → video. Cast with keyframes (x, size, turn, sit, lean, pose blending, emotion, walk/run, hold/touch/hug), camera presets (`wide`, `full`, `medium`, `close`, `extreme`, `two`), push-ins (`to`), over-the-shoulder foreground (`ots`), depth of field, grades, fx (rain, ecg, fire / fire_back / fire_low, beams, smoke, lamp, blinds), held items (`coat`, `phone`), outfit changes, whole-body rotation (`rot`, e.g. lying down), wrapped EN/AR subtitles, voice files with lip-sync from their loudness, music ducked under speech, parallel rendering (all cores; `ANIME_JOBS=n`). Format documented at the top of the file. |
+| `sfx.py` | Procedural sound: ambience beds (port, warehouse, fire, hospital, corridor, street, office, room, rain) and one-shots (footsteps on wet/hard/soft floors, explosion, impact, beams, body fall, cloth, heart monitor, phone, heartbeat, doors, glass). `python3 anime/sfx.py` writes a demo. |
+| `score.py` | Original music cues as seamless loops: night, sad, tension, warm, mystery, climax, hospital. |
 | `scenes/` | Scene files. `ep01_part1.json`: Episode 1 opening — rainy port, missed calls, warehouse, coat handoff, fire, title card, hospital (nurse, doctor, Akari) — 44 shots, ~2:34. `ep01_hospital.json`: the hospital part alone, ~39 s. |
 | `story/` | Season bible (22 episodes) and the Episode 1 script (JP / romaji / Arabic). |
 

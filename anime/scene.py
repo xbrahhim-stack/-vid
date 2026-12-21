@@ -14,9 +14,15 @@ Scene format (all times in seconds; positions in 1920x1080 stage pixels; y = flo
      "cast": {"minato": {"view": "front", "x": 900, "y": 1040, "size": 0.42, "bed": true,
                          "keys": [{"t": 0, "emotion": "tired"}, {"t": 1.5, "turn": 0.4, "dur": 0.8}, {"t": 2, "pose": "chest"}]}},
      "lines": [{"who": "akari", "t": 0.4, "dur": 2.2, "en": "...", "ar": "...", "jp": "...", "voice": "voices/030.wav", "emotion": "cry"}],
-     "insert": {"kind": "phone|write|letter", ...}, "card": {"jp": "...", "en": "...", "ar": "..."}
+     "insert": {"kind": "phone|write|letter", ...}, "card": {"jp": "...", "en": "...", "ar": "..."},
+     "cue": "sad",                      # music cue from here on (score.py: night sad tension warm mystery climax hospital | "none"), crossfaded
+     "amb": "rain" | ["fire", "rain"] | null, "amb_gain": 1.0,     # override the ambience bed (default: from the place and fx)
+     "sfx": [{"t": 0.5, "s": "explosion", "gain": 0.9, "pan": 0}]     # extra effects (sfx.py)
   }]
 }
+Sound: the top level takes "cue" (the opening music cue), "music_volume", "amb_volume", "sfx_volume". Automatic: an ambience bed per place,
+rain/fire beds from fx, footsteps from walking/running (surface from the place), cloth rustle on outfit/item/sit/hug changes,
+phone buzz/ding on phone inserts, heart-monitor beeps with "ecg", an impact on flash cuts. Music ducks under voices; stereo mix.
 Keys (per character): any of x, y, size, turn, sit, lean, head_tilt, facing (numbers: eased over "dur", default 0.6 s),
 pose (arm angles blend over "dur"), emotion (switches with a blink), walk/run (true: legs animate while x moves),
 hold (name: hold hands, front view), touch (name: hand on that character's shoulder), hug (name: side view), look_at (name).
@@ -24,7 +30,7 @@ hold (name: hold hands, front view), touch (name: hand on that character's shoul
 import paths as PA
 import json, math, os, sys, subprocess, wave
 import numpy as np, skia
-import anime_draw as A, anime_body as B, places as PL, inserts as I
+import anime_draw as A, anime_body as B, places as PL, inserts as I, sfx as S, score as SC
 import trailer as T
 
 W, H, FPS, SR = 1920, 1080, 30, 48000
@@ -142,6 +148,19 @@ def load_audio(path):
     """Any audio file -> float32 mono at SR (via ffmpeg)."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).copy()
+
+def _box(x, k):
+    """Moving average (centred) in O(n)."""
+    c = np.concatenate([[0.0], np.cumsum(x, dtype=np.float64)]); h = k // 2
+    i0 = np.clip(np.arange(len(x)) - h, 0, len(x)); i1 = np.clip(np.arange(len(x)) + k - h, 0, len(x))
+    return ((c[i1] - c[i0]) / k).astype(np.float32)
+
+def load_audio_st(path):
+    """Any audio file -> float32 stereo (2, n) at SR."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.copy()
+
+SC_GAIN = {"night": 1.0, "sad": .9, "tension": .85, "warm": .9, "mystery": 1.0, "climax": .9, "hospital": 1.0}
 
 def envelope(sig):
     """Mouth opening per video frame from a voice recording (RMS, normalised, slightly smoothed)."""
@@ -392,29 +411,110 @@ class Scene:
             c.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial((W / 2, H / 2), W * .7, [skia.Color(0, 0, 0, 0), skia.Color(0, 0, 0, 120)], [0.6, 1.0])))
 
     # ---- audio mix
+    # ---- sound: voices, music cues, ambience beds and effects (stereo)
+    def _pan(self, sh, who):
+        if who not in sh.get("_cast", {}): return 0.0
+        return max(-1, min(1, (self.state(sh, who, 0)["x"] - W / 2) / (W / 2))) * .45
+
+    def _auto_fx(self, sh):
+        """Effects implied by what happens on screen: footsteps, clothes, phone, heart monitor, flash cuts."""
+        ev = []; t0 = sh["_t0"]; place = sh.get("place"); fx = sh.get("fx") or []
+        surf = S.STEP_FOR_PLACE.get(place, "hard")
+        for who, tr in sh.get("_cast", {}).items():
+            last = None; side = tr.spec.get("view", "front") == "side"
+            for i in range(int(sh["dur"] * 100)):
+                lt = i / 100; st = self.state(sh, who, lt); s = st["size"]
+                moving = abs(st["vx"]) > 20; ph = None; run = False
+                if moving and (st["view"] == "side" or side):
+                    if st["run"]: ph = st["dist"] / (1300 * s); run = True
+                    elif st["walk"]: ph = st["dist"] / (780 * s)
+                elif moving: ph = lt
+                k = None if ph is None else math.floor(ph * 2)
+                if k is not None and last is not None and k != last:
+                    g = min(1.3, s / .42) * (.55 if run else .38)
+                    ev.append((t0 + lt, ("run_" if run else "step_") + ("wet" if surf == "wet" else "hard" if run else surf), g, self._pan_x(st["x"]), k))
+                last = k
+            for key in tr.keys:                                   # clothes: outfit/items/sit/hug/hold/touch changes
+                if any(x in key for x in ("outfit", "items")): ev.append((t0 + key.get("t", 0), "rustle", .5, 0, 0))
+                elif any(x in key for x in ("sit", "hug", "hold", "touch", "pose")): ev.append((t0 + key.get("t", 0), "rustle_soft", .3, 0, 0))
+        ins = sh.get("insert")
+        if ins and ins.get("kind") == "phone":
+            ev.append((t0 + ins.get("arrive", .5), "phone_buzz" if ins.get("missed") else "phone_ding", .5, 0, 0))
+        if "ecg" in fx:
+            k0 = math.ceil(t0 * .9); k1 = math.floor((t0 + sh["dur"]) * .9)
+            for k in range(k0, k1 + 1): ev.append((k / .9, "ecg_beep", .16, .5, 0))
+        explicit = sh.get("sfx", [])
+        if sh.get("in") == "flash" and not any(e.get("t", 0) < .3 for e in explicit): ev.append((t0, "impact", .7, 0, 0))
+        for e in explicit: ev.append((t0 + e.get("t", 0), e["s"], e.get("gain", .8), e.get("pan", 0), e.get("var", 0)))
+        return ev
+
+    def _pan_x(self, x): return max(-1, min(1, (x - W / 2) / (W / 2))) * .5
+
     def audio(self, out_wav, shots=None):
-        n = int(self.dur * SR) + SR; mix = np.zeros(n, np.float32); voice = np.zeros(n, np.float32)
+        n = int(self.dur * SR) + SR
+        voice = np.zeros((2, n), np.float32); music = np.zeros((2, n), np.float32); amb = np.zeros((2, n), np.float32); fxb = np.zeros((2, n), np.float32)
         for sh in self.shots:
             for ln in sh.get("lines", []):
-                if "_sig" in ln:
-                    a = int((sh["_t0"] + ln["t"]) * SR); sig = ln["_sig"] * ln.get("gain", 1.0); voice[a:a + len(sig)] += sig[:max(0, n - a)]
-        mus = self.d.get("music", "default")
-        if mus:
+                if "_sig" in ln: S.place_into(voice, ln["_sig"] * ln.get("gain", 1.0), sh["_t0"] + ln["t"], 1.0, 0 if ln.get("vo") else self._pan(sh, ln.get("who")) * .5)
+        vact = _box((np.abs(voice[0]) + np.abs(voice[1]) > .01).astype(np.float32), SR // 4)
+        vact = np.clip(vact * 3, 0, 1)
+        # music: cues that change per shot ("cue": name | "none"), crossfaded; or the legacy single track
+        cues = [(0.0, self.d.get("cue"))] + [(sh["_t0"] + sh.get("cue_at", 0), sh["cue"]) for sh in self.shots if "cue" in sh]
+        if any(c for _, c in cues):
+            segs = []
+            for i, (ta, c) in enumerate(cues):
+                if i and c == segs[-1][1]: continue
+                segs.append([ta, c])
+            for i, (ta, c) in enumerate(segs):
+                tb = segs[i + 1][0] if i + 1 < len(segs) else n / SR
+                if not c or c == "none": continue
+                m = load_audio_st(SC.cue(c)); a, b = int(ta * SR), int(min(n / SR, tb + 2.0) * SR)
+                reps = int(np.ceil((b - a) / m.shape[1])) + 1; seg = np.tile(m, (1, reps))[:, : b - a] * SC_GAIN.get(c, 1.0)
+                env = np.ones(b - a, np.float32); fi = int(1.0 * SR if i else .05 * SR); env[:fi] = np.linspace(0, 1, fi)
+                fo0 = int((tb - ta) * SR)
+                if fo0 < b - a: fl = (b - a) - fo0; env[fo0:] = np.linspace(1, 0, fl)
+                music[:, a:b] += seg * env
+            music *= self.d.get("music_volume", .5)
+        elif self.d.get("music", "default"):
+            mus = self.d.get("music", "default")
             mp = PA.MUSIC if mus == "default" else (mus if os.path.isabs(mus) else os.path.join(self.dir, mus))
             if mus == "default" and not os.path.exists(mp): subprocess.run([sys.executable, os.path.join(PA.HERE, "music.py")], check=True)
-            m = load_audio(mp)[int(self.d.get("music_start", 0) * SR):]
-            reps = int(np.ceil(n / max(1, len(m)))); m = np.tile(m, reps)[:n] * self.d.get("music_volume", .55)
-            act = np.convolve((np.abs(voice) > .01).astype(np.float32), np.ones(SR // 4) / (SR // 4), mode="same")      # duck music under speech
-            duck = 1 - .6 * np.clip(act * 3, 0, 1)
-            fade = np.ones(n, np.float32); f = int(1.5 * SR); fade[-f - SR:-SR] = np.linspace(1, 0, f); fade[-SR:] = 0
-            mix += m * duck * fade
-        mix += voice
-        pk = np.max(np.abs(mix)) if len(mix) else 1
-        if pk > .98: mix *= .98 / pk
+            m = load_audio_st(mp)[:, int(self.d.get("music_start", 0) * SR):]
+            reps = int(np.ceil(n / max(1, m.shape[1]))); music += np.tile(m, (1, reps))[:, :n] * self.d.get("music_volume", .55)
+        fade = np.ones(n, np.float32); f = int(1.5 * SR); fade[-f - SR:-SR] = np.linspace(1, 0, f); fade[-SR:] = 0
+        music *= (1 - .6 * vact) * fade
+        # ambience: one continuous bed per name, gated per shot and smoothed at the joins
+        gains = {}; last = []
+        for sh in self.shots:
+            place = sh.get("place"); fx = sh.get("fx") or []
+            if "amb" in sh: names = [sh["amb"]] if isinstance(sh["amb"], str) else list(sh["amb"] or [])
+            elif "card" in sh: names = []
+            elif place: names = [S.AMB_FOR_PLACE[place]] if place in S.AMB_FOR_PLACE else []
+            else: names = [x for x in last] if sh.get("insert") else []
+            if "rain" in fx and "port" not in names and "street" not in names and "rain" not in names: names.append("rain")
+            if any(x in fx for x in ("fire", "fire_back", "fire_low")): names.append("fire")
+            g = sh.get("amb_gain", .7 if (sh.get("insert") and not place) else 1.0)
+            a, b = int(sh["_t0"] * SR), int(sh["_t1"] * SR)
+            for nm in names: gains.setdefault(nm, np.zeros(n, np.float32))[a:b] = g
+            last = names
+        k = int(.3 * SR)
+        for nm, g in gains.items():
+            g = _box(g, k)
+            amb += S.ambience(nm, n / SR)[:, :n] * g
+        amb *= (1 - .3 * vact) * self.d.get("amb_volume", 1.0)
+        # effects
+        for sh in self.shots:
+            for (ta, name, g, pan, var) in self._auto_fx(sh):
+                try: S.place_into(fxb, S.shot(name, var), ta, g * self.d.get("sfx_volume", 1.0), pan)
+                except KeyError: print("unknown sfx:", name)
+        mix = voice + music + amb + fxb
+        mix = np.tanh(mix * 1.2) / np.tanh(1.2)                    # gentle limiter
+        pk = np.max(np.abs(mix)) if mix.size else 1
+        if pk > .97: mix *= .97 / pk
         if shots:
-            a, b = int(shots[0] * SR), int(shots[1] * SR); mix = mix[a:b]
+            a, b = int(shots[0] * SR), int(shots[1] * SR); mix = mix[:, a:b]
         with wave.open(out_wav, "wb") as w:
-            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
+            w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix.T, -1, 1) * 32767).astype(np.int16).tobytes())
 
     def render(self, out, shot_range=None):
         t0, t1 = 0.0, self.dur
