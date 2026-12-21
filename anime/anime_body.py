@@ -63,6 +63,18 @@ def tapered(c, a, b, w0, w1, col, outline=3.5):
     p = A.union([q, c1, c2])
     fill(c, p, col); stroke(c, p, LINE, outline)
 
+def spike(rx, ry, tx, ty, w, curl=0.0):
+    """A hair lock whose root is perpendicular to its direction (works for locks pointing sideways)."""
+    dx, dy = tx - rx, ty - ry; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L * w, dx / L * w
+    mx, my = (rx + tx) / 2 + nx * curl / max(w, 1), (ry + ty) / 2 + ny * curl / max(w, 1)
+    return path([('M', rx + nx, ry + ny), ('Q', mx + nx * .55, my + ny * .55, tx, ty), ('Q', mx - nx * .55, my - ny * .55, rx - nx, ry - ny), ('Z',)])
+
+def _seg(a, b, w0, w1):
+    dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
+    q = path([('M', a[0] + nx * w0, a[1] + ny * w0), ('L', b[0] + nx * w1, b[1] + ny * w1), ('L', b[0] - nx * w1, b[1] - ny * w1), ('L', a[0] - nx * w0, a[1] - ny * w0), ('Z',)])
+    c1 = skia.Path(); c1.addCircle(a[0], a[1], w0); c2 = skia.Path(); c2.addCircle(b[0], b[1], w1)
+    return A.union([q, c1, c2])
+
 def fk(origin, angles, lengths):
     """Forward kinematics; angles in degrees from straight down, accumulated."""
     x, y = origin; a = 0.0; pts = [(x, y)]
@@ -303,11 +315,18 @@ def shoulder_at(x, y, s, side, fem=False, sit=False):
 def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
     ex = A.EXPR.get(emotion or "neutral", A.EXPR["neutral"]); fem = ch["sex"] == "f"; skin = ch["skin"]
     st = ch["style"]; sway = math.sin(t * 1.6) * 3
-    # back hair masses
-    if st == "long":
-        p = path([('M', -40, -150), ('C', -170, -120, -190 + sway, 120, -150 + sway, 330), ('L', -40, 300), ('C', -60, 150, -30, 40, 10, -40), ('Z',)]); fill(c, p, ch["hair"]); stroke(c, p, LINE, 4)
+    # back hair masses (behind the skull and the neck)
+    if st in ("long", "side_long") or (fem and st not in ("bun", "crop")):
+        ln = 330 if st == "long" else 170
+        bk = path([('M', 30, -196), ('C', -120, -200, -196, -90, -186, 40), ('C', -180, 150 + ln * .2, -150 + sway, ln - 40, -128 + sway, ln + 40),
+                   ('L', -110 + sway, ln - 10), ('L', -86 + sway, ln + 28), ('L', -74 + sway * .6, ln - 30), ('L', -52 + sway * .5, ln + 4),
+                   ('C', -50, ln - 120, -40, 140, -30, 60), ('Z',)])
+        fill(c, bk, ch["hair"]); fill(c, bk, C('#000000', 40)); stroke(c, bk, LINE, 4)
     if st == "bun":
-        b = skia.Path(); b.addCircle(-110, -110, 50); fill(c, b, ch["hair"]); stroke(c, b, LINE, 4)
+        b = skia.Path(); b.addCircle(-150, -112, 56); fill(c, b, ch["hair"]); stroke(c, b, LINE, 4)
+        stroke(c, path([('M', -186, -130), ('Q', -150, -96, -112, -120)]), C(LINE, 150), 3)
+    # skull + nape (skin under the hair; the nape shows below short hair)
+    skull = skia.Path(); skull.addCircle(-30, -50, 120); fill(c, skull, skin)
     # face profile (nose to the right)
     face = path([('M', -20, -150), ('C', 60, -158, 104, -100, 100, -30), ('C', 100, 0, 104, 20, 116, 48), ('L', 128, 62), ('Q', 118, 70, 106, 70),
                  ('C', 108, 84, 104, 92, 106, 100), ('Q', 100, 108, 104, 116), ('C', 100, 140, 86, 150, 62, 152), ('C', 40, 150, 10, 132, -10, 110),
@@ -317,8 +336,6 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
     fill(c, path([('M', -120, -200), ('L', 140, -200), ('L', 140, -60), ('Q', 40, -40, -120, -70), ('Z',)]), ch["skin_sh"])
     fill(c, path([('M', -40, 60), ('C', 10, 130, 50, 150, 70, 160), ('L', -60, 200), ('Z',)]), ch["skin_sh"]); c.restore()
     stroke(c, face, LINE, 4.5)
-    # ear
-    ear = path([('M', -6, 10), ('C', -34, 0, -40, 50, -8, 62), ('Z',)]); fill(c, ear, skin); stroke(c, ear, LINE, 3.5)
     # eye (profile): a wedge with the iris at the front
     ok = ex.get("open", 1.0) * (1 - blink)
     if ex.get("squeeze") or ex.get("happy") or ok < .14:
@@ -336,8 +353,6 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
         lens = skia.RRect.MakeRectXY(skia.Rect(56, 10, 96, 52), 10, 10)
         c.drawRRect(lens, skia.Paint(Color=C('#DDEEFF', 40), AntiAlias=True)); c.drawRRect(lens, skia.Paint(Color=C('#3A3E46'), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=4))
         stroke(c, path([('M', 56, 26), ('L', -4, 20)]), C('#3A3E46'), 4)
-    if ch.get("cap"):
-        cp = path([('M', -60, -150), ('Q', 10, -178, 70, -140), ('L', 60, -100), ('Q', 0, -120, -50, -104), ('Z',)]); fill(c, cp, '#FFFFFF'); stroke(c, cp, LINE, 3.5)
     bi, bo = ex.get("brow", (0, 0))
     stroke(c, path([('M', 48, -4 + bo * .6), ('Q', 70, -14 + (bi + bo) * .3, 92, -8 + bi * .6)]), LINE, 4)
     # mouth
@@ -352,46 +367,61 @@ def profile_head(c, ch, t, blink=0.0, emotion=None, talk=0.0):
         tr = path([('M', 60, 44), ('C', 56, 80, 64, 110, 58, 140), ('L', 64, 140), ('C', 70, 110, 62, 80, 66, 44), ('Z',)]); fill(c, tr, C('#BFE6FF', 180))
     if ex.get("blush") or fem:
         c.drawOval(skia.Rect(46, 58, 84, 74), skia.Paint(Color=C('#F07A7A', 90), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 5)))
-    # front hair (profile silhouettes)
-    cap = path([('M', -120, 40), ('C', -150, -120, -60, -196, 20, -190), ('C', 90, -186, 120, -120, 108, -60), ('L', 80, -70), ('C', 40, -110, -20, -100, -40, -40),
-                ('L', -30, 50), ('Z',)])
-    L = [cap]
+    # hair cap: a round skull mass that runs down to the nape, with locks falling over the forehead and the temple
+    cap = path([('M', -150, 76), ('C', -196, -90, -96, -206, 22, -200), ('C', 104, -194, 132, -120, 114, -44), ('L', 96, -52),
+                ('C', 74, -96, 20, -100, -2, -54), ('L', -4, 14), ('L', -34, -2), ('C', -52, 30, -70, 84, -92, 112), ('Q', -126, 112, -150, 76), ('Z',)])
+    L = [cap, A.blade(70, -150, 118, -24, 30, 6), A.blade(30, -160, 86, -40, 28, 4), A.blade(-6, -110, 4, -6, 16, -4)]     # fringe + sideburn
     if st == "messy":
-        for a in [(60, -110, 112, -10, 22), (20, -120, 70, -20, 22), (-70, -140, -128, -150, 22), (-100, -60, -138, 10, 20), (-20, -176, -34, -214, 18)]:
-            L.append(A.blade(a[0], a[1], a[2] + sway * .5, a[3], a[4]))
+        for a in [(-100, -130, -184, -126, 30), (-120, -50, -198, -16, 28), (-120, 20, -186, 70, 24), (-40, -170, -66, -228, 22), (30, -176, 52, -224, 16)]:
+            L.append(spike(a[0], a[1], a[2] + sway * .5, a[3], a[4]))
+        L.append(A.blade(90, -130, 126 + sway * .4, 0, 22, 4))
     elif st == "part_right":
-        for a in [(40, -130, 110, -40, 34), (-80, -110, -140, -40, 20), (-100, -50, -140, 20, 16)]: L.append(A.blade(*a))
+        L.append(path([('M', -110, -160), ('C', 0, -214, 130, -180, 124, -70), ('L', 100, -80), ('C', 80, -140, 20, -170, -110, -140), ('Z',)]))
+        for a in [(-120, -60, -190, -10, 20), (-120, 20, -180, 70, 18)]: L.append(spike(*a))
     elif st == "long":
-        for a in [(40, -126, 104, -10, 28), (0, -140, 70, -40, 26)]: L.append(A.blade(a[0], a[1], a[2] + sway * .4, a[3], a[4]))
-        L.append(path([('M', -30, -60), ('C', -60, 60, -40 + sway, 200, -60 + sway, 300), ('L', -20 + sway, 290), ('C', -10, 180, -10, 40, 10, -60), ('Z',)]))
+        L.append(A.blade(80, -140, 124 + sway * .4, 0, 28, 6))
+        L.append(path([('M', -20, -60), ('C', -30, 60, -20 + sway, 200, -40 + sway, 290), ('L', -8 + sway, 250), ('C', 10, 160, 14, 40, 16, -70), ('Z',)]))   # lock in front of the ear
     elif st == "bun":
-        for a in [(40, -120, 100, -60, 36), (-60, -120, -120, -100, 30)]: L.append(A.blade(*a))
+        L[0] = path([('M', -150, 60), ('C', -196, -90, -96, -206, 22, -200), ('C', 104, -194, 132, -120, 114, -44), ('L', 96, -52),
+                     ('C', 74, -96, 20, -100, -2, -54), ('L', -4, 14), ('L', -34, -2), ('C', -60, 30, -90, 60, -150, 60), ('Z',)])
     elif st == "slick":
-        L[0] = path([('M', -120, 40), ('C', -150, -120, -60, -200, 20, -196), ('C', 80, -192, 104, -140, 96, -100), ('C', 40, -120, -20, -100, -40, -40), ('L', -30, 50), ('Z',)])
+        L = [path([('M', -150, 70), ('C', -196, -90, -96, -210, 22, -204), ('C', 96, -198, 118, -150, 108, -96), ('C', 50, -120, 0, -100, -4, -40),
+                   ('L', -4, 14), ('L', -34, -2), ('C', -52, 30, -70, 84, -92, 106), ('Q', -126, 106, -150, 70), ('Z',)])]
     elif st == "side_long":
-        for a in [(40, -120, 116, 40, 34), (-60, -130, -140, -40, 26), (-90, -60, -140, 40, 20)]: L.append(A.blade(a[0], a[1], a[2] + sway * .4, a[3], a[4]))
+        for a in [(80, -130, 130 + sway * .4, 40, 34), (-100, -110, -200, -40, 26), (-120, -20, -196, 60, 22)]: L.append(spike(*a))
     elif st == "crop":
-        for a in [(40, -130, 96, -80, 26), (-40, -170, -110, -150, 22), (-90, -90, -140, -60, 18)]: L.append(A.blade(*a))
+        L = [path([('M', -146, 50), ('C', -190, -90, -96, -200, 22, -196), ('C', 96, -192, 124, -130, 108, -70), ('L', 92, -76),
+                   ('C', 70, -110, 20, -108, 0, -60), ('L', -4, 10), ('L', -34, -2), ('C', -60, 30, -90, 60, -146, 50), ('Z',)])]
     hair = A.union(L)
     b = hair.getBounds()
     c.drawPath(hair, skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, b.top()), (0, b.bottom())], [C(ch["hair_hi"]), C(ch["hair"]), C(ch["hair"])], [0, .35, 1]), AntiAlias=True))
-    c.save(); c.clipPath(hair, doAntiAlias=True); fill(c, path([('M', -110, -130), ('Q', -20, -176, 70, -150), ('Q', -20, -160, -110, -116), ('Z',)]), C('#FFFFFF', 70)); c.restore()
+    c.save(); c.clipPath(hair, doAntiAlias=True)
+    fill(c, path([('M', -170, -40), ('C', -150, 40, -110, 100, -60, 120), ('L', -200, 200), ('Z',)]), C('#000000', 45))                   # shade at the nape
+    stroke(c, path([('M', -150, -126), ('Q', -40, -186, 80, -150)]), C('#FFFFFF', 80), 16)                                                    # sheen band
+    for a in [(-120, -30, -40, -150), (-90, 40, 0, -120), (20, -170, 90, -60)]: stroke(c, path([('M', a[0], a[1]), ('Q', (a[0] + a[2]) / 2 - 20, (a[1] + a[3]) / 2, a[2], a[3])]), C(LINE, 70), 3)
+    c.restore()
     stroke(c, hair, LINE, 4.2)
+    # ear (in front of the hair)
+    ear = path([('M', -4, 8), ('C', -40, -4, -50, 56, -8, 66), ('Z',)]); fill(c, ear, skin); stroke(c, ear, LINE, 3.5)
+    stroke(c, path([('M', -14, 22), ('Q', -32, 30, -16, 50)]), C(ch["skin_sh"]), 4)
+    if ch.get("cap"):
+        cp = path([('M', -80, -170), ('Q', 10, -214, 84, -164), ('L', 70, -118), ('Q', 0, -146, -66, -128), ('Z',)]); fill(c, cp, '#FFFFFF'); stroke(c, cp, LINE, 3.5)
+        stroke(c, path([('M', -30, -170), ('L', -24, -138)]), C('#D04848'), 8); stroke(c, path([('M', -42, -152), ('L', -12, -156)]), C('#D04848'), 8)
     if ch.get("bandage"):
-        band = path([('M', -128, -60), ('Q', 0, -110, 104, -70), ('L', 104, -40), ('Q', 0, -80, -128, -30), ('Z',)]); fill(c, band, '#F4F4F0'); stroke(c, band, LINE, 3.5)
+        band = path([('M', -150, -70), ('Q', 0, -124, 110, -80), ('L', 108, -48), ('Q', 0, -92, -150, -38), ('Z',)]); fill(c, band, '#F4F4F0'); stroke(c, band, LINE, 3.5)
 
 def walk_angles(ph):
     """Side walk cycle. Returns (thighA, kneeA, footA, thighB, kneeB, footB, armA, armB, bob)."""
     w = 2 * math.pi * ph
     def leg(p):
-        thigh = 26 * math.sin(p)                                   # + = forward
+        thigh = 21 * math.sin(p)                                   # + = forward
         swing = max(0.0, math.sin(p + math.pi / 2))                 # bend the knee while the leg swings forward
         knee = -(8 + 52 * swing ** 1.5)
         foot = 0 if math.cos(p) > 0 else -15 * math.sin(p)
         return thigh, knee, foot
     a, b = leg(w), leg(w + math.pi)
     bob = -14 * abs(math.cos(w))
-    return a, b, -24 * math.sin(w), 24 * math.sin(w), bob
+    return a, b, -17 * math.sin(w), 17 * math.sin(w), bob
 
 def run_angles(ph):
     """Side run cycle: high knees, long stride, bent pumping arms. Returns legs A/B, arms A/B (shoulder, elbow)."""
@@ -455,7 +485,10 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
         pts, end = fk((0, hipY), [th, kn], [THIGH_L, SHIN_L])
         col = o.get("pants") or o.get("legs", skin)
         w0, w1 = (74, 56) if o.get("pants") else (46, 34)
-        tapered(c, pts[0], pts[1], w0 * k, (w0 - 12) * k, col); tapered(c, pts[1], pts[2], (w0 - 12) * k, w1 * k, col)
+        lg = A.union([_seg(pts[0], pts[1], w0 * k, (w0 - 10) * k), _seg(pts[1], pts[2], (w0 - 10) * k, w1 * k)])
+        fill(c, lg, col); stroke(c, lg, LINE, 4)
+        if o.get("pants"):      # a crease and a knee fold
+            stroke(c, path([('M', *pts[1]), ('L', pts[2][0] + (pts[1][0] - pts[2][0]) * .1, pts[2][1] - 60)]), C(LINE, 60), 3)
         ax, ay = pts[2]
         c.save(); c.translate(ax, ay); c.rotate(-ft)
         shoe = path([('M', -46, -30), ('C', -60, 10, -50, 44, -30, 50), ('L', 120, 50), ('C', 140, 50, 146, 20, 120, 4), ('C', 80, -14, 40, -24, 30, -40), ('Z',)])
@@ -473,8 +506,9 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
             gx, gy = (gx * math.cos(math.radians(-lean)) - (gy - HIP_Y) * math.sin(math.radians(-lean)), gx * math.sin(math.radians(-lean)) + (gy - HIP_Y) * math.cos(math.radians(-lean)) + HIP_Y)
             pts, end = ik(sh, (gx, gy), 320, 280, -1); ang = (0, 0, ang[3] if len(ang) > 3 else True)
         elif ang is not None: pts, end = fk(sh, [ang[0], ang[1]], [320, 280])
-        else: pts, end = fk(sh, [sw, 12 + max(0, sw) * .6], [320, 280])
-        limb(c, pts, 62 * k, o["top"] if not far else o["top_sh"])
+        else: pts, end = fk(sh, [sw, 14 + max(0, sw) * 1.1], [320, 280])
+        limb(c, pts, 70 * k, o["top"] if not far else o["top_sh"])
+        stroke(c, path([('M', pts[1][0] - 20, pts[1][1] - 10), ('Q', pts[1][0], pts[1][1] + 6, pts[1][0] + 22, pts[1][1] - 14)]), C(LINE, 80), 3)
         if arm_pose != "pockets" or ang is not None: hand(c, pts[-1][0], pts[-1][1] - 6, end, skin, .9, 1, bool(ang and len(ang) > 2 and ang[2]))
         if items and not far and (items.get("R") or items.get("near")): draw_item(c, items.get("R") or items.get("near"), pts[-1][0], pts[-1][1] + 40, end)
         if far: c.drawPaint(skia.Paint(Color=skia.Color(0, 0, 0, 40), BlendMode=skia.BlendMode.kSrcATop))
@@ -485,6 +519,10 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
     if "body" in parts:
         legdraw(tA, kA, fA, False)
         c.save(); upper()
+        c.save(); c.translate(0, HEAD_Y); c.scale(HEAD_K, HEAD_K); c.rotate((2 if (walk is not None or run is not None) else 0) * .5 - lean * .25 + head_turn * .3)
+        neck = path([('M', -84, 10), ('C', -66, 130, -70, 190, -90, 250), ('L', 70, 250), ('C', 44, 200, 34, 160, 40, 118), ('L', 20, 30), ('Z',)])
+        fill(c, neck, skin); c.save(); c.clipPath(neck, doAntiAlias=True); fill(c, path([('M', -90, 60), ('L', 60, 120), ('L', 60, 150), ('L', -90, 120), ('Z',)]), ch["skin_sh"]); c.restore()
+        stroke(c, neck, LINE, 3.5); c.restore()
         L_ = o["coat_len"]
         if o.get("skirt"):
             if float(sit or 0) > .5:
@@ -493,16 +531,24 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
                 sk = path([('M', -80, WAIST_Y), ('L', 90, WAIST_Y), ('C', 150, -760, 170, -600, 190 + (40 if run is not None else 0), -470), ('Q', 0, -440, -170 - (60 if run is not None else 0), -470), ('C', -150, -600, -110, -760, -80, WAIST_Y), ('Z',)])
             fill(c, sk, o["skirt"]); stroke(c, sk, LINE, 4.5)
         if sit: L_ = L_ + (min(L_, HIP_Y + 40) - L_) * float(sit)
-        torso = path([('M', -60, SH_Y - 30), ('C', 40, SH_Y - 40, 110 * k, SH_Y + 40, 100 * k, SH_Y + 260), ('C', 96, WAIST_Y - 120, 80, WAIST_Y, 96, WAIST_Y + 60),
-                      ('L', 110 + (20 if L_ < -900 else 0), L_), ('L', -120 - (20 if L_ < -900 else 0), L_), ('L', -96, WAIST_Y + 60), ('C', -110, WAIST_Y - 120, -120, SH_Y + 140, -60, SH_Y - 30), ('Z',)])
+        fl_ = 26 if L_ < -900 else 8; bust = 26 if fem else 0
+        torso = path([('M', -74, SH_Y - 40), ('C', -20, SH_Y - 62, 50, SH_Y - 52, 74, SH_Y - 30), ('C', 112 * k + bust, SH_Y + 30, 126 * k + bust, SH_Y + 170, 112 * k + bust * .4, SH_Y + 300),
+                      ('C', 100, WAIST_Y - 160, 86, WAIST_Y - 40, 94, WAIST_Y + 60), ('L', 112 + fl_, L_), ('Q', -10, L_ + 10, -132 - fl_, L_), ('L', -112, WAIST_Y + 60),
+                      ('C', -100, WAIST_Y - 60, -96, WAIST_Y - 220, -114, SH_Y + 280), ('C', -130 * k, SH_Y + 130, -124 * k, SH_Y - 10, -74, SH_Y - 40), ('Z',)])
         if run is not None and L_ > HIP_Y + 100:   # the coat tail flies back while running
-            fl = path([('M', -100, WAIST_Y + 40), ('L', 60, WAIST_Y + 60), ('L', -60 + math.sin(t * 14) * 15, L_ - 40), ('L', -260 + math.sin(t * 11) * 20, L_ - 90), ('Z',)])
+            f1, f2 = math.sin(t * 13) * 18, math.sin(t * 9 + 1) * 24
+            fl = path([('M', -110, WAIST_Y + 20), ('C', -170, WAIST_Y + 160, -240 + f1, L_ - 160, -300 + f2, L_ - 110), ('L', -250 + f2, L_ - 70), ('L', -230 + f1, L_ - 20),
+                       ('L', -170 + f1, L_ - 40), ('Q', -60, L_ + 6, 40, L_ - 10), ('L', 40, WAIST_Y + 60), ('Z',)])
             fill(c, fl, o["top_sh"]); stroke(c, fl, LINE, 4)
         fill(c, torso, o["top"])
         c.save(); c.clipPath(torso, doAntiAlias=True); fill(c, path([('M', -200, SH_Y), ('L', -30, SH_Y), ('L', -40, 0), ('L', -200, 0), ('Z',)]), skia.Color(0, 0, 0, 50))
         fill(c, path([('M', 60, SH_Y - 40), ('L', 110, SH_Y - 40), ('L', 96, SH_Y + 140), ('Z',)]), C(o["inner"])); c.restore()
         stroke(c, torso, LINE, 5)
         stroke(c, path([('M', 70, SH_Y - 10), ('L', 40, SH_Y + 140), ('L', 70, WAIST_Y + 60)]), C(LINE, 150), 3)
+        stroke(c, path([('M', -40, SH_Y + 60), ('Q', -10, SH_Y + 400, -30, WAIST_Y + 40)]), C(LINE, 70), 3)               # side seam / fold
+        if not o.get("skirt") or L_ < WAIST_Y:
+            col_ = path([('M', -86, SH_Y - 30), ('L', -76, SH_Y - 96), ('Q', -10, SH_Y - 104, 40, SH_Y - 70), ('L', 70, SH_Y - 26), ('Q', -10, SH_Y - 50, -86, SH_Y - 30), ('Z',)])
+            fill(c, col_, o["top"]); fill(c, col_, C('#000000', 30)); stroke(c, col_, LINE, 3.5)
         if float(sit or 0) > .5 and not o.get("skirt") and o["coat_len"] > HIP_Y + 60:     # coat tail lying over the thigh
             ext = (o["coat_len"] - HIP_Y) * .8
             fl = path([('M', -130, HIP_Y - 30), ('L', 90, HIP_Y - 50), ('L', 60 + ext, HIP_Y - 70), ('L', 70 + ext, HIP_Y + 20), ('L', -150, HIP_Y + 70), ('Z',)])
@@ -512,7 +558,6 @@ def draw_side(c, key, t, x, y, s, facing=1, walk=None, emotion=None, blink=0.0, 
     if "body" in parts:
         c.save(); upper()
         c.translate(0, HEAD_Y); c.scale(HEAD_K, HEAD_K)
-        neck = path([('M', -20, 90), ('L', -26, 210), ('L', 36, 210), ('L', 36, 120), ('Z',)]); fill(c, neck, skin); stroke(c, neck, LINE, 3.5)
         c.rotate((2 if (walk is not None or run is not None) else 0) - lean * .5 + head_turn)
         profile_head(c, ch, t, blink, emotion, talk)
         c.restore()
