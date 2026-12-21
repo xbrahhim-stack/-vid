@@ -51,10 +51,10 @@ CHARS = {
     "takamiya": dict(sex="m", hair="#8E9098", hair_hi="#D6D8DE", eyes="#2C2A2C", skin="#EAC8B0", skin_sh="#C99C84", style="slick",
                      coat="#26262C", coat_sh="#16161A", shirt="#E8E4DC", tie="#7A1E2A", jaw="square", brow_angle=9, age=True, bags=True),
     # ZANKYO 残響 — 蓮 Ren, 19: messy black hair, grey eyes, three claw scars on the cheek, hard and quiet
-    "ren": dict(sex="m", hair="#121216", hair_hi="#34363E", eyes="#7C8088", skin="#EECBB2", skin_sh="#D2A48A", style="messy", wild=True,
+    "ren": dict(sex="m", hair="#121216", hair_hi="#34363E", eyes="#7C8088", skin="#EECBB2", skin_sh="#D2A48A", style="messy", wild=True, hq=True,
                 coat="#26262A", coat_sh="#16161A", shirt="#46464C", tie=None, scar="claw", brow_angle=7),
     # エレナ Elena, 18: long silver hair with a side braid, blue eyes, a small scar on the cheek
-    "elena": dict(sex="f", hair="#C2C6D0", hair_hi="#F2F4F8", eyes="#3E78C0", skin="#F6DCCC", skin_sh="#E2B8A4", style="long", braid=True,
+    "elena": dict(sex="f", hair="#C2C6D0", hair_hi="#F2F4F8", eyes="#3E78C0", skin="#F6DCCC", skin_sh="#E2B8A4", style="long", braid=True, hq=True,
                   coat="#5A1E26", coat_sh="#3E1218", shirt="#E6E0D6", tie=None, scar="nick", brow_angle=-1, lips="#D88A84"),
 }
 
@@ -155,6 +155,11 @@ def draw_head_back(c, ch, t):
     c.save(); c.clipPath(p, doAntiAlias=True)
     ring = path([('M', -96, -122), ('Q', 0, -160, 96, -122), ('Q', 0, -140, -96, -108), ('Z',)]); fill(c, ring, C('#FFFFFF', 60))
     for x in (-70, -35, 0, 35, 70): stroke(c, path([('M', x * .4, -186), ('Q', x * 1.1, -60, x * 1.05, b.bottom() - 30)]), C(LINE, 70), 2)       # strands from the crown
+    if ch.get("hq"):
+        rr = random.Random(5)
+        for k in range(26):
+            x = rr.uniform(-110, 110); stroke(c, path([('M', x * .35, -184), ('Q', x * 1.12, -40, x * 1.08 + rr.uniform(-8, 8), b.bottom() - rr.uniform(10, 60))]), C(LINE if k % 2 else ch["hair_hi"], 45), 1.1)
+        c.drawRect(b, skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, b.top()), (0, b.bottom())], [C('#000000', 0), C('#000000', 0), C('#000000', 110)], [0, .5, 1])))
     if ch.get("age"):
         for x in (-50, -15, 25, 60): stroke(c, path([('M', x * .4, -186), ('Q', x * 1.1, -80, x * 1.1, 20)]), C('#A8A2A4', 200), 2.2)
     c.restore(); stroke(c, p, LINE, 4.2)
@@ -190,7 +195,8 @@ def hair_shapes(ch, t):
         for a in ([(-40, -160, -66, -194, 18, 4), (40, -158, 70, -186, 16, 6)] if not ch.get("wild") else []):
             add(*a, sw=.2)
         if ch.get("wild"):      # untamed: extra locks flaring out at the crown, the temples and over the brow
-            for a in [(-116, 0, -138, 74, 16, 6), (116, 4, 138, 78, 15, -6)]:
+            for a in [(-116, 0, -138, 74, 16, 6), (116, 4, 138, 78, 15, -6), (-84, -70, -104, 50, 16, 8), (90, -66, 108, 46, 15, -8),
+                      (-56, -88, -76, 30, 14, 6), (24, -94, 36, 26, 13, -4), (-4, -96, -20, 34, 12, 4), (112, -40, 134, 30, 14, -4), (-112, -44, -136, 26, 14, 4)]:
                 add(*a, sw=.6)
     elif st == "part_right":
         for a in [(34, -100, -54, -8, 56, 14), (-20, -96, -96, 16, 46, 10), (-72, -78, -114, 52, 26, 4), (52, -94, 72, -18, 22, -4),
@@ -199,6 +205,10 @@ def hair_shapes(ch, t):
     elif st == "long":
         for a in [(-78, -84, -70, 10, 30, -6), (-40, -94, -30, 18, 30, 4), (0, -98, 8, 12, 28, -4), (38, -94, 46, 18, 28, 6), (76, -82, 80, 8, 28, -4)]:
             add(*a, sw=.5)
+        if ch.get("hq"):     # finer locks between the main ones, and wisps framing the face
+            for a in [(-60, -90, -52, 22, 14, 4), (-20, -96, -12, 28, 13, -3), (20, -96, 26, 26, 13, 4), (58, -90, 64, 24, 14, -4),
+                      (-94, -66, -98, 64, 12, 6), (94, -66, 100, 60, 12, -6), (-8, -98, -2, 40, 9, 2)]:
+                add(*a, sw=.5)
         for s_ in (-1, 1):
             side = path([('M', 96 * s_, -80), ('C', 128 * s_, 20, 120 * s_ + sway, 160, 104 * s_ + sway, 262), ('L', 86 * s_ + sway, 240),
                          ('C', 96 * s_, 130, 98 * s_, 30, 70 * s_, -70), ('Z',)])
@@ -228,6 +238,34 @@ def hair_shapes(ch, t):
             add(*a, sw=.2)
     return union(L), strands
 
+def _hair_hq(c, ch, shape, strands, t, crown=-150):
+    """Hand-drawn hair detail (inside the hair clip): fine strands between the locks, darker tips and roots,
+    a broken sheen band across the crown and soft occlusion where locks overlap."""
+    b = shape.getBounds(); dark = _hex_mix(ch["hair"], '#000000', .45); hi = ch["hair_hi"]
+    c.drawRect(b, skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, b.top()), (0, b.bottom())], [C(dark, 0), C(dark, 0), C(dark, 150)], [0, .55, 1])))
+    rr = random.Random(zlib_crc(ch.get("hair", "")))
+    la = 55 if sum(int(ch['hair'][i:i + 2], 16) for i in (1, 3, 5)) < 360 else 32      # lighter lines on light hair
+    for rx, ry, tx, ty, curl in strands:                                   # fine strands following each lock
+        for k in range(3):
+            o = (k - 1) * 6 + rr.uniform(-2, 2); u = rr.uniform(.55, .85)
+            stroke(c, path([('M', rx + o, ry - 6), ('Q', (rx + tx) / 2 + curl + o * .6, (ry + ty) / 2, rx + (tx - rx) * u + o * .3, ry + (ty - ry) * u)]), C(LINE, la), 1.1)
+            stroke(c, path([('M', rx + o + 3, ry), ('Q', (rx + tx) / 2 + curl + o * .5 + 3, (ry + ty) / 2, rx + (tx - rx) * u * .8 + o * .3, ry + (ty - ry) * u * .8)]), C(hi, 60), 1.0)
+    band = [('M', -118, -86)]                                             # the sheen: a soft band with a ragged lower edge
+    for k in range(13): band.append(('Q', -104 + k * 18, -122 - 8 * math.sin(k * .7), -110 + k * 18 + 9, -112 + (14 if k % 2 else -2) + rr.uniform(-4, 4)))
+    band += [('L', 120, -96), ('Q', 20, -150, -118, -110), ('Z',)]
+    bp_ = path(band)
+    c.drawPath(bp_, skia.Paint(Color=C('#FFFFFF', 70), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 3)))
+    c.save(); c.clipPath(bp_, doAntiAlias=True)
+    for k in range(18):
+        x = -110 + k * 13 + rr.uniform(-3, 3); stroke(c, path([('M', x, -150), ('Q', x + 2, -120, x - 2, -92)]), C('#FFFFFF', 70), 1.2)
+    c.restore()
+    for rx, ry, tx, ty, curl in strands[:12]:                              # occlusion at the roots of overlapping locks
+        g = skia.Path(); g.addCircle(rx, ry + 14, 14); c.drawPath(g, skia.Paint(Color=C(dark, 70), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 7)))
+
+def zlib_crc(sv):
+    import zlib
+    return zlib.crc32(sv.encode())
+
 def draw_hair_front(c, ch, t):
     shape, strands = hair_shapes(ch, t)
     b = shape.getBounds()
@@ -240,6 +278,7 @@ def draw_hair_front(c, ch, t):
     # inner strand lines
     for rx, ry, tx, ty, curl in strands:
         stroke(c, path([('M', rx, ry - 10), ('Q', (rx + tx) / 2 + curl, (ry + ty) / 2, tx + (rx - tx) * .25, ty + (ry - ty) * .25)]), C(LINE, 110), 2)
+    if ch.get("hq"): _hair_hq(c, ch, shape, strands, t)
     c.restore()
     stroke(c, shape, LINE, 4.2)
     if ch.get("age"):
@@ -256,13 +295,16 @@ def draw_braid(c, ch, pts, w=22):
     for i, (x, y, a) in enumerate(seg):
         side = 1 if i % 2 else -1; nx, ny = -math.sin(a) * side * w * .35, math.cos(a) * side * w * .35
         c.save(); c.translate(x + nx, y + ny); c.rotate(math.degrees(a) + 35 * side)
-        lobe = skia.Path(); lobe.addOval(skia.Rect(-w * .95, -w * .55, w * .95, w * .55))
-        fill(c, lobe, C(ch["hair"])); fill(c, path([('M', -w * .8, -w * .3), ('Q', 0, -w * .6, w * .8, -w * .3), ('Q', 0, -w * .1, -w * .8, -w * .3), ('Z',)]), C(ch["hair_hi"], 170))
-        stroke(c, lobe, LINE, 2.6); c.restore()
+        lobe = path([('M', -w, 0), ('C', -w * .7, -w * .75, w * .5, -w * .7, w, 0), ('C', w * .5, w * .6, -w * .7, w * .55, -w, 0), ('Z',)])
+        c.drawPath(lobe, skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, -w * .6), (0, w * .6)], [C(ch["hair_hi"]), C(ch["hair"]), C(_hex_mix(ch["hair"], '#000000', .35))]), AntiAlias=True))
+        for k in (-.3, 0, .3): stroke(c, path([('M', -w * .8, k * w * .5), ('Q', 0, k * w * .5 - w * .25, w * .8, k * w * .4)]), C(LINE, 70), 1)
+        stroke(c, lobe, LINE, 2.2); c.restore()
 
 # ---------------------------------------------------------------- expressions
 EXPR = {
     "neutral": dict(brow=(0, 0), open=1.0, mouth="line"),
+    "determined": dict(brow=(11, -5), open=.82, mouth="line", pupil=.9),
+    "think":   dict(brow=(-5, 3), open=.78, mouth="flat", look=(7, -3)),
     "soft":    dict(brow=(4, 2), open=.85, mouth="flat"),
     "tired":   dict(brow=(-2, 4), open=.55, mouth="flat"),
     "sad":     dict(brow=(-13, 6), open=.72, mouth="frown", look=(0, 4)),
@@ -320,6 +362,7 @@ def vowels(text):
 
 def draw_eye(c, x, y, ch, side, blink, look=(0, 0), ex=None, t=0.0):
     ex = ex or {}; sex = ch["sex"]; w = 30 if sex == "m" else 31; h = 20 if sex == "m" else 27
+    if ch.get("hq"): w, h = (34, 25) if sex == "m" else (36, 34)
     if ch.get("age"): h -= 5
     o = 1 if side > 0 else -1
     if ex.get("squeeze"):   # > <  eyes shut tight
@@ -335,7 +378,9 @@ def draw_eye(c, x, y, ch, side, blink, look=(0, 0), ex=None, t=0.0):
     fill(c, white, '#FFFFFF')
     lk = ex.get("look", (0, 0)); ix, iy = x + look[0] + lk[0] + 2 * side, y + 2 + look[1] + lk[1]
     ps = ex.get("pupil", 1.0)
-    rx, ry = ((16, 20) if sex == "m" else (18, 24)); rx *= ps ** .5; ry *= ps ** .5
+    rx, ry = ((16, 20) if sex == "m" else (18, 24))
+    if ch.get("hq"): rx, ry = ((18, 23) if sex == "m" else (21, 29))
+    rx *= ps ** .5; ry *= ps ** .5
     iris = skia.Path(); iris.addOval(skia.Rect(ix - rx, iy - ry, ix + rx, iy + ry))
     sh = skia.GradientShader.MakeLinear([(ix, iy - ry), (ix, iy + ry)], [C(LINE), C(ch["eyes"]), C(ch["eyes"])], [0, .45, 1])
     c.drawPath(iris, skia.Paint(Shader=sh, AntiAlias=True))
@@ -345,9 +390,16 @@ def draw_eye(c, x, y, ch, side, blink, look=(0, 0), ex=None, t=0.0):
     if ex.get("shine"):   # watery eyes: bigger, trembling highlights + a water line
         j = math.sin(t * 23) * 1.2; hls = [(-6 + j, -9, 6.5), (6, 7 + j, 3.5), (-2, 10, 2.2)]
         fill(c, path([('M', x - w, y + hh * .35), ('Q', x, y + hh * .55 + math.sin(t * 9) * 1.5, x + w, y + hh * .3), ('L', x + w, y + hh), ('L', x - w, y + hh), ('Z',)]), C('#DDF2FF', 150))
-    for (dx, dy, r) in hls:
-        hl = skia.Path(); hl.addCircle(ix + dx, iy + dy, r); fill(c, hl, '#FFFFFF')
+    if ch.get("hq"): _eye_hq(c, ch, x, y, w, hh, ix, iy, rx, ry, pr, ps, hls, t)
+    else:
+        for (dx, dy, r) in hls:
+            hl = skia.Path(); hl.addCircle(ix + dx, iy + dy, r); fill(c, hl, '#FFFFFF')
     c.restore()
+    if ch.get("hq"):     # a soft crease above the lid and lash tips at the outer corner
+        stroke(c, path([('M', x - w * .7, y - hh - 9), ('Q', x + w * .1 * o, y - hh * 1.25 - 12, x + w * .95 * o, y - hh * .6 - 8)]), C(LINE, 90), 2)
+        ox = x + (w + 2) * o
+        for k in range(0 if sex == "m" else 3):
+            stroke(c, path([('M', ox - 6 * o * k, y - 4 - 3 * k), ('Q', ox + 6 * o - 6 * o * k, y - 10 - 5 * k, ox + 12 * o - 7 * o * k, y - 12 - 6 * k)]), LINE, 3.4 - k * .6)
     lw = 7 if sex == "m" else 8.5
     stroke(c, path([('M', x - w - 2, y + 1), ('C', x - w * .6, y - hh - 3, x + w * .6, y - hh * 1.1 - 3, x + w + 3, y - 4)]), LINE, lw)
     if sex == "f":
@@ -355,6 +407,38 @@ def draw_eye(c, x, y, ch, side, blink, look=(0, 0), ex=None, t=0.0):
     stroke(c, path([('M', x - w * .5, y + hh * .85), ('Q', x, y + hh * 1.0, x + w * .6, y + hh * .8)]), C(LINE, 160), 2.2)
     if ch.get("bags"):
         stroke(c, path([('M', x - w * .6, y + hh + 6), ('Q', x, y + hh + 12, x + w * .6, y + hh + 5)]), C(ch["skin_sh"]), 2.5)
+
+def _hex_mix(a, b, u):
+    a = a.lstrip('#'); b = b.lstrip('#')
+    pa = [int(a[i:i + 2], 16) for i in (0, 2, 4)]; pb = [int(b[i:i + 2], 16) for i in (0, 2, 4)]
+    return '#%02X%02X%02X' % tuple(int(pa[i] + (pb[i] - pa[i]) * u) for i in range(3))
+
+def _eye_hq(c, ch, x, y, w, hh, ix, iy, rx, ry, pr, ps, hls, t):
+    """Premium eye rendering: a radial iris with fibres and a dark limbal ring, a lit crescent at the bottom,
+    the lid's shadow across the top, and three highlights (a large soft one, a small sharp one, a sparkle)."""
+    e = ch["eyes"]; lite = _hex_mix(e, '#FFFFFF', .45); dark = _hex_mix(e, '#000000', .55)
+    iris = skia.Path(); iris.addOval(skia.Rect(ix - rx, iy - ry, ix + rx, iy + ry))
+    c.drawPath(iris, skia.Paint(Shader=skia.GradientShader.MakeRadial((ix, iy + ry * .25), ry * 1.05, [C(lite), C(e), C(dark)], [0, .55, 1]), AntiAlias=True))
+    c.save(); c.clipPath(iris, doAntiAlias=True)
+    for k in range(14):                                                   # iris fibres
+        a = k * math.pi / 7 + .2
+        stroke(c, path([('M', ix + math.cos(a) * pr * 1.3, iy + math.sin(a) * pr * 1.5), ('L', ix + math.cos(a) * rx * .92, iy + math.sin(a) * ry * .92)]), C(lite if k % 2 else dark, 70), 1.2)
+    cres = path([('M', ix - rx * .8, iy + ry * .25), ('Q', ix, iy + ry * 1.05, ix + rx * .8, iy + ry * .25), ('Q', ix, iy + ry * .7, ix - rx * .8, iy + ry * .25), ('Z',)])
+    c.drawPath(cres, skia.Paint(Color=C(_hex_mix(e, '#FFFFFF', .7), 150), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 2.5)))   # lit bottom
+    c.drawRect(skia.Rect(ix - rx - 4, iy - ry - 4, ix + rx + 4, iy - ry * .15), skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, iy - ry), (0, iy - ry * .15)], [C('#000000', 140), C('#000000', 0)]), AntiAlias=True))   # lid shadow
+    c.restore()
+    stroke(c, iris, C(dark), 2.2)                                         # limbal ring
+    pup = skia.Path(); pup.addOval(skia.Rect(ix - pr, iy - pr * 1.25, ix + pr, iy + pr * 1.25)); fill(c, pup, C(_hex_mix(e, '#000000', .85)))
+    if len(hls) >= 2:
+        (dx, dy, r) = hls[0]
+        hl = skia.Path(); hl.addOval(skia.Rect(ix + dx - r * 1.1, iy + dy - r * 1.5, ix + dx + r * 1.1, iy + dy + r * 1.5))
+        c.drawPath(hl, skia.Paint(Color=C('#FFFFFF', 245), AntiAlias=True))
+        c.drawCircle(ix + dx, iy + dy, r * 2.2, skia.Paint(Color=C('#FFFFFF', 50), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, r)))
+        for (dx2, dy2, r2) in hls[1:]: c.drawCircle(ix + dx2, iy + dy2, r2, skia.Paint(Color=C('#FFFFFF', 235), AntiAlias=True))
+        tw = .6 + .4 * math.sin(t * 2.3)
+        c.drawCircle(ix + rx * .45, iy - ry * .5, 1.6 * tw + .6, skia.Paint(Color=C('#FFFFFF', 220), AntiAlias=True))      # sparkle
+    else:
+        for (dx, dy, r) in hls: c.drawCircle(ix + dx, iy + dy, r, skia.Paint(Color=C('#FFFFFF'), AntiAlias=True))
 
 VISEME = {   # width, closed height, extra height when fully open, teeth, tongue
     "a": (14, 6, 18, True, True), "i": (17, 3, 6, True, False), "u": (8, 5, 8, False, False),
@@ -404,6 +488,25 @@ def draw_mouth(c, ch, kind, talk=0.0, t=0.0, vowel=None):
     elif kind == "wavy":
         stroke(c, path([('M', -14, y + 2), ('Q', -7, y - 3, 0, y + 2), ('Q', 7, y + 6, 14, y)]), LINE, 3.2)
 
+def _soft(c, p, col, a, blur):
+    c.drawPath(p, skia.Paint(Color=C(col, a), AntiAlias=True, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, blur)))
+
+def _face_hq(c, ch, t):
+    """Two-tone cel shading with soft transitions (inside the face clip): the hair's cast shadow over the forehead
+    (the real fringe shape, offset), the shadow side of the face, a warm cheek glow, the nose bridge light."""
+    sh = ch["skin_sh"]; deep = _hex_mix(sh, '#6A3A3A', .35)
+    hs, _ = hair_shapes(ch, t)
+    m = skia.Matrix(); m.setTranslate(6, 16); cast = skia.Path(hs); cast.transform(m)
+    _soft(c, cast, sh, 150, 5); c.save(); c.clipPath(cast, doAntiAlias=True); fill(c, path([('M', -130, -140), ('L', 130, -140), ('L', 130, 60), ('L', -130, 60), ('Z',)]), C(sh, 150)); c.restore()
+    side = path([('M', 64, -30), ('C', 92, 30, 82, 92, 42, 130), ('L', 130, 170), ('L', 130, -40), ('Z',)])
+    _soft(c, side, sh, 120, 9); fill(c, side, C(sh, 110))
+    _soft(c, path([('M', -50, 132), ('Q', 0, 160, 50, 132), ('L', 50, 170), ('L', -50, 170), ('Z',)]), deep, 90, 6)          # under the chin
+    for s_ in (-1, 1):
+        g = skia.Path(); g.addOval(skia.Rect(50 * s_ - 26, 54, 50 * s_ + 26, 84))
+        _soft(c, g, '#F29A8A', 55 if ch["sex"] == "m" else 85, 9)
+    _soft(c, path([('M', -2, 40), ('L', 3, 40), ('L', 2, 74), ('L', -2, 74), ('Z',)]), '#FFFFFF', 70, 2)                    # nose bridge light
+    _soft(c, path([('M', 2, 78), ('Q', 10, 84, 8, 90), ('L', 0, 88), ('Z',)]), deep, 80, 2)                               # under the nose
+
 def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0.0):
     ex = EXPR.get(emotion or "neutral", EXPR["neutral"]); sex = ch["sex"]
     age = ch.get("_emo_age", 99.0)
@@ -415,15 +518,17 @@ def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0
     for s in (-1, 1):
         ear = path([('M', 92 * s, 0), ('C', 112 * s, -6, 116 * s, 40, 90 * s, 55), ('Z',)]); fill(c, ear, ch["skin"]); stroke(c, ear, LINE, 3.5)
     c.save(); c.clipPath(fp_, doAntiAlias=True)
-    if ch.get("style") != "slick":
-        fill(c, path([('M', -110, -60), ('Q', -40, -10, 0, -30), ('Q', 50, -5, 110, -50), ('L', 110, -130), ('L', -110, -130), ('Z',)]), ch["skin_sh"])
-    fill(c, path([('M', 70, -20), ('C', 95, 40, 80, 95, 40, 128), ('L', 120, 160), ('L', 120, -30), ('Z',)]), ch["skin_sh"])
+    if not ch.get("hq"):
+        if ch.get("style") != "slick":
+            fill(c, path([('M', -110, -60), ('Q', -40, -10, 0, -30), ('Q', 50, -5, 110, -50), ('L', 110, -130), ('L', -110, -130), ('Z',)]), ch["skin_sh"])
+        fill(c, path([('M', 70, -20), ('C', 95, 40, 80, 95, 40, 128), ('L', 120, 160), ('L', 120, -30), ('Z',)]), ch["skin_sh"])
     if ch.get("stubble"):
         rr = random.Random(11)
         for _ in range(90):
             a_ = rr.uniform(.15, 2.99); r_ = rr.uniform(.82, .98)
             px, py = math.cos(a_) * 80 * r_, 60 + math.sin(a_) * 82 * r_
             if py > 85: c.drawCircle(px, py, 1.4, skia.Paint(Color=C('#5A4A48', 150), AntiAlias=True))
+    if ch.get("hq"): _face_hq(c, ch, t)
     if ex.get("gloom"):   # anime shock: vertical blue lines over the upper face
         for k in range(-5, 6): stroke(c, path([('M', k * 16, -80), ('L', k * 16, -10 - abs(k) * 4)]), C('#3A4AA0', 120), 3)
     c.restore()
