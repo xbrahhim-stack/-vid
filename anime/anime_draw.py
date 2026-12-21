@@ -224,6 +224,44 @@ EXPR = {
     "worried": dict(brow=(-12, 2), open=.9, mouth="flat"),
 }
 
+
+# ---------------------------------------------------------------- eye saccades / Japanese visemes
+import zlib as _zl
+def _r01(*a):
+    return (_zl.crc32(repr(a).encode()) & 0xffffff) / 0xffffff
+
+def saccade(t, seed, amp=1.0):
+    """Small quick gaze jumps (held 0.6-1.7 s, 50 ms moves); about half the time back at the centre."""
+    P = 1.1; k = math.floor(t / P)
+    def tgt(i):
+        if _r01(seed, i, 0) < .45: return (0.0, 0.0)
+        return ((_r01(seed, i, 1) - .5) * 12 * amp, (_r01(seed, i, 2) - .5) * 6 * amp)
+    sw = k * P + _r01(seed, k, 3) * .6
+    if t < sw: a, b, u = tgt(k - 2), tgt(k - 1), 1.0
+    else: a, b, u = tgt(k - 1), tgt(k), min(1.0, (t - sw) / .05)
+    return (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+
+_KV = {}
+for _v, _cs in (("a", "あかさたなはまやらわがざだばぱぁアカサタナハマヤラワガザダバパァ"), ("i", "いきしちにひみりぎじぢびぴぃイキシチニヒミリギジヂビピィ"),
+                ("u", "うくすつぬふむゆるぐずづぶぷぅっウクスツヌフムユルグズヅブプゥッヴ"), ("e", "えけせてねへめれげぜでべぺぇエケセテネヘメレゲゼデベペェ"),
+                ("o", "おこそとのほもよろをごぞどぼぽぉオコソトノホモヨロヲゴゾドボポォ"), ("n", "んン")):
+    for _c in _cs: _KV[_c] = _v
+_SMALL = {"ゃ": "a", "ゅ": "u", "ょ": "o", "ャ": "a", "ュ": "u", "ョ": "o"}
+
+def vowels(text):
+    """Japanese (or Latin) text -> a mora-by-mora vowel string for the mouth: a i u e o n ('-' = closed pause)."""
+    out = []
+    for ch in text or "":
+        if ch in _KV: out.append(_KV[ch])
+        elif ch in _SMALL and out: out[-1] = _SMALL[ch]
+        elif ch == "ー" and out: out.append(out[-1])
+        elif "\u4e00" <= ch <= "\u9fff":                 # kanji: two morae, vowels picked from the character
+            h = _zl.crc32(ch.encode()); out += ["aiueo"[h % 5], "aiueon"[(h >> 4) % 6]]
+        elif ch.lower() in "aeiou": out.append(ch.lower())
+        elif ch in "…、。！？!?,.": out += ["-", "-"]
+        elif ch.isalpha() and out and out[-1] not in "-n" and _r01(ch, len(out)) < .25: out.append("n")
+    return "".join(out) or "a"
+
 def draw_eye(c, x, y, ch, side, blink, look=(0, 0), ex=None, t=0.0):
     ex = ex or {}; sex = ch["sex"]; w = 30 if sex == "m" else 31; h = 20 if sex == "m" else 27
     if ch.get("age"): h -= 5
@@ -262,8 +300,23 @@ def draw_eye(c, x, y, ch, side, blink, look=(0, 0), ex=None, t=0.0):
     if ch.get("bags"):
         stroke(c, path([('M', x - w * .6, y + hh + 6), ('Q', x, y + hh + 12, x + w * .6, y + hh + 5)]), C(ch["skin_sh"]), 2.5)
 
-def draw_mouth(c, ch, kind, talk=0.0, t=0.0):
+VISEME = {   # width, closed height, extra height when fully open, teeth, tongue
+    "a": (14, 6, 18, True, True), "i": (17, 3, 6, True, False), "u": (8, 5, 8, False, False),
+    "e": (15, 4, 11, True, False), "o": (10, 7, 14, False, True), "n": (12, 1.5, 1.5, False, False), "-": (12, 1.5, 0, False, False)}
+
+def draw_mouth(c, ch, kind, talk=0.0, t=0.0, vowel=None):
     y = 112
+    if vowel and talk > .05 and kind in ("line", "flat", "frown", "smile", "smirk", "cold", "wavy"):
+        wid, h0, h1, teeth, tongue = VISEME.get(vowel, VISEME["a"]); hgt = h0 + h1 * min(1.0, talk * 1.15)
+        if hgt < 3:
+            stroke(c, path([('M', -wid, y), ('Q', 0, y + 2, wid, y)]), LINE, 3.5); return
+        up = 2 if kind == "smile" else -2 if kind == "frown" else 0
+        m = path([('M', -wid, y + up), ('Q', 0, y - hgt * .35, wid, y + up), ('Q', wid * .8, y + hgt * 1.1, 0, y + hgt * 1.15), ('Q', -wid * .8, y + hgt * 1.1, -wid, y + up), ('Z',)])
+        fill(c, m, '#6E3030')
+        c.save(); c.clipPath(m, doAntiAlias=True)
+        if teeth: fill(c, path([('M', -wid, y - 10), ('L', wid, y - 10), ('L', wid, y + 2.5), ('L', -wid, y + 2.5), ('Z',)]), '#FFFFFF')
+        if tongue and hgt > 9: tg = skia.Path(); tg.addOval(skia.Rect(-wid * .7, y + hgt * .75, wid * .7, y + hgt * 1.5)); fill(c, tg, '#D9767A')
+        c.restore(); stroke(c, m, LINE, 3); return
     if talk > .05 and kind in ("line", "flat", "frown", "smile", "smirk", "cold"):
         hgt = 4 + 16 * talk
         m = path([('M', -13, y), ('Q', 0, y - 3, 13, y), ('Q', 0, y + hgt * 1.4, -13, y), ('Z',)]); fill(c, m, '#6E3030'); stroke(c, m, LINE, 3); return
@@ -297,6 +350,8 @@ def draw_mouth(c, ch, kind, talk=0.0, t=0.0):
 
 def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0.0):
     ex = EXPR.get(emotion or "neutral", EXPR["neutral"]); sex = ch["sex"]
+    age = ch.get("_emo_age", 99.0)
+    if ex.get("tears") and age < 1.0 and not ex.get("squeeze"): ex = dict(ex, shine=True)       # eyes fill with water first
     fp_ = face_path(sex)
     if ch.get("jaw") == "square":
         fp_ = path([('M', -94, -40), ('C', -96, 30, -88, 90, -64, 124), ('Q', -24, 146, 0, 148), ('Q', 24, 146, 64, 124), ('C', 88, 90, 96, 30, 94, -40), ('C', 94, -125, -94, -125, -94, -40), ('Z',)])
@@ -334,19 +389,34 @@ def draw_face(c, ch, t, blink=0.0, mouth=None, look=(0, 0), emotion=None, talk=0
         stroke(c, path([('M', -78, -28), ('L', -40, 18)]), C('#B07068'), 3)
         for k in range(3): stroke(c, path([('M', -70 + k * 12, -14 + k * 14), ('L', -60 + k * 12, -22 + k * 14)]), C('#B07068'), 2)
     stroke(c, path([('M', 4, 70), ('L', -2, 84), ('L', 6, 86)]), C(ch["skin_sh"]), 3)
-    draw_mouth(c, ch, mouth or ex.get("mouth", "line"), talk, t)
+    draw_mouth(c, ch, mouth or ex.get("mouth", "line"), talk, t, ch.get("_vowel"))
     if ch.get("lips") and (mouth or ex.get("mouth")) in ("line", "flat", "smile", None):
         stroke(c, path([('M', -8, 117), ('Q', 0, 119, 8, 117)]), C(ch["lips"], 160), 2.5)
     if ch.get("age"):
         for s in (-1, 1): stroke(c, path([('M', 30 * s, 96), ('Q', 36 * s, 106, 32 * s, 116)]), C(ch["skin_sh"]), 2.2)
     if ch.get("glasses"): draw_glasses(c, ch)
-    if ex.get("tears"):   # streams from the eyes, a drop sliding down
-        for s in (-1, 1):
-            x0 = 44 * s + 18 * s
-            st = path([('M', x0 - 4, 44), ('C', x0 - 6, 70, x0 + 4 * s, 95, x0 + 2 * s, 125), ('L', x0 + 8 * s, 125), ('C', x0 + 10 * s, 95, x0 + 4, 70, x0 + 4, 44), ('Z',)])
-            fill(c, st, C('#BFE6FF', 170)); stroke(c, st, C('#7FB8E0', 160), 1.5)
-            dy = (t * 60 + (20 if s > 0 else 0)) % 80
+    if ex.get("tears"): draw_tears(c, t, age * (1.6 if ex.get("squeeze") else 1.0))
+
+def draw_tears(c, t, age):
+    """Tears over time since the emotion began: welling (0-1 s), a first drop rolls down leaving a wet trail (1-2.4 s), then streams."""
+    if age < .8: return
+    for s in (-1, 1):
+        x0 = 44 * s + 18 * s; lag = .25 if s > 0 else 0.0; a = age - .8 - lag
+        if a <= 0: continue
+        if a < .35:     # a bead swells on the lower lid
+            r = 3 + 6 * a / .35; d = skia.Path(); d.addOval(skia.Rect(x0 - r * .8, 44, x0 + r * .8, 44 + r * 1.6)); fill(c, d, C('#E8F7FF', 230)); stroke(c, d, C('#7FB8E0', 180), 1.5); continue
+        u = min(1.0, (a - .35) / 1.25); yb = 50 + 75 * (u ** 1.4)     # it rolls down, accelerating
+        def xs(yy): return x0 + (yy - 44) / 81 * 4 * s
+        w = 2.5 + 3.5 * min(1.0, max(0.0, (a - 1.6) / .8))           # the trail widens into a stream
+        trail = path([('M', xs(44) - w, 44), ('L', xs(yb) - w * .7, yb), ('L', xs(yb) + w * .7, yb), ('L', xs(44) + w, 44), ('Z',)])
+        fill(c, trail, C('#BFE6FF', 150 if w < 4 else 170)); stroke(c, trail, C('#7FB8E0', 140), 1.3)
+        if u < 1:
+            d = path([('M', xs(yb), yb - 8), ('Q', xs(yb) + 7, yb + 4, xs(yb), yb + 8), ('Q', xs(yb) - 7, yb + 4, xs(yb), yb - 8), ('Z',)]); fill(c, d, C('#E8F7FF', 235)); stroke(c, d, C('#7FB8E0', 170), 1.4)
+        else:
+            dy = ((t + lag) * 60) % 80
             d = path([('M', x0, 50 + dy), ('Q', x0 + 7, 62 + dy, x0, 66 + dy), ('Q', x0 - 7, 62 + dy, x0, 50 + dy), ('Z',)]); fill(c, d, C('#E8F7FF', 230))
+            if (t * .9 + lag) % 1.6 < .5:       # a drop gathers at the chin and falls
+                fy = 128 + ((t * .9 + lag) % 1.6) * 120; fd = skia.Path(); fd.addOval(skia.Rect(xs(125) - 3.5, fy, xs(125) + 3.5, fy + 9)); fill(c, fd, C('#E8F7FF', 220))
 
 def draw_glasses(c, ch):
     for sd in (-1, 1):

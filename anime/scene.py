@@ -27,7 +27,7 @@ Keys (per character): any of x, y, size, turn, sit, lean, head_tilt, facing (num
 pose (arm angles blend over "dur"), emotion (switches with a blink), walk/run (true: legs animate while x moves),
 hold (name: hold hands, front view), touch (name: hand on that character's shoulder), hug (name: side view), look_at (name).
 """
-import paths as PA
+import zlib, paths as PA
 import json, math, os, sys, subprocess, wave
 import numpy as np, skia
 import anime_draw as A, anime_body as B, places as PL, inserts as I, sfx as S, score as SC
@@ -230,7 +230,7 @@ class Scene:
         for k in ("bed", "chair", "extra", "key"): st[k] = sp.get(k)
         st["outfit"] = tr.step("outfit", lt, sp.get("outfit"))[1]; st["items"] = tr.step("items", lt, sp.get("items"))[1]
         st["rot"] = tr.num("rot", lt, 0.0)
-        st["talk"] = 0.0
+        st["talk"] = 0.0; st["vowel"] = None
         for ln in sh.get("lines", []):
             if ln.get("who") != who or ln.get("vo"): continue
             t0 = ln["t"]; t1 = t0 + ln["dur"]
@@ -238,7 +238,9 @@ class Scene:
                 if "_env" in ln:
                     i = int((lt - t0) * FPS); st["talk"] = float(ln["_env"][i]) if i < len(ln["_env"]) else 0.0
                 else: st["talk"] = T.talk(lt, t0 + .05, t1 - .15)
-                if ln.get("emotion"): st["emotion"] = ln["emotion"]
+                if "_vow" not in ln: ln["_vow"] = A.vowels(ln.get("jp") or ln.get("en", ""))
+                vw = ln["_vow"]; st["vowel"] = vw[min(len(vw) - 1, int((lt - t0) / max(.1, t1 - t0 - .1) * len(vw)))]
+                if ln.get("emotion") and ln["emotion"] != st["emotion"]: st["emotion"] = ln["emotion"]; st["_emo_t"] = t0
         return st
 
     def head_pos(self, st):
@@ -292,9 +294,11 @@ class Scene:
     # ---- one character (layer = "all" | "base" | "over")
     def draw_char(self, c, sh, who, st, lt, t, layer, others):
         key = st.get("key") or who; s = st["size"]; x, y = st["x"], st["y"]
-        blink = A.blink_at(t, 2.4 + (hash(who) % 7) * .23, (hash(who) % 11) * .3)
+        hw = zlib.crc32(who.encode())
+        blink = A.blink_at(t, 2.4 + (hw % 7) * .23, (hw % 11) * .3)
         if 0 <= lt - st["_emo_t"] < .12: blink = 1.0                                  # blink on an emotion change
-        kw = dict(emotion=st["emotion"], blink=blink, talk=st["talk"], extra=st.get("extra"), outfit=st.get("outfit"), items=st.get("items"))
+        ex = dict(st.get("extra") or {}, _emo_age=lt - st["_emo_t"], _vowel=st.get("vowel"))
+        kw = dict(emotion=st["emotion"], blink=blink, talk=st["talk"], extra=ex, outfit=st.get("outfit"), items=st.get("items"))
         if st.get("rot"):      # lying down / falling: rotate the whole character around its feet
             c.save(); c.translate(x, y); c.rotate(st["rot"]); c.translate(-x, -y)
             try: return self._draw_char2(c, sh, who, st, lt, t, layer, others, key, s, x, y, blink, kw)
@@ -305,6 +309,8 @@ class Scene:
         look = (0, 0)
         if st.get("look_at") in others:
             dx = others[st["look_at"]]["x"] - x; look = (max(-10, min(10, dx / 60)), 1)
+        if st["emotion"] not in ("sob",) and not st.get("bed"):        # small gaze jumps keep the eyes alive
+            sx_, sy_ = A.saccade(t, who, .55 if st.get("look_at") or st["talk"] else 1.0); look = (look[0] + sx_, look[1] + sy_)
         moving = abs(st["vx"]) > 20
         if st["view"] == "side":
             facing = st["facing"] if not moving else (1 if st["vx"] > 0 else -1)
