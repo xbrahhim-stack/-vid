@@ -571,6 +571,7 @@ class Scene:
     def _shot_key(self, sh, nframes, code):
         import hashlib
         clean = {k: v for k, v in sh.items() if not k.startswith("_")}
+        if "lines" in clean: clean["lines"] = [{k: v for k, v in ln.items() if not k.startswith("_")} for ln in clean["lines"]]   # drop loaded audio/envelopes
         voices = [(ln.get("voice"), os.path.getsize(os.path.join(self.dir, ln["voice"])) if ln.get("voice") and os.path.exists(os.path.join(self.dir, ln["voice"])) else 0) for ln in sh.get("lines", [])]
         blob = json.dumps([clean, self.d.get("cast", {}), nframes, voices, code, FPS, W, H], sort_keys=True, ensure_ascii=False)
         return hashlib.sha1(blob.encode()).hexdigest()[:20]
