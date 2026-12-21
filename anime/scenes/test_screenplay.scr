@@ -1,0 +1,16 @@
+# Test of the screenplay format (a short hospital-corridor moment)
+TITLE TEST — screenplay
+CUE hospital
+CAST minato outfit=gown extra.bandage=1
+
+SCENE corridor cold
+AT minato x=700 [tired] ; akari x=1300
+akari [worry]: You shouldn't be walking yet. || المفروض ما تمشي للحين. || まだ歩いちゃダメだよ。
+minato: I needed air. || كنت محتاج هوا.
+(minato): She keeps calling me by his name. || تناديني باسمه.
+DO akari walk x=1000
+akari: Then I'll walk with you. || أجل بمشي معك.
+WAIT 1.2
+SFX door_close gain=.5
+CUE sad
+minato [sad]: ...Thank you. || ...شكراً.

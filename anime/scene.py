@@ -190,6 +190,7 @@ class Scene:
                     else: print("missing voice:", vp)
                 ln.setdefault("dur", max(1.2, .07 * len(ln.get("en", "")) + .6))
             if sh.get("dur") == "voice": sh["dur"] = round(max([ln["t"] + ln["dur"] for ln in sh["lines"]] or [1.5]) + .5, 2)
+            sh["dur"] = max(1, round(sh["dur"] * FPS)) / FPS          # whole frames: editing one shot never shifts the others' frames
             sh["_t0"] = t; t += sh["dur"]; sh["_t1"] = t
             cast = {}
             for who, spec in (sh.get("cast") or {}).items():
@@ -259,6 +260,8 @@ class Scene:
             z1, x1, y1 = self.cam_preset(sh, spec["to"], 0.0 if spec.get("lock", True) else lt)
             a, b = spec.get("t0", 0.0), spec.get("t1", sh["dur"])
             u = ease((lt - a) / max(1e-6, b - a)); z0, x0, y0 = z0 + (z1 - z0) * u, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+        side = self.ots_side(sh, lt)
+        if side: x0 += side * W * .13 / max(z0, 1.0)                                  # over the shoulder: the speaker sits off-centre, away from the shoulder
         if spec.get("drift", True): z0 *= 1 + .02 * lt / max(1, sh["dur"])          # slow push-in keeps shots alive
         z0 *= spec.get("zoom_mul", 1.0)
         hw, hh = W / (2 * z0), H / (2 * z0)                                          # keep the frame inside the stage
@@ -266,6 +269,12 @@ class Scene:
         sk = spec.get("shake", 0)
         if sk: x0 += math.sin(lt * 37) * sk; y0 += math.cos(lt * 29) * sk * .7
         return z0, x0, y0
+
+    def ots_side(self, sh, lt):
+        """-1: the over-the-shoulder listener is on the left of frame, +1: on the right, 0: no OTS. Follows where they really stand."""
+        spec = sh.get("camera") or {}; ots = spec.get("ots"); on = spec.get("on")
+        if not ots or ots not in sh["_cast"] or on not in sh["_cast"]: return 0
+        return -1 if self.state(sh, ots, lt)["x"] < self.state(sh, on, lt)["x"] else 1
 
     # ---- one character (layer = "all" | "base" | "over")
     def draw_char(self, c, sh, who, st, lt, t, layer, others):
@@ -379,6 +388,7 @@ class Scene:
         c.saveLayer(None, skia.Paint(ColorFilter=gcf) if gcf else None)
         for layer in ("base", "over"):
             for w in order:
+                if w == (sh.get("camera") or {}).get("ots"): continue          # drawn as the big foreground shoulder instead
                 blur = (z - 1.2) * 2.5 if (focus and w != focus and z > 1.4) else 0
                 if blur > .5: soft(c, lambda cc, w=w: self.draw_char(cc, sh, w, states[w], lt, t, layer, states), blur * z)
                 else: self.draw_char(c, sh, w, states[w], lt, t, layer, states)
@@ -404,8 +414,7 @@ class Scene:
         ots = (sh.get("camera") or {}).get("ots")
         if ots and ots in states:
             st = states[ots]; fst = states.get(focus) if focus else None
-            fsx = (fst["x"] - cx) * z + W / 2 if fst else W * .6
-            left = fsx > W / 2; sb = st["size"] * 2.6 * max(1, z / 2)
+            left = self.ots_side(sh, lt) < 0; sb = st["size"] * 2.6 * max(1, z / 2)
             ox = W * .1 if left else W * .9; oy = H * .5 - (B.HEAD_Y + 470 * (1.0 if st.get("bed") else float(st["sit"] or 0))) * sb
             soft(c, lambda cc: B.draw_side(cc, st.get("key") or ots, t, ox, oy, sb, facing=1 if left else -1, sit=1 if st.get("bed") else st["sit"], emotion=st["emotion"], blink=0,
                                           talk=st["talk"], extra=st.get("extra"), outfit=st.get("outfit")),
@@ -536,9 +545,12 @@ class Scene:
     def render(self, out, shot_range=None, cache=True):
         a, b = shot_range or (0, len(self.shots) - 1)
         t0, t1 = self.shots[a]["_t0"], self.shots[b]["_t1"]
+        jobs = max(1, int(os.environ.get("ANIME_JOBS", os.cpu_count() or 1))); pool = None
+        if jobs > 1:          # fork the workers first, while this process has no extra threads (audio libraries start some)
+            import multiprocessing as mp
+            pool = mp.get_context("fork").Pool(jobs, initializer=_init_worker, initargs=(self.path,))
         wav = PA.work(self.name + "_mix.wav"); self.audio(wav, (t0, t1))
         cdir = PA.work("shot_cache"); os.makedirs(cdir, exist_ok=True); code = self._code_hash()
-        jobs = max(1, int(os.environ.get("ANIME_JOBS", os.cpu_count() or 1))); pool = None
         segs = []; done = fresh = 0
         try:
             for sh in self.shots[a:b + 1]:
@@ -549,10 +561,7 @@ class Scene:
                 ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-r", str(FPS), seg + ".tmp.mp4"], stdin=subprocess.PIPE)
                 times = [min(max((f0 + k) / FPS, sh["_t0"] + 1e-6), sh["_t1"] - 1e-6) for k in range(nf)]
-                if jobs > 1:
-                    if pool is None:
-                        import multiprocessing as mp
-                        pool = mp.get_context("fork").Pool(jobs, initializer=_init_worker, initargs=(self.path,))
+                if pool is not None:
                     for buf in pool.imap(_render_frame, times, chunksize=4): ff.stdin.write(buf)
                 else:
                     for tt in times: ff.stdin.write(self.frame(tt).toarray(colorType=skia.kRGBA_8888_ColorType).tobytes())

@@ -27,6 +27,14 @@ import re, shlex
 CAMS = ("wide", "full", "medium", "close", "extreme", "two", "ots")
 STRONG = {"cry", "sob", "shout", "shock", "angry", "rage", "scream", "despair", "horror"}
 
+ALIAS = {"worry": "worried", "fear": "shock", "scared": "shock", "surprised": "shock", "crying": "cry", "mad": "angry", "rage": "angry",
+         "laugh": "grin", "calm": "soft", "gentle": "soft", "hurt": "pain", "exhausted": "tired", "yell": "shout", "scream": "shout"}
+def emo(e):
+    import anime_draw as A
+    e = ALIAS.get(e, e)
+    if e not in A.EXPR: print(f"screenplay: unknown emotion '{e}' (use one of {', '.join(sorted(A.EXPR))})"); return "neutral"
+    return e
+
 def _val(v):
     if v in ("true", "yes"): return True
     if v in ("false", "no"): return False
@@ -42,7 +50,7 @@ def _kv(tokens, spec):
             k, v = tk.split("=", 1)
             if k.startswith("extra."): spec.setdefault("extra", {})[k[6:]] = _val(v)
             else: spec[k] = _val(v)
-        elif tk.startswith("[") and tk.endswith("]"): spec["emotion"] = tk[1:-1]
+        elif tk.startswith("[") and tk.endswith("]"): spec["emotion"] = emo(tk[1:-1])
         elif tk in ("side", "front"): spec["view"] = tk
         else: spec[tk] = True
     return spec
@@ -149,7 +157,7 @@ def parse(path):
             push({"dur": round(dur + .6, 2), "camera": {"shot": "full", "on": on}, "cast": cast}); continue
         m = LINE.match(ln)
         if not m: raise SyntaxError(f"{path}: can't read: {raw}")
-        vo, who, _, emo, _, cam, text = m.groups()
+        vo, who, _, e_, _, cam, text = m.groups(); e_ = emo(e_) if e_ else None
         voice = None
         if " @ " in text: text, voice = [x.strip() for x in text.rsplit(" @ ", 1)]
         parts = [x.strip() for x in text.split("||")] + ["", ""]
@@ -158,10 +166,10 @@ def parse(path):
         if vo: line["vo"] = True
         if voice: line["voice"] = voice
         est = max(1.2, .07 * len(parts[0]) + .6)
-        if who in st["who"] and emo: st["who"][who]["emotion"] = emo
+        if who in st["who"] and e_: st["who"][who]["emotion"] = e_
         others = [o for o in st["who"] if o != who]
         listener = (st["last"] if st["last"] in others else (others[0] if others else None))
-        k = st["k"]; strong = (emo in STRONG)
+        k = st["k"]; strong = (e_ in STRONG)
         if cam: camera = {"shot": cam, "on": who}
         elif who not in st["who"]: camera = {"shot": "close", "on": listener or next(iter(st["who"]), who)}      # off-screen voice: stay on someone present
         elif not listener: camera = {"shot": "close" if (strong or vo) else "medium", "on": who}
