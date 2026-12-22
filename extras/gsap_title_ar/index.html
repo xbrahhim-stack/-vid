@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cairo"; src: url(cairo.ttf); font-weight: 100 900; }
+      /* Placeholders: replace all three with the film's own palette and display face. */
+      :root {
+        --ground: #0E1220;
+        --ink: #ffffff;
+        --font-display: "Cairo", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+      }
+      #title {
+        color: var(--ink);
+        font-size: 72px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="4"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="clip" data-start="0" data-duration="4" data-track-index="0" style="text-align:center" dir="rtl"><h1 id="title" style="font-size:120px;font-weight:800">تجربة GSAP</h1><div id="bar" style="height:10px;background:#F2B84B;width:0;margin:20px auto;border-radius:5px"></div><p id="sub" style="color:#9fb3d9;font-size:52px">حركة نصوص وإنفوجرافيك</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#title",{y:80,opacity:0,duration:.7,ease:"back.out(1.7)"},0).to("#bar",{width:700,duration:.8,ease:"power3.inOut"},.4).from("#sub",{opacity:0,y:30,duration:.6},.9).to("#title",{scale:1.06,duration:1.2,ease:"sine.inOut",yoyo:true,repeat:1},1.5);
+      // Example: tl.fromTo("#title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
