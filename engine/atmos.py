@@ -114,6 +114,10 @@ def grain(buf, amount, frame):
     k = frame % 4
     if k not in _GRAIN:
         rr = np.random.default_rng(100 + k); _GRAIN[k] = rr.normal(0, 1, (OH // 2, OW // 2)).astype(np.float32)
+    if buf.shape[0] != OH or buf.shape[1] != OW:   # 4.28: a background cache (grade_bg) is larger than the frame
+        kk = (k, buf.shape[0], buf.shape[1])
+        if kk not in _GRAIN: _GRAIN[kk] = np.random.default_rng(200 + k).normal(0, 1, (buf.shape[0], buf.shape[1], 1)).astype(np.float32)
+        buf[..., :3] = np.clip(buf[..., :3].astype(np.float32) + _GRAIN[kk] * (amount * 22), 0, 255).astype(np.uint8); return
     if _FP.OK and buf.flags.c_contiguous and buf.shape[0] == OH and buf.shape[1] == OW: _FP.grain(buf, _GRAIN[k], amount * 22); return
     g = np.repeat(np.repeat(_GRAIN[k], 2, 0), 2, 1)[:OH, :OW, None] * (amount * 22)
     buf[..., :3] = np.clip(buf[..., :3].astype(np.float32) + g, 0, 255).astype(np.uint8)

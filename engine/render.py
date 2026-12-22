@@ -236,7 +236,7 @@ def draw_frame(shot, fr_, f, whip_in, whip_out):
             add_into(fr_.buf, fr_.gbuf)
         _cam(c, z, fx, fy, rot, dx, dy, shot.persp); shot.over(c, t); c.restore()
         if not shot.card: finish(fr_.buf, bloom=_bloom_of(shot), vig=_vig_of(shot) + (.18 if shot.spec.get("flashback") else 0))
-        if not shot.card and not (_light_map(shot) and not shot.spec.get("grade")): atmos.grade(fr_.buf, shot.grade_name, f)   # 4.28: the story's mood grade greys a light map
+        if not shot.card and not getattr(shot, "grade_bg", False) and not (_light_map(shot) and not shot.spec.get("grade")): atmos.grade(fr_.buf, shot.grade_name, f)   # 4.28: the story's mood grade greys a light map
         gr_ = shot.spec.get("grain", shot.story.get("grain", .45 if shot.spec.get("flashback") else 0))
         if gr_ and not shot.card: atmos.grain(fr_.buf, float(gr_), f)
         c.save(); c.scale(OS, OS); shot.screen(c, t); c.restore(); img = None

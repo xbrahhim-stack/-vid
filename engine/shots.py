@@ -248,6 +248,7 @@ class Shot:
         self.frozen = None
         self.weather = self.spec.get("weather"); self.story = getattr(tl, "story", {}) or {}
         self.grade_name = "sepia" if self.spec.get("flashback") else self.spec.get("grade", self.story.get("grade"))
+        self.grade_bg = bool(self.spec.get("grade_bg", self.story.get("grade_bg", False)))   # 4.28: grade only the background, people and text keep their colours
         self.transition = self.spec.get("transition"); self.transition_in = self.spec.get("transition_in")
         for e in self.spec.get("shake", []):
             tt = self.cue(e.get("at"), .3); self.shakes.append(tt); self.events.append(("rumble", tt))
@@ -282,6 +283,7 @@ class Shot:
         finally: SV.CURRENT = 0
         c.restore()
         self.depth_haze(a)
+        if self.grade_bg and self.grade_name and not self.card: from . import atmos as _AT; _AT.grade(a, self.grade_name, 0)
         self.bg = np_image(a); info = self.info or {}; self.glow = None
         if self.dof_on:
             d_ = self.spec["dof"]; sg = (d_.get("blur", 9) if isinstance(d_, dict) else 9) * BGS; self.bg = cine.blur_image(self.bg, sg, int(PW * BGS), int(PH * BGS))
