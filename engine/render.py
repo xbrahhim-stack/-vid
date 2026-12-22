@@ -86,6 +86,7 @@ def load_project(P):
     if story.get("context") == "auto":   # PRO 3.2: opt-in - apply the context fixes in memory before rendering (the file on disk is untouched)
         from . import context as _CX; story, _log = _CX.fix_story(story, timing)
         for _l in _log: print("context:", _l)
+    from . import packs as _PK; _PK.load_for_project(P, story)   # 4.27: country / topic data packs (roles, cities, flags, factions, provinces)
     i18n.set_lang(story)
     from . import typo; typo.apply_theme(story)   # PRO 3.1: story.json "fonts" theme
     tl = Timeline(story, timing); tl.P = P; tl.captions = build_captions(P, story, tl, timing)

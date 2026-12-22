@@ -419,6 +419,8 @@ FLAG_DESIGNS = ("usa", "uk", "iraq2003", "iraq", "syria", "syria_rev", "russia",
 def flag_cloth(c, design, pts_t, pts_b, s=1.0):
     """Paint a real flag on the waving cloth whose top / bottom edges are pts_t / pts_b (from the pole outward)."""
     m = _flag_map(pts_t, pts_b); mir = c.getTotalMatrix().getScaleX() < 0
+    from . import packs as _PK
+    if design in _PK.FLAGS: _PK.draw_flag(c, m, _PK.FLAGS[design], s, _star, _band, _uvpoly); return   # 4.27: a flag from a data pack
     if design == "usa":
         for i in range(13): _band(c, m, 0, 1, i / 13, (i + 1) / 13, '#B22234' if i % 2 == 0 else '#FFFFFF')
         _band(c, m, 0, .4, 0, 7 / 13, '#3C3B6E')

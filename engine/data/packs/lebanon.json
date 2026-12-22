@@ -1,0 +1,30 @@
+{
+  "name": "lebanon",
+  "about": "Example pack (4.27): a new country with no code. Copy this file, change the values, drop it in engine/data/packs or <project>/packs.",
+  "roles": {
+    "lebanese_man":     {"outfit": "jacket", "color": "#4A5A6A", "moustache": true, "hair": "short", "hair_col": "#1E1A16", "skin": "tan"},
+    "lebanese_elder":   {"outfit": "suit", "color": "#3A3A40", "tie": "#6A2A2A", "hair": "short", "hair_col": "#D0CCC4", "moustache": true, "glasses": true, "skin": "tan", "build": "heavy"},
+    "lebanese_woman":   {"outfit": "robe", "color": "#6A3A4A", "hair": "long", "hair_col": "#2A1A14", "skin": "fair"},
+    "lebanese_soldier": {"outfit": "camo", "color": "#6E6A4A", "hat": "helmet", "hat_col": "#5E5A40", "moustache": true, "skin": "tan", "item": "rifle"}
+  },
+  "roles_ar": {"لبناني": "lebanese_man", "شيخ لبناني": "lebanese_elder", "لبنانية": "lebanese_woman", "جندي لبناني": "lebanese_soldier"},
+  "cities": [
+    "Tripoli LB|طرابلس الشام|34.44|35.83",
+    "Sidon|صيدا|33.56|35.37",
+    "Baalbek|بعلبك|34.01|36.21",
+    "Byblos|جبيل|34.12|35.65",
+    "Zahle|زحلة|33.85|35.90",
+    "Nabatieh|النبطية|33.38|35.48",
+    "Jounieh|جونيه|33.98|35.62",
+    "Batroun|البترون|34.25|35.66"
+  ],
+  "aliases": {"Jbeil": "Byblos", "Saida": "Sidon"},
+  "flags": {
+    "lebanon": {"stripes": ["#ED1C24", "#FFFFFF", "#ED1C24"], "sizes": [1, 2, 1], "dir": "h",
+                "emblem": {"shape": "tree", "col": "#00A651", "u": 0.5, "v": 0.5, "r": 0.16}}
+  },
+  "factions": {
+    "lb_army": {"banner": "#ED1C24", "cloth": "#6E6A4A", "hat_col": "#5E5A40", "design": "lebanon", "ar": "الجيش اللبناني", "en": "the Lebanese army"}
+  },
+  "factions_ar": {"الجيش اللبناني": "lb_army"}
+}
