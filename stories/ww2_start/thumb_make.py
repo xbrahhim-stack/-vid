@@ -1,0 +1,11 @@
+exec(open('/tmp/claude-0/s/417563996474/scratchpad/thumb.py').read().split('# A:')[0])
+from engine import kit as _k; _k.FORCE_FACE = None
+F = typo.get_face("lalezar", "montserrat", 400)
+s, c = start(load(f'{S}/ww2_map_documentary_dark.jpg', .45, 12))
+kit.draw_char(c, 470, 1480, 2.1, kit.make_look(HIT), face=.5, eyes="dot", mouth="smirk", brow=-.4)
+kit.draw_char(c, 1450, 1480, 2.1, kit.make_look(STA), face=-.5, eyes="dot", mouth="smirk", brow=-.4)
+kit.label(c, "الاتفاق السري", W / 2, 230, 250, RED, font=F, align='center', skew=0, stroke=16, stroke_col='#05070E')
+kit.label(c, "اللي فجّر الحرب", W / 2, 390, 150, '#FFFFFF', font=F, align='center', skew=0, stroke=12, stroke_col='#05070E')
+a = np.asarray(s.makeImageSnapshot().toarray()).copy()
+if not kit.BGR: a = a[..., [2, 1, 0, 3]].copy()
+Image.fromarray(a[..., :3].copy()).resize((1280, 720)).save('/home/user/-vid/stories/ww2_start/thumb.jpg', quality=92)
