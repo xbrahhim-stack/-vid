@@ -165,11 +165,16 @@ def np_surface(w=None, h=None):
 def np_image(a): return skia.Image.fromarray(np.ascontiguousarray(a), colorType=N32, alphaType=skia.kPremul_AlphaType)
 
 
+from . import fastpix as _FP
+
+
 def multiply_into(buf, m):
+    if _FP.OK and buf.flags.c_contiguous and m.flags.c_contiguous: _FP.multiply(buf, m); return   # 4.27: one pass, same pixels
     x = buf[..., :3].astype(np.uint16); x *= m[..., :3]; x += 127; x //= 255; buf[..., :3] = x
 
 
 def add_into(buf, g):
+    if _FP.OK and buf.flags.c_contiguous and g.flags.c_contiguous: _FP.add(buf, g); return
     x = buf[..., :3].astype(np.uint16); x += g[..., :3]; np.minimum(x, 255, out=x); buf[..., :3] = x
 
 
@@ -212,10 +217,12 @@ def finish(buf, bloom=0.40, vig=0.64, contrast=0.97, lift=0.012):
         s = sa[..., :3].astype(np.float32) * (1.7 / 255) - .78; np.clip(s, 0, 1, out=s); s = gaussian_filter(s, (5 * OS, 5 * OS, 0))
         sa[..., :3] = (s * (255 * bloom)).astype(np.uint8); sa[..., 3] = 255
         ua, us = _POST['up']; uc = us.getCanvas(); uc.save(); uc.scale(4, 4); uc.drawImage(np_image(sa), 0, 0, LINEAR); uc.restore()
+    if _FP.OK and buf.flags.c_contiguous:   # 4.27: LUT + screen + vignette fused in one pass (same pixels)
+        _FP.finish(buf, _lut(contrast, lift), ua if bloom > 0 else None, _vig16(vig) if vig > 0 else None); return
     x = _lut(contrast, lift)[buf[..., :3]].astype(np.uint16)
     if bloom > 0:
         b = ua[..., :3].astype(np.uint16); xb = x * b; xb += 255; xb >>= 8; x += b; x -= xb  # screen: x + b - x*b/255
-    if vig > 0: x *= _vig16(vig); x >>= 8
+    if vig > 0: np.minimum(x, 255, out=x); x *= _vig16(vig); x >>= 8   # 4.27: clamp first (x*v wrapped to black at 256)
     np.minimum(x, 255, out=x); buf[..., :3] = x
 
 

@@ -125,6 +125,9 @@ def doctor():
     print("ok  ffmpeg" if shutil.which("ffmpeg") else "MISSING ffmpeg"); ok = ok and bool(shutil.which("ffmpeg"))
     from .kit import FD
     import glob; print(f"ok   {len(glob.glob(FD + '*.ttf'))} fonts in {FD}")
+    from . import fastpix as FP   # 4.27: optional speed-ups
+    print("ok   fast post-processing (numba)" if FP.OK else "slow post-processing: pip install numba (about 2x faster renders)")
+    print("ok   fast background resample (opencv)" if FP.CV else "slow background resample: pip install opencv-python-headless (about 1.6x faster renders)")
     print("cpus:", os.cpu_count()); print("ALL GOOD" if ok else "FIX THE ITEMS ABOVE")
 
 

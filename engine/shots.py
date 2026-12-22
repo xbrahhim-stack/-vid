@@ -7,6 +7,7 @@ from .sets import SETS, block
 from .props import DOCS, draw_prop, sleeve, bills, arrow, ICONS as ICONS_
 from .fx import poplabel, stamp, tag, lower_third, typed, ring, bubble, number_badge
 from . import atmos
+from . import fastpix as _FP
 from . import cine
 from . import fx_pro
 from . import yemen2 as YE2
@@ -287,6 +288,7 @@ class Shot:
     def extra_glow(self): return []
 
     def draw_bg(self, c):
+        if _FP.draw_image_fast(c, self.bg, -PADX, -PADY, 1.0 if BGS == 1 else 1 / BGS): return   # 4.27: OpenCV resample (same picture)
         if BGS == 1: c.drawImage(self.bg, -PADX, -PADY, LINEAR)
         else: c.save(); c.translate(-PADX, -PADY); c.scale(1 / BGS, 1 / BGS); c.drawImage(self.bg, 0, 0, LINEAR); c.restore()
 

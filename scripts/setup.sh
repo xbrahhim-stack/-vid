@@ -20,6 +20,10 @@ if ! $PY -c "import skia" 2>/dev/null && [ "$(uname)" = "Linux" ]; then
   $PY -c "import skia" 2>/dev/null || { echo "skia still does not load: install the EGL/GL libraries (Debian/Ubuntu: apt-get install -y libegl1 libgl1)"; exit 1; }
 fi
 $PY -c "import skia, numpy, scipy, soundfile, uharfbuzz; print('python packages ok (skia, numpy, scipy, soundfile, uharfbuzz)')"
+# 4.27: optional speed-ups (about 3x faster renders, same picture). If they do not install, the engine falls back to the old path.
+FAST="numba opencv-python-headless"
+$PY -c "import numba, cv2" 2>/dev/null || $PY -m pip install -q $FAST 2>/dev/null || $PY -m pip install -q --break-system-packages $FAST 2>/dev/null || true
+$PY -c "import numba, cv2; print('fast render ok (numba, opencv)')" 2>/dev/null || echo "note: numba / opencv not installed: renders work, about 3x slower"
 if [ "$1" = "--with-asr" ]; then
   M=${RM_MODELS:-$HOME/models}; mkdir -p "$M"; cd "$M"
   NAME=sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8

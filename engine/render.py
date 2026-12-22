@@ -5,6 +5,7 @@ from .kit import *
 from .timeline import Timeline
 from .timing import load_audio
 from . import shots as SH
+from . import fastpix as FP
 from . import atmos, i18n
 
 _G = {}
@@ -160,12 +161,20 @@ def draw_frame(shot, fr_, f, whip_in, whip_out):
         img = fr_.frozen
     else:
         dx, dy = wx + shx, shy
-        c.clear(C((0, 0, 0))); _cam(c, z, fx, fy, rot, dx, dy, shot.persp); shot.world(c, t); shot.marks_layer(c, t); c.restore()
+        c.clear(C((0, 0, 0))); _cam(c, z, fx, fy, rot, dx, dy, shot.persp)
+        FP.TARGET = (c, fr_.buf)   # 4.27: lets Shot.draw_bg resample the background straight into the frame
+        try: shot.world(c, t)
+        finally: FP.TARGET = None
+        shot.marks_layer(c, t); c.restore()
         if shot.mask is not None:
-            mc = fr_.msurf.getCanvas(); mc.clear(C((255, 255, 255))); _cam(mc, z, fx, fy, rot, dx, dy, shot.persp); mc.drawImage(shot.mask, -SH.PADX, -SH.PADY, LINEAR); mc.restore()
+            mc = fr_.msurf.getCanvas(); _cam(mc, z, fx, fy, rot, dx, dy, shot.persp); mc.translate(-SH.PADX, -SH.PADY); m_ = mc.getTotalMatrix(); mc.restore()
+            if not (FP.CV and FP.warp_into(fr_.mbuf, shot.mask, m_, (255, 255, 255, 255))):
+                mc.clear(C((255, 255, 255))); _cam(mc, z, fx, fy, rot, dx, dy, shot.persp); mc.drawImage(shot.mask, -SH.PADX, -SH.PADY, LINEAR); mc.restore()
             multiply_into(fr_.buf, fr_.mbuf)
         if shot.glow is not None:
-            gc = fr_.gsurf.getCanvas(); gc.clear(C((0, 0, 0))); _cam(gc, z, fx, fy, rot, dx, dy, shot.persp); gc.drawImage(shot.glow, -SH.PADX, -SH.PADY, LINEAR); gc.restore()
+            gc = fr_.gsurf.getCanvas(); _cam(gc, z, fx, fy, rot, dx, dy, shot.persp); gc.translate(-SH.PADX, -SH.PADY); m_ = gc.getTotalMatrix(); gc.restore()
+            if not (FP.CV and FP.warp_into(fr_.gbuf, shot.glow, m_, (0, 0, 0, 255))):
+                gc.clear(C((0, 0, 0))); _cam(gc, z, fx, fy, rot, dx, dy, shot.persp); gc.drawImage(shot.glow, -SH.PADX, -SH.PADY, LINEAR); gc.restore()
             add_into(fr_.buf, fr_.gbuf)
         _cam(c, z, fx, fy, rot, dx, dy, shot.persp); shot.over(c, t); c.restore()
         if not shot.card: finish(fr_.buf, bloom=.4, vig=shot.vig + (.18 if shot.spec.get("flashback") else 0))

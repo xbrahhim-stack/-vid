@@ -13,6 +13,7 @@ Story-level: "captions": {...}, "letterbox": true, "grain": 0.0-1.0, "grade": ".
 """
 import math, random
 import numpy as np, skia
+from . import fastpix as _FP
 from .kit import *
 
 _R = random.Random(11)
@@ -96,6 +97,8 @@ def _lum(buf): return (buf[..., :3].astype(np.float32) * LUM).sum(-1, keepdims=T
 
 
 def _tint(buf, mul, add=(0, 0, 0), mix=1.0, desat=0.0, contrast=1.0):
+    if _FP.OK and buf.flags.c_contiguous:   # 4.27: one float32 pass per pixel (same pixels as below)
+        _FP.tint(buf, mul if not BGR else mul[::-1], add if not BGR else add[::-1], mix, desat, contrast, LUM); return
     x = buf[..., :3].astype(np.float32)
     if desat: l = _lum(buf); x = x * (1 - desat) + l * desat
     if contrast != 1.0: x = (x - 128) * contrast + 128
@@ -111,6 +114,7 @@ def grain(buf, amount, frame):
     k = frame % 4
     if k not in _GRAIN:
         rr = np.random.default_rng(100 + k); _GRAIN[k] = rr.normal(0, 1, (OH // 2, OW // 2)).astype(np.float32)
+    if _FP.OK and buf.flags.c_contiguous and buf.shape[0] == OH and buf.shape[1] == OW: _FP.grain(buf, _GRAIN[k], amount * 22); return
     g = np.repeat(np.repeat(_GRAIN[k], 2, 0), 2, 1)[:OH, :OW, None] * (amount * 22)
     buf[..., :3] = np.clip(buf[..., :3].astype(np.float32) + g, 0, 255).astype(np.uint8)
 
