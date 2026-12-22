@@ -234,7 +234,10 @@ def set_look(story):
     lk = dict((story or {}).get("look") or {}); f = (story or {}).get("fonts") or {}
     if "font_ar" not in lk and f.get("ar"): lk["font_ar"] = f["ar"]
     if "font_en" not in lk and f.get("en"): lk["font_en"] = f["en"]
-    LOOK = lk; return LOOK
+    LOOK = lk
+    from . import kit as _K   # 4.28: "all": every label (map names, cards, dates) in the look's typeface
+    _K.FORCE_FACE = get_face(lk.get("font_ar", "cairo"), lk.get("font_en", "montserrat"), lk.get("weight", 700)) if lk.get("all") else None
+    return LOOK
 
 
 def font_families(story):

@@ -1,0 +1,31 @@
+{
+  "name": "ww2",
+  "roles": {
+    "hitler": {"skin": "fair", "hair": "side_part", "hair_col": "#2A1E18", "moustache": "toothbrush", "outfit": "uniform", "color": "#7A6A4A", "hat": "officer_cap", "hat_col": "#6A5C40"},
+    "hitler_civil": {"skin": "fair", "hair": "side_part", "hair_col": "#2A1E18", "moustache": "toothbrush", "outfit": "suit", "color": "#6E5A3E", "tie": "#3A2E22"},
+    "stalin": {"skin": "fair", "hair": "slick", "hair_col": "#3A3530", "moustache": "walrus", "outfit": "uniform", "color": "#A8A48C", "hat": "officer_cap", "hat_col": "#8E8A72"},
+    "stalin_civil": {"skin": "fair", "hair": "slick", "hair_col": "#3A3530", "moustache": "walrus", "outfit": "jacket", "color": "#B4AE94"},
+    "chamberlain": {"skin": "fair", "hair": "short", "hair_col": "#B8B4AC", "moustache": "pencil", "outfit": "suit", "color": "#22242A", "tie": "#5A6478"},
+    "daladier": {"skin": "fair", "hair": "slick", "hair_col": "#1E1A18", "outfit": "suit", "color": "#2E3A56", "tie": "#8A2A2A"},
+    "ribbentrop": {"skin": "fair", "hair": "slick", "hair_col": "#8A7A62", "outfit": "suit", "color": "#3A3A40", "tie": "#202024"},
+    "molotov": {"skin": "fair", "hair": "short", "hair_col": "#3A3530", "moustache": "pencil", "glasses": true, "outfit": "suit", "color": "#3A3A40", "tie": "#5A2A2A"},
+    "de_soldier": {"skin": "fair", "outfit": "uniform", "color": "#5E6450", "hat": "mp_helmet", "hat_col": "#4E5444"},
+    "pl_soldier": {"skin": "fair", "outfit": "uniform", "color": "#6A6E4A", "hat": "mp_helmet", "hat_col": "#5A5E3E"},
+    "su_soldier": {"skin": "fair", "outfit": "uniform", "color": "#7A7656", "hat": "mp_helmet", "hat_col": "#5E6A44"},
+    "veteran": {"skin": "fair", "hair": "short", "hair_col": "#5A4A3A", "stubble": true, "outfit": "jacket", "color": "#5A5246"},
+    "worker_30s": {"skin": "fair", "hair": "short", "hair_col": "#4A3A2A", "outfit": "jacket", "color": "#4A4A52", "hat": "cap", "hat_col": "#3A3A40"}
+  },
+  "roles_ar": {"هتلر": "hitler", "ستالين": "stalin", "تشامبرلين": "chamberlain", "دالادييه": "daladier"},
+  "cities": [
+    "Poznan|بوزنان|52.41|16.93", "Wroclaw|فروتسواف|51.11|17.04", "Lodz|لودز|51.76|19.46", "Krakow|كراكوف|50.06|19.94",
+    "Gdansk|دانزيغ|54.35|18.65", "Munich DE|ميونخ|48.14|11.58", "Cologne DE|كولونيا|50.94|6.96", "Pearl Harbor|بيرل هاربر|21.35|-157.97",
+    "Versailles|فرساي|48.80|2.13", "Brest Litovsk|بريست|52.10|23.69"
+  ],
+  "flags": {
+    "poland": {"stripes": ["#FFFFFF", "#DC143C"], "sizes": [1, 1], "dir": "h"},
+    "france": {"stripes": ["#0055A4", "#FFFFFF", "#EF4135"], "sizes": [1, 1, 1], "dir": "v"},
+    "germany_old": {"stripes": ["#1A1A1A", "#FFFFFF", "#D2232A"], "sizes": [1, 1, 1], "dir": "h"},
+    "ussr": {"stripes": ["#CC0000"], "stars": [[0.2, 0.25, 0.09, "#FFD700"]]},
+    "japan": {"stripes": ["#FFFFFF"], "emblem": {"shape": "circle", "col": "#BC002D", "r": 0.2}}
+  }
+}

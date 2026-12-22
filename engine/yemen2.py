@@ -26,7 +26,7 @@ import math
 import random
 import skia
 from .kit import (fp, ink, shape, rect, circ, oval, line, label, fit_size, shade, lerp, K, ease, ease_out, wrap, W, H, LW, INK,
-                  NARROW, VW, FPS, make_look, draw_char, text_w)
+                  NARROW, VW, FPS, make_look, draw_char, text_w, linear, sp)
 
 ORD = ["المقدمة", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر"]
 GOLD2 = '#D9B24A'
@@ -101,6 +101,7 @@ def chapter_card(shot, c, t, o):
     if t > t1 + .01: return
     fade = 1.0 - ease(K(t, t1 - .45, .45)) if o.get("dur") else 1.0
     sw = SW(); cx = sw / 2
+    if (o.get("style") or (shot.tl.story or {}).get("chapter_style")) == "map": return _card_map(shot, c, t, o, t0, fade, sw, cx)
     c.saveLayerAlpha(None, int(255 * fade))
     c.drawRect(skia.Rect(0, 0, sw, H), fp('#08090D'))
     c.drawRect(skia.Rect(0, 0, sw, H), sp_radial(cx, H * .45, H * .8))
@@ -119,6 +120,33 @@ def chapter_card(shot, c, t, o):
     if isinstance(n, int) and n > 0:
         tot = len([q for q in (shot.tl.story or {}).get("chapters", []) if isinstance(q.get("n"), int) and q.get("n") > 0])
         if tot: label(c, f"{n} / {tot}", cx, H - 90, 30, '#8A8474', font=numf(), align='center', skew=0, alpha=k3)
+    c.restore()
+
+
+def _blur_screen(c, sigma):
+    """Read back the canvas, blur it (at half size: fast) and paint it over itself."""
+    import numpy as np, cv2
+    info = c.imageInfo(); w_, h_ = info.width(), info.height(); a = np.empty((h_, w_, 4), np.uint8)
+    if not c.readPixels(info, a): return
+    sm = cv2.resize(a, (w_ // 2, h_ // 2), interpolation=cv2.INTER_AREA); sm = cv2.GaussianBlur(sm, (0, 0), sigma / 2)
+    a = cv2.resize(sm, (w_, h_), interpolation=cv2.INTER_LINEAR)
+    c.save(); c.resetMatrix(); c.drawImage(skia.Image.fromarray(a, colorType=info.colorType()), 0, 0); c.restore()
+
+
+def _card_map(shot, c, t, o, t0, fade, sw, cx):
+    """4.28: chapter card over the shot itself (put it on a blurred map: "dof"): a dark veil, the chapter's year huge and faint,
+    the chapter name, the title and a sub line. Chapter keys: "year", "sub"."""
+    bl = float(o.get("blur", 14)) * fade
+    if bl > .5: _blur_screen(c, bl)   # blur what is already on screen (the map), fading in with the card
+    c.saveLayerAlpha(None, int(255 * fade))
+    c.drawRect(skia.Rect(0, 0, sw, H), fp('#04060B', 150))
+    n = o.get("n", 1); head = chapter_name(n); title = o.get("title", ""); yr = o.get("year"); sub = o.get("sub")
+    k0 = ease_out(K(t, t0, .9)); k1 = ease_out(K(t, t0 + .15, .6)); k2 = ease_out(K(t, t0 + .45, .7)); k3 = ease(K(t, t0 + .8, .6))
+    if yr: label(c, str(yr), cx, H * .52 + 40 * (1 - k0), 380 if not NARROW else 240, GOLD2, font=numf(), align='center', skew=0, alpha=.16 * k0)
+    label(c, head, cx, H * .33 - 20 * (1 - k1), 60 if not NARROW else 48, GOLD2, font=numf(), align='center', skew=0, alpha=k1, stroke=6, stroke_col='#05070E')
+    ts_ = fit_size(title, 120 if not NARROW else 70, sw - 200)
+    label(c, title, cx, H * .555 + 20 * (1 - k2), ts_, '#FFFFFF', font=numf(), align='center', skew=0, alpha=k2, stroke=10, stroke_col='#05070E')
+    if sub: label(c, sub, cx, H * .665 + 14 * (1 - k3), fit_size(sub, 50, sw - 240), '#C9D2E6', font=numf(), align='center', skew=0, alpha=k3, stroke=6, stroke_col='#05070E')
     c.restore()
 
 
@@ -142,12 +170,16 @@ def timeline_draw(shot, c, t):
     for i, (tm, m) in enumerate(ms):
         if tm <= t + .05: cur = i
     k = ease(K(t, shot.t0, .4))
+    bottom = o.get("pos") == "bottom" and not NARROW   # 4.28: a ribbon along the bottom of a landscape frame
     if NARROW: x0, x1, y = 40, VW - 40, H - 330
+    elif bottom: x0, x1, y = 180, W - 180, H - 64
     else:
         from . import modern2 as MW2
         left = 260 if MW2.date_spans(shot.tl) or (shot.tl.story or {}).get("years") else 60
         x0, x1, y = left, W - (720 if (shot.tl.story or {}).get("chapters") else 60), 74
-    n = len(ms); c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x0 - 26, y - 48, x1 + 26, y + 46), 22, 22), fp('#0A0C10', int(190 * k)))
+    n = len(ms)
+    if bottom: c.drawRect(skia.Rect(0, y - 70, W, H), sp(linear(0, y - 70, 0, H, [skia.Color(4, 6, 12, 0), skia.Color(4, 6, 12, int(210 * k)), skia.Color(4, 6, 12, int(230 * k))], [0, .35, 1])))
+    else: c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x0 - 26, y - 48, x1 + 26, y + 46), 22, 22), fp('#0A0C10', int(190 * k)))
     xs = [x1 - (x1 - x0) * i / max(1, n - 1) for i in range(n)]   # right to left: the earliest year on the right
     c.drawLine(xs[0], y, xs[-1], y, ink(4, '#FFFFFF', int(60 * k)))
     if cur >= 0:
@@ -157,6 +189,10 @@ def timeline_draw(shot, c, t):
         past = i <= cur; lit = i == cur; r_ = 9 if not lit else 13
         c.drawCircle(x, y, r_, fp(GOLD2 if past else '#3A3C44', int(255 * k))); c.drawCircle(x, y, r_, ink(3, '#0A0C10', int(255 * k)))
         if lit: c.drawCircle(x, y, 20 + 4 * math.sin(t * 4), ink(3, GOLD2, int(120 * k)))
+        if bottom:
+            label(c, str(m.get("year", "")), x, y - 22, 30 if not lit else 40, GOLD2 if lit else ('#D8D2C4' if past else '#6A6A70'), font=numf(), align='center', skew=0, alpha=k)
+            if lit and m.get("label"): label(c, m["label"], x, y + 46, fit_size(m["label"], 28, 300), '#FFFFFF', font=numf(), align='center', skew=0, alpha=k * ease(K(t, tm, .5)))
+            continue
         label(c, str(m.get("year", "")), x, y + 36, 24 if not lit else 28, GOLD2 if lit else ('#D8D2C4' if past else '#6A6A70'), font=numf(), align='center', skew=0, alpha=k)
         if lit and m.get("label"):
             ls = fit_size(m["label"], 26, 360); label(c, m["label"], x, y - 20, ls, '#FFFFFF', align='center', skew=0, alpha=k * ease(K(t, tm, .5)))
@@ -429,6 +465,9 @@ def setup(shot):
         if o is not None:
             q = getattr(shot, "ye_" + k); q["_t"] = shot.cue(q.get("at"), .1); shot.events.append(("pop", q["_t"]))
     o = on("flashback"); shot.ye_flash = dict(o) if o is not None else None
+    o = on("sub_card"); shot.ye_sub = dict(o) if o is not None else None   # 4.28: full-screen subscribe card
+    if shot.ye_sub is not None:
+        q = shot.ye_sub; q["_t"] = shot.cue(q.get("at"), .05); q["_tp"] = shot.cue(q.get("press_at"), .55); shot.events += [("pop", q["_t"]), ("tick", q["_tp"]), ("ding", q["_tp"] + .15)]
     o = on("chapter_card"); shot.ye_card = dict(o) if o is not None else None
     if shot.ye_card is not None: shot.events.append(("whoosh", shot.t0 + .05))
 
@@ -451,8 +490,37 @@ def screen_pre(shot, c, t):
 
 def screen(shot, c, t):
     """Screen layer (after the captions): the flashback tint, the chapter strip, the timeline, the fact stamps, a full chapter card."""
+    if not hasattr(shot, "ye_card"):   # 4.28: a map shot is not set up by the stage kits - read its card here
+        o = shot.spec.get("chapter_card"); shot.ye_card = dict(o) if o else None
     chapter_ribbon(shot, c, t); timeline_draw(shot, c, t)
     for f in getattr(shot, "ye_facts", []) or []: fact_draw(shot, c, t, f)
     src = shot.spec.get("source")
     if src and not getattr(shot, "ye_facts", None): source_chip(c, src, 30 if not NARROW else 24, _top_left_y(shot), ease(K(t, shot.t0 + .2, .4)))
+    if getattr(shot, "ye_sub", None) is not None: sub_card(shot, c, t, shot.ye_sub)
     if getattr(shot, "ye_card", None) is not None: chapter_card(shot, c, t, shot.ye_card)
+
+
+def _bell(c, x, y, r, col, a, rot=0.0):
+    c.save(); c.translate(x, y - r * 1.1); c.rotate(rot); c.translate(-x, -(y - r * 1.1))
+    p = skia.Path(); p.moveTo(x - r, y + r * .6); p.quadTo(x - r * .8, y - r * 1.1, x, y - r * 1.1); p.quadTo(x + r * .8, y - r * 1.1, x + r, y + r * .6); p.close()
+    c.drawPath(p, fp(col, 255 * a)); c.drawCircle(x, y + r * .8, r * .25, fp(col, 255 * a)); c.drawRect(skia.Rect(x - r * 1.1, y + r * .5, x + r * 1.1, y + r * .7), fp(col, 255 * a)); c.restore()
+
+
+def sub_card(shot, c, t, o):
+    """4.28 "sub_card": {"q": question, "line": line under the button, "at", "press_at"} - a big subscribe button that pops in,
+    is pressed (turns grey: "مشترك") and the bell rings. Sits over the shot (people stay visible at the sides)."""
+    ta, tp = o["_t"], o["_tp"]; sw = SW(); cx = sw / 2
+    k = ease_out(K(t, ta, .5)); kq = ease(K(t, shot.t0, .5))
+    if o.get("q"): label(c, o["q"], cx, H * .27 + 20 * (1 - kq), fit_size(o["q"], 96 if not NARROW else 64, sw - 300), '#FFFFFF', font=numf(), align='center', skew=0, alpha=kq, stroke=9, stroke_col='#05070E')
+    if k <= 0: return
+    pr = t >= tp; dip = 1 - .12 * math.sin(math.pi * K(t, tp, .25)) if t < tp + .25 else 1.0
+    sc = (.6 + .4 * k) * dip; bw, bh = 520 * sc, 150 * sc; by = H * .5
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(cx - bw / 2, by - bh / 2 + 10, cx + bw / 2, by + bh / 2 + 10), 28, 28), fp('#000000', 120 * k))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(cx - bw / 2, by - bh / 2, cx + bw / 2, by + bh / 2), 28 * sc, 28 * sc), fp('#5A5A60' if pr else '#E0312B', 255 * k))
+    label(c, "مشترك" if pr else "اشترك", cx, by + 30 * sc, 86 * sc, '#FFFFFF', font=numf(), align='center', skew=0, alpha=k)
+    ring = 18 * math.sin((t - tp) * 22) * math.exp(-(t - tp) * 2.2) if pr else 0.0
+    _bell(c, cx + bw / 2 + 110, by - 10, 58 * sc, GOLD2, k, ring)
+    if pr:   # a hand cursor taps the button
+        hx, hy = cx + bw / 2 - 40, by + bh / 2 - 10 + 30 * (1 - ease_out(K(t, tp - .3, .3)))
+        c.drawCircle(hx, hy, 30, fp('#FFFFFF', 220)); c.drawCircle(hx, hy, 30, ink(4, '#05070E', 220))
+    if o.get("line"): label(c, o["line"], cx, H * .7, fit_size(o["line"], 58, sw - 400), GOLD2, font=numf(), align='center', skew=0, alpha=ease(K(t, ta + .4, .5)), stroke=6, stroke_col='#05070E')

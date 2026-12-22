@@ -101,10 +101,13 @@ def poly(c, pts, fill, w=LW, v=INK):
     p = skia.Path(); p.moveTo(*pts[0])
     for q in pts[1:]: p.lineTo(*q)
     p.close(); shape(c, p, fill, w, v); return p
-def text_w(s, size, font=None): return artext.width(str(s), font or KALAM, size)
+def text_w(s, size, font=None): return artext.width(str(s), FORCE_FACE or font or KALAM, size)
+FORCE_FACE = None   # 4.28: story look {"all": true} - one typeface for every label on screen
+
+
 def label(c, s, x, y, size, color, font=None, align='left', stroke=0, stroke_col=INK, skew=-0.16, alpha=1.0, rot=0.0):
     """Arabic-aware: Arabic is shaped and laid out right-to-left; mixed Arabic/English/numbers keep the right order."""
-    s = str(s); f = font or KALAM; w = artext.width(s, f, size)
+    s = str(s); f = FORCE_FACE or font or KALAM; w = artext.width(s, f, size)
     if artext.is_rtl(s): skew = 0.0  # Latin italic lean looks wrong on Arabic
     ox = -w / 2 if align == 'center' else -w if align == 'right' else 0
     c.save(); c.translate(x, y); c.rotate(rot); c.skew(skew, 0)
