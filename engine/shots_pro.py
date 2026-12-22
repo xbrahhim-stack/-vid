@@ -29,8 +29,13 @@ HUMAN_SCALE = dict(door=2.8, bed=1.9, chair=1.1, sofa=1.5)   # minimum s (for ac
 # Real longest side in cm; a person at s=1 is ~550 px = 170 cm; drawn at most SMALL_EXAG x life size so it still reads on screen.
 # Only when the shot has actors (no one to compare with = a close-up / insert, any size is fine); "free_scale": true keeps s.
 SMALL_REAL = dict(contract=30, photo=15, key_gold=8, key=8, smartphone=15, wallet=11, banknote=15, cash_stack=16, newspaper=40, clipboard=32,
-                  cup=12, glasses=14, receipt=20, check=18, syringe=12, gem=5, camera=14, folder=32)
+                  cup=12, glasses=14, receipt=20, check=18, syringe=12, gem=5, camera=14, folder=32, lock=12, padlock=10, cctv=60)
+
 SMALL_EXAG = 1.3
+INSERT_EXAG = 3.0
+ON_DOOR = ("lock", "padlock", "key", "key_gold", "note", "contract")
+DOOR_HANDLE = (40, 12)   # (x, y) of the door handle in the door icon at s=1, from its centre   # 4.28: in a shot with no one in it, next to furniture
+REF_REAL = dict(door=210, bed=200, sofa=200, table=150, hospital_bed=210, car_sedan=450, car_old=430, car_police=460, taxi=450, window=120)   # longest side, cm
 _ICON_MAX = {}
 
 
@@ -80,19 +85,28 @@ class Stage(Shot):
                     if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
                     s = hs if s > 0 else -hs; p = dict(p, sx=p.get("sx", WIDEN.get(p["icon"], 1.0)))
                     if y is not None and p.get("ground", True): y = None   # a hand-set y was for the small door: stand the big one on the floor
-            real = SMALL_REAL.get(p.get("icon")) if (self.actors and p.get("layer") != "far" and not p.get("free_scale")) else None
+            real = SMALL_REAL.get(p.get("icon")) if (p.get("layer") != "far" and not p.get("free_scale")) else None
+            ppc = None   # screen px per real cm
+            if real and self.actors: ppc = (550 / 170) * sum(a.s for a in self.actors) / len(self.actors)
+            elif real:   # no one in the shot: the furniture gives the scale, and the thing (the subject) may be 3x life size
+                refs = [q for q in spec.get("props", []) if q.get("icon") in REF_REAL and q is not p and q.get("layer") != "far"]
+                if refs: q = max(refs, key=lambda q: abs(q.get("s", .6)) * _icon_max(q["icon"])); ppc = abs(q.get("s", .6)) * _icon_max(q["icon"]) / REF_REAL[q["icon"]] * (INSERT_EXAG / SMALL_EXAG)
+                else: real = None   # nothing to compare with: a pure insert, any size is right
             if real:
-                k = sum(a.s for a in self.actors) / len(self.actors); cap = SMALL_EXAG * real * (550 / 170) * k / _icon_max(p["icon"])
+                cap = SMALL_EXAG * real * ppc / _icon_max(p["icon"])
                 if abs(s) > cap * 1.05:
                     msg = f"shot {self.sh.get('k', '?')}: prop '{pid}' ({p['icon']}) s={s} is far bigger than in real life next to a person; drawn at s={cap:.2f} (show it big in a close-up shot without actors, or \"free_scale\": true keeps {s})."
                     if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
                     s = cap if s > 0 else -cap
+                    for q in self.props.values():   # 4.28: a lock / key / note at a door hangs on the door at the handle
+                        if q["icon"] == "door" and p.get("icon") in ON_DOOR and abs(q["x"] - self.mx(p.get("x", 960))) < 110 * abs(q["s"]):
+                            p = dict(p, x=None); px_ = q["x"] + DOOR_HANDLE[0] * abs(q["s"]) * (1 if q["s"] > 0 else -1); y = q["y"] + DOOR_HANDLE[1] * abs(q["s"]); p["_x"] = px_; break
                     for q in self.props.values():   # set on a bed / sofa / chair it overlaps: rest it on that surface instead of floating
                         if q["icon"] in SURFACE and abs(q["x"] - self.mx(p.get("x", 960))) < 120 * abs(q["s"]):
                             from .assets import measure
                             y = q["y"] + SURFACE[q["icon"]] * abs(q["s"]) - (measure(p["icon"]).get("bottom") or 100) * abs(s); break
             if y is None: y = self.floor - BOTTOM.get(p["icon"], 70) * s if p.get("ground", True) else 700
-            self.props[pid] = dict(p, id=pid, x=self.mx(p.get("x", 960)), y=y, s=s, layer=p.get("layer", "front")); self.order.append(pid)
+            self.props[pid] = dict(p, id=pid, x=p["_x"] if p.get("_x") is not None else self.mx(p.get("x", 960)), y=y, s=s, layer=p.get("layer", "front")); self.order.append(pid)
         clear = [(p["x"] - 66 * abs(p["s"]), p["x"] + 66 * abs(p["s"])) for p in self.props.values() if p["icon"] == "door" and p["layer"] == "back"]
         low = []
         for p in self.props.values():
@@ -103,6 +117,25 @@ class Stage(Shot):
         for who, look in (spec.get("wardrobe") or {}).items():
             if who in self.aseg: self.aseg[who].insert(0, dict(t0=-1.0, k="set", vals=dict(look=dict(look))))
         self.compile(evs)
+        if not self.actors: self._frame_props()
+
+    def _frame_props(self):
+        """4.28: a shot with no one in it is about its props: a front prop the camera would cut at the frame edge (a lock half
+        above the top of a close-up) is slid back inside the view, with a margin. "free_place": true keeps it where it is."""
+        try: cams = [self.camera(u) for u in (0.0, .5, 1.0)]
+        except Exception: return
+        z, fx, fy, _r = max(cams, key=lambda c: c[0])   # the tightest framing of the shot
+        hw, hh = VW / 2 / z, H / 2 / z; m = 40 / z
+        for p in self.props.values():
+            if p.get("layer") == "back" or p.get("free_place"): continue
+            b = cine.icon_bounds(p["icon"]); sc = abs(p["s"])
+            l, r, t, bt = p["x"] + b[0] * sc, p["x"] + b[2] * sc, p["y"] + b[1] * sc, p["y"] + b[3] * sc
+            if r - l > 2 * (hw - m) or bt - t > 2 * (hh - m): continue   # bigger than the view: it is the backdrop
+            dx = max(0.0, (fx - hw + m) - l) - max(0.0, r - (fx + hw - m)); dy = max(0.0, (fy - hh + m) - t) - max(0.0, bt - (fy + hh - m))
+            if dx or dy:
+                p["x"] += dx; p["y"] += dy
+                msg = f"shot {self.sh.get('k', '?')}: prop '{p['id']}' ({p['icon']}) was cut by the frame edge; moved {dx:+.0f},{dy:+.0f} px into view (\"free_place\": true keeps it)."
+                if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
 
     # ------------------------------------------------------------ compile events into segments
     def _a(self, who): return self.amap[who]

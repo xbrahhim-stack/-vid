@@ -212,6 +212,9 @@ TEMPLATES = {
     "subtitle": dict(size=46, weight=600, pos="bottom", bg={"color": "#08101C", "alpha": .72, "pad": 20, "radius": 14}, shadow=False, anim={"in": "fade", "out": "fade", "dur": .25, "out_dur": .2}),
     "lower_third": dict(size=46, weight=800, pos="bottom_left", align="start", kind="lower_third", anim={"in": "slide", "dir": "start", "dist": 220, "dur": .55}),
     "info_card": dict(size=40, weight=700, pos="center", kind="card", card="#1B2A44", accent_col="#4FE3FF", anim={"in": "zoom", "out": "fade"}),
+    # 4.28: a note / letter seen close: a sheet of paper (ruled lines, fold, shadow, a slight tilt), the words written by hand
+    "note": dict(size=84, weight=700, font_ar="aref", font_en="caveat", color="#1E2A44", pos="center", kind="note", shadow=False, line_height=1.5,
+                 paper="#F3EAD3", anim={"in": "typewriter", "out": "fade", "dur": 1.2}),
     "alert": dict(size=40, weight=800, pos="upper", kind="card", card="#5B1620", accent_col="#FF4D5E", icon="alert", anim={"in": "slide", "dir": "down", "dist": 80}),
 }
 POS = {"top": (.5, .09), "upper": (.5, .24), "center": (.5, .5), "lower": (.5, .72), "bottom": (.5, .88), "top_left": (.06, .09), "top_right": (.94, .09), "bottom_left": (.06, .86), "bottom_right": (.94, .86)}
@@ -323,7 +326,7 @@ class TextItem:
         return st
 
     def _drawer(self, kind):
-        return {"chip": self._chip, "date": self._date, "quote": self._quote, "stat": self._stat, "lower_third": self._lower, "card": self._card}.get(kind, self._plain)
+        return {"chip": self._chip, "date": self._date, "quote": self._quote, "stat": self._stat, "lower_third": self._lower, "card": self._card, "note": self._note}.get(kind, self._plain)
 
     # ---- PRO 3.1 stabilisation: measured extents, safe area, face / text / caption avoidance
     def extent(self, pos=None):
@@ -451,6 +454,34 @@ class TextItem:
         l = -mw / 2 + pad + (0 if rtl else icon); r = mw / 2 - pad - (icon if rtl else 0)
         b1.draw(c, l, r, -h / 2 + pad, "right" if rtl else "left", a, reveal=rv, wcount=self._wc(b1, wprog), hl=self._hl(b1, t))
         if b2: b2.draw(c, -mw / 2 + pad, mw / 2 - pad, -h / 2 + pad + b1.h + 8, "right" if rtl else "left", a)
+
+
+    def _note(self, c, st, maxw, a, rv, wprog, t, fx):
+        """4.28: the paper itself fills the middle of the frame: shadow, sheet, ruled lines, a fold, then the handwriting."""
+        sw, sh_ = screen_size(); pw = min(sw * (.62 if not NARROW else .86), 1150); ph = min(sh_ * (.66 if not NARROW else .42), pw * .78)
+        blk = Block(self.text, st, pw * .8, st.get("max_lines"))
+        if not self.item.get("size") and blk.w > 0:   # the words fill the sheet (one or two lines), unless a size was asked for
+            k = min(2.4, (pw * .74) / blk.w, (ph * .5) / max(blk.h, 1)); st = dict(st, size=st["size"] * k); blk = Block(self.text, st, pw * .8, st.get("max_lines"))
+        ph = max(ph, blk.h + 220)
+        c.save(); c.rotate(st.get("tilt", -2.2))
+        r = skia.Rect(-pw / 2, -ph / 2, pw / 2, ph / 2); al = int(255 * a)
+        sh = skia.Paint(Color=skia.ColorSetARGB(int(150 * a), 0, 0, 0), AntiAlias=True); sh.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 22))
+        c.drawRect(r.makeOffset(14, 22), sh)
+        pc = st.get("paper", "#F3EAD3"); g = skia.GradientShader.MakeLinear([skia.Point(0, -ph / 2), skia.Point(0, ph / 2)], [_col(pc, a).getColor(), _col(_shade_hex(pc, -.07), a).getColor()])
+        c.drawRect(r, skia.Paint(Shader=g, AntiAlias=True))
+        lp = skia.Paint(Color=skia.ColorSetARGB(int(70 * a), 90, 120, 170), StrokeWidth=2, AntiAlias=True); step = st["size"] * st.get("line_height", 1.5)
+        y = -ph / 2 + 110
+        while y < ph / 2 - 40: c.drawLine(-pw / 2 + 50, y, pw / 2 - 50, y, lp); y += step
+        c.drawLine(pw / 2 - 90, -ph / 2 + 20, pw / 2 - 90, ph / 2 - 20, skia.Paint(Color=skia.ColorSetARGB(int(90 * a), 200, 70, 70), StrokeWidth=2.5, AntiAlias=True))   # the margin line (right: Arabic)
+        fold = skia.Paint(Color=skia.ColorSetARGB(int(40 * a), 0, 0, 0), StrokeWidth=3, AntiAlias=True); c.drawLine(-pw / 2, -ph * .08, pw / 2, -ph * .02, fold)
+        c.drawRect(r, skia.Paint(Color=skia.ColorSetARGB(int(110 * a), 60, 45, 30), Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+        blk.draw(c, -pw * .4, pw * .4, -blk.h / 2, st["align"], a, reveal=rv, wcount=self._wc(blk, wprog), hl=self._hl(blk, t))
+        c.restore()
+
+
+def _shade_hex(h, k):
+    h = h.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4)); f = (lambda v: max(0, min(255, int(v + (255 - v) * k if k > 0 else v * (1 + k)))))
+    return "#%02X%02X%02X" % (f(r), f(g), f(b))
 
 
 SAFE = 28          # px kept free at every screen edge

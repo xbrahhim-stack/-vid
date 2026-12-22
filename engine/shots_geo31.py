@@ -344,7 +344,7 @@ class Dyn:
         for r in self.routes: self._route(c, v, r, t, px)
         c.restore()
         # ---- screen-space layers: labels, cities, markers, vehicles
-        occ = list(self.SY2.occ_rects(self))   # 4.24: names keep off the calendar block
+        occ = list(self.SY2.occ_rects(self)) + self._text_rects(t)   # 4.24: names keep off the calendar block; 4.28: and off the cards / lower thirds on screen
         self._place_markers(c, v, t, occ)
         if self.L["labels"]: self._labels(c, v, t, occ)
         if self.era: self.GH.draw_names(self, c, v, t, occ)
@@ -415,6 +415,20 @@ class Dyn:
             else: self.s.spec["vehicle"] = sv
 
     def _label_fit(self, txt, size, maxw): return fit_size(txt, size, maxw, self.face)
+
+    def _text_rects(self, t):
+        """4.28: screen boxes of the shot's texts that are on screen now (a map name under an info card was half covered)."""
+        sh = getattr(self, "s", None); out = []
+        try:
+            from . import typo as _TY
+            if sh is None: return out
+            if not hasattr(sh, "_texts"): sh._texts = _TY.prepare(sh)
+            x0 = 960 - (VW / 2 if NARROW else 960)
+            for it in sh._texts:
+                if t < it.ta - .3 or t > it.tb + .5: continue
+                l, tp, r, b = it.screen_box(); out.append((x0 + l - 12, tp - 12, x0 + r + 12, b + 12))
+        except Exception: return []
+        return out
 
     def _put(self, c, txt, x, y, size, color, occ, halo=True, align="center", force=False, alpha=1.0, pad=6):
         """Place one label: never outside the map box (a forced label is shifted / shrunk to fit instead of being cut), never over an earlier label unless forced."""

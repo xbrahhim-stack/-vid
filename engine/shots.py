@@ -26,6 +26,17 @@ from .scenes_modern import FLOORS as _MF, DEFAULT_TIME as _MDT
 FLOORS = {**FLOORS, **_MF}
 
 PADX, PADY = 420, 260
+EXT_FLOOR = 420   # 4.28: extra floor painted under the set for zoomed-out 9:16 shots (design px)
+
+
+def _extend_floor(img, n):
+    """The painted floor continued n px further down: the last rows repeated, sinking into shadow (no black band under the set)."""
+    import numpy as np
+    a = img.toarray() if hasattr(img, "toarray") else np.asarray(img)
+    a = np.ascontiguousarray(a); h = a.shape[0]; base = a[h - 24:h].astype(np.float32).mean(axis=0)   # the floor's own colours, column by column
+    k = (1.0 - .32 * (np.arange(n, dtype=np.float32) / max(n - 1, 1)) ** 1.3)[:, None, None]
+    ext = (base[None] * k).clip(0, 255).astype(np.uint8); ext[..., 3] = 255
+    out = np.ascontiguousarray(np.concatenate([a, ext], axis=0)); return np_image(out)
 OUTDOOR = ('desert', 'mountains', 'oasis', 'sea', 'forest', 'ancient', 'castle', 'village', 'souq')  # these default to daylight
 LABEL_SLOTS = [(330, -5), (560, 4), (780, -3), (200, 5)] if not NARROW else [(400, -4), (580, 4), (250, -3), (720, 4)]
 
@@ -202,6 +213,8 @@ class Shot:
         self.setname = self.spec.get("set"); self.info = None; self.bg = None; self.mask = None
         self.actors = []; self.cam = self.spec.get("cam", {}); self.shakes = []; self.events = []
         self.angle = cine.norm_angle(self.spec.get("angle")); self.persp = 0.0; self.dof_on = bool(self.spec.get("dof"))
+        if not self.dof_on and "dof" not in self.spec and not self.spec.get("actors") and not self.spec.get("chars") and any(x.get("template") == "note" for x in self.spec.get("texts", [])):
+            self.spec = dict(self.spec, dof={"blur": 12}); self.dof_on = True   # 4.28: a note seen close: the room behind goes soft
         self.labels = []
         for i, L in enumerate(self.spec.get("labels", [])):
             y, rot = LABEL_SLOTS[i % len(LABEL_SLOTS)]
@@ -255,6 +268,7 @@ class Shot:
         self.bg = np_image(a); info = self.info or {}; self.glow = None
         if self.dof_on:
             d_ = self.spec["dof"]; sg = (d_.get("blur", 9) if isinstance(d_, dict) else 9) * BGS; self.bg = cine.blur_image(self.bg, sg, int(PW * BGS), int(PH * BGS))
+        if NARROW and self.vz < .999: self.bg = _extend_floor(self.bg, int(EXT_FLOOR * BGS))   # 4.28: a pulled-back phone frame sees below the painted floor
         if self.spec.get("lighting"):
             amb_, lts_ = cine.lighting_info(self, info, self.spec["lighting"]); info = dict(info, ambient=amb_, lights=lts_)
             if self.spec["lighting"] in ("neon", "noir", "golden") and not self.grade_name: self.grade_name = dict(neon="neon", noir="noir", golden="warm")[self.spec["lighting"]]

@@ -137,7 +137,15 @@ def plant(c, x, y, s=1.0):
 
 
 def rug(c, x0, y0, x1, y1, v='#7E2A30'):
-    oval(c, x0, y0, x1, y1, v, LW * .8); c.drawOval(skia.Rect(x0 + 40, y0 + 14, x1 - 40, y1 - 14), ink(6, '#C39A45'))
+    """4.28: a rectangular rug lying on the floor in perspective (the old flat oval, cut by the frame bottom, read as a stain)."""
+    inset = (x1 - x0) * .07; yb = y1 + 60   # far edge narrower; the near edge runs on past where most frames end
+    pts = [(x0 + inset, y0), (x1 - inset, y0), (x1 + inset * .4, yb), (x0 - inset * .4, yb)]
+    pa = skia.Path(); pa.moveTo(*pts[0]); [pa.lineTo(*q) for q in pts[1:]]; pa.close()
+    c.drawPath(pa, fp(v)); c.drawPath(pa, ink(LW * .8, INK))
+    k = .1; q = [(lerp(pts[i][0], pts[(i + 2) % 4][0], k), lerp(pts[i][1], pts[(i + 2) % 4][1], k)) for i in range(4)]
+    ib = skia.Path(); ib.moveTo(*q[0]); [ib.lineTo(*z) for z in q[1:]]; ib.close(); c.drawPath(ib, ink(6, '#C39A45'))
+    for i in range(1, 12):   # fringe on the far edge
+        x = lerp(pts[0][0], pts[1][0], i / 12); c.drawLine(x, y0, x, y0 - 12, ink(3, '#C39A45'))
 
 
 def street_lamp(c, x, y_base, y_top):

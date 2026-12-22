@@ -148,10 +148,25 @@ def _cam(c, z, fx, fy, rot, dx=0.0, dy=0.0, persp=0.0):
     c.scale(z, z); c.rotate(rot); c.translate(-fx, -fy)
 
 
+def _keep_in_set(shot, z, fx, fy, rot):
+    """4.28: the camera never looks past the painted set (a pulled-back 9:16 medium shot showed a black band under the floor).
+    Only for shots with a painted background and no keystone; zooms in just enough, then slides the view back inside."""
+    bg = getattr(shot, "bg", None)
+    if bg is None or getattr(shot, "persp", 0) or os.environ.get("TS_KEEP_IN_SET") == "0": return z, fx, fy
+    bw, bh = bg.width() / SH.BGS, bg.height() / SH.BGS; x0, y0 = -SH.PADX, -SH.PADY; x1, y1 = x0 + bw, y0 + bh
+    ca, sa = abs(math.cos(math.radians(rot))), abs(math.sin(math.radians(rot)))
+    hw = (VW / 2 * ca + H / 2 * sa) / z; hh = (VW / 2 * sa + H / 2 * ca) / z     # half size of the view in world units (rotation-safe box)
+    k = max(1.0, (2 * hw) / (x1 - x0), (2 * hh) / (y1 - y0))
+    if k > 1.0: z *= k * 1.0005; hw /= k * 1.0005; hh /= k * 1.0005
+    fx = min(max(fx, x0 + hw), x1 - hw); fy = min(max(fy, y0 + hh), y1 - hh)
+    return z, fx, fy
+
+
 def draw_frame(shot, fr_, f, whip_in, whip_out):
     """Draw frame f of a shot into fr_.buf (HxWx4 uint8, native skia order)."""
     c = fr_.surf.getCanvas(); t = f / FPS; u = (f - shot.f0) / max(shot.f1 - shot.f0 - 1, 1)
     z, fx, fy, rot = shot.camera(u); wx = sig = 0
+    z, fx, fy = _keep_in_set(shot, z, fx, fy, rot)
     if whip_out and shot.f1 - f <= 5: wx = -((6 - (shot.f1 - f)) ** 2) * 34; sig = (6 - (shot.f1 - f)) * 16
     if whip_in and f - shot.f0 < 4: wx = (4 - (f - shot.f0)) ** 2 * 52; sig = (4 - (f - shot.f0)) * 18
     shx = shy = 0
