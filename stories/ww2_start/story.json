@@ -2,7 +2,6 @@
  "title": "كيف بدأت الحرب العالمية الثانية",
  "lang": "ar",
  "aspect": "16:9",
- "music": false,
  "captions": false,
  "cast": {
   "hitler": {
@@ -503,27 +502,47 @@
     {
      "text": "معاهدة فرساي ١٩١٩",
      "at": "فرساي",
-     "color": "gold"
+     "color": "gold",
+     "x": 520,
+     "y": 230,
+     "rot": -3,
+     "size": 104
     },
     {
      "text": "مسؤولية الحرب",
      "at": "مسؤولية",
-     "color": "red"
+     "color": "red",
+     "x": 520,
+     "y": 400,
+     "rot": 2,
+     "size": 92
     },
     {
      "text": "تعويضات ضخمة",
      "at": "تعويضات",
-     "color": "red"
+     "color": "red",
+     "x": 480,
+     "y": 560,
+     "rot": -2,
+     "size": 80
     },
     {
      "text": "جيش مقلّص",
      "at": "وقلصت",
-     "color": "red"
+     "color": "red",
+     "x": 520,
+     "y": 720,
+     "rot": 3,
+     "size": 92
     },
     {
      "text": "أراضٍ مسلوبة",
      "at": "وسلبتها",
-     "color": "red"
+     "color": "red",
+     "x": 520,
+     "y": 880,
+     "rot": -2,
+     "size": 92
     }
    ]
   },
@@ -825,17 +844,29 @@
     {
      "text": "ميونخ ١٩٣٨",
      "at": "ميونخ",
-     "color": "gold"
+     "color": "gold",
+     "x": 440,
+     "y": 270,
+     "rot": -3,
+     "size": 110
     },
     {
      "text": "السوديت لألمانيا",
      "at": "السوديت",
-     "color": "red"
+     "color": "red",
+     "x": 440,
+     "y": 470,
+     "rot": 2,
+     "size": 96
     },
     {
      "text": "آخر مطالبه؟",
      "at": "مطالب",
-     "color": "cream"
+     "color": "cream",
+     "x": 440,
+     "y": 670,
+     "rot": -2,
+     "size": 96
     }
    ]
   },
@@ -1256,45 +1287,39 @@
    ]
   },
   {
-   "kind": "wide",
-   "set": "office",
-   "chars": [
-    {
-     "id": "cham",
-     "x": 1620,
-     "face": -0.3,
-     "emotion": "serious"
-    }
-   ],
+   "kind": "table",
    "s": [
     62,
     63
    ],
-   "flags": [
+   "items": [
     {
-     "design": "uk",
-     "x": 300
+     "type": "newspaper",
+     "title": "جريدة لندن",
+     "text": "بريطانيا تعلن الحرب على ألمانيا",
+     "at": "الثالث"
     },
     {
-     "design": "france",
-     "x": 440
+     "type": "newspaper",
+     "title": "جريدة باريس",
+     "text": "فرنسا تعلن الحرب على ألمانيا",
+     "at": "وفرنسا",
+     "stamp": {
+      "text": "إعلان الحرب",
+      "at": "أعلنتا",
+      "color": "red"
+     }
     }
    ],
-   "insert": {
-    "type": "news",
-    "headline": "بريطانيا وفرنسا تعلنان الحرب على ألمانيا",
-    "ticker": "٣ سبتمبر ١٩٣٩",
-    "channel": "عاجل",
-    "at": "بريطانيا"
-   },
    "labels": [
     {
      "text": "٣ سبتمبر ١٩٣٩",
      "at": "الثالث",
-     "color": "gold"
+     "color": "gold",
+     "y": 235,
+     "rot": -3
     }
-   ],
-   "era": "old"
+   ]
   },
   {
    "kind": "title",
