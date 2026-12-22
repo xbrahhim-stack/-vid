@@ -10,17 +10,33 @@ def cloth(c, d, x0, y0, x1, y1, amp=14, ph=0, s=2.0):
     for i in range(5):
         xx = x0 + (x1 - x0) * (i + .5) / 5; c.drawRect(skia.Rect(xx - (x1 - x0) / 20, min(y0, y1) - 40, xx + (x1 - x0) / 20, max(y0, y1) + 40), kit.fp('#000000', 34))
 
+def eagle(c, x, y, k):
+    """A plain black heraldic eagle, wings spread, head turned to the left (no emblem in its claws)."""
+    c.save(); c.translate(x, y); c.scale(k, k); B = kit.fp('#111111')
+    for sx in (-1, 1):
+        w = skia.Path(); w.moveTo(sx * 24, -64); w.cubicTo(sx * 90, -120, sx * 200, -150, sx * 300, -170)
+        steps = [(296, -120), (262, -116), (270, -70), (232, -68), (236, -24), (196, -24), (194, 18), (152, 14), (140, 50), (40, 30)]
+        for (px, py) in steps: w.lineTo(sx * px, py)
+        w.close(); c.drawPath(w, B)
+    c.drawOval(skia.Rect(-44, -86, 44, 120), B)
+    c.drawCircle(-6, -118, 34, B)
+    bk = skia.Path(); bk.moveTo(-30, -130); bk.lineTo(-74, -116); bk.lineTo(-34, -102); bk.close(); c.drawPath(bk, B)
+    c.drawCircle(-14, -124, 6, kit.fp('#FFFFFF'))
+    t = skia.Path(); t.moveTo(-40, 104); t.lineTo(-96, 206)
+    for i, px in enumerate((-60, -32, 0, 32, 60, 96)): t.lineTo(px, 186 if i % 2 == 0 else 206)
+    t.lineTo(40, 104); t.close(); c.drawPath(t, B)
+    for sx in (-1, 1):
+        c.drawLine(sx * 24, 100, sx * 46, 150, kit.ink(14, '#111111'))
+        for d in (-1, 0, 1): c.drawLine(sx * 46, 150, sx * 46 + d * 16, 172, kit.ink(8, '#111111'))
+    c.restore()
 def reich_flag(c, x0, y0, x1, y1, amp=24, ph=0):
     """The German national flag of 1935-45 (red, white disc, black hooked cross turned 45 degrees), painted on a waving cloth."""
     m = M2._flag_map(wave(x0, x1, y0, amp, ph), wave(x0, x1, y1, amp, ph + .5)); FW, FH = (x1 - x0), (y1 - y0)
     uv = lambda X, Y: (X / FW, Y / FH)
     M2._band(c, m, 0, 1, 0, 1, '#C8102E')
-    cx, cy, R = FW / 2, FH / 2, FH * .36
+    cx, cy, R = FW * .28, FH * .58, FH * .235
     M2._uvpoly(c, m, [uv(cx + R * math.cos(t * math.pi / 24), cy + R * math.sin(t * math.pi / 24)) for t in range(48)], '#FFFFFF', 4)
-    a, w = R * .6, R * .19; r = math.radians(45)
-    rot = lambda X, Y: (cx + X * math.cos(r) - Y * math.sin(r), cy + X * math.sin(r) + Y * math.cos(r))
-    for (ax, ay, bx, by) in ((-a, -w / 2, a, w / 2), (-w / 2, -a, w / 2, a), (-w / 2, -a, a, -a + w), (a - w, -w / 2, a, a), (-a, a - w, w / 2, a), (-a, -a, -a + w, w / 2)):
-        M2._uvpoly(c, m, [uv(*rot(ax, ay)), uv(*rot(bx, ay)), uv(*rot(bx, by)), uv(*rot(ax, by))], '#111111', 4)
+    ex, ey = m(.28, .58); eagle(c, ex, ey + 10, R * .00295)
     for i in range(5):
         xx = x0 + FW * (i + .5) / 5; c.drawRect(skia.Rect(xx - FW / 20, y0 - 40, xx + FW / 20, y1 + 40), kit.fp('#000000', 34))
 def base():
@@ -28,11 +44,11 @@ def base():
 def finish(s, c, n, seam=None):
     a = np.asarray(s.makeImageSnapshot().toarray()).copy()
     if not kit.BGR: a = a[..., [2, 1, 0, 3]].copy()
-    a[..., :3] = (a[..., :3] * .62).astype(np.uint8); atmos.grade(a, "vintage", 0)
+    a[..., :3] = (a[..., :3] * .74).astype(np.uint8)
     s2, c2 = start(Image.fromarray(a[..., :3].copy()))
     c2.drawRect(skia.Rect(0, 0, W, 470), kit.sp(kit.linear(0, 0, 0, 470, [skia.Color(0, 0, 0, 150), skia.Color(0, 0, 0, 0)])))
     if seam: seam(c2)
-    kit.draw_char(c2, 470, 1480, 2.1, kit.make_look(HIT), face=.5, eyes="dot", mouth="shout", brow=.1, brow_tilt=1.0, arms=("down", "salute"))
+    kit.draw_char(c2, 590, 1480, 2.1, kit.make_look(HIT), face=.5, eyes="dot", mouth="shout", brow=.1, brow_tilt=1.0, arms=("down", "salute"))
     kit.draw_char(c2, 1450, 1480, 2.1, kit.make_look(STA), face=-.5, eyes="dot", mouth="smirk", brow=-.4)
     kit.label(c2, "الاتفاق السري", W / 2, 230, 250, RED, font=F, align='center', skew=0, stroke=16, stroke_col='#05070E')
     kit.label(c2, "اللي فجّر الحرب", W / 2, 390, 150, '#F2C14E', font=F, align='center', skew=0, stroke=12, stroke_col='#05070E')
