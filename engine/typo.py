@@ -86,6 +86,7 @@ _ORIG = {}
 
 
 def apply_theme(story):
+    set_look(story)
     """story["fonts"] = {"ar": id, "en": id, "weight": 700, "roles": {"label": {...}, "marker": {...}, "hand": {...}}}  -> the engine's own text roles use these fonts."""
     global THEME_SIG
     th = (story or {}).get("fonts")
@@ -220,10 +221,49 @@ TEMPLATES = {
 POS = {"top": (.5, .09), "upper": (.5, .24), "center": (.5, .5), "lower": (.5, .72), "bottom": (.5, .88), "top_left": (.06, .09), "top_right": (.94, .09), "bottom_left": (.06, .86), "bottom_right": (.94, .86)}
 
 
+# 4.28: one look for the whole video. story "look": {"font_ar", "font_en", "accent", "card", "strict"} (or just story "fonts"
+# {"ar", "en"}): every template takes these fonts and this accent instead of its own (an alert keeps its red, a note its hand
+# writing). "strict": true also overrides fonts written on single texts, so a video never mixes more than two families.
+LOOK = {}
+_KEEP_FONT = ("note", "quote")          # templates whose own font is their meaning
+_SEMANTIC = ("alert",)                  # templates whose colour is their meaning
+
+
+def set_look(story):
+    global LOOK
+    lk = dict((story or {}).get("look") or {}); f = (story or {}).get("fonts") or {}
+    if "font_ar" not in lk and f.get("ar"): lk["font_ar"] = f["ar"]
+    if "font_en" not in lk and f.get("en"): lk["font_en"] = f["en"]
+    LOOK = lk; return LOOK
+
+
+def font_families(story):
+    """The font families a story will use on screen (for the plan / lint: more than 3 reads as no design)."""
+    fam = set(); lk = LOOK
+    for sh in (story or {}).get("shots", []):
+        for it in sh.get("texts", []) or []:
+            t = TEMPLATES.get(it.get("template", "plain"), {})
+            for k in ("font_ar", "font_en"):
+                v = (lk.get(k) if (lk.get("strict") or k not in it) and t is not None and it.get("template") not in _KEEP_FONT and lk.get(k) else None) or it.get(k) or t.get(k) or BASE[k]
+                fam.add(v)
+    return fam
+
+
 def resolve(item):
     t = TEMPLATES.get(item.get("template", "plain"))
     if t is None: raise ValueError(f"unknown text template '{item.get('template')}'. Known: {', '.join(TEMPLATES)}")
     st = dict(BASE); an = dict(BASE["anim"]); st.update({k: v for k, v in t.items()})
+    if LOOK:
+        tn = item.get("template", "plain")
+        if tn not in _KEEP_FONT:
+            for k in ("font_ar", "font_en"):
+                if LOOK.get(k): st[k] = LOOK[k]
+        if tn not in _SEMANTIC and LOOK.get("accent"):
+            for k in ("accent_col", "chip"):
+                if k in st or k == "accent_col": st[k] = LOOK["accent"]
+            if tn in ("date", "stat"): st["color"] = LOOK["accent"]
+        if tn not in _SEMANTIC and LOOK.get("card") and "card" in st: st["card"] = LOOK["card"]
+        if LOOK.get("strict"): item = {k: v for k, v in item.items() if k not in ("font_ar", "font_en") or tn in _KEEP_FONT}
     an.update(t.get("anim", {})); st.update({k: v for k, v in item.items() if k not in ("anim", "template")}); an.update(item.get("anim", {})); st["anim"] = an; st["template"] = item.get("template", "plain")
     return st
 

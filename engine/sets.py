@@ -223,7 +223,10 @@ def set_home(c, o):
         poly(c, [(1430, 640), (1570, 640), (1540, 540), (1460, 540)], '#FFF0C8', LW)
     if free(1740, 1860, True): plant(c, 1800, 1010, 1.0)
     rug(c, 520, 980, 1420, 1120, '#3F6E8C')
-    lights = ([('pool', 1500, 640, 640, .95)] if lamp else []) + [('pool', 960, 640, 520, .8)] + ([('path', win, .8, 10)] if win else []) + [('oval', 960, 1030, 520, 120, .6)]
+    if time == "night":   # 4.28: motivated light - the lamp and the moonlit window light the room; the rest falls into shadow
+        lights = ([('pool', 1500, 600, 600, 1.0), ('oval', 1500, 1045, 300, 80, .85)] if lamp else []) + [('pool', 960, 620, 560, .42)] + ([('path', win, .9, 14)] if win else []) + [('oval', 960, 1030, 460, 110, .45)]
+    else:
+        lights = ([('pool', 1500, 640, 640, .95)] if lamp else []) + [('pool', 960, 640, 520, .8)] + ([('path', win, .8, 10)] if win else []) + [('oval', 960, 1030, 520, 120, .6)]
     return dict(floor=1030, ambient=AMBIENT[time], lights=lights,
                 bulbs=[(1500, 600, 360, '#FFD98A', 80)] if lamp else [], spots=[(800, 1030), (1120, 1030), (1450, 1030)])
 

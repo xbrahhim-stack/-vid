@@ -34,7 +34,8 @@ SMALL_REAL = dict(contract=30, photo=15, key_gold=8, key=8, smartphone=15, walle
 SMALL_EXAG = 1.3
 INSERT_EXAG = 3.0
 ON_DOOR = ("lock", "padlock", "key", "key_gold", "note", "contract")
-DOOR_HANDLE = (40, 12)   # (x, y) of the door handle in the door icon at s=1, from its centre   # 4.28: in a shot with no one in it, next to furniture
+DOOR_HANDLE = (40, 12)
+REACH = 205   # 4.28: where a person stands (s=1) so the "open_door" hand lands on the door   # (x, y) of the door handle in the door icon at s=1, from its centre   # 4.28: in a shot with no one in it, next to furniture
 REF_REAL = dict(door=210, bed=200, sofa=200, table=150, hospital_bed=210, car_sedan=450, car_old=430, car_police=460, taxi=450, window=120)   # longest side, cm
 _ICON_MAX = {}
 
@@ -195,6 +196,11 @@ class Stage(Shot):
                 to = e["to"]; ha = self.hand(w, t + .35); hb = self.hand(to, t + .35, -1); self._set(w, t, pose="give"); self._set(to, t - .05, pose="receive")
                 self._pseg(pid, t + .35, "move", x0=ha[0], y0=ha[1], x1=hb[0], y1=hb[1], dur=.5); self._pseg(pid, t + .85, "attach", who=to, side=-1); self._set(w, t + 1.2, pose="idle"); self._set(to, t + 1.2, pose="carry"); self.events.append(("pop", t + .85))
             elif do in ("open", "close"):
+                if w and pid in self.props and self.props[pid]["icon"] == "door" and not e.get("no_reach"):   # 4.28: step up to the door so the hand is on it
+                    dx_ = self.props[pid]["x"]; ax_ = self.actor_state(w, t)["x"]; aa = self.amap.get(w); ss_ = aa.s if aa else 1.0
+                    side = 1 if ax_ < dx_ else -1; tx = dx_ - side * (REACH * ss_)
+                    if abs(ax_ - tx) > 40 * ss_:
+                        t = self._walk(w, t, tx) + .05; self._set(w, t - .02, face=.7 * side)
                 a0, a1 = (0.0, 1.0) if do == "open" else (1.0, 0.0); dur = e.get("dur", .6); self._pseg(pid, t, "open", a0=a0, a1=a1, dur=dur); self.events.append(("door", t + .05))
                 if w: self._set(w, t - .1, pose="open_door"); self._set(w, t + dur + .3, pose="idle")
             elif do == "enter":

@@ -177,6 +177,9 @@ def move_camera(move, u, cam):
 
 
 # ---------------------------------------------------------------- captions (burned-in subtitles, karaoke highlight)
+CAP_BG = 212   # 4.28: caption plate opacity (was 170: thin on light sets)
+
+
 def draw_captions(c, cap, t, since=None):
     """cap = dict(units=[(t0, t1, text, words[(t, w)])...], style).  Drawn at the bottom, one unit at a time.
     since: units that ended before this time are not drawn (a series part starts clean, 4.14)."""
@@ -195,7 +198,7 @@ def draw_captions(c, cap, t, since=None):
         s2 = size * .78; l2 = wrap(sec[2], s2, maxw, KALAM)[:2]; lh2 = s2 * 1.25
         for i, ln in enumerate(l2):
             w = text_w(ln, s2, KALAM); x = VW / 2 - w / 2; yy = y + i * lh2
-            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x - 22, yy - s2 * .9, x + w + 22, yy + s2 * .32), 12, 12), fp((8, 10, 20), 170)); label(c, ln, x, yy, s2, '#FFFFFF', font=KALAM, skew=0)
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x - 22, yy - s2 * .9, x + w + 22, yy + s2 * .32), 12, 12), fp((8, 10, 20), CAP_BG)); label(c, ln, x, yy, s2, '#FFFFFF', font=KALAM, skew=0)
         y -= (len(l2) * lh2 + size * .55)
     lines = wrap(text, size, maxw, KALAM)
     if len(lines) > (3 if NARROW else 2): size = size * .86; lines = wrap(text, size, maxw, KALAM)
@@ -204,8 +207,8 @@ def draw_captions(c, cap, t, since=None):
     hi = cap.get("highlight", True)
     for i, ln in enumerate(lines):
         w = text_w(ln, size, KALAM); x = VW / 2 - w / 2
-        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x - 26, y0 + i * lh - size * .92, x + w + 26, y0 + i * lh + size * .34), 14, 14), fp((8, 10, 20), 170))
-        label(c, ln, x, y0 + i * lh, size, CREAM, font=KALAM, skew=0)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x - 26, y0 + i * lh - size * .92, x + w + 26, y0 + i * lh + size * .34), 14, 14), fp((8, 10, 20), CAP_BG))
+        label(c, ln, x, y0 + i * lh, size, CREAM, font=KALAM, skew=0, stroke=size * .1, stroke_col='#05070E')   # 4.28: firmer plate + a thin outline (same size)
     if hi and spoken:
         part = " ".join(spoken); done = 0
         # highlight the words already spoken, line by line (cumulative word count)

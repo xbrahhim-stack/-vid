@@ -26,7 +26,8 @@ from .scenes_modern import FLOORS as _MF, DEFAULT_TIME as _MDT
 FLOORS = {**FLOORS, **_MF}
 
 PADX, PADY = 420, 260
-EXT_FLOOR = 420   # 4.28: extra floor painted under the set for zoomed-out 9:16 shots (design px)
+EXT_FLOOR = 420
+SEPARATE = os.environ.get("TS_SEPARATE", "1") != "0"   # 4.28: figure / ground separation behind characters   # 4.28: extra floor painted under the set for zoomed-out 9:16 shots (design px)
 
 
 def _extend_floor(img, n):
@@ -45,6 +46,21 @@ def colr(v, d=LIME): return NAMED.get(v, v) if v else d
 
 
 WORLD_SETS = ("river",)   # 4.15: sets whose x positions matter (banks): no narrow re-packing of the actors
+
+
+HAIR_SWAP = os.environ.get("TS_HAIR_SWAP", "1") != "0"
+_HIGH = ('gesture', 'talk_a', 'talk_b', 'palm', 'present', 'chin', 'shrug', 'wave', 'head', 'hat', 'up')
+
+
+def _back_hair(look):
+    h = (look or {}).get("hair") if isinstance(look, dict) else None
+    return h in ("ponytail", "long", "braid", "bun", "pigtails", "wavy_long")
+
+
+def _raised(a):
+    """Is this arm spec up by the head? (a name, or ('lerp', a, b, k) while easing between two)."""
+    if isinstance(a, tuple) and a and a[0] == 'lerp': return _raised(a[1]) or _raised(a[2])
+    return a in _HIGH
 
 
 class Actor:
@@ -189,6 +205,7 @@ class Actor:
         if wk: WK.draw_back(c, x, yy, ss, look, wk[2], t)
         bm = self.d.get("beam")
         if bm: arms, look = PB.beam_setup(arms, face, look)
+        if HAIR_SWAP and _back_hair(look) and _raised(arms[0]) and not _raised(arms[1]): arms = (arms[1], arms[0])   # 4.28: gesture with the hand away from the ponytail
         draw_char(c, x, yy + rdy, ss, look, face=face, eyes=eyes, mouth=mouth, brow=brow, brow_tilt=btilt, arms=arms,
                   tilt=tilt + (-4 if st["emotion"] in ("smug", "sad", "tired") else 0), bob=bob, squash=sq, sweat=sweat,
                   light=1 if face < 0 else -1, rim='#FFE6B0' if self.sh.night else None, legs=legs, pupil=(gz if gz else ex.get('pupil', 0)), sparkle=sparkle, clock=t, extras=ex, **(dict(kw, glance=glance) if glance else kw))
@@ -296,7 +313,34 @@ class Shot:
         rgb = a[..., :3].astype(np.float32); mean = rgb.reshape(-1, 3).mean(axis=0)
         haze = mean + (255.0 - mean) * (0.0 if self.night else .18)             # a slightly lifted average: aerial perspective, not fog
         rgb += (haze - rgb) * w[:, None, None]
+        if SEPARATE and self.spec.get("separate", self.story.get("separate", True)) is not False: self._separate(rgb, fl)
         a[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
+
+    def _separate(self, rgb, fl):
+        """4.28: figure / ground. When a character's clothes are about as light as the wall behind them (a purple robe on a
+        maroon wall), the wall behind them goes a little darker (or lighter, for a dark outfit) in a soft halo, so the eye finds
+        them first. Works on the cached set (rgb, float, native channel order: luminance weights are symmetric enough)."""
+        h, w_ = rgb.shape[:2]; done = False
+        Y = lambda c: .299 * c[0] + .587 * c[1] + .114 * c[2]
+        for a in self.actors:
+            col = (a.look or {}).get("color") if isinstance(a.look, dict) else getattr(a.look, "get", lambda k, d=None: None)("color")
+            if not col or not isinstance(col, str) or not col.startswith("#"): continue
+            cr = [int(col[i:i + 2], 16) for i in (1, 3, 5)]; ya = Y(cr)
+            xs = [a.x] + list(a.walk or []); x0w, x1w = min(xs) - 230 * a.s, max(xs) + 230 * a.s; y0w, y1w = a.y - 640 * a.s, a.y - 40 * a.s
+            X0, X1 = int(max(0, (x0w + PADX) * BGS)), int(min(w_, (x1w + PADX) * BGS)); Y0, Y1 = int(max(0, (y0w + PADY) * BGS)), int(min(h, (y1w + PADY) * BGS))
+            if X1 - X0 < 8 or Y1 - Y0 < 8: continue
+            reg = rgb[Y0:Y1, X0:X1]; yb = float(Y(reg.reshape(-1, 3).mean(axis=0)[::-1] if BGR else reg.reshape(-1, 3).mean(axis=0)))
+            d = ya - yb
+            if abs(d) >= 46: continue
+            amt = (46 - abs(d)) / 46 * .36                                   # up to 36 % darker / lighter at the centre
+            cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2; rx, ry = (X1 - X0) / 2 * 2.1, (Y1 - Y0) / 2 * 1.5
+            gx0, gx1 = int(max(0, cx - rx)), int(min(w_, cx + rx)); gy0, gy1 = int(max(0, cy - ry)), int(min(h, cy + ry))
+            yy, xx = np.mgrid[gy0:gy1, gx0:gx1].astype(np.float32); f = np.clip(1 - ((xx - cx) / rx) ** 2 - ((yy - cy) / ry) ** 2, 0, 1) ** .8 * amt
+            sub = rgb[gy0:gy1, gx0:gx1]
+            sub *= (1 - f)[..., None]                                          # the wall behind them sinks a little (negative fill)
+            if os.environ.get("TS_DEBUG_SEP"): print(f"separate: {a.d['id']} clothes Y={ya:.0f} wall Y={yb:.0f} -> {amt:.2f}")
+            done = True
+        return done
 
     def light_on(self): return True
     def extra_lights(self): return [('pool', a.x, a.y - 300 * a.s, 330 * a.s, .55) for a in self.actors]

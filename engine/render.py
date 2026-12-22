@@ -80,6 +80,17 @@ def build_captions(P, story, tl, timing):
     return cap
 
 
+def _auto_face(cid, v):
+    """4.28: story "auto_faces": true - each character the story did not give a face gets its own fixed one (from its id:
+    the same in every shot and every part): a face shape and a nose. Roles and anything written by hand are kept."""
+    v = dict(v)
+    if v.get("role") or v.get("ref"): return v
+    h = int(hashlib.md5(str(cid).encode()).hexdigest(), 16)
+    if not any(k in v for k in ("face_shape", "head_w", "head_h")): v["face_shape"] = ("round", "long", "square", "narrow", "oval", "wide")[h % 6]
+    if "nose" not in v: v["nose"] = ("round", "button", "long", "pointed", "big")[(h // 7) % 5]
+    return v
+
+
 def load_project(P):
     story = json.load(open(os.path.join(P, "story.json"), encoding="utf-8"))
     timing = json.load(open(os.path.join(P, "timing.json"), encoding="utf-8"))
@@ -90,7 +101,9 @@ def load_project(P):
     i18n.set_lang(story)
     from . import typo; typo.apply_theme(story)   # PRO 3.1: story.json "fonts" theme
     tl = Timeline(story, timing); tl.P = P; tl.captions = build_captions(P, story, tl, timing)
-    cast = {k: make_look(v) for k, v in story.get("cast", {}).items()}
+    fam_ = typo.font_families(story)   # 4.28: a designed video keeps to two families
+    if len(fam_) > 3 and hasattr(tl, "warn"): tl.warn.append(f"the texts use {len(fam_)} font families ({', '.join(sorted(fam_))}); story \"look\": {{\"font_ar\", \"font_en\", \"accent\", \"strict\": true}} keeps the whole video to one pair.")
+    cast = {k: make_look(_auto_face(k, v) if story.get("auto_faces") else v) for k, v in story.get("cast", {}).items()}
     for sh in story["shots"]:  # validate cast ids early
         ids = [d.get("id") for d in sh.get("chars", [])] + [sh.get("who")] + [sh.get(s, {}).get("who") for s in ("left", "right")]
         for i in ids:

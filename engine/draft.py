@@ -376,7 +376,8 @@ def build(timing, aspect="16:9", title=None):
     D = Draft(units, aspect); shots = D.build()
     cast = dict(host=HOST, guest=GUEST); cast.update(CT.cast_from_looks(D.ctx["sa"]["cast"]) if D.ctx["sa"]["cast"] else {})
     lang = "ar" if re.search("[؀-ۿ]", " ".join(u["text"] for u in units)) else "en"
-    story = dict(title=title or (" ".join(words_of(units[0]["text"])[:5]) if units else "draft"), lang=lang, aspect=aspect, mood="mystery", music=True, captions=False, cast=cast, shots=shots)
+    story = dict(title=title or (" ".join(words_of(units[0]["text"])[:5]) if units else "draft"), lang=lang, aspect=aspect, mood="mystery", music=True, captions=False, cast=cast, shots=shots,
+                 look=dict(font_ar="cairo", font_en="montserrat", strict=True), auto_faces=True)   # 4.28: one font pair for the whole video
     return story, D.notes
 
 
