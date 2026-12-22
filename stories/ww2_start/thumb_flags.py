@@ -35,7 +35,7 @@ def finish(s, c, n, seam=None):
     kit.draw_char(c2, 470, 1480, 2.1, kit.make_look(HIT), face=.5, eyes="dot", mouth="shout", brow=.1, brow_tilt=1.0, arms=("down", "salute"))
     kit.draw_char(c2, 1450, 1480, 2.1, kit.make_look(STA), face=-.5, eyes="dot", mouth="smirk", brow=-.4)
     kit.label(c2, "الاتفاق السري", W / 2, 230, 250, RED, font=F, align='center', skew=0, stroke=16, stroke_col='#05070E')
-    kit.label(c2, "اللي فجّر الحرب", W / 2, 390, 150, '#FFFFFF', font=F, align='center', skew=0, stroke=12, stroke_col='#05070E')
+    kit.label(c2, "اللي فجّر الحرب", W / 2, 390, 150, '#F2C14E', font=F, align='center', skew=0, stroke=12, stroke_col='#05070E')
     b = np.asarray(s2.makeImageSnapshot().toarray()).copy()
     if not kit.BGR: b = b[..., [2, 1, 0, 3]].copy()
     Image.fromarray(b[..., :3].copy()).resize((1280, 720)).save(f'{S}/ww2_flag_{n}.jpg', quality=90)
@@ -82,10 +82,10 @@ def crack_path(close=False):
     if close: p.lineTo(W + 10, H + 20); p.lineTo(W + 10, -20); p.close()
     return p
 def seam_crack(c):
-    p = crack_path(); c.drawPath(p, kit.ink(30, '#05070E')); c.drawPath(p, kit.ink(7, '#F2C14E', 220))
+    p = crack_path(); c.drawPath(p, kit.ink(16, '#05070E'))
     for k in range(0, len(crack) - 1, 3):   # a few thin side splinters
         (x0, y0), (x1, y1) = crack[k], crack[k + 1]; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; d = 1 if k % 2 else -1
-        c.drawLine(mx, my, mx + d * rnd.uniform(18, 40), my + rnd.uniform(-20, 20), kit.ink(3.5, '#F2C14E', 180))
+        c.drawLine(mx, my, mx + d * rnd.uniform(18, 40), my + rnd.uniform(-20, 20), kit.ink(5, '#05070E'))
 s, c = base(); reich_flag(c, -60, -40, 1100, 1120, 24, 0)
 c.save(); c.clipPath(crack_path(True), doAntiAlias=True); c.drawRect(skia.Rect(0, 0, W, H), kit.fp('#0A0A0E')); allies_vertical(c, 960); c.restore()
 finish(s, c, 'V4', seam_crack)
