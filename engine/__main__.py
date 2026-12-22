@@ -101,7 +101,7 @@ def catalog():
     from . import kit_extra as KX, atmos, audio, audio_extra as AX
     from .kit import EMOTIONS, POSES
     def p(t, items): print(f"\n{t} ({len(items)}):\n  " + ", ".join(items))
-    p("shot kinds", sorted(KINDS)); p("sets", sorted(SETS)); p("icons", sorted(ICONS)); p("table documents", sorted(DOCS))
+    p("shot kinds", sorted(KINDS)); p("sets", sorted(SETS)); from .props import ALIASES; p("icons", sorted(n for n in ICONS if n not in ALIASES and not n.endswith("_legacy"))); p("icon aliases (old name = icon)", [f"{a}={b}" for a, b in sorted(ALIASES.items())]); p("table documents", sorted(DOCS))
     p("outfits", ["suit", "hoodie", "tshirt", "sweater", "dress"] + list(KX.OUTFITS)); p("hats", ["fedora", "cap"] + list(KX.HATS)); p("hand-held items (item / item_l)", list(KX.ITEMS)); p("roles (cast: {\"role\": ...})", sorted(set(KX.ROLES) | set(KX.R2.ROLES2)))
     from . import geo as _G, marks as _M
     p("map regions (geomap: region / bbox)", list(_G.REGIONS)); p("map styles", list(_G.STYLES)); p("projections", list(_G.PROJ))

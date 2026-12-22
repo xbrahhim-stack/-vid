@@ -163,13 +163,21 @@ def draw_frame(shot, fr_, f, whip_in, whip_out):
         dx, dy = wx + shx, shy
         c.clear(C((0, 0, 0))); _cam(c, z, fx, fy, rot, dx, dy, shot.persp)
         FP.TARGET = (c, fr_.buf)   # 4.27: lets Shot.draw_bg resample the background straight into the frame
+        for a_ in shot.actors: a_.face_light = None
         try: shot.world(c, t)
         finally: FP.TARGET = None
-        shot.marks_layer(c, t); c.restore()
+        cm_ = c.getTotalMatrix(); shot.marks_layer(c, t); c.restore()
         if shot.mask is not None:
             mc = fr_.msurf.getCanvas(); _cam(mc, z, fx, fy, rot, dx, dy, shot.persp); mc.translate(-SH.PADX, -SH.PADY); m_ = mc.getTotalMatrix(); mc.restore()
             if not (FP.CV and FP.warp_into(fr_.mbuf, shot.mask, m_, (255, 255, 255, 255))):
                 mc.clear(C((255, 255, 255))); _cam(mc, z, fx, fy, rot, dx, dy, shot.persp); mc.drawImage(shot.mask, -SH.PADX, -SH.PADY, LINEAR); mc.restore()
+            if shot.night and FACE_LIGHT and shot.spec.get("face_light", shot.story.get("face_light", True)) is not False:
+                sc_ = math.sqrt(abs(cm_.getScaleX() * cm_.getScaleY() - cm_.getSkewX() * cm_.getSkewY())); discs = []
+                for a_ in shot.actors:
+                    fl_ = getattr(a_, "face_light", None)
+                    if fl_:
+                        pt = cm_.mapXY(fl_[0], fl_[1]); discs.append((pt.x(), pt.y(), fl_[2] * 1.7 * sc_, .6 * fl_[3]))
+                FP.lift(fr_.mbuf, discs, (212, 236, 255) if BGR else (255, 236, 212))
             multiply_into(fr_.buf, fr_.mbuf)
         if shot.glow is not None:
             gc = fr_.gsurf.getCanvas(); _cam(gc, z, fx, fy, rot, dx, dy, shot.persp); gc.translate(-SH.PADX, -SH.PADY); m_ = gc.getTotalMatrix(); gc.restore()
@@ -229,6 +237,7 @@ def seg_hash(tl, i, whips):
 
 
 VERSION = "ts4"
+FACE_LIGHT = os.environ.get("TS_FACE_LIGHT", "1") != "0"   # 4.27: soft key light on faces in night shots
 SEGS = ("segs" if RES == 1080 else f"segs{RES}") + ASPECT_TAG
 
 

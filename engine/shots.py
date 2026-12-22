@@ -169,7 +169,7 @@ class Actor:
         sweat = (t - t0) * 1.1 if ex.get('sweat') else -1
         sparkle = (t - tb) / .3 if ex.get('sparkle') and t - tb < 1.2 else 0
         al = ov.get('alpha', 1.0) if ov else 1.0
-        if al <= 0.01: self.head = (x, yy + HEAD_CY * ss); return
+        if al <= 0.01: self.head = (x, yy + HEAD_CY * ss); self.face_light = None; return
         if al < .99: c.saveLayer(None, skia.Paint(Alpha=int(255 * al)))
         if rf: EP.draw_ride_back(c, ro, rf, x, yy, t, t0)
         if self.sh.dark_ok and not (ov and ov.get('noshadow')) and not rf:
@@ -186,6 +186,7 @@ class Actor:
         if rf: EP.draw_reins(c, rf, x, yy, ss)
         if al < .99: c.restore()
         self.head = (x, yy + rdy + (HEAD_CY + rf["hipdrop"] if rf else HEAD_CY) * ss)
+        self.face_light = (self.head[0], self.head[1], HEAD_R * ss, al)   # 4.27: render lifts the night darkness on the face, wherever the actor walks
 
 
 BG_DEPTH = float(os.environ.get("TS_BG_DEPTH", ".2"))

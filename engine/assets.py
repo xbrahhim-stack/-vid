@@ -46,15 +46,23 @@ def registry(probe=True):
         m = measure(n) if probe else {}
         e = dict(id=n, name=n.replace("_", " "), category=category(n), description=(getattr(ICONS[n], "__doc__", None) or "").strip().split("\n")[0], usage=f'{{"id":"x","icon":"{n}","x":960,"s":.6}}  (stage props / decor / moving / kind icon)',
                  default_size=dict(w=m.get("w"), h=m.get("h")) if probe else None, anchors=dict(hold=ANCHOR_HOLD.get(n, [0, 40]), ground=m.get("bottom") if probe else None), customization=["s", "rot", "flip", "opts", "layer", "alpha(actors only)"],
-                 render_ok=m.get("ok", True), source=getattr(ICONS[n], "__module__", "?").split(".")[-1])
+                 alias_of=_aliases().get(n), render_ok=m.get("ok", True), source=getattr(ICONS[n], "__module__", "?").split(".")[-1])
         if probe: e["_hash"] = m.get("hash"); e["error"] = m.get("error")
         reg[n] = e
     return reg
 
 
+def _aliases():
+    from .props import ALIASES
+    return ALIASES
+
+
 def duplicates(reg):
-    by = {}
+    """Icons that draw the same picture under different names. Declared aliases (props.ALIASES: an old name kept for old
+    stories, drawing its HD version) are not duplicates; only unexplained look-alikes are reported."""
+    by = {}; al = _aliases()
     for n, e in reg.items():
+        if n in al: continue
         if e.get("_hash") and e["_hash"] != "empty": by.setdefault(e["_hash"], []).append(n)
     return [v for v in by.values() if len(v) > 1]
 

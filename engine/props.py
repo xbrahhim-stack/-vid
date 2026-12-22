@@ -278,3 +278,4 @@ for _old, _new in _HD_ALIAS.items():
     if _old in ICONS: ICONS[_old + "_legacy"] = ICONS[_old]
     ICONS[_old] = _HD[_new]
 ICONS.update(_HD)
+ALIASES = dict(_HD_ALIAS)   # 4.27: old name -> the icon it draws (kept so old stories work; listed once in the catalog)

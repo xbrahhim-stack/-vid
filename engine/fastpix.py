@@ -179,3 +179,43 @@ def draw_image_fast(c, img, ox, oy, scale=1.0):
     if scale != 1.0: c.scale(scale, scale)
     m = c.getTotalMatrix(); c.restore()
     return warp_into(buf, img, m, (0, 0, 0, 255))
+
+
+# ---------------------------------------------------------------- 4.27: face light at night
+# The night multiply mask is built once per shot, with light pools where the actors START. Faces ended up grey-blue at the
+# pool edge, and an actor who walks leaves the light behind. Each frame, the darkness in the mask is lifted around every
+# visible head toward a warm lamp tone T: m = T - (T - m) * (1 - k * (1 - d^2)^2), d = distance / radius (a soft key light that
+# follows the face; a channel already brighter than T is left alone).
+def _lift_py(m, discs, tgt):
+    H, W = m.shape[0], m.shape[1]
+    for cx, cy, r, k in discs:
+        x0, x1 = max(0, int(cx - r)), min(W, int(cx + r) + 1); y0, y1 = max(0, int(cy - r)), min(H, int(cy + r) + 1)
+        if x0 >= x1 or y0 >= y1: continue
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float64); d2 = ((xx + .5 - cx) ** 2 + (yy + .5 - cy) ** 2) / (r * r)
+        f = np.where(d2 < 1, k * (1 - d2) ** 2, 0.0); q = (256 - np.floor(f * 256)).astype(np.uint32)[..., None]
+        T = np.asarray(tgt, np.int64); sub = m[y0:y1, x0:x1, :3].astype(np.int64)
+        m[y0:y1, x0:x1, :3] = np.where(sub < T, T - (((T - sub) * q) >> 8), sub).astype(np.uint8)
+
+
+if OK:
+    @_jit
+    def _lift_nb(m, discs, tgt):
+        H, W = m.shape[0], m.shape[1]
+        for i in range(discs.shape[0]):
+            cx, cy, r, k = discs[i, 0], discs[i, 1], discs[i, 2], discs[i, 3]
+            x0 = max(0, int(cx - r)); x1 = min(W, int(cx + r) + 1); y0 = max(0, int(cy - r)); y1 = min(H, int(cy + r) + 1)
+            for y in range(y0, y1):
+                for x in range(x0, x1):
+                    d2 = ((x + .5 - cx) ** 2 + (y + .5 - cy) ** 2) / (r * r)
+                    if d2 >= 1: continue
+                    q = np.uint32(256 - np.floor(k * (1 - d2) ** 2 * 256))
+                    for c in range(3):
+                        v = np.int64(m[y, x, c]); T = np.int64(tgt[c])
+                        if v < T: m[y, x, c] = T - (((T - v) * np.int64(q)) >> 8)
+
+
+def lift(m, discs, tgt=(255, 236, 212)):
+    """tgt: the lamp tone in the buffer's channel order (render passes it BGR-aware)."""
+    if not discs: return
+    if OK and m.flags.c_contiguous: _lift_nb(m, np.asarray(discs, np.float64), np.asarray(tgt, np.int64))
+    else: _lift_py(m, discs, tgt)

@@ -25,6 +25,22 @@ from .props import ICONS as ICONS_
 SPEED = 330.0
 GRAV = 2600.0
 HUMAN_SCALE = dict(door=2.8, bed=1.9, chair=1.1, sofa=1.5)   # minimum s (for actors at s=1) of furniture a person uses: a 0.8 chair hides behind the body
+# 4.27: hand-sized things keep a believable size next to a person (a letter on a bed was drawn as tall as a pillow).
+# Real longest side in cm; a person at s=1 is ~550 px = 170 cm; drawn at most SMALL_EXAG x life size so it still reads on screen.
+# Only when the shot has actors (no one to compare with = a close-up / insert, any size is fine); "free_scale": true keeps s.
+SMALL_REAL = dict(contract=30, photo=15, key_gold=8, key=8, smartphone=15, wallet=11, banknote=15, cash_stack=16, newspaper=40, clipboard=32,
+                  cup=12, glasses=14, receipt=20, check=18, syringe=12, gem=5, camera=14, folder=32)
+SMALL_EXAG = 1.3
+_ICON_MAX = {}
+
+
+def _icon_max(icon):
+    if icon not in _ICON_MAX:
+        from .assets import measure
+        m = measure(icon); _ICON_MAX[icon] = max(m.get("w") or 0, m.get("h") or 0) or 300
+    return _ICON_MAX[icon]
+
+
 WIDEN = dict(chair=1.4)   # extra width when enlarged: a chair as tall as a person's knees is narrower than the round body, so it would vanish behind it
 SEAT_TOP = dict(chair=-10, sofa=10)   # y of the seat top in the icon (s=1, icon-centre relative): hips rest there
 BOTTOM = dict(car_sedan=70, car_old=70, car_police=70, taxi=70, ambulance=70, fire_truck=72, truck_box=84, bus=70, chair=100, table=100, bed=90, sofa=62, door=80, window=90, bank=60, hospital=60, school=60,
@@ -64,6 +80,17 @@ class Stage(Shot):
                     if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
                     s = hs if s > 0 else -hs; p = dict(p, sx=p.get("sx", WIDEN.get(p["icon"], 1.0)))
                     if y is not None and p.get("ground", True): y = None   # a hand-set y was for the small door: stand the big one on the floor
+            real = SMALL_REAL.get(p.get("icon")) if (self.actors and p.get("layer") != "far" and not p.get("free_scale")) else None
+            if real:
+                k = sum(a.s for a in self.actors) / len(self.actors); cap = SMALL_EXAG * real * (550 / 170) * k / _icon_max(p["icon"])
+                if abs(s) > cap * 1.05:
+                    msg = f"shot {self.sh.get('k', '?')}: prop '{pid}' ({p['icon']}) s={s} is far bigger than in real life next to a person; drawn at s={cap:.2f} (show it big in a close-up shot without actors, or \"free_scale\": true keeps {s})."
+                    if hasattr(self.tl, "warn") and msg not in self.tl.warn: self.tl.warn.append(msg)
+                    s = cap if s > 0 else -cap
+                    for q in self.props.values():   # set on a bed / sofa / chair it overlaps: rest it on that surface instead of floating
+                        if q["icon"] in SURFACE and abs(q["x"] - self.mx(p.get("x", 960))) < 120 * abs(q["s"]):
+                            from .assets import measure
+                            y = q["y"] + SURFACE[q["icon"]] * abs(q["s"]) - (measure(p["icon"]).get("bottom") or 100) * abs(s); break
             if y is None: y = self.floor - BOTTOM.get(p["icon"], 70) * s if p.get("ground", True) else 700
             self.props[pid] = dict(p, id=pid, x=self.mx(p.get("x", 960)), y=y, s=s, layer=p.get("layer", "front")); self.order.append(pid)
         clear = [(p["x"] - 66 * abs(p["s"]), p["x"] + 66 * abs(p["s"])) for p in self.props.values() if p["icon"] == "door" and p["layer"] == "back"]
