@@ -189,7 +189,8 @@ def set_snow(c, o):
     r = random.Random(3)
     for i in range(9): pine(c, 120 + i * 230 + r.randint(-40, 40), 640 + (i % 3) * 30, 220 + r.randint(0, 80), '#2F6A4A', snow=True)
     for k in range(14): x = r.uniform(0, 1920); y = r.uniform(700, 1050); c.drawOval(skia.Rect(x, y, x + r.uniform(80, 220), y + r.uniform(16, 30)), fp('#D6E4F2'))
-    ico(c, 'snowman', 1560, 900, 1.0); ico(c, 'rocks', 300, 820, .6)
+    if o.get('snowman', True): ico(c, 'snowman', 1560, 900, 1.0)   # 4.28: "snowman": false for a war scene
+    ico(c, 'rocks', 300, 820, .6)
     return _ext(time, 1030)
 
 

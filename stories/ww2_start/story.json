@@ -1,0 +1,1743 @@
+{
+ "title": "كيف بدأت الحرب العالمية الثانية",
+ "lang": "ar",
+ "aspect": "16:9",
+ "music": false,
+ "captions": false,
+ "cast": {
+  "hitler": {
+   "role": "hitler"
+  },
+  "hitler_c": {
+   "role": "hitler_civil"
+  },
+  "stalin": {
+   "role": "stalin"
+  },
+  "cham": {
+   "role": "chamberlain"
+  },
+  "dala": {
+   "role": "daladier"
+  },
+  "ribb": {
+   "role": "ribbentrop"
+  },
+  "molo": {
+   "role": "molotov"
+  },
+  "ds1": {
+   "role": "de_soldier"
+  },
+  "pl1": {
+   "role": "pl_soldier"
+  },
+  "vet": {
+   "role": "veteran"
+  },
+  "wrk": {
+   "role": "worker_30s"
+  },
+  "civ1": {
+   "skin": "fair",
+   "hair": "bun",
+   "hair_col": "#5A4030",
+   "outfit": "dress",
+   "color": "#6A4A4A"
+  },
+  "civ2": {
+   "skin": "fair",
+   "hair": "short",
+   "hair_col": "#3A2A20",
+   "outfit": "jacket",
+   "color": "#4A4A52",
+   "hat": "cap",
+   "hat_col": "#3A3A40"
+  },
+  "dip1": {
+   "skin": "fair",
+   "hair": "short",
+   "hair_col": "#D8D4CC",
+   "moustache": "walrus",
+   "hair_col2": "#D8D4CC",
+   "outfit": "suit",
+   "color": "#2A2A30",
+   "tie": "#202024"
+  },
+  "dip2": {
+   "skin": "fair",
+   "hair": "slick",
+   "hair_col": "#6A5A4A",
+   "outfit": "suit",
+   "color": "#3A3A44",
+   "tie": "#5A2A2A"
+  }
+ },
+ "grade": "vintage",
+ "grade_bg": true,
+ "chapter_style": "map",
+ "mood": "tense",
+ "look": {
+  "font_ar": "aref",
+  "font_en": "montserrat",
+  "strict": true,
+  "all": true
+ },
+ "chapters": [
+  {
+   "from": 0,
+   "n": 0,
+   "title": "المقدمة"
+  },
+  {
+   "from": 14,
+   "n": 1,
+   "title": "سلام هش"
+  },
+  {
+   "from": 24,
+   "n": 2,
+   "title": "الرجل"
+  },
+  {
+   "from": 32,
+   "n": 3,
+   "title": "التوسع"
+  },
+  {
+   "from": 45,
+   "n": 4,
+   "title": "الصفقة"
+  },
+  {
+   "from": 55,
+   "n": 5,
+   "title": "الغزو"
+  },
+  {
+   "from": 72,
+   "n": 6,
+   "title": "حرب عالمية"
+  },
+  {
+   "from": 79,
+   "n": "end",
+   "title": "الخاتمة"
+  }
+ ],
+ "timeline": {
+  "pos": "bottom",
+  "always": true,
+  "marks": [
+   {
+    "at": 14,
+    "year": "١٩١٨",
+    "label": "نهاية الحرب الأولى"
+   },
+   {
+    "at": 19,
+    "year": "١٩١٩",
+    "label": "فرساي"
+   },
+   {
+    "at": 29,
+    "year": "١٩٣٣",
+    "label": "هتلر في الحكم"
+   },
+   {
+    "at": 34,
+    "year": "١٩٣٦",
+    "label": "الراين"
+   },
+   {
+    "at": 35,
+    "year": "١٩٣٨",
+    "label": "النمسا وميونخ"
+   },
+   {
+    "at": 41,
+    "year": "١٩٣٩",
+    "label": "براغ ثم بولندا"
+   },
+   {
+    "at": 74,
+    "year": "١٩٤١",
+    "label": "حرب عالمية"
+   }
+  ]
+ },
+ "shots": [
+  {
+   "kind": "title",
+   "text": "١ سبتمبر ١٩٣٩",
+   "font": "bold",
+   "size": 170,
+   "type": 2.0,
+   "s": [
+    0
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "wide",
+   "set": "city_old",
+   "chars": [],
+   "s": [
+    1
+   ],
+   "time": "dusk",
+   "shelling": {
+    "at": 0.1,
+    "n": 3
+   },
+   "labels": [
+    {
+     "text": "أوروبا تستيقظ",
+     "at": "تستيقظ",
+     "color": "cream"
+    }
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "wide",
+   "set": "forest",
+   "chars": [],
+   "s": [
+    2
+   ],
+   "time": "day",
+   "convoy": {
+    "vehicles": [
+     "tank",
+     "tank",
+     "tank"
+    ],
+    "color": "#5A5E52"
+   },
+   "aircraft": [
+    {
+     "type": "jet",
+     "at": 0.02,
+     "dur": 2.4,
+     "y": 220
+    },
+    {
+     "type": "jet",
+     "at": 0.3,
+     "dur": 2.4,
+     "y": 300
+    }
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Berlin",
+       "Warsaw"
+      ],
+      "pad": 0.75
+     }
+    }
+   ],
+   "s": [
+    3
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "نحو"
+    },
+    {
+     "country": "Poland",
+     "color": "#C8302C",
+     "at": "بولندا"
+    }
+   ],
+   "routes": [
+    {
+     "places": [
+      "Berlin",
+      "Warsaw"
+     ],
+     "color": "#FF5A3C",
+     "width": 10,
+     "at": "بولندا"
+    }
+   ],
+   "labels": [
+    {
+     "text": "خلال ساعات",
+     "at": "ساعات",
+     "color": "gold"
+    }
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "wide",
+   "set": "street",
+   "chars": [
+    {
+     "id": "civ1",
+     "x": 760,
+     "face": 0.3,
+     "emotion": "scared"
+    },
+    {
+     "id": "civ2",
+     "x": 1120,
+     "face": -0.3,
+     "emotion": "scared"
+    }
+   ],
+   "s": [
+    4,
+    5
+   ],
+   "time": "night",
+   "shelling": {
+    "at": 0.2,
+    "n": 2
+   },
+   "labels": [
+    {
+     "text": "كابوس",
+     "at": "كابوس",
+     "color": "red"
+    }
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "title",
+   "text": "هل بدأت الحرب في ذلك اليوم فعلاً؟",
+   "font": "bold",
+   "size": 170,
+   "type": 2.2,
+   "s": [
+    6,
+    7,
+    8
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Paris",
+       "Warsaw",
+       "Rome"
+      ],
+      "pad": 0.35
+     }
+    }
+   ],
+   "s": [
+    9,
+    10
+   ],
+   "labels": [
+    {
+     "text": "نرجع إلى ١٩١٨",
+     "at": "نرجع",
+     "color": "gold"
+    }
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "wide",
+   "set": "office",
+   "chars": [
+    {
+     "id": "hitler",
+     "x": 330,
+     "face": 0.4,
+     "emotion": "serious",
+     "s": 1.35
+    },
+    {
+     "id": "cham",
+     "x": 1590,
+     "face": -0.4,
+     "emotion": "worried",
+     "s": 1.35
+    }
+   ],
+   "s": [
+    11,
+    12,
+    13
+   ],
+   "dof": {
+    "blur": 10
+   },
+   "sub_card": {
+    "q": "كيف وصل العالم لهنا؟",
+    "line": "اشترك عشان تكمل معنا القصة",
+    "at": "اشتراكك",
+    "press_at": "ودعمك"
+   },
+   "timeline": false,
+   "era": "old"
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Paris",
+       "Warsaw",
+       "Rome"
+      ],
+      "pad": 0.35
+     }
+    }
+   ],
+   "s": [
+    14,
+    15
+   ],
+   "chapter_card": {
+    "n": 1,
+    "title": "سلام هش",
+    "year": "١٩١٨",
+    "sub": "نهاية الحرب الأولى",
+    "dur": 3.4
+   }
+  },
+  {
+   "kind": "wide",
+   "set": "abandoned",
+   "chars": [
+    {
+     "id": "vet",
+     "x": 900,
+     "face": 0.2,
+     "emotion": "sad"
+    }
+   ],
+   "s": [
+    16,
+    17
+   ],
+   "time": "dusk",
+   "labels": [
+    {
+     "text": "ملايين القتلى والجرحى",
+     "at": "القتلى",
+     "color": "red"
+    },
+    {
+     "text": "اقتصادات منهارة",
+     "at": "اقتصادات",
+     "color": "cream"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "country": "Germany",
+      "pad": 0.5
+     }
+    }
+   ],
+   "s": [
+    18
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#6A6A72",
+     "at": "ألمانيا"
+    }
+   ],
+   "labels": [
+    {
+     "text": "ألمانيا المهزومة",
+     "at": "هزيمتها",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "hall",
+   "chars": [
+    {
+     "id": "dip1",
+     "x": 1180,
+     "face": 0.3,
+     "emotion": "smug"
+    },
+    {
+     "id": "dip2",
+     "x": 1560,
+     "face": -0.3,
+     "emotion": "serious"
+    }
+   ],
+   "s": [
+    19,
+    20,
+    21
+   ],
+   "labels": [
+    {
+     "text": "معاهدة فرساي ١٩١٩",
+     "at": "فرساي",
+     "color": "gold"
+    },
+    {
+     "text": "مسؤولية الحرب",
+     "at": "مسؤولية",
+     "color": "red"
+    },
+    {
+     "text": "تعويضات ضخمة",
+     "at": "تعويضات",
+     "color": "red"
+    },
+    {
+     "text": "جيش مقلّص",
+     "at": "وقلصت",
+     "color": "red"
+    },
+    {
+     "text": "أراضٍ مسلوبة",
+     "at": "وسلبتها",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "street",
+   "chars": [
+    {
+     "id": "vet",
+     "x": 760,
+     "face": 0.3,
+     "emotion": "angry"
+    },
+    {
+     "id": "wrk",
+     "x": 1140,
+     "face": -0.3,
+     "emotion": "furious"
+    }
+   ],
+   "s": [
+    22,
+    23
+   ],
+   "time": "night",
+   "labels": [
+    {
+     "text": "غضب يتراكم",
+     "at": "وغضب",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "country": "Germany",
+      "pad": 0.6
+     }
+    }
+   ],
+   "s": [
+    24,
+    25
+   ],
+   "chapter_card": {
+    "n": 2,
+    "title": "الرجل",
+    "year": "١٩٢٠",
+    "sub": "صعود أدولف هتلر",
+    "dur": 3.4
+   }
+  },
+  {
+   "kind": "wide",
+   "set": "hall",
+   "chars": [
+    {
+     "id": "hitler_c",
+     "x": 960,
+     "face": 0,
+     "emotion": "angry",
+     "pose": "talk",
+     "s": 1.15
+    }
+   ],
+   "s": [
+    26,
+    27
+   ],
+   "labels": [
+    {
+     "text": "أدولف هتلر",
+     "at": "أدولف",
+     "color": "gold"
+    },
+    {
+     "text": "استعادة المجد",
+     "at": "مجد",
+     "color": "cream"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "office",
+   "chars": [
+    {
+     "id": "hitler_c",
+     "x": 960,
+     "face": -0.2,
+     "emotion": "smug",
+     "pose": "arms_crossed"
+    }
+   ],
+   "s": [
+    28,
+    29
+   ],
+   "labels": [
+    {
+     "text": "١٩٣٣: هتلر في الحكم",
+     "at": "الحكم",
+     "color": "gold"
+    }
+   ],
+   "era": "old"
+  },
+  {
+   "kind": "wide",
+   "set": "factory",
+   "chars": [
+    {
+     "id": "ds1",
+     "x": 640,
+     "face": 0.3,
+     "emotion": "serious"
+    }
+   ],
+   "s": [
+    30,
+    31
+   ],
+   "vehicles": [
+    {
+     "type": "tank",
+     "x": 1400
+    }
+   ],
+   "labels": [
+    {
+     "text": "إعادة بناء الجيش",
+     "at": "الجيش",
+     "color": "gold"
+    },
+    {
+     "text": "تحدي القيود",
+     "at": "يتحدى",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Paris",
+       "Warsaw",
+       "Rome"
+      ],
+      "pad": 0.35
+     }
+    }
+   ],
+   "s": [
+    32,
+    33
+   ],
+   "chapter_card": {
+    "n": 3,
+    "title": "التوسع",
+    "year": "١٩٣٦",
+    "sub": "الراين، النمسا، ميونخ",
+    "dur": 3.4
+   },
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "التوسع"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Cologne DE",
+       "Vienna",
+       "Berlin"
+      ],
+      "pad": 0.5
+     }
+    }
+   ],
+   "s": [
+    34,
+    35
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "عام"
+    },
+    {
+     "country": "Austria",
+     "color": "#3A3A42",
+     "at": "النمسا"
+    }
+   ],
+   "places": [
+    {
+     "city": "Cologne DE",
+     "label": "الراين"
+    }
+   ],
+   "labels": [
+    {
+     "text": "١٩٣٦: الراين",
+     "at": "الراين",
+     "color": "gold"
+    },
+    {
+     "text": "١٩٣٨: ضم النمسا",
+     "at": "النمسا",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "office",
+   "chars": [
+    {
+     "id": "cham",
+     "x": 760,
+     "face": 0.3,
+     "emotion": "worried"
+    },
+    {
+     "id": "dala",
+     "x": 1160,
+     "face": -0.3,
+     "emotion": "nervous"
+    }
+   ],
+   "s": [
+    36,
+    37
+   ],
+   "flags": [
+    {
+     "design": "uk",
+     "x": 460
+    },
+    {
+     "design": "france",
+     "x": 1460
+    }
+   ],
+   "labels": [
+    {
+     "text": "تجنب المواجهة",
+     "at": "تجنب",
+     "color": "cream"
+    }
+   ],
+   "era": "old"
+  },
+  {
+   "kind": "wide",
+   "set": "hall",
+   "chars": [
+    {
+     "id": "cham",
+     "x": 1000,
+     "face": 0.3,
+     "emotion": "worried"
+    },
+    {
+     "id": "dala",
+     "x": 1280,
+     "face": 0.2,
+     "emotion": "nervous"
+    },
+    {
+     "id": "hitler_c",
+     "x": 1640,
+     "face": -0.3,
+     "emotion": "smug"
+    }
+   ],
+   "s": [
+    38,
+    39,
+    40
+   ],
+   "labels": [
+    {
+     "text": "ميونخ ١٩٣٨",
+     "at": "ميونخ",
+     "color": "gold"
+    },
+    {
+     "text": "السوديت لألمانيا",
+     "at": "السوديت",
+     "color": "red"
+    },
+    {
+     "text": "آخر مطالبه؟",
+     "at": "مطالب",
+     "color": "cream"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Prague",
+       "Berlin",
+       "Vienna"
+      ],
+      "pad": 0.6
+     }
+    }
+   ],
+   "s": [
+    41,
+    42
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "لكنها"
+    },
+    {
+     "country": "Austria",
+     "color": "#3A3A42",
+     "at": "لكنها"
+    },
+    {
+     "country": "Czechia",
+     "color": "#3A3A42",
+     "at": "احتلت"
+    }
+   ],
+   "labels": [
+    {
+     "text": "مارس ١٩٣٩: براغ",
+     "at": "احتلت",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Berlin",
+       "Warsaw"
+      ],
+      "pad": 0.75
+     }
+    }
+   ],
+   "s": [
+    43,
+    44
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "وهنا"
+    },
+    {
+     "country": "Poland",
+     "color": "#C8302C",
+     "at": "بولندا"
+    }
+   ],
+   "labels": [
+    {
+     "text": "الهدف التالي",
+     "at": "أنظاره",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Berlin",
+       "Moscow"
+      ],
+      "pad": 0.4
+     }
+    }
+   ],
+   "s": [
+    45,
+    46,
+    47
+   ],
+   "chapter_card": {
+    "n": 4,
+    "title": "الصفقة",
+    "year": "١٩٣٩",
+    "sub": "اتفاق لم يتوقعه أحد",
+    "dur": 3.4
+   },
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "غزو"
+    },
+    {
+     "country": "Poland",
+     "color": "#C8302C",
+     "at": "غزو"
+    },
+    {
+     "country": "Russia",
+     "color": "#8A2A2A",
+     "at": "السوفيتي"
+    },
+    {
+     "country": "Belarus",
+     "color": "#8A2A2A",
+     "at": "السوفيتي"
+    },
+    {
+     "country": "Ukraine",
+     "color": "#8A2A2A",
+     "at": "السوفيتي"
+    }
+   ],
+   "labels": [
+    {
+     "text": "خطر الحرب على جبهتين",
+     "at": "خطرا",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "hall",
+   "chars": [
+    {
+     "id": "ribb",
+     "x": 700,
+     "face": 0.3,
+     "emotion": "smug",
+     "pose": "explain"
+    },
+    {
+     "id": "molo",
+     "x": 1220,
+     "face": -0.3,
+     "emotion": "smug"
+    }
+   ],
+   "s": [
+    48,
+    49
+   ],
+   "flags": [
+    {
+     "design": "germany_old",
+     "x": 420
+    },
+    {
+     "design": "ussr",
+     "x": 1500
+    }
+   ],
+   "labels": [
+    {
+     "text": "أغسطس ١٩٣٩",
+     "at": "أغسطس",
+     "color": "gold"
+    },
+    {
+     "text": "اتفاقية عدم اعتداء",
+     "at": "اعتداء",
+     "color": "gold"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "office",
+   "chars": [
+    {
+     "id": "hitler",
+     "x": 700,
+     "face": 0.45,
+     "emotion": "suspicious"
+    },
+    {
+     "id": "stalin",
+     "x": 1220,
+     "face": -0.45,
+     "emotion": "suspicious"
+    }
+   ],
+   "s": [
+    50,
+    51
+   ],
+   "labels": [
+    {
+     "text": "عدوّان يتفقان",
+     "at": "متناقضين",
+     "color": "cream"
+    }
+   ],
+   "era": "old"
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "country": "Poland",
+      "pad": 0.5
+     }
+    }
+   ],
+   "s": [
+    52,
+    53,
+    54
+   ],
+   "highlight": [
+    {
+     "country": "Poland",
+     "color": "#C8302C",
+     "at": "خلف"
+    }
+   ],
+   "places": [
+    {
+     "city": "Warsaw"
+    },
+    {
+     "city": "Brest Litovsk",
+     "label": "بريست"
+    }
+   ],
+   "labels": [
+    {
+     "text": "بروتوكول سري",
+     "at": "سري",
+     "color": "red"
+    },
+    {
+     "text": "تقاسم بولندا",
+     "at": "وتقاسم",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Berlin",
+       "Warsaw"
+      ],
+      "pad": 0.75
+     }
+    }
+   ],
+   "s": [
+    55,
+    56,
+    57
+   ],
+   "chapter_card": {
+    "n": 5,
+    "title": "الغزو",
+    "year": "١٩٣٩",
+    "sub": "الأول من سبتمبر",
+    "dur": 3.4
+   },
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "سبتمبر"
+    },
+    {
+     "country": "Poland",
+     "color": "#C8302C",
+     "at": "اجتاحت"
+    }
+   ],
+   "routes": [
+    {
+     "places": [
+      "Berlin",
+      "Warsaw"
+     ],
+     "color": "#FF5A3C",
+     "width": 10,
+     "at": "القوات"
+    },
+    {
+     "places": [
+      "Kaliningrad",
+      "Warsaw"
+     ],
+     "color": "#FF5A3C",
+     "width": 10,
+     "at": "الألمانية"
+    },
+    {
+     "places": [
+      {
+       "name": "Wroclaw",
+       "lat": 51.11,
+       "lon": 17.04,
+       "name_ar": "فروتسواف"
+      },
+      "Warsaw"
+     ],
+     "color": "#FF5A3C",
+     "width": 10,
+     "at": "الهجوم"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "forest",
+   "chars": [],
+   "s": [
+    58,
+    59
+   ],
+   "time": "day",
+   "convoy": {
+    "vehicles": [
+     "tank",
+     "tank",
+     "tank"
+    ],
+    "color": "#5A5E52"
+   },
+   "aircraft": [
+    {
+     "type": "jet",
+     "at": 0.05,
+     "dur": 2.6,
+     "y": 220
+    },
+    {
+     "type": "jet",
+     "at": 0.5,
+     "dur": 2.6,
+     "y": 300
+    }
+   ],
+   "labels": [
+    {
+     "text": "الحرب الخاطفة",
+     "at": "الخاطفة",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "city_old",
+   "chars": [
+    {
+     "id": "pl1",
+     "x": 560,
+     "face": 0.3,
+     "emotion": "worried"
+    }
+   ],
+   "s": [
+    60,
+    61
+   ],
+   "time": "dusk",
+   "shelling": {
+    "at": 0.1,
+    "n": 4
+   },
+   "flags": [
+    {
+     "design": "poland",
+     "x": 300
+    }
+   ],
+   "vehicles": [
+    {
+     "type": "tank",
+     "x": 1500,
+     "fire_every": 1.6
+    }
+   ],
+   "labels": [
+    {
+     "text": "بولندا تحاول الصمود",
+     "at": "تحاول",
+     "color": "gold"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "office",
+   "chars": [
+    {
+     "id": "cham",
+     "x": 1620,
+     "face": -0.3,
+     "emotion": "serious"
+    }
+   ],
+   "s": [
+    62,
+    63
+   ],
+   "flags": [
+    {
+     "design": "uk",
+     "x": 300
+    },
+    {
+     "design": "france",
+     "x": 440
+    }
+   ],
+   "insert": {
+    "type": "news",
+    "headline": "بريطانيا وفرنسا تعلنان الحرب على ألمانيا",
+    "ticker": "٣ سبتمبر ١٩٣٩",
+    "channel": "عاجل",
+    "at": "بريطانيا"
+   },
+   "labels": [
+    {
+     "text": "٣ سبتمبر ١٩٣٩",
+     "at": "الثالث",
+     "color": "gold"
+    }
+   ],
+   "era": "old"
+  },
+  {
+   "kind": "title",
+   "text": "بداية الحرب العالمية الثانية",
+   "font": "bold",
+   "size": 170,
+   "type": 1.6,
+   "s": [
+    64,
+    65
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Berlin",
+       "Minsk"
+      ],
+      "pad": 0.5
+     }
+    }
+   ],
+   "s": [
+    66,
+    67
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "المفاجأة"
+    },
+    {
+     "country": "Poland",
+     "color": "#C8302C",
+     "at": "المفاجأة"
+    },
+    {
+     "country": "Belarus",
+     "color": "#8A2A2A",
+     "at": "السوفيتي"
+    }
+   ],
+   "routes": [
+    {
+     "places": [
+      "Minsk",
+      "Brest Litovsk"
+     ],
+     "color": "#E04848",
+     "width": 10,
+     "at": "دخل"
+    }
+   ],
+   "labels": [
+    {
+     "text": "١٧ سبتمبر",
+     "at": "السابع",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "country": "Poland",
+      "pad": 0.6
+     }
+    }
+   ],
+   "s": [
+    68,
+    69
+   ],
+   "highlight": [
+    {
+     "country": "Poland",
+     "color": "#C8302C",
+     "at": "ووجدت"
+    }
+   ],
+   "routes": [
+    {
+     "places": [
+      "Berlin",
+      "Warsaw"
+     ],
+     "color": "#FF5A3C",
+     "width": 9,
+     "at": "قوتين"
+    },
+    {
+     "places": [
+      "Minsk",
+      "Warsaw"
+     ],
+     "color": "#E04848",
+     "width": 9,
+     "at": "جهتين"
+    }
+   ],
+   "labels": [
+    {
+     "text": "سقطت بولندا",
+     "at": "سقطت",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Berlin",
+       "Warsaw"
+      ],
+      "pad": 0.75
+     }
+    }
+   ],
+   "s": [
+    70,
+    71
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "وتقاسمت"
+    },
+    {
+     "country": "Poland",
+     "color": "#1A1C22",
+     "at": "اختفت"
+    }
+   ],
+   "labels": [
+    {
+     "text": "دولة اختفت من الخريطة",
+     "at": "اختفت",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "London",
+       "Moscow",
+       "Cairo"
+      ],
+      "pad": 0.3
+     }
+    }
+   ],
+   "s": [
+    72,
+    73
+   ],
+   "chapter_card": {
+    "n": 6,
+    "title": "حرب عالمية",
+    "year": "١٩٤١",
+    "sub": "من أوروبا إلى العالم",
+    "dur": 3.4
+   },
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "توسعت"
+    },
+    {
+     "country": "France",
+     "color": "#3A3A42",
+     "at": "توسعت"
+    },
+    {
+     "country": "Poland",
+     "color": "#3A3A42",
+     "at": "توسعت"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "snow",
+   "chars": [],
+   "s": [
+    74,
+    75
+   ],
+   "snowman": false,
+   "time": "dusk",
+   "convoy": {
+    "vehicles": [
+     "tank",
+     "tank",
+     "tank"
+    ],
+    "color": "#5A5E52"
+   },
+   "labels": [
+    {
+     "text": "١٩٤١: الهجوم على السوفييت",
+     "at": "هاجمت",
+     "color": "gold"
+    },
+    {
+     "text": "جبهة الشرق",
+     "at": "الشرق",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "sea",
+   "chars": [],
+   "s": [
+    76,
+    77
+   ],
+   "time": "dawn",
+   "aircraft": [
+    {
+     "type": "jet",
+     "at": 0.05,
+     "dur": 2.4,
+     "y": 220
+    },
+    {
+     "type": "jet",
+     "at": 0.25,
+     "dur": 2.4,
+     "y": 300
+    },
+    {
+     "type": "jet",
+     "at": 0.45,
+     "dur": 2.4,
+     "y": 260
+    }
+   ],
+   "flags": [
+    {
+     "design": "usa",
+     "x": 1500
+    }
+   ],
+   "labels": [
+    {
+     "text": "بيرل هاربر ١٩٤١",
+     "at": "قاعدة",
+     "color": "red"
+    },
+    {
+     "text": "أمريكا تدخل الحرب",
+     "at": "فدخلت",
+     "color": "gold"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "New York",
+       "Tokyo",
+       "London"
+      ],
+      "pad": 0.15
+     }
+    }
+   ],
+   "s": [
+    78
+   ],
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "عالمية"
+    },
+    {
+     "country": "Japan",
+     "color": "#3A3A42",
+     "at": "عالمية"
+    },
+    {
+     "country": "United States of America",
+     "color": "#3A5A8A",
+     "at": "عالمية"
+    },
+    {
+     "country": "Russia",
+     "color": "#8A2A2A",
+     "at": "عالمية"
+    },
+    {
+     "country": "United Kingdom",
+     "color": "#3A5A8A",
+     "at": "عالمية"
+    }
+   ],
+   "labels": [
+    {
+     "text": "حرب عالمية",
+     "at": "عالمية",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "kind": "geomap",
+   "style": "documentary_dark",
+   "camera": [
+    {
+     "view": {
+      "places": [
+       "Paris",
+       "Warsaw",
+       "Rome"
+      ],
+      "pad": 0.35
+     }
+    }
+   ],
+   "s": [
+    79,
+    80,
+    81
+   ],
+   "chapter_card": {
+    "n": "end",
+    "title": "كيف بدأت فعلاً؟",
+    "sub": "الحرب ما اندلعت فجأة",
+    "dur": 3.0
+   },
+   "highlight": [
+    {
+     "country": "Germany",
+     "color": "#3A3A42",
+     "at": "معاهدة"
+    }
+   ],
+   "labels": [
+    {
+     "text": "معاهدة خلّفت الغضب",
+     "at": "معاهدة",
+     "color": "red"
+    },
+    {
+     "text": "أزمة صنعت الخوف",
+     "at": "وأزمة",
+     "color": "red"
+    },
+    {
+     "text": "زعيم استغل الناس",
+     "at": "وزعيم",
+     "color": "red"
+    },
+    {
+     "text": "دول ترددت",
+     "at": "ترددت",
+     "color": "cream"
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "set": "office",
+   "chars": [
+    {
+     "id": "cham",
+     "x": 760,
+     "face": 0.3,
+     "emotion": "sad"
+    },
+    {
+     "id": "dala",
+     "x": 1160,
+     "face": -0.3,
+     "emotion": "worried"
+    }
+   ],
+   "s": [
+    82,
+    83
+   ],
+   "labels": [
+    {
+     "text": "نقطة اللاعودة",
+     "at": "التراجع",
+     "color": "red"
+    }
+   ],
+   "era": "old"
+  },
+  {
+   "kind": "title",
+   "text": "حرب غيّرت شكل العالم",
+   "font": "bold",
+   "size": 170,
+   "type": 1.6,
+   "s": [
+    84,
+    85
+   ],
+   "timeline": false
+  },
+  {
+   "kind": "outro",
+   "text": "اكتب رأيك في التعليقات",
+   "lines": [
+    "هل كان ممكن إيقاف هتلر قبل غزو بولندا؟"
+   ],
+   "comment": true,
+   "font": "bold",
+   "s": [
+    86,
+    87,
+    88
+   ],
+   "timeline": false
+  }
+ ]
+}
