@@ -123,7 +123,7 @@ def _tri(x, y, w, h):
 
 
 def moustache(c, style, spec, mx, my, lw):
-    col = spec.get('hair_col', '#1C1B22'); p = skia.Path()
+    col = spec.get('hair_col', '#1C1B22'); p = skia.Path(); my += float(spec.get('moustache_dy', 9))   # sits under the nose, not over it
     if style == 'handlebar':
         p.moveTo(mx, my - 20); p.cubicTo(mx - 20, my - 26, mx - 44, my - 18, mx - 54, my - 36); p.cubicTo(mx - 46, my - 6, mx - 20, my - 8, mx, my - 14)
         p.cubicTo(mx + 20, my - 8, mx + 46, my - 6, mx + 54, my - 36); p.cubicTo(mx + 44, my - 18, mx + 20, my - 26, mx, my - 20)

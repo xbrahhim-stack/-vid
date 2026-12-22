@@ -249,7 +249,7 @@ ARM = {  # left arm: (elbow, hand, show_hand); the right arm is mirrored
     'push': ((-120, -270), (-190, -262), True), 'up': ((-138, -392), (-150, -500), True),
     'shrug': ((-132, -246), (-184, -312), True), 'cross': ((-70, -236), (40, -262), True),
     'wave': ((-150, -330), (-176, -446), True), 'head': ((-150, -380), (-86, -470), True),
-    'point': ((-150, -300), (-236, -306), True)}
+    'point': ((-150, -300), (-236, -306), True), 'salute': ((-150, -372), (-246, -456), True)}
 POSES = dict(idle=('down', 'down'), present=('down', 'present'), explain=('gesture', 'down'), think=('down', 'chin'),
              pockets=('pocket', 'pocket'), celebrate=('up', 'up'), shrug=('shrug', 'shrug'), point=('down', 'point'),
              hips=('hip', 'hip'), hold=('hold', 'hold'), tiphat=('down', 'hat'), wave=('down', 'wave'), arms_crossed=('cross', 'cross'),
@@ -555,6 +555,11 @@ def draw_char(c, x, y, s, spec, face=0.0, eyes='dot', mouth='smile', brow=0.0, b
     elif mouth == 'flat': c.drawLine(mx - 12, my + 2, mx + 12, my + 2, ink(lw * .8))
     elif mouth == 'o': oval(c, mx - 8, my - 9, mx + 8, my + 11, '#5A1A1E', lw * .7)
     elif mouth == 'mid': oval(c, mx - 12, my - 4, mx + 12, my + 10, '#5A1A1E', lw * .7)
+    elif mouth == 'shout':   # angry yelling: the top lip arches down at the corners, teeth and tongue show
+        mp = skia.Path(); mp.moveTo(mx - 19, my + 8); mp.quadTo(mx, my - 10, mx + 19, my + 8); mp.cubicTo(mx + 17, my + 30, mx - 17, my + 30, mx - 19, my + 8); mp.close()
+        c.drawPath(mp, fp('#5A1A1E')); c.save(); c.clipPath(mp, doAntiAlias=True)
+        c.drawRect(skia.Rect(mx - 22, my - 10, mx + 22, my + 4), fp('#FAFAF4')); c.drawOval(skia.Rect(mx - 10, my + 15, mx + 10, my + 30), fp('#D05860')); c.restore()
+        c.drawPath(mp, ink(lw * .7))
     elif mouth == 'open':
         mp = skia.Path(); mp.moveTo(mx - 20, my - 5); mp.lineTo(mx + 20, my - 5); mp.cubicTo(mx + 19, my + 24, mx - 19, my + 24, mx - 20, my - 5); mp.close()
         c.drawPath(mp, fp('#5A1A1E')); c.save(); c.clipPath(mp, doAntiAlias=True)
