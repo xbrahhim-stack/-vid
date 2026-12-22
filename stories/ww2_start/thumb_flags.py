@@ -48,20 +48,44 @@ s, c = base(); reich_flag(c, -60, -40, 1060, 1120, 24, 0)
 for i, d in enumerate(ALLIES):
     y0 = -30 + i * 228; cloth(c, d, 960, y0, 2000, y0 + 236, 12, i * .9)
 finish(s, c, 'A', torn)
-# B: German flag behind Hitler, the allies fanned out behind Stalin
-s, c = base(); cloth(c, "germany_old", -80, -20, 1000, 1100, 26, 0)
-for i, d in enumerate(ALLIES):
-    c.save(); c.translate(1450, 1150); c.rotate(-58 + i * 29); cloth(c, d, -300, -1250, 300, -650, 14, i, 1.6); c.restore()
-finish(s, c, 'B')
-# C: German flag behind Hitler, the allies as a tilted collage of flags behind Stalin
-s, c = base(); cloth(c, "germany_old", -60, -30, 1000, 1110, 24, 0)
-for (d, x, y, r) in (("usa", 1480, 160, -6), ("uk", 1110, 300, 5), ("france", 1820, 420, 7), ("poland", 1150, 760, -8), ("ussr", 1560, 640, -3)):
-    c.save(); c.translate(x, y); c.rotate(r); c.drawRect(skia.Rect(-262, -172, 272, 182), kit.fp('#000000', 110)); cloth(c, d, -260, -170, 260, 170, 10, x * .01, 1.6); c.restore()
-finish(s, c, 'C', lambda c2: None)
-from PIL import ImageDraw, ImageFont
-fnt = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 34)
-o = Image.new('RGB', (1280, 1080))
-for i, n in enumerate("ABC"):
-    im = Image.open(f'{S}/ww2_flag_{n}.jpg').resize((640, 360)); o.paste(im, ((i % 2) * 640, (i // 2) * 360))
-    ImageDraw.Draw(o).text(((i % 2) * 640 + 12, (i // 2) * 360 + 8), "أبج"[i] if False else str(i + 1), fill=(255, 255, 0), font=fnt, stroke_width=3, stroke_fill=(0, 0, 0))
-o.crop((0, 0, 1280, 720)).save(f'{S}/ww2_flag_opts.jpg', quality=88)
+def allies_vertical(c, seam_x):
+    xs = [seam_x - 60 + i * (1980 - seam_x + 60) / 5 for i in range(6)]
+    for i, d in enumerate(["usa", "france", "ussr", "poland", "uk"]):
+        a, b = xs[i], xs[i + 1]; sw = b - a
+        c.save(); c.clipRect(skia.Rect(a, -10, b, H + 10))
+        if d in ("ussr",): fx0, fw = a - 10, sw * 2.2
+        else: fx0, fw = a - sw * .3, sw * 1.6
+        cloth(c, d, fx0, -60, fx0 + fw, 1140, 10, i * .8, 2.4); c.restore()
+        c.drawLine(b, 0, b, H, kit.ink(6, '#05070E'))
+def seam_zig(c):
+    torn(c)
+def seam_straight(c):
+    c.drawRect(skia.Rect(990, 0, 1030, H), kit.fp('#05070E')); c.drawRect(skia.Rect(1006, 0, 1014, H), kit.fp('#F2C14E', 210))
+def seam_slant(c):
+    p = skia.Path(); p.moveTo(1120, -10); p.lineTo(900, H + 10); c.drawPath(p, kit.ink(40, '#05070E')); c.drawPath(p, kit.ink(8, '#F2C14E', 210))
+# V1: vertical allied flags + zigzag gold seam
+s, c = base(); reich_flag(c, -60, -40, 1060, 1120, 24, 0); allies_vertical(c, 1010); finish(s, c, 'V1', seam_zig)
+# V2: vertical allied flags + straight gold seam
+s, c = base(); reich_flag(c, -60, -40, 1060, 1120, 24, 0); allies_vertical(c, 1010); finish(s, c, 'V2', seam_straight)
+# V3: vertical allied flags + slanted gold seam
+s, c = base(); reich_flag(c, -60, -40, 1100, 1120, 24, 0)
+c.save(); p = skia.Path(); p.moveTo(1120, -10); p.lineTo(W + 10, -10); p.lineTo(W + 10, H + 10); p.lineTo(900, H + 10); p.close(); c.clipPath(p, doAntiAlias=True); c.drawRect(skia.Rect(0, 0, W, H), kit.fp('#0A0A0E')); allies_vertical(c, 960); c.restore()
+finish(s, c, 'V3', seam_slant)
+import random
+rnd = random.Random(7); crack = []; t = 0.0
+while t < 1.0:
+    x = 1120 + (900 - 1120) * t; y = -20 + (H + 40) * t
+    crack.append((x + rnd.uniform(-46, 46) * (1 if rnd.random() > .25 else .3), y)); t += rnd.uniform(.025, .085)
+crack.append((900, H + 20))
+def crack_path(close=False):
+    p = skia.Path(); p.moveTo(*crack[0]); [p.lineTo(*q) for q in crack[1:]]
+    if close: p.lineTo(W + 10, H + 20); p.lineTo(W + 10, -20); p.close()
+    return p
+def seam_crack(c):
+    p = crack_path(); c.drawPath(p, kit.ink(30, '#05070E')); c.drawPath(p, kit.ink(7, '#F2C14E', 220))
+    for k in range(0, len(crack) - 1, 3):   # a few thin side splinters
+        (x0, y0), (x1, y1) = crack[k], crack[k + 1]; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; d = 1 if k % 2 else -1
+        c.drawLine(mx, my, mx + d * rnd.uniform(18, 40), my + rnd.uniform(-20, 20), kit.ink(3.5, '#F2C14E', 180))
+s, c = base(); reich_flag(c, -60, -40, 1100, 1120, 24, 0)
+c.save(); c.clipPath(crack_path(True), doAntiAlias=True); c.drawRect(skia.Rect(0, 0, W, H), kit.fp('#0A0A0E')); allies_vertical(c, 960); c.restore()
+finish(s, c, 'V4', seam_crack)
