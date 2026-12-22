@@ -66,8 +66,8 @@
 | typo | every font x weight 400/700/900 x size 24/60/120 scales linearly with size (no hinting breakage) | PASS | [] |
 | typo | explicit line breaks are kept (3 lines) and each line fits the width | PASS | [3, 645] |
 | typo | very long Arabic text wraps, shrinks and fits 6 lines at 700 px | PASS | [6, 699, 19] |
-| geo | all 3010 place/country names (AR+EN) render with no missing glyph in the 4 map font pairs | PASS | missing=0 |
-| geo | 86 names with brackets/punctuation keep their symbols in the shaped text | PASS |  |
+| geo | all 3101 place/country names (AR+EN) render with no missing glyph in the 4 map font pairs | PASS | missing=0 |
+| geo | 87 names with brackets/punctuation keep their symbols in the shaped text | PASS |  |
 | layout | demo 9:16: text inside frame, off faces, no text overlap; map camera smooth, routes/markers exact (84/84 passed) | PASS |  |
 | layout | typography templates 9:16: text inside frame, off faces, no text overlap; map camera smooth, routes/markers exact (50/50 passed) | PASS |  |
 | layout | maps 9:16: text inside frame, off faces, no text overlap; map camera smooth, routes/markers exact (25/25 passed) | PASS |  |
