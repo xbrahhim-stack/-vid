@@ -38,7 +38,7 @@ def apply_look(d):
 
 
 # ------------------------------------------------------------------ hair
-HAIR3 = ('afro', 'ponytail', 'bob', 'braid', 'mohawk', 'spiky', 'side_part', 'receding', 'wavy', 'pigtails', 'topknot', 'buzz', 'flat_top', 'long_wavy', 'bangs', 'bald_sides')
+HAIR3 = ('afro', 'ponytail', 'bob', 'braid', 'mohawk', 'spiky', 'side_part', 'receding', 'wavy', 'pigtails', 'topknot', 'buzz', 'flat_top', 'long_wavy', 'bangs', 'bald_sides', 'forelock', 'swept_back')
 
 
 def _cap(c, R, colr, lw, top=0, fringe=-60, face=0.0, depth=0):
@@ -80,6 +80,13 @@ def hair_front(c, style, spec, R, lw, face):
     elif style == 'buzz': _cap(c, R, col, lw * .8, fringe=-86, face=face)
     elif style == 'flat_top':
         _cap(c, R, col, lw, fringe=-70, face=face); poly(c, [(-80, -R + 26), (80, -R + 26), (72, -R - 40), (-72, -R - 40)], col, lw)
+    elif style == 'forelock':   # short sides, a deep side part and one lock falling diagonally across the forehead
+        _cap(c, R, col, lw, fringe=-74, face=face)
+        lk = skia.Path(); lk.moveTo(-48, -82); lk.cubicTo(-6, -86, 54, -74, 72, -24); lk.cubicTo(44, -42, 4, -58, -44, -64); lk.close(); shape(c, lk, col, lw * .8)
+    elif style == 'swept_back':   # thick hair combed straight back, high and full on top, no fringe
+        hp = skia.Path(); hp.moveTo(-R - 4, -20); hp.cubicTo(-R - 14, -R - 74, R + 14, -R - 80, R + 4, -20)
+        hp.cubicTo(R - 14, -60, 40, -86, 0, -84); hp.cubicTo(-40, -86, -R + 14, -60, -R - 4, -20); hp.close(); shape(c, hp, col, lw)
+        for i in range(5): x0 = -56 + i * 28; c.drawLine(x0, -90 - (2 - abs(i - 2)) * 3, x0 * 1.1, -112 - (2 - abs(i - 2)) * 10, ink(lw * .4, shade(col, 1.5)))
     elif style == 'side_part':
         _cap(c, R, col, lw, fringe=-52, face=face); c.drawLine(-30, -R + 2, -22, -62, ink(lw * .6, shade(col, 1.6)))
     elif style == 'spiky':

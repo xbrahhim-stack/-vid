@@ -1,4 +1,5 @@
 exec(open('/tmp/claude-0/s/417563996474/scratchpad/thumb.py').read().split('# A:')[0])
+HIT = dict(HIT, hair="forelock", hair_col="#231915"); HIT.pop("hat", None); HIT.pop("hat_col", None)
 from engine import kit as _k; _k.FORCE_FACE = None
 F = typo.get_face("lalezar", "montserrat", 400)
 s, c = start(load(f'{S}/ww2_map_documentary_dark.jpg', .45, 12))
