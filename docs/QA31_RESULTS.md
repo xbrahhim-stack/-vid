@@ -40,7 +40,7 @@
 | typo | arrow is drawn by the fallback font (width grows, Arabic stays joined) | PASS | 320->392 |
 | typo | tashkeel (diacritics) do not add advance width | PASS |  |
 | typo | long title wraps in <= 4 lines and fits the width | PASS | lines=4 w=843 size=42.494522695790124 |
-| typo | templates registered (13) | PASS | ['plain', 'title', 'heading', 'subheading', 'person', 'place', 'date', 'quote', 'stat', 'subtitle', 'lower_thi |
+| typo | templates registered (14, 4.28 adds note) | PASS | ['plain', 'title', 'heading', 'subheading', 'person', 'place', 'date', 'quote', 'stat', 'subtitle', 'lower_thi |
 | geo | data counts | PASS | {'source': 70, 'countries': 242, 'places': 1251, 'lakes': 411, 'rivers': 895, 'regions': 283, 'admin1': 777} |
 | geo | every country has an Arabic name | PASS |  |
 | geo | every place has Arabic + English name and valid lat/lon | PASS |  |

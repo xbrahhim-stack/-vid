@@ -1,2 +1,2 @@
 """Trickat StickMan PRO engine."""
-__version__ = "4.27"
+__version__ = "4.28"

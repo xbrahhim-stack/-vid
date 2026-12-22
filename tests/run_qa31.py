@@ -39,7 +39,7 @@ lng = "هذا عنوان طويل جدًا جدًا يحتوي على كلمات
 try:
     b = typo.Block(lng, dict(st, **{"_rtl": True}), 900, max_lines=4); chk("typo", "long title wraps in <= 4 lines and fits the width", len(b.lines) <= 4 and b.w <= 905, f"lines={len(b.lines)} w={b.w:.0f} size={getattr(b, 'size', '')}")
 except Exception as e: chk("typo", "long title wraps", False, repr(e))
-chk("typo", "templates registered (13)", len(typo.TEMPLATES) == 13, list(typo.TEMPLATES))
+chk("typo", "templates registered (14, 4.28 adds note)", len(typo.TEMPLATES) == 14, list(typo.TEMPLATES))
 # ---------------- geography data
 D = geo31.data(); chk("geo", "data counts", len(D["countries"]) >= 240 and len(D["places"]) >= 1200 and len(D["lakes"]) > 300 and len(D["rivers"]) > 800, {k: len(v) for k, v in D.items()})
 chk("geo", "every country has an Arabic name", all(geo31.country_ar(k) for k in D["countries"]))

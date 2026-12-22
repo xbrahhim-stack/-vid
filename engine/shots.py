@@ -313,7 +313,7 @@ class Shot:
         rgb = a[..., :3].astype(np.float32); mean = rgb.reshape(-1, 3).mean(axis=0)
         haze = mean + (255.0 - mean) * (0.0 if self.night else .18)             # a slightly lifted average: aerial perspective, not fog
         rgb += (haze - rgb) * w[:, None, None]
-        if SEPARATE and self.spec.get("separate", self.story.get("separate", True)) is not False: self._separate(rgb, fl)
+        if SEPARATE and self.spec.get("separate", self.story.get("separate", True)) is not False: getattr(self, "_separate", lambda *_: None)(rgb, fl)
         a[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
 
     def _separate(self, rgb, fl):
@@ -496,6 +496,7 @@ class Shot:
 
     def screen(self, c, t):
         if self.angle: cine.foreground(self, c, t)
+        cine.fg_element(self, c, t)   # 4.28: depth in front of the lens when the room repeats
         if self.weather and not self.card: atmos.weather(c, self.weather, t, self.t0)
         YE2.screen_pre(self, c, t)   # 4.26: flashback tint
         self.screen_text(c, t)

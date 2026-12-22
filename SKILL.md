@@ -73,6 +73,7 @@ You don't write drawing code. You write a **`story.json` storyboard** (shot kind
 | Modern war (4.20-4.22) | convoys, tanks, statue pulled down, hideout, night raids, bombing, firefights, aircraft, court, press conference, siege, news / cards / board inserts, calendar | docs/MODERN_WAR_ar.md |
 | Syria (4.23-4.25) | shelling, prisons opening, the flight out, flag swaps, areas of control, the 14 governorates changing hands, subscribe button, thumbnails | docs/MODERN_WAR_ar.md |
 | Yemen and documentary tools (4.26) | Yemeni roles and cities, Change Square, the dialogue hall, chapters + YouTube chapters, timeline ribbon, fact stamps, said / then, alliance that cracks, infographics, flashback | docs/YEMEN_ar.md |
+| Design pass (4.28) | one look for all texts (story `"look"`), `"note"` template, auto faces, foreground on a repeated room, calm map focus, lock on the door | docs/KITS.md, docs/DESIGN_REVIEW_ar.md |
 | Data packs (4.27) | A new country with no code: roles, cities, flags, factions, provinces in one JSON (`engine/data/packs/`, `<project>/packs/`, story `"packs"`) | engine/packs.py, docs/KITS.md |
 
 Read `references/story-format.md` fully, and look at `examples/arabic-marshmallow/` (a tested Arabic video: `subs.srt` + `story.json` using every shot kind). Then run `python3 -m engine sentences <P>` (it lists the units with times) and write `story.json`:

@@ -8,6 +8,7 @@ Shot keys (any shot kind that has actors):
   "lighting": dramatic | rim | spot | golden | moody | neon | noir | day_soft
   "focus_on": {"icon": ..}         is covered by marks / props (arrows, ring) already
 Everything is optional: a story without these keys renders exactly as before."""
+import os
 import math
 import skia
 from .kit import *
@@ -237,3 +238,58 @@ def move(shot, mv, u):
     if mv == "dolly_out": return lerp(1.55, 1.0, e) * vz, lerp(ax, 960, e), lerp(by, 545, e), 0
     if mv == "shake": return 1.1 * vz, 960 + 16 * math.sin(t * 38) + 9 * math.sin(t * 13), 545 + 14 * math.cos(t * 41), 1.0 * math.sin(t * 29)
     return 1.0 * vz, 960, 545, 0
+
+
+# ------------------------------------------------------------------ 4.28: a foreground element when a room repeats
+FG_LIVE = os.environ.get("TS_FG", "1") != "0"
+FG_INDOOR = ("home", "office", "bedroom", "living_room", "kitchen", "hospital", "classroom", "lab", "newsroom", "bank", "court", "police_station", "hall", "cafe", "library")
+
+
+def repeat_run(shot):
+    """How many shots in a row (before this one) used the same set: 0 for the first, 1 for the second ..."""
+    shots = getattr(shot.tl, "shots", None); k = shot.sh.get("k")
+    if not shots or not isinstance(k, int): return 0
+    n = 0; me = shot.spec.get("set")
+    for j in range(k - 1, -1, -1):
+        if shots[j]["spec"].get("set") == me and shots[j]["spec"].get("kind", "wide") in ("stage", "wide", "dialogue", "walk"): n += 1
+        else: break
+    return n
+
+
+def fg_element(shot, c, t):
+    """A dark, out-of-focus shape at one edge of the frame (a plant, a curtain or a door frame) for the 2nd, 3rd ... shot
+    in the same room, alternating sides, so the cut feels like a new angle. "fg": false on the shot / story turns it off;
+    "fg": "plant" | "curtain" | "frame" picks one (and draws it even on the first shot)."""
+    o = shot.spec.get("fg", shot.story.get("fg", "auto") if hasattr(shot, "story") else "auto")
+    if not FG_LIVE or o is False or shot.card or getattr(shot, "angle", None) in ("over_the_shoulder", "first_person", "birds_eye", "top_down", "pov"): return
+    if shot.spec.get("set") not in FG_INDOOR and o == "auto": return
+    run = repeat_run(shot)
+    if o == "auto" and run == 0: return
+    kind = o if o in ("plant", "curtain", "frame") else ("plant", "curtain", "frame")[(run + (_hh(shot.spec.get("set", "")) % 3)) % 3]
+    from . import kit as _k; side = -1 if run % 2 else 1; sw = _k.VW if _k.NARROW else _k.W   # read live: the aspect is set after import
+    k_in = min(1.0, max(0.0, (t - shot.t0) / .5)); drift = (t - shot.t0) * 7 * -side    # a slow parallax drift
+    dark = (10, 9, 14) if getattr(shot, "night", False) else (34, 28, 26)
+    edge = sw if side > 0 else 0          # the frame edge the element hangs from
+    X = lambda d: edge - side * d + drift # d = distance in from that edge
+    c.saveLayer(None, skia.Paint(ImageFilter=skia.ImageFilters.Blur(10, 10), Alpha=int(240 * k_in)))
+    if kind == "plant":
+        bx, by = X(60), H + 60
+        for i in range(8):
+            ang = math.radians(-90 - side * (8 + i * 9))       # fans in, toward the middle of the frame
+            L = 520 + 90 * ((i * 37) % 3); tx, ty = bx + math.cos(ang) * L, by + math.sin(ang) * L
+            nx, ny = -(ty - by) / L * 70, (tx - bx) / L * 70
+            p = skia.Path(); p.moveTo(bx, by); p.quadTo((bx + tx) / 2 + nx, (by + ty) / 2 + ny, tx, ty); p.quadTo((bx + tx) / 2 - nx * .3, (by + ty) / 2 - ny * .3, bx, by)
+            c.drawPath(p, fp(dark))
+    elif kind == "curtain":
+        w = 230; xa, xb = sorted((X(-20), X(w)))
+        c.drawRect(skia.Rect(xa, -20, xb, H + 20), fp(dark))
+        for i in range(4): xx = X(30 + i * 52); c.drawRect(skia.Rect(xx - 7, -20, xx + 7, H + 20), fp((0, 0, 0), 120))
+    else:
+        w = 140; xa, xb = sorted((X(-20), X(w))); c.drawRect(skia.Rect(xa, -20, xb, H + 20), fp(dark))
+        xx = X(w - 26); c.drawRect(skia.Rect(xx - 10, -20, xx + 10, H + 20), fp((60, 50, 44) if not getattr(shot, "night", False) else (26, 22, 30)))
+    c.restore()
+
+
+def _hh(s):
+    import zlib
+    return zlib.crc32(str(s).encode("utf-8")) & 0xFFFF

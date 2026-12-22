@@ -80,6 +80,27 @@ def build_captions(P, story, tl, timing):
     return cap
 
 
+_LIGHT_MAPS = ("realistic", "real", "political", "stickman", "historical_paper", "historical", "paper", "modern", "واقعي", "سياسي", "تاريخي", "ورقي", "ستيكمان")
+
+
+def _light_map(shot): return shot.spec.get("kind") == "geomap" and str(shot.spec.get("style", "modern")) in _LIGHT_MAPS
+
+
+def _bloom_of(shot):
+    """4.28: the bloom glow lifts light map colours toward white (a washed-out continent map): light maps get a little."""
+    b = shot.spec.get("bloom")
+    if b is not None: return float(b)
+    if shot.spec.get("kind") == "geomap" and str(shot.spec.get("style", "modern")) in _LIGHT_MAPS: return .1
+    return .4
+
+
+def _vig_of(shot):
+    """4.28: a strong vignette greys a light map's edges (the 'white fog' look): light maps get a gentle one."""
+    if "vignette" in shot.spec: return float(shot.spec["vignette"])
+    if shot.spec.get("kind") == "geomap" and str(shot.spec.get("style", "modern")) in _LIGHT_MAPS: return min(shot.vig, .12)
+    return shot.vig
+
+
 def _auto_face(cid, v):
     """4.28: story "auto_faces": true - each character the story did not give a face gets its own fixed one (from its id:
     the same in every shot and every part): a face shape and a nose. Roles and anything written by hand are kept."""
@@ -214,8 +235,8 @@ def draw_frame(shot, fr_, f, whip_in, whip_out):
                 gc.clear(C((0, 0, 0))); _cam(gc, z, fx, fy, rot, dx, dy, shot.persp); gc.drawImage(shot.glow, -SH.PADX, -SH.PADY, LINEAR); gc.restore()
             add_into(fr_.buf, fr_.gbuf)
         _cam(c, z, fx, fy, rot, dx, dy, shot.persp); shot.over(c, t); c.restore()
-        if not shot.card: finish(fr_.buf, bloom=.4, vig=shot.vig + (.18 if shot.spec.get("flashback") else 0))
-        if not shot.card: atmos.grade(fr_.buf, shot.grade_name, f)
+        if not shot.card: finish(fr_.buf, bloom=_bloom_of(shot), vig=_vig_of(shot) + (.18 if shot.spec.get("flashback") else 0))
+        if not shot.card and not (_light_map(shot) and not shot.spec.get("grade")): atmos.grade(fr_.buf, shot.grade_name, f)   # 4.28: the story's mood grade greys a light map
         gr_ = shot.spec.get("grain", shot.story.get("grain", .45 if shot.spec.get("flashback") else 0))
         if gr_ and not shot.card: atmos.grain(fr_.buf, float(gr_), f)
         c.save(); c.scale(OS, OS); shot.screen(c, t); c.restore(); img = None

@@ -101,6 +101,16 @@ def journey_routes(shot, sp):
     return out, cam
 
 
+def _calm(colr, pal, S, k):
+    """A country that is not the subject: toward one muted land colour (the mean of the palette, a little greyer)."""
+    if k <= 0: return colr
+    def rgb(h): h = h.lstrip("#"); return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    m = [sum(rgb(p)[i] for p in pal) / len(pal) for i in range(3)]; g = sum(m) / 3; m = [v_ * .7 + g * .3 for v_ in m]
+    if S.get("dark"): m = [v_ * .85 for v_ in m]
+    a = rgb(colr); out = [round(a[i] + (m[i] - a[i]) * k) for i in range(3)]
+    return "#%02X%02X%02X" % tuple(max(0, min(255, v_)) for v_ in out)
+
+
 class DynView:
     """Visible window in unit-Mercator coordinates: centre (cx, cy), visible width wu -> screen mapping inside the shot's map box."""
 
@@ -184,7 +194,12 @@ class Dyn:
             if not names: raise ValueError(f"unknown country / group '{h.get('country')}' in highlight")
             h.update(names=names, t=shot.cue(h.get("at"), .08 + .12 * len(self.hi)), col=h.get("color") or S["hi"]); self.hi.append(h)
             if h.get("at"): shot.events.append(("pop", h["t"]))
-        self.focus = bool(sp.get("focus")); self.hi_names = {nm for h in self.hi for nm in h["names"]} | set(self.fill)
+        self.hi_names = {nm for h in self.hi for nm in h["names"]} | set(self.fill)
+        # 4.28: "focus": true dims the rest; "focus": "auto" (the default) does it softly when a few countries are highlighted
+        # and nothing is filled: the rest of the map takes one calm colour, so the highlighted country reads first.
+        fo = sp.get("focus", "auto")
+        self.focus = fo is True or fo == 1
+        self.calm = 1.0 if self.focus else (.75 if fo == "auto" and self.hi and not self.fill and len(self.hi_names) <= 4 else 0.0)
         # ---- overlays supplied by the user (historical borders, roads ...)
         self.over = []
         for o in sp.get("overlays", []):
@@ -296,11 +311,13 @@ class Dyn:
             c.save(); c.translate(dx, 0)
             for nm in names:
                 rec = self.countries[nm]; fi = self.fill.get(nm); colr_ = (fi.get("color") if fi else None) or pal[sum(map(ord, nm)) % len(pal)]; alpha = int(255 * (fi.get("alpha", .9) if fi else 1))
+                if self.calm and nm not in self.hi_names: colr_ = _calm(colr_, pal, S, self.calm * self._hk(t))
                 if self.focus and nm not in self.hi_names: alpha = int(alpha * .35)
                 c.drawPath(rec["path"], fp(colr_, alpha))
             c.restore()
         # terrain / lakes / rivers / admin1
         terrain = S.get("terrain", False) if self.L["terrain"] == "auto" else bool(self.L["terrain"])
+        self._ck = self.calm * self._hk(t)          # 4.28: terrain quietens too while the map is on one country
         if terrain and span < 150: self._terrain(c, v, k)
         if self.L["lakes"] and span < 220:
             lc = S.get("lakes") or S["ocean"]
@@ -320,9 +337,10 @@ class Dyn:
             if S.get("glow"):
                 for nm in names: c.drawPath(self.countries[nm]["spath"], ink(px(bw * 3.2), S["border"], 38))
             pb = ink(px(bw * (1.0 if span > 30 else 1.25)), S["border"], 255)
+            ck = self.calm * self._hk(t); pbc = ink(px(bw * (1.0 if span > 30 else 1.25) * (1 - .35 * ck)), S["border"], int(255 * (1 - .55 * ck)))
             for dx in shifts:
                 c.save(); c.translate(dx, 0)
-                for nm in names: c.drawPath(self.countries[nm]["spath"], pb)
+                for nm in names: c.drawPath(self.countries[nm]["spath"], pb if (not ck or nm in self.hi_names) else pbc)
                 c.restore()
         # highlights
         for h in self.hi:
@@ -361,13 +379,18 @@ class Dyn:
     def _paper(self, c, v):
         bx0, by0, bx1, by1 = self.box; c.drawRect(skia.Rect(bx0 - 40, by0 - 40, bx1 + 40, by1 + 40), fp('#B88A4A', 40))
 
+    def _hk(self, t):
+        """How far the calm-down has come: it follows the first highlight in."""
+        if not self.hi: return 1.0
+        return ease(K(t, self.hi[0]["t"], .6))
+
     def _terrain(self, c, v, k):
         S = self.style; px = lambda wpx: wpx / k; cols = {"Desert": ("#E9D49A", 85), "Plain": ("#A9C97F", 70), "Plateau": ("#CDB27B", 120), "Basin": ("#B9C98F", 50), "Range/mtn": ("#8C7A63", 150)}
         if not S.get("terrain") and True: cols = {k_: (cc, int(a * .5)) for k_, (cc, a) in cols.items()}
         for r, p in geo31.region_paths():
-            cc, a = cols.get(r["cls"], ("#999999", 60)); c.drawPath(p, fp(cc, a if not S["dark"] else int(a * .5)))
+            cc, a = cols.get(r["cls"], ("#999999", 60)); a = int(a * (1 - .55 * getattr(self, "_ck", 0))); c.drawPath(p, fp(cc, a if not S["dark"] else int(a * .5)))
         # mountain hachures: small triangles on a deterministic grid inside the range polygons
-        tri = ink(px(1.4), "#5B4B3A", 210); cell = max(.12, px(26) )
+        tri = ink(px(1.4), "#5B4B3A", int(210 * (1 - .6 * getattr(self, "_ck", 0)))); cell = max(.12, px(26) )
         for r, p in geo31.region_paths():
             if r["cls"] != "Range/mtn": continue
             b = p.getBounds(); vx0, vx1 = (-v.ox + v.box[0]) / v.k, (-v.ox + v.box[2]) / v.k
