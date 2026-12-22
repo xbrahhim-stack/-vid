@@ -122,6 +122,8 @@ def moustache(c, style, spec, mx, my, lw):
         p.cubicTo(mx + 20, my - 8, mx + 46, my - 6, mx + 54, my - 36); p.cubicTo(mx + 44, my - 18, mx + 20, my - 26, mx, my - 20)
     elif style == 'pencil':
         p.moveTo(mx - 30, my - 22); p.lineTo(mx + 30, my - 22); p.lineTo(mx + 28, my - 15); p.lineTo(mx - 28, my - 15)
+    elif style == 'toothbrush':   # 4.28: a short square moustache under the nose
+        p.moveTo(mx - 13, my - 25); p.lineTo(mx + 13, my - 25); p.lineTo(mx + 12, my - 13); p.lineTo(mx - 12, my - 13)
     elif style == 'walrus':
         p.moveTo(mx, my - 22); p.cubicTo(mx - 30, my - 30, mx - 52, my - 10, mx - 46, my + 12); p.cubicTo(mx - 30, my - 2, mx - 10, my - 6, mx, my - 12)
         p.cubicTo(mx + 10, my - 6, mx + 30, my - 2, mx + 46, my + 12); p.cubicTo(mx + 52, my - 10, mx + 30, my - 30, mx, my - 22)
