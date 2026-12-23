@@ -31,7 +31,7 @@ def s_wide(c, t, a, b):
 
 
 def phone_hold(t):
-    return dict(view='q', dir=-1, hands=(None, (40, -150)), prop=('phone', 1), bob=idle(t) * .3, blink=blink(t), look=(-.6, .5))
+    return dict(view='q', dir=-1, phone_ear=True, bob=idle(t) * .3, blink=blink(t), look=(-.6, .5))
 
 
 def s_phone_med(c, t, a, b):

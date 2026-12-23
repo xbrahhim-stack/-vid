@@ -158,10 +158,11 @@ def leg(c, hip, foot, d, view, lift, far):
     shoe(c, fx, fy, d, view, lift)
 
 
-def arm(c, sh, hand, d, view, far, prop=None):
+def arm(c, sh, hand, d, view, far, prop=None, elbow=None):
     sx, sy = sh; tx, ty = hand
     # elbows bend backwards (towards the back of the body), so the forearm always angles forward
-    el, wr = ik(sx, sy, tx, ty, UPPER, LOWER, ((1 if sx < 0 else -1) * .25) if view in ('front', 'back') else d)
+    if elbow is not None: el, wr = (sx + elbow[0], sy + elbow[1]), (tx, ty)   # explicitly placed elbow (e.g. phone at the ear)
+    else: el, wr = ik(sx, sy, tx, ty, UPPER, LOWER, ((1 if sx < 0 else -1) * .25) if view in ('front', 'back') else d)
     h = OLIVE_D if far else OLIVE
     tube(c, [sh, el, wr], 66, h)
     # cuff
@@ -323,9 +324,17 @@ def _draw(c, x, y, s, P, v, d):
     hands = P['hands']
     prop = P['prop']
     far_i = 0 if d > 0 else 1   # the arm on the far side
+    elbows = P.get('elbows') or (None, None)
+    if P.get('phone_ear'):
+        # phone held to the ear: hand at the jaw, phone up against the ear, elbow down and out from the body
+        if v == 'front': ni, hand, elb = 1, (-10, -54), (62, 86)
+        else: ni, hand, elb = 1 - far_i, (-44 * d, -54), (60 * d, 86)
+        hl = [None, None]; hl[ni] = hand; el_ = [None, None]; el_[ni] = elb
+        hands, elbows, prop = tuple(hl), tuple(el_), (P.get('phone_kind', 'phone_back'), ni)
     if v in ('side', 'q') and hands and hands[far_i] is not None and hands[1 - far_i] is None:
         # a single posed hand is always the visible (near) one, so the gesture is never hidden behind the body
         hands = (hands[1], hands[0])
+        elbows = (elbows[1], elbows[0])
         if prop and prop[1] == far_i: prop = (prop[0], 1 - far_i)
     def hand_t(i, sh):
         if hands and hands[i] is not None: return sh[0] + hands[i][0], sh[1] + hands[i][1]
@@ -334,7 +343,7 @@ def _draw(c, x, y, s, P, v, d):
         return sh[0] + side * 8 + (sw * (1 if i else -1) * 40 * d if v == 'q' else 0), sh[1] + 284 - abs(sw) * 10
     if v in ('side', 'q'):
         sh_far = shL if far_i == 0 else shR
-        arm(c, sh_far, hand_t(far_i, sh_far), d, v, True, prop[0] if prop and prop[1] == far_i else None)
+        arm(c, sh_far, hand_t(far_i, sh_far), d, v, True, prop[0] if prop and prop[1] == far_i else None, elbows[far_i])
     if FEAT['pack']: backpack_back(c, v, d)
     torso(c, v, d, P['dirt'])
     if FEAT.get('vest'): vest(c, v, d)
@@ -342,7 +351,7 @@ def _draw(c, x, y, s, P, v, d):
     head(c, v, d, P['expr'], P['look'], P['blink'], P['head_tilt'])
     if v in ('side', 'q'):
         sh_near = shR if far_i == 0 else shL; ni = 1 - far_i
-        arm(c, sh_near, hand_t(ni, sh_near), d, v, False, prop[0] if prop and prop[1] == ni else None)
+        arm(c, sh_near, hand_t(ni, sh_near), d, v, False, prop[0] if prop and prop[1] == ni else None, elbows[ni])
     else:
-        for i, sh in ((0, shL), (1, shR)): arm(c, sh, hand_t(i, sh), d, v, False, prop[0] if prop and prop[1] == i else None)
+        for i, sh in ((0, shL), (1, shR)): arm(c, sh, hand_t(i, sh), d, v, False, prop[0] if prop and prop[1] == i else None, elbows[i])
     c.restore(); c.restore()

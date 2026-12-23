@@ -47,7 +47,7 @@ def hero(c, x, y, s=HERO_S, **kw):
 # ---------------------------------------------------------------- shot library (each: f(c, t, u, lt))
 def sh_call(c, t, u, lt):
     c.save(); cam(c, t, 980, 560, 1.5, z1=1.65, u=u); S.living(c, t, city, 'night'); c.restore(); grade(c, 'night', .8)
-    c.save(); cam(c, t, 980, 560, 1.5, z1=1.65, u=u); hero(c, 1000, 960, t=t, view='q', dir=-1, hands=(None, (40, -150)), prop=('phone_back', 1), expr='worried', look=(-.5, 0))
+    c.save(); cam(c, t, 980, 560, 1.5, z1=1.65, u=u); hero(c, 1000, 960, t=t, view='q', dir=-1, phone_ear=True, expr='worried', look=(-.5, 0))
     c.drawCircle(1040, 960 - 870 * HERO_S, 130, blur(fill('#9FC3FF', 50), 40)); c.restore(); grade(c, 'night', .2)
 
 
@@ -57,8 +57,10 @@ def sh_nothing(c, t, u, lt):
     c.save(); cam(c, t, 1000, fy + 60, 3.0, z1=3.3, u=u)
     lower = ease(K(lt, .15, .7))
     # phone at his ear (screen against the ear), then brought down in front of him with the screen facing his face
-    hx, hy = lerp(-4, -95, lower), lerp(-110, 95, lower)
-    hero(c, 1000, 960, t=t, view='front', hands=(None, (hx, hy)), prop=('phone_back', 1), expr='worried', look=(-.1 * lower, .7 * lower))
+    if lower <= 0: hero(c, 1000, 960, t=t, view='front', phone_ear=True, expr='worried')
+    else:
+        hx, hy = lerp(-10, -95, lower), lerp(-54, 95, lower); ex, ey = lerp(62, 40, lower), lerp(86, 140, lower)
+        hero(c, 1000, 960, t=t, view='front', hands=(None, (hx, hy)), elbows=(None, (ex, ey)), prop=('phone_back', 1), expr='worried', look=(-.1 * lower, .7 * lower))
     if lower > .05:   # cold glow of the screen on his face
         g = rgrad(1000 - 10, fy + 70, 150, [('#BFD6FF', int(90 * lower)), ('#BFD6FF', 0)]); g.setBlendMode(skia.BlendMode.kScreen); c.drawCircle(1000 - 10, fy + 70, 150, g)
     c.restore(); grade(c, 'night', .2); vignette(c)
