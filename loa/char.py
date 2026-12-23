@@ -160,7 +160,8 @@ def leg(c, hip, foot, d, view, lift, far):
 
 def arm(c, sh, hand, d, view, far, prop=None):
     sx, sy = sh; tx, ty = hand
-    el, wr = ik(sx, sy, tx, ty, UPPER, LOWER, ((1 if sx < 0 else -1) * .25) if view in ('front', 'back') else -d)
+    # elbows bend backwards (towards the back of the body), so the forearm always angles forward
+    el, wr = ik(sx, sy, tx, ty, UPPER, LOWER, ((1 if sx < 0 else -1) * .25) if view in ('front', 'back') else d)
     h = OLIVE_D if far else OLIVE
     tube(c, [sh, el, wr], 66, h)
     # cuff
@@ -309,18 +310,23 @@ def _draw(c, x, y, s, P, v, d):
         leg_i(0, True); leg_i(1, False)
     else:
         leg_i(0, False); leg_i(1, False)
-    c.save(); c.translate(0, by); c.rotate(P['lean'] * d)
+    lean = P['lean'] + (3.0 if v == 'side' and P['legs'] and not sit else 0.0)
+    c.save(); c.translate(0, by); c.rotate(lean * d)
     sw = P['swing']
     shL = (-128 if v != 'side' else -10 * d, SHOULDER_Y + 40); shR = (128 if v != 'side' else 10 * d, SHOULDER_Y + 40)
     if v == 'q': shL = (shL[0] + 26 * d, shL[1]); shR = (shR[0] + 26 * d, shR[1])
     hands = P['hands']
+    prop = P['prop']
+    far_i = 0 if d > 0 else 1   # the arm on the far side
+    if v in ('side', 'q') and hands and hands[far_i] is not None and hands[1 - far_i] is None:
+        # a single posed hand is always the visible (near) one, so the gesture is never hidden behind the body
+        hands = (hands[1], hands[0])
+        if prop and prop[1] == far_i: prop = (prop[0], 1 - far_i)
     def hand_t(i, sh):
         if hands and hands[i] is not None: return sh[0] + hands[i][0], sh[1] + hands[i][1]
         side = -1 if i == 0 else 1
-        if v == 'side': return sh[0] + (sw * (1 if i else -1)) * 90 * d, sh[1] + 282
+        if v == 'side': return sh[0] + ((sw * (1 if i else -1)) * 90 + 18) * d, sh[1] + 278
         return sh[0] + side * 8 + (sw * (1 if i else -1) * 40 * d if v == 'q' else 0), sh[1] + 284 - abs(sw) * 10
-    prop = P['prop']
-    far_i = 0 if d > 0 else 1   # the arm on the far side
     if v in ('side', 'q'):
         sh_far = shL if far_i == 0 else shR
         arm(c, sh_far, hand_t(far_i, sh_far), d, v, True, prop[0] if prop and prop[1] == far_i else None)
