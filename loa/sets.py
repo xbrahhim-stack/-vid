@@ -168,8 +168,9 @@ def living(c, t, city, mood='day', lamp=False, curtain_k=0.0):
     wall(c, '#323B4C' if mood != 'night' else '#1B2233', '#38425A' if mood != 'night' else '#1F273A', '#3A3028' if mood != 'night' else '#2A2420')
     window_view(c, t, (520, 120, 1400, 760), city, mood)
     # curtains closing with curtain_k 0..1
+    kl, kr = curtain_k if isinstance(curtain_k, tuple) else (curtain_k, curtain_k)
     for side in (-1, 1):
-        cx = 480 if side < 0 else 1440; reach = 150 + curtain_k * 300; sw = math.sin(t * .9 + side) * 8
+        cx = 480 if side < 0 else 1440; reach = 150 + (kl if side < 0 else kr) * 300; sw = math.sin(t * .9 + side) * 8
         cp = skia.Path(); cp.moveTo(cx, 60); cp.lineTo(cx - side * reach, 60)
         cp.cubicTo(cx - side * (reach + sw), 400, cx - side * (reach - 30 - sw), 700, cx - side * (reach - 10), 840); cp.lineTo(cx, 840); cp.close()
         c.drawPath(cp, fill('#4A3A4E' if mood != 'night' else '#3A2E3E')); c.drawPath(cp, stroke(5, '#120F16'))
@@ -247,8 +248,8 @@ def bedroom(c, t, city, mood='night', flash=0.0):
 
 
 def blanket(c, k=1.0):
-    p = skia.Path(); p.moveTo(420, 700); p.quadTo(700, 660, 1100, 690); p.lineTo(1100, 860); p.lineTo(420, 860); p.close(); shape(c, p, '#6B4A3A', 6)
-    for i in range(4): c.drawLine(520 + i * 140, 690, 500 + i * 140, 850, stroke(4, '#5A3C2E'))
+    p = skia.Path(); p.moveTo(440, 668); p.quadTo(520, 640, 700, 640); p.quadTo(900, 640, 1100, 672); p.lineTo(1100, 860); p.lineTo(440, 860); p.close(); shape(c, p, '#6B4A3A', 6)
+    for i in range(4): c.drawLine(540 + i * 140, 660, 520 + i * 140, 850, stroke(4, '#5A3C2E'))
 
 
 def door_set(c, t, knock=0.0, open_k=0.0, mood='day', outside=None):

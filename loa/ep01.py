@@ -171,11 +171,12 @@ def sh_home_sunset(c, t, u, lt):
 
 
 def sh_curtains(c, t, u, lt):
-    k = ease(K(lt, .2, 1.6))
-    c.save(); cam(c, t, 960, 520, 1.2); S.living(c, t, city, 'dusk', curtain_k=k)
-    hero(c, 500 + 380 * k, 960, t=t, view='back', hands=((-40, -200), (40, -200)))
+    # the left curtain is already drawn; he takes the edge of the right one and pulls it across the window
+    k = ease(K(lt, .3, 1.8)); edge = 1290 - 300 * k; x = edge + 230
+    c.save(); cam(c, t, 1000, 520, 1.2); S.living(c, t, city, 'dusk', curtain_k=(1.0, k))
+    moving = 0.3 < lt < 2.1; lg, bob, sw = C.walk_frame(t * 3.2, .45)
+    hero(c, x, 960, t=t, view='q', dir=-1, legs=lg if moving else None, bob=bob * .4 if moving else 0, hands=((-201, 40), None), expr='worried', look=(-.6, 0))
     c.restore(); grade(c, 'dark', .5 + .4 * k); vignette(c)
-
 
 def sh_powerbank(c, t, u, lt):
     c.drawRect(skia.Rect(0, 0, W, H), fill('#2A221C')); c.drawRect(skia.Rect(0, 640, W, H), fill('#4A3A2C'))
@@ -203,7 +204,7 @@ def sh_dusk_window(c, t, u, lt):
 
 def sh_bed(c, t, u, lt):
     c.save(); cam(c, t, 760, 620, 1.4, z1=1.55, u=u); S.bedroom(c, t, city, 'night', flash=K(lt, 1.5, 1.0))
-    C.draw(c, 640, 760, .42, dict(view='side', dir=1, rot=-90, expr='worried', blink=0, look=(0, -1), pack=False)); S.blanket(c)
+    C.draw(c, 726, 672, .42, dict(view='side', dir=1, rot=-90, expr='worried', blink=0, look=(0, -1), pack=False)); S.blanket(c)   # head on the pillow
     c.restore(); night_grade(c, .7); vignette(c, 1.1)
 
 
@@ -226,7 +227,7 @@ def sh_changing(c, t, u, lt):
 def sh_wake(c, t, u, lt, mood='day', thirst=True):
     rise = ease(K(lt, .2, 1.2))
     c.save(); cam(c, t, 760, 600, 1.4); S.bedroom(c, t, city, mood)
-    C.draw(c, 640 + 60 * rise, 760 + 200 * rise * 0, .42, dict(view='side', dir=1, rot=-90 * (1 - rise), sit=180 * rise, expr='thirsty' if thirst else 'worried', pack=False, blink=blink(t)))
+    C.draw(c, lerp(726, 700, rise), lerp(672, 760, rise), .42, dict(view='side', dir=1, rot=-90 * (1 - rise), sit=180 * rise, expr='thirsty' if thirst else 'worried', pack=False, blink=blink(t)))
     S.blanket(c); c.restore(); grade(c, 'interior', .7); vignette(c)
 
 
