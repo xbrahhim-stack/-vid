@@ -146,6 +146,21 @@ def shelling_draw(c, shot, o, t):
         if t < ti:   # the shell falls in a streak
             u = K(t, ti - .25, .25); c.drawLine(x - 120 * (1 - u), y - 600 * (1 - u) - 40, x - 100 * (1 - u), y - 520 * (1 - u), ink(5 * s, '#FFE6A0', 200)); continue
         g = t - ti
+        if g > .25 and o.get("damage", True):   # 4.29: the hit stays: a burnt hole in the wall, rubble, a fire and a column of smoke that keeps rising
+            a_ = int(255 * min(1.0, (g - .25) / .4)); rr = random.Random(int(x * 7)); R_ = 150 * s * k
+            pts = [(x + math.cos(i * math.pi / 6) * R_ * rr.uniform(.55, 1.15), y - 120 * s + math.sin(i * math.pi / 6) * R_ * .8 * rr.uniform(.55, 1.15)) for i in range(12)]
+            p_ = skia.Path(); p_.moveTo(*pts[0]); [p_.lineTo(*q) for q in pts[1:]]; p_.close()
+            c.drawPath(p_, fp('#2A2420', int(a_ * .55), blur=18 * s)); c.drawPath(p_, fp('#141110', int(a_ * .8)))
+            for j in range(7):   # rubble at the foot of the wall
+                bx = x + (j - 3) * 34 * s + rr.uniform(-10, 10) * s; c.drawRect(skia.Rect(bx, y + 30 * s - rr.uniform(10, 34) * s, bx + rr.uniform(26, 46) * s, y + 30 * s), fp('#6A5E52', a_))
+            for j in range(5):   # flames licking up from the hole
+                fx = x + (j - 2) * 38 * s; fl_ = (.7 + .3 * math.sin(t * 13 + j * 2.1 + x)) * (150 - abs(j - 2) * 30) * s
+                fp_ = skia.Path(); fp_.moveTo(fx - 26 * s, y - 70 * s); fp_.quadTo(fx - 8 * s, y - 70 * s - fl_ * .6, fx + 3 * s * math.sin(t * 9 + j), y - 70 * s - fl_)
+                fp_.quadTo(fx + 8 * s, y - 70 * s - fl_ * .6, fx + 26 * s, y - 70 * s); fp_.close()
+                c.drawPath(fp_, fp('#FF7A1E', int(a_ * .9))); c.drawCircle(fx, y - 82 * s, 14 * s, fp('#FFD25A', int(a_ * .8)))
+            for j in range(6):   # smoke column, always rising
+                q = ((t - ti) * .22 + j / 6.0) % 1.0
+                c.drawCircle(x + math.sin(q * 5 + j) * 30 * s + q * 90 * s, y - 160 * s - q * 620 * s, (50 + 110 * q) * s, fp('#3E3A38', int(a_ * .55 * (1 - q)), blur=14 * s))
         if g < .18: c.drawCircle(x, y - 40 * s, 260 * s * k, fp('#FFF2C0', int(255 * (1 - g / .18)), blur=30 * s))
         if g < 1.1:   # a fan of dirt and debris
             u = ease_out(K(g, 0, 1.1))

@@ -89,7 +89,18 @@ class Actor:
         if self.exit:
             u = K(t, t1 - 1.1, 1.0)
             if u > 0: x = lerp(x, self.sh.edge(self.exit), u * u)
+        fl = self.flee(t)
+        if fl: x = fl[0]
         return x
+
+    def flee(self, t):
+        """4.29: shells land near people: after the first hit they duck, then run away from it (x, direction, how long they have run)."""
+        sh = getattr(self.sh, "shelling", None)
+        if not sh or self.ov or self.d.get("flee", sh.get("flee", True)) is False or not sh.get("_plan"): return None
+        ti, sx, _ = min(sh["_plan"]); react = ti + .15 + (self.ph % 1.0) * .3
+        if t < ti: return None
+        d = self.d.get("flee_dir") or (1 if self.x > sx or (self.x == sx and self.ph % 2 > 1) else -1)
+        u = max(0.0, t - react); return self.x + d * (300 * u + 330 * u * u), d, u, t - ti
 
     def state(self, t):
         st = dict(self.base); prev = dict(self.base); tb = self.sh.t0
@@ -126,6 +137,8 @@ class Actor:
         if WK.is_work(st["pose"]):
             bk_ = 1 + (self.look.get('bw', 84) / 84 - 1) * .8; wk = WK.frame(self.job(st["pose"], tb if tb > t0 else t0), t, bk_)
             if wk[1] and "emotion" not in self.d and st["emotion"] == self.base["emotion"] and not (ov and 'emotion' in ov): st = dict(st, emotion=wk[1])
+        fl = self.flee(t)
+        if fl: st = dict(st, emotion="scared", pose="idle")
         eyes, mouth, brow, btilt, ex = EMOTIONS.get(st["emotion"], EMOTIONS["neutral"])
         k = K(t, tb, .3); pa = POSES.get(prev["pose"], POSES["idle"]); pb = POSES.get(st["pose"], POSES["idle"])
         arms = tuple((pa[i], pb[i], k) if pa[i] != pb[i] and k < 1 else pb[i] for i in range(2))
@@ -141,10 +154,17 @@ class Actor:
         if self.exit and not ov:
             u = K(t, t1 - 1.1, 1.0); x1 = self.sh.edge(self.exit)
             if u > 0: x = lerp(x, x1, u * u); walking = True
-        if walking:
+        if fl:
+            x = fl[0]
+            if fl[2] > 0: walking = True
+        if fl and fl[2] > 0:   # running away: quicker strides, hands over the head, leaning forward
+            ph = (t - t0) * 17; legs = walk_legs(ph); bob = 10 * abs(math.sin(ph)); tilt = 6 * fl[1]; face = .85 * fl[1]; arms = ('head', 'head')
+        elif fl:   # the blast: a flinch on the spot, arms up
+            legs = None; bob = -14 * math.sin(min(1.0, fl[3] / .15) * math.pi); tilt = 0; arms = ('head', 'head')
+        elif walking:
             ph = (t - t0) * 11; legs = walk_legs(ph); bob = 7 * abs(math.sin(ph)); tilt = 3 * math.sin(ph)
             face = ov['face'] if ov and 'face' in ov else .7 if (self.walk and self.walk[1] > self.walk[0]) or self.enter == "left" or (self.exit == "right" and K(t, t1 - 1.1, 1) > 0) else -.7
-        if walking and st["pose"] == "idle": sw = .5 + .5 * math.sin((t - t0) * 11); arms = (('lerp', 'sw1', 'sw2', sw), ('lerp', 'sw2', 'sw1', sw))
+        if walking and st["pose"] == "idle" and not fl: sw = .5 + .5 * math.sin((t - t0) * 11); arms = (('lerp', 'sw1', 'sw2', sw), ('lerp', 'sw2', 'sw1', sw))
         if HD.LIVE and st["pose"] in HD.TALK_SETS and not walking and k >= 1 and self.d.get("hands", True) is not False:   # hands move with the speech
             spans = self.talk or ([] if any(o.talk for o in self.sh.actors) else [(t0, t1 - .35)])   # narrated shot: the explaining host gestures with the voice
             sp = next(((a_, b_) for a_, b_ in spans if a_ - .02 <= t <= b_ + .3), None)
