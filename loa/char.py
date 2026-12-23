@@ -21,6 +21,8 @@ TROUSER = '#2A2A2D'; TROUSER_D = '#1D1D20'
 SHOE = '#5B3F27'; SHOE_D = '#47301D'; SOLE = '#2B2019'
 WHITE = '#FFFFFF'; SHADE = '#D9D9DB'; LINE = '#141416'
 LW = 8.0
+FEAT = {}
+DEFAULT_PAL = None
 
 HEAD_Y = -872; HEAD_R = 122
 SHOULDER_Y = -726; HEM_Y = -452; HIP_Y = -470
@@ -76,10 +78,10 @@ def face(c, view, d, expr, look, blink):
     lx, ly = look; ex = 44; ey = -6; fx = k * 70 + lx * 10; fy = ly * 8
     eyes = [(-ex, 1.0), (ex, 1.0)] if view != 'side' else [(ex * d * .55, 1.0)]
     if view == 'q': eyes = [(-ex + fx * .2, .82 if d > 0 else 1.0), (ex + fx * .2, 1.0 if d > 0 else .82)]
-    E = dict(neutral=(0, 0, 'smile', 1.0), smile=(0, 0, 'smile', 1.0), worried=(1, 0, 'flat', 1.0), surprised=(2, 0, 'o', 1.2),
+    E = dict(neutral=(0, 0, 'flat', 1.0), calm=(0, 0, 'soft', 1.0), hopeful=(1, 0, 'soft', 1.1), pain=(1, 1, 'wobble', .5), exhausted=(1, 0, 'flat', .4), smile=(0, 0, 'smile', 1.0), worried=(1, 0, 'flat', 1.0), surprised=(2, 0, 'o', 1.2),
              scared=(2, 1, 'wobble', 1.25), tired=(-1, 0, 'flat', .45), determined=(-2, 0, 'flat', 1.0), relief=(1, 0, 'smile', .0),
              sad=(1, 1, 'frown', 1.0), focused=(-1, 0, 'flat', 1.0), thirsty=(1, 0, 'o_small', .7))[expr if expr in (
-             'neutral', 'smile', 'worried', 'surprised', 'scared', 'tired', 'determined', 'relief', 'sad', 'focused', 'thirsty') else 'neutral']
+             'neutral', 'smile', 'worried', 'surprised', 'scared', 'tired', 'determined', 'relief', 'sad', 'focused', 'thirsty', 'calm', 'hopeful', 'pain', 'exhausted') else 'neutral']
     brow, sweat, mouth, open_ = E
     op = open_ * (1 - blink)
     for i, (x0, w) in enumerate(eyes):
@@ -104,6 +106,7 @@ def face(c, view, d, expr, look, blink):
     mx = fx * .9 + (d * 40 if view == 'side' else 0); my = 50
     if mouth == 'smile': p = skia.Path(); p.moveTo(mx - 22, my); p.quadTo(mx, my + 10, mx + 22, my - 4); c.drawPath(p, stroke(6.5))
     elif mouth == 'flat': c.drawLine(mx - 16, my + 2, mx + 16, my + 2, stroke(6.5))
+    elif mouth == 'soft': p = skia.Path(); p.moveTo(mx - 16, my + 2); p.quadTo(mx, my + 6, mx + 16, my + 1); c.drawPath(p, stroke(6.5))
     elif mouth == 'frown': p = skia.Path(); p.moveTo(mx - 20, my + 8); p.quadTo(mx, my - 6, mx + 20, my + 8); c.drawPath(p, stroke(6.5))
     elif mouth == 'o': c.drawOval(skia.Rect(mx - 11, my - 10, mx + 11, my + 16), fill(LINE))
     elif mouth == 'o_small': c.drawOval(skia.Rect(mx - 7, my - 4, mx + 7, my + 10), fill(LINE))
@@ -111,6 +114,14 @@ def face(c, view, d, expr, look, blink):
         p = skia.Path(); p.moveTo(mx - 20, my + 4)
         for i in range(1, 5): p.lineTo(mx - 20 + i * 10, my + (-4 if i % 2 else 4))
         c.drawPath(p, stroke(6))
+    if FEAT.get('glasses'):
+        for (x0, w) in eyes:
+            x = x0 + fx * (1 if view != 'side' else 0); c.drawRoundRect(skia.Rect(x - 30, ey - 30 + fy, x + 30, ey + 26 + fy), 10, 10, stroke(6))
+        if view != 'side': c.drawLine(eyes[0][0] + fx + 30, ey - 6, eyes[-1][0] + fx - 30, ey - 6, stroke(5))
+    if FEAT.get('stubble'):
+        import random as _r
+        rr = _r.Random(4)
+        for _ in range(26): c.drawCircle(mx + rr.uniform(-46, 46), my + rr.uniform(8, 40), 2.4, fill('#6A6A70'))
     if sweat:
         sx = (HEAD_R - 26) * (1 if d >= 0 else -1) * (-1); p = skia.Path(); p.moveTo(sx, -60); p.quadTo(sx - 12, -34, sx, -28); p.quadTo(sx + 12, -34, sx, -60)
         c.drawPath(p, fill('#9CC7E6')); c.drawPath(p, stroke(4))
@@ -239,6 +250,15 @@ def backpack_front(c, view, d):
             c.drawPath(p, stroke(32, LINE)); c.drawPath(p, stroke(20, PACK))
 
 
+def vest(c, view, d):
+    k = {'front': 1.0, 'q': .9, 'side': .62, 'back': 1.0}[view]; off = {'front': 0, 'q': 10 * d, 'side': 4 * d, 'back': 0}[view]
+    for sx in ((-1, 1) if view != 'side' else (1,)):
+        x0 = off + sx * (30 if view != 'side' else 0) * k; xa = off + sx * 104 * k if view != 'side' else off + 60 * d; xb = x0
+        p = skia.Path(); p.moveTo(min(xa, xb), SHOULDER_Y + 4); p.lineTo(max(xa, xb), SHOULDER_Y + 4); p.lineTo(max(xa, xb) + 4, HEM_Y - 30); p.lineTo(min(xa, xb) - 4, HEM_Y - 30); p.close()
+        shape(c, p, '#F27A1A', 6)
+        for yy in (-640, -560): c.drawLine(min(xa, xb), yy, max(xa, xb), yy, stroke(16, '#E8E8D8'))
+
+
 # ------------------------------------------------------------------ public
 def walk_frame(ph, stride=1.0):
     """Walk cycle at phase ph (radians). Returns legs, bob, arm swing."""
@@ -250,16 +270,28 @@ def walk_frame(ph, stride=1.0):
 def draw(c, x, y, s, pose=None):
     P = dict(view='front', dir=1, hands=None, legs=None, bob=0.0, lean=0.0, expr='neutral', look=(0, 0), blink=0.0, dirt=0.0, prop=None, swing=0.0, head_tilt=0.0)
     P.update(pose or {}); v, d = P['view'], (1 if P['dir'] >= 0 else -1)
-    c.save(); c.translate(x, y); c.scale(s, s)
+    pal = P.get('pal'); g = globals(); saved = {k: g[k] for k in ('OLIVE', 'OLIVE_D', 'OLIVE_L', 'TROUSER', 'TROUSER_D', 'SHOE', 'SHOE_D')}
+    if pal: g.update({k: v_ for k, v_ in pal.items() if k in saved})
+    FEAT.clear(); FEAT.update(P.get('feat') or {}); FEAT['pack'] = P.get('pack', True)
+    try: _draw(c, x, y, s, P, v, d)
+    finally: g.update(saved)
+
+
+def _draw(c, x, y, s, P, v, d):
+    c.save(); c.translate(x, y); c.rotate(P.get('rot', 0.0)); c.scale(s, s)
     # ground shadow
     c.drawOval(skia.Rect(-150, -14, 150, 14), fill('#000000', 60))
     hip_x = {'front': 46, 'q': 40, 'side': 14, 'back': 46}[v]
     legs = P['legs'] or ((0, 0, 0), (0, 0, 0))
     by = -P['bob']
+    sit = P.get('sit', 0)
+    if sit:   # sitting: the body drops onto a seat, knees forward
+        by += sit; ff = 150 if v in ('side', 'q') else 0
+        legs = ((0, ff, 0), (0, ff, 0)) if v in ('side', 'q') else legs
     def leg_i(i, far):
         lg = legs[i]; sx = -1 if i == 0 else 1
         if v in ('front', 'back'):
-            hx = sx * hip_x; fx = hx + lg[1] * .25; return leg(c, (hx, HIP_Y + by), (fx, -lg[2] * .6), d, v, lg[2], far)
+            hx = sx * hip_x * (1.25 if sit else 1); fx = hx * (1.5 if sit else 1) + lg[1] * .25; return leg(c, (hx, HIP_Y + by), (fx, -lg[2] * .6), d, v, lg[2], far)
         hx = sx * hip_x * (-d) + lg[0]; fx = lg[1] * d; leg(c, (hx, HIP_Y + by), (fx, -lg[2]), d, v, lg[2], far)
     if v in ('side', 'q'):
         leg_i(0, True); leg_i(1, False)
@@ -280,9 +312,10 @@ def draw(c, x, y, s, pose=None):
     if v in ('side', 'q'):
         sh_far = shL if far_i == 0 else shR
         arm(c, sh_far, hand_t(far_i, sh_far), d, v, True, prop[0] if prop and prop[1] == far_i else None)
-    backpack_back(c, v, d)
+    if FEAT['pack']: backpack_back(c, v, d)
     torso(c, v, d, P['dirt'])
-    backpack_front(c, v, d)
+    if FEAT.get('vest'): vest(c, v, d)
+    if FEAT['pack']: backpack_front(c, v, d)
     head(c, v, d, P['expr'], P['look'], P['blink'], P['head_tilt'])
     if v in ('side', 'q'):
         sh_near = shR if far_i == 0 else shL; ni = 1 - far_i
