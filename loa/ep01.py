@@ -425,8 +425,8 @@ def sh_walk_gray(c, t, u, lt, expr='determined', map_=False):
 
 def sh_sign(c, t, u, lt):
     c.save(); cam(c, t, 960, 560, 1.0, z1=1.1, u=u); S.day_city(c, t, city, 'gray')
-    c.drawLine(1100, S.WALK_Y - 40, 1100, 380, stroke(14, '#2A2C30')); s = skia.Rect(860, 380, 1340, 500); c.drawRect(s, fill('#1F5A9A')); c.drawRect(s, stroke(8))
-    S.text(c, 'EMERGENCY SHELTER', 1080, 430, 40, '#FFFFFF'); S.text(c, '2 KM  ->', 1080, 480, 40, '#FFFFFF')
+    c.drawLine(1100, S.WALK_Y - 40, 1100, 380, stroke(14, '#2A2C30')); s = skia.Rect(840, 360, 1360, 500); c.drawRect(s, fill('#1F5A9A')); c.drawRect(s, stroke(8))
+    S.sign_text(c, ['EMERGENCY SHELTER', '2 KM  →'], s)
     hero(c, 760, S.WALK_Y, s=.46, t=t, view='q', dir=1, expr='focused', look=(.6, -.8), dirt=.4); c.restore(); grade(c, 'gray', .7); vignette(c)
 
 

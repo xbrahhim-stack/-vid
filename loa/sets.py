@@ -32,6 +32,19 @@ def text(c, s, x, y, size, colr='#E8E2D0', a=255, center=True, tf=FONT_B):
     f = skia.Font(tf, size); w = f.measureText(s); c.drawString(s, x - (w / 2 if center else 0), y, f, fill(colr, a))
 
 
+def sign_text(c, lines, rect, colr='#FFFFFF', pad=.12):
+    """Write lines centred inside rect, shrinking the font until every line fits with a margin."""
+    x0, y0, x1, y1 = rect.left(), rect.top(), rect.right(), rect.bottom(); w, h = x1 - x0, y1 - y0
+    size = h / len(lines) * .62
+    while size > 8:
+        f = skia.Font(FONT_B, size)
+        if max(f.measureText(l) for l in lines) <= w * (1 - 2 * pad): break
+        size -= 1
+    f = skia.Font(FONT_B, size); lh = h / len(lines)
+    for i, l in enumerate(lines):
+        tw = f.measureText(l); c.drawString(l, x0 + (w - tw) / 2, y0 + lh * i + lh / 2 + size * .36, f, fill(colr))
+
+
 # ================================================================== day sky + city
 def day_sky(c, mood='day', t=0.0):
     cols = dict(day=['#8E9AA6', '#B7BEC4', '#C9C6BC'], dusk=['#3B3550', '#9C5A4A', '#E09060'], gray=['#6E737A', '#8D9196', '#A3A39E'],
@@ -380,7 +393,7 @@ def shelter_ext(c, t, mood='dusk', workers=True, crowd=True):
         if 730 < 470 + i * 130 < 1180: continue   # the sign sits in the middle bay
         c.drawRect(skia.Rect(470 + i * 130, 420, 540 + i * 130, 500), fill('#FFD48A', 230)); c.drawRect(skia.Rect(470 + i * 130, 420, 540 + i * 130, 500), stroke(5))
     dr = skia.Rect(850, 500, 1070, 820); c.drawRect(dr, fill('#FFDFA0')); c.drawRect(dr, stroke(8)); c.drawRect(skia.Rect(760, 470, 1160, 830), blur(fill('#FFD48A', 70), 40))
-    sign = skia.Rect(690, 400, 1230, 470); c.drawRect(sign, fill('#1F5A9A')); c.drawRect(sign, stroke(6)); text(c, 'EMERGENCY SHELTER', 960, 448, 38, '#FFFFFF')
+    sign = skia.Rect(690, 400, 1230, 470); c.drawRect(sign, fill('#1F5A9A')); c.drawRect(sign, stroke(6)); sign_text(c, ['EMERGENCY SHELTER'], sign)
     for fx in (380, 1540):   # floodlights on generator power
         c.drawLine(fx, 820, fx, 380, stroke(10, '#2A2A2E')); c.drawRect(skia.Rect(fx - 40, 360, fx + 40, 400), fill('#3A3A40')); c.drawRect(skia.Rect(fx - 40, 360, fx + 40, 400), stroke(5))
         p = skia.Path(); p.moveTo(fx - 30, 396); p.lineTo(fx + 30, 396); p.lineTo(fx + (300 if fx < 960 else -300) + 200, 900); p.lineTo(fx + (300 if fx < 960 else -300) - 200, 900); p.close()
