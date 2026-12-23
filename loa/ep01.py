@@ -236,7 +236,7 @@ def sh_face(c, t, u, lt, expr='worried', mood='interior', look=(0, 0), set_='liv
     c.save(); cam(c, t, 1000, 960 - 872 * HERO_S + 60, z, z1=z + .3, u=u)
     if set_ == 'living': S.living(c, t, city, 'day' if mood != 'night' else 'night', curtain_k=.6)
     elif set_ == 'street': S.day_city(c, t, city, 'gray')
-    elif set_ == 'shelter': S.shelter_int(c, t)
+    elif set_ == 'shelter': S.shelter_int(c, t); shelter_people(c, t)
     elif set_ == 'door': S.door_set(c, t)
     c.restore(); grade(c, mood, .6)
     c.save(); cam(c, t, 1000, 960 - 872 * HERO_S + 60, z, z1=z + .3, u=u)
@@ -524,31 +524,51 @@ def sh_arrive(c, t, u, lt):
     stanchions(c); c.restore(); grade(c, 'dusk', .45); vignette(c)
 
 
+def shelter_people(c, t):
+    """Everyone else in the shelter, each doing something different: asleep, sitting, standing and talking, a worker with water."""
+    def cot_x(i): return -100 + i * 360
+    def sleeper(i, seed, flip=False):
+        x0 = cot_x(i); br = math.sin(t * 1.3 + seed) * 2   # slow breathing; head on the pillow at the right end
+        S.person(c, x0 + 15, 812, .29, seed, t, view='side', d=1, expr='tired', rot=90, blink=1.0)
+        bl = skia.Path(); bl.moveTo(x0 + 10, 778 - br); bl.quadTo(x0 + 100, 764 - br, x0 + 175, 780 - br); bl.lineTo(x0 + 180, 826); bl.lineTo(x0 + 8, 826); bl.close()
+        c.drawPath(bl, fill(['#6B4A3A', '#3F5F6A', '#7A6A3A'][seed % 3])); c.drawPath(bl, stroke(5))
+    sleeper(0, 2101); sleeper(3, 2104); sleeper(5, 2106)
+    # sitting on cots: one hunched with head down, one with a cup, one holding a child-sized bag
+    S.person(c, cot_x(1) + 90, 858, .4, 2102, t, view='front', expr='tired', sit=230, hands=((40, 230), (-40, 230)))
+    S.person(c, cot_x(1) + 220, 858, .4, 2108, t, view='q', d=-1, expr='sad', sit=230, prop=('bottle', 1), hands=((30, 230), (-50, 150)))
+    S.person(c, cot_x(4) + 150, 858, .4, 2105, t, view='q', d=1, expr='worried', sit=230, hands=((90, 180), (40, 230)))
+    # two people standing and talking between the cots
+    gest = math.sin(t * 2.2)
+    S.person(c, 1480, 900, .44, 2110, t, view='q', d=1, expr='worried', look=(.6, 0))
+    S.person(c, 1640, 900, .44, 2111, t, view='q', d=-1, expr='calm')
+    # a worker handing out water further back
+    C.draw(c, 1880, 880, .42, dict(view='q', dir=-1, pal=S.WORKER, pack=False, feat=dict(vest=1), expr='calm', prop=('bottle', 1), hands=((20, 284), (-170, 40)), blink=blink(t, 3)))
+
+
 def sh_inside(c, t, u, lt):
-    c.save(); cam(c, t, 960, 600, 1.3, z1=1.42, u=u); S.shelter_int(c, t)
-    for i, x in enumerate((150, 870, 1590)): S.person(c, x, 860, .42, 2000 + i, t, view='front', expr='tired', sit=230, hands=((40, 230), (-40, 230)))
+    c.save(); cam(c, t, 960, 600, 1.3, z1=1.42, u=u); S.shelter_int(c, t); shelter_people(c, t)
     x = lerp(700, 1000, ease(u)); lg, bob, sw = C.walk_frame(t * 3.4, .5)
     hero(c, x, 960, t=t, view='side', dir=1, legs=lg if u < .98 else None, expr='hopeful', dirt=.8); c.restore(); grade(c, 'warm', .6); vignette(c, .9)
 
 
 def sh_sit(c, t, u, lt):
     k = ease(K(lt, .1, .9))
-    c.save(); cam(c, t, 980, 600, 1.6, z1=1.7, u=u); S.shelter_int(c, t)
-    hero(c, 1000, 960, t=t, view='front', sit=lerp(0, 210, k), expr='exhausted', dirt=1.0, hands=((60, lerp(280, 200, k)), (-60, lerp(280, 200, k))))
+    c.save(); cam(c, t, 980, 600, 1.6, z1=1.7, u=u); S.shelter_int(c, t); shelter_people(c, t)
+    S.hero_cot(c); hero(c, 1000, 960, t=t, view='front', sit=lerp(0, 210, k), expr='exhausted', dirt=1.0, hands=((60, lerp(280, 200, k)), (-60, lerp(280, 200, k))))
     c.restore(); grade(c, 'warm', .6); vignette(c)
 
 
 def sh_dirty(c, t, u, lt):
-    c.save(); cam(c, t, 1000, 640, 2.6, z1=2.8, u=u); S.shelter_int(c, t); hero(c, 1000, 960, t=t, view='front', sit=210, expr='exhausted', dirt=1.0, hands=((60, 200), (-60, 200))); c.restore(); grade(c, 'warm', .6); vignette(c)
+    c.save(); cam(c, t, 1000, 640, 2.6, z1=2.8, u=u); S.shelter_int(c, t); shelter_people(c, t); S.hero_cot(c); hero(c, 1000, 960, t=t, view='front', sit=210, expr='exhausted', dirt=1.0, hands=((60, 200), (-60, 200))); c.restore(); grade(c, 'warm', .6); vignette(c)
 
 
 def sh_alive(c, t, u, lt):
-    c.save(); cam(c, t, 1000, 640, 2.6, z1=2.85, u=u); S.shelter_int(c, t)
-    hero(c, 1000, 960, t=t, view='front', sit=210, expr='relief', dirt=1.0, hands=((60, 200), (-60, 200))); c.restore(); grade(c, 'warm', .5); vignette(c)
+    c.save(); cam(c, t, 1000, 640, 2.6, z1=2.85, u=u); S.shelter_int(c, t); shelter_people(c, t)
+    S.hero_cot(c); hero(c, 1000, 960, t=t, view='front', sit=210, expr='relief', dirt=1.0, hands=((60, 200), (-60, 200))); c.restore(); grade(c, 'warm', .5); vignette(c)
 
 
 def sh_window_dark(c, t, u, lt):
-    c.save(); cam(c, t, 760, 520, 1.35, z1=1.5, u=u); S.shelter_int(c, t)
+    c.save(); cam(c, t, 760, 520, 1.35, z1=1.5, u=u); S.shelter_int(c, t); shelter_people(c, t)
     c.save(); c.clipRect(skia.Rect(260 + 560 - 560, 180, 560 + 260 + 300 - 560 + 560 - 260, 420)); c.restore()
     for wx in (260, 820, 1380):
         c.save(); c.clipRect(skia.Rect(wx, 180, wx + 300, 420)); c.translate(wx, 180); c.scale(300 / W * 1.6, 300 / W * 1.6); c.translate(-300, -300)

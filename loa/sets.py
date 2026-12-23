@@ -15,10 +15,10 @@ FALLEN = dict(OLIVE='#7A3B2E', OLIVE_D='#5E2C22', OLIVE_L='#8A4636', TROUSER='#3
 WORKER = dict(OLIVE='#2F3F5A', OLIVE_D='#24324A', OLIVE_L='#3A4C6A', TROUSER='#2A3346', TROUSER_D='#1F2636', SHOE='#1E1E1E', SHOE_D='#111111')
 
 
-def person(c, x, y, s, seed, t, walk=0.0, view=None, d=1, expr='worried', bag=False, prop=None, hands=None, sit=0):
+def person(c, x, y, s, seed, t, walk=0.0, view=None, d=1, expr='worried', bag=False, prop=None, hands=None, sit=0, rot=0.0, blink=None, look=(0, 0)):
     r = random.Random(seed); pal = dict(r.choice(PALS)); pal.update(TROUSER=r.choice(['#2A2A2D', '#34404E', '#3B3A44', '#4A3E32']), SHOE=r.choice(['#2E2E2E', '#5B3F27', '#3A3A44']))
-    pose = dict(view=view or ('side' if walk else 'q'), dir=d, pal=pal, pack=bag, expr=expr, feat=dict(glasses=r.random() < .2, stubble=r.random() < .2),
-                blink=1.0 if (t + seed) % 3.3 < .12 else 0.0, prop=prop, hands=hands, sit=sit)
+    pose = dict(view=view or ('side' if walk else 'q'), dir=d, pal=pal, pack=bag, expr=expr, look=look, feat=dict(glasses=r.random() < .2, stubble=r.random() < .2),
+                blink=(1.0 if (t + seed) % 3.3 < .12 else 0.0) if blink is None else blink, prop=prop, hands=hands, sit=sit, rot=rot)
     if walk:
         lg, bob, sw = C.walk_frame(t * 7 * walk + seed); pose.update(legs=lg, bob=bob, swing=sw)
     C.draw(c, x, y, s, pose)
@@ -415,6 +415,12 @@ def shelter_int(c, t, warm=1.0):
         cx = -100 + i * 360; r = skia.RRect.MakeRectXY(skia.Rect(cx, 820, cx + 300, 860), 10, 10); c.drawRRect(r, fill('#4E6A4A')); c.drawRRect(r, stroke(5))
         c.drawLine(cx + 20, 860, cx + 10, 900, stroke(5)); c.drawLine(cx + 280, 860, cx + 290, 900, stroke(5))
         c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(cx + 120, 800, cx + 290, 826), 10, 10), fill('#8A5A4A'))
+
+
+def hero_cot(c, x=1000, y=960):
+    """A cot right behind the seated hero so he visibly sits on something."""
+    r = skia.RRect.MakeRectXY(skia.Rect(x - 230, y - 175, x + 230, y - 140), 10, 10); c.drawRRect(r, fill('#4E6A4A')); c.drawRRect(r, stroke(5))
+    for lx in (x - 210, x + 210): c.drawLine(lx, y - 140, lx + (-10 if lx < x else 10), y - 40, stroke(6))
 
 
 def countdown(c, t, hours_left, x=W - 70, y=110, size=46, a=255, big=False):
