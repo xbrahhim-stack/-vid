@@ -73,7 +73,6 @@ def head(c, view, d, expr, look, blink, tilt=0.0):
     else:
         c.save(); hp = skia.Path(); hp.addCircle(0, 0, HEAD_R); c.clipPath(hp, doAntiAlias=True)
         c.drawCircle(0, 0, HEAD_R + 10, fill(SHADE, 120))                       # back of the head is in shadow
-        c.drawArc(skia.Rect(-60, -40, 60, 80), 20, 140, False, stroke(5, '#9A9AA0'))  # nape line
         c.restore(); c.drawCircle(0, 0, HEAD_R, stroke(LW))
         for sx in (-1, 1):   # ears seen from behind
             e = skia.RRect.MakeRectXY(skia.Rect(sx * HEAD_R - 14 - (8 if sx < 0 else -8), -20, sx * HEAD_R + 14 - (8 if sx < 0 else -8), 30), 12, 12)
