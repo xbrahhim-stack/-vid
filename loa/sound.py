@@ -107,3 +107,38 @@ def mix_to_wav(path, tracks, d):
     import wave
     data = (np.stack([L, R], 1) * 32767).astype(np.int16)
     with wave.open(path, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(data.tobytes())
+
+
+def _rms_env(x, win=.08):
+    n = max(1, int(win * SR)); k = np.ones(n) / n; return np.sqrt(np.convolve(x * x, k, 'same'))
+
+
+def _smooth(g, att=.03, rel=.35):
+    """One-pole smoothing, fast when the gain drops (voice starts), slow when it recovers."""
+    a1, a2 = np.exp(-1 / (att * SR)), np.exp(-1 / (rel * SR)); out = np.empty_like(g); y = g[0]
+    from scipy.signal import lfilter
+    # approximate: smooth down quickly and up slowly via two passes
+    dn = lfilter([1 - a1], [1, -a1], g); up = lfilter([1 - a2], [1, -a2], g)
+    return np.minimum(dn, up)
+
+
+def mix_ducked(path, tracks, voice, v_start, d, under_db=-16.0, idle_db=-9.0):
+    """Mix music/effects, then keep them under the narration: wherever the voice speaks, the background's
+    short-term level is held at least |under_db| below the voice; between sentences it may rise to idle_db
+    relative to the voice's average speaking level."""
+    N = int(d * SR); L = np.zeros(N); R = np.zeros(N)
+    for x, st, g, pan in tracks:
+        place(L, x, st, g * (1 - max(0, pan))); place(R, x, st, g * (1 + min(0, pan)))
+    vb = np.zeros(N); place(vb, voice, v_start, 1.0)
+    ve = _rms_env(vb, .12); speak = ve > ve.max() * .06; ref = np.median(ve[speak]) if speak.any() else .1
+    be = _rms_env((L + R) * .5, .12) + 1e-9
+    target = np.where(speak, np.maximum(ve, ref * .5) * 10 ** (under_db / 20), ref * 10 ** (idle_db / 20))
+    target = _smooth(target, .03, .5)
+    g = np.minimum(1.0, target / be); g = _smooth(g, .02, .4)
+    L, R = L * g + vb, R * g + vb
+    m = max(np.abs(L).max(), np.abs(R).max(), 1e-6)
+    if m > .98: L, R = L / m * .98, R / m * .98
+    import wave
+    data = (np.stack([L, R], 1) * 32767).astype(np.int16)
+    with wave.open(path, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(data.tobytes())
+    return g

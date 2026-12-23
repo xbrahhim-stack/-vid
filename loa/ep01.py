@@ -126,18 +126,20 @@ def sh_tub(c, t, u, lt):
 
 def sh_leave(c, t, u, lt):
     x = lerp(300, 1500, u)
-    c.save(); cam(c, t, x + 200, 600, 1.35); S.day_city(c, t, city, 'day')
-    for k in range(4): S.parked_car(c, 200 + k * 520, 1010, 1 if k % 2 else -1, ['#7A2A2A', '#2E4A6E', '#C9C9C9', '#5A5F3A'][k], .9)
-    hero(c, x, 960, t=t, **S.hero_walk(t, 1.0, expr='focused')); c.restore(); grade(c, 'day', .7); vignette(c, .6)
+    c.save(); cam(c, t, lerp(860, 1060, u), 540, 1.0); S.day_city(c, t, city, 'day')
+    for k in range(4): S.parked_car(c, 200 + k * 520, S.ROAD_Y, 1 if k % 2 else -1, ['#7A2A2A', '#2E4A6E', '#C9C9C9', '#5A5F3A'][k], 1.4)
+    hero(c, x, S.WALK_Y, s=.42, t=t, **S.hero_walk(t, 1.0, expr='focused')); c.restore(); grade(c, 'day', .7); vignette(c, .6)
 
 
 def sh_crowd(c, t, u, lt):
-    c.save(); cam(c, t, lerp(800, 1100, u), 620, 1.25); S.day_city(c, t, city, 'day')
-    r = random.Random(9)
+    c.save(); cam(c, t, lerp(860, 1060, u), 540, 1.0); S.day_city(c, t, city, 'day')
+    for k in range(3): S.parked_car(c, (300 + k * 900 + t * 160) % 2700 - 300, S.ROAD_Y, 1, ['#C9C9C9', '#2E4A6E', '#7A2A2A'][k], 1.4)
+    r = random.Random(9); ppl = []
     for i in range(14):
-        sp = r.uniform(.6, 1.1) * (1 if i % 2 else -1); x = (r.uniform(0, W) + t * 110 * sp) % (W + 400) - 200; y = 930 + r.uniform(0, 110)
-        S.person(c, x, y, .3 + (y - 930) / 900, 300 + i, t, walk=abs(sp), d=1 if sp > 0 else -1, bag=r.random() < .4)
-    hero(c, lerp(700, 1250, u), 1000, s=.34, t=t, **S.hero_walk(t, 1.0, expr='worried'))
+        sp = r.uniform(.6, 1.1) * (1 if i % 2 else -1); x = (r.uniform(0, W) + t * 110 * sp) % (W + 400) - 200; y = S.WALK_Y - 30 + r.uniform(0, 60)
+        ppl.append((y, lambda c=c, x=x, y=y, sp=sp, i=i: S.person(c, x, y, .36 + (y - 970) / 1200, 300 + i, t, walk=abs(sp), d=1 if sp > 0 else -1, bag=r.random() < .4)))
+    hy = S.WALK_Y + 10; ppl.append((hy, lambda: hero(c, lerp(700, 1250, u), hy, s=.4, t=t, **S.hero_walk(t, 1.0, expr='worried'))))
+    for _, f in sorted(ppl, key=lambda q: q[0]): f()
     c.restore(); grade(c, 'day', .7); vignette(c, .6)
 
 
@@ -159,8 +161,9 @@ def sh_chaos(c, t, u, lt):
 
 def sh_home_sunset(c, t, u, lt):
     x = lerp(400, 1500, u)
-    c.save(); cam(c, t, x + 150, 620, 1.3); S.day_city(c, t, city, 'dusk')
-    hero(c, x, 960, t=t, **S.hero_walk(t, .9, expr='tired', hands=(None, (40, 150)))); S.item(c, 'bag', x + 70 * 0 + 30, 960 - 300 * 0 - 360 * HERO_S + 140, .55)
+    c.save(); cam(c, t, lerp(860, 1060, u), 540, 1.0); S.day_city(c, t, city, 'dusk')
+    S.parked_car(c, 700, S.ROAD_Y, -1, '#5A5F3A', 1.4)
+    hero(c, x, S.WALK_Y, s=.42, t=t, **S.hero_walk(t, .9, expr='tired', hands=(None, (40, 260)), prop=('bag', 1)))
     c.restore(); grade(c, 'dusk', .5); vignette(c)
 
 
@@ -186,7 +189,7 @@ def sh_supplies(c, t, u, lt):
     for i, (k_, x, s) in enumerate(items):
         a = K(lt, .3 + i * .55, .3)
         if a > 0: S.item(c, k_, x, 760 - 20 * (1 - a), s, a=int(255 * a))
-    hero(c, 960, 1100, s=.7, t=t, view='front', expr='focused', look=(math.sin(lt * .8) * .6, .7), hands=((40, -60), (-40, -60)))
+    hero(c, 960, 1100, s=.7, t=t, view='front', expr='focused', look=(math.sin(lt * .8) * .6, .7), hands=((30, 200), (-30, 200)))
     c.restore(); grade(c, 'dark', .6); vignette(c)
 
 
@@ -245,7 +248,7 @@ def sh_table_water(c, t, u, lt, pour=False):
     S.item(c, 'bottle', 820, 760, .8, extra=.55 if not pour else lerp(.55, .3, u)); S.item(c, 'bottle', 900, 760, .8, extra=.2); S.item(c, 'can', 1000, 760, .7); S.item(c, 'can', 1070, 760, .7)
     if pour:
         for i in range(3): S.item(c, 'cup', 1160 + i * 70, 760, .7, extra=min(1, max(0, lt - i * .9) / .9) * .7)
-    hero(c, 960, 1100, s=.7, t=t, view='front', expr='worried', look=(.4 if pour else math.sin(lt) * .5, .8), hands=((60, -40), (-60, -40)))
+    hero(c, 960, 1100, s=.7, t=t, view='front', expr='worried', look=(.4 if pour else math.sin(lt) * .5, .8), hands=((30, 200), (-30, 200)))
     c.restore(); grade(c, 'interior', .7); vignette(c)
 
 
@@ -344,16 +347,18 @@ def sh_silent(c, t, u, lt):
 
 
 def sh_van(c, t, u, lt):
-    c.save(); cam(c, t, 960, 600, 1.2); S.day_city(c, t, city, 'gray')
-    S.loudspeaker_van(c, lerp(-200, 1400, u), 1030, 1, t, 1.0); c.restore(); grade(c, 'gray', .8); vignette(c)
+    c.save(); cam(c, t, 960, 540, 1.0); S.day_city(c, t, city, 'gray')
+    S.loudspeaker_van(c, lerp(-300, 1300, u), S.ROAD_Y, 1, t, 1.25)
+    hero(c, 1500, S.WALK_Y, s=.42, t=t, view='q', dir=-1, expr='worried', look=(-1, -.2)); c.restore(); grade(c, 'gray', .8); vignette(c)
 
 
 def sh_leaving(c, t, u, lt):
-    c.save(); cam(c, t, lerp(900, 1100, u), 600, 1.25); S.day_city(c, t, city, 'gray', smoke=.6)
-    r = random.Random(21)
+    c.save(); cam(c, t, lerp(860, 1060, u), 540, 1.0); S.day_city(c, t, city, 'gray', smoke=.6)
+    r = random.Random(21); ppl = []
     for i in range(12):
-        sp = r.uniform(.6, 1.0); x = (r.uniform(-300, W) + t * 100 * sp) % (W + 400) - 200; y = 940 + r.uniform(0, 100)
-        S.person(c, x, y, .3 + (y - 940) / 900, 700 + i, t, walk=sp, d=1, bag=True, expr='worried')
+        sp = r.uniform(.6, 1.0); x = (r.uniform(-300, W) + t * 100 * sp) % (W + 400) - 200; y = S.WALK_Y - 30 + r.uniform(0, 60)
+        ppl.append((y, x, sp, i))
+    for y, x, sp, i in sorted(ppl): S.person(c, x, y, .36 + (y - 970) / 1200, 700 + i, t, walk=sp, d=1, bag=True, expr='worried')
     c.restore(); grade(c, 'gray', .8); vignette(c)
 
 
@@ -398,43 +403,43 @@ def sh_lock(c, t, u, lt):
 
 
 def sh_abandoned(c, t, u, lt, focus=0):
-    c.save(); cam(c, t, lerp(700, 1300, u), 720, 1.25 + .1 * focus); S.day_city(c, t, city, 'gray', smoke=1.0)
+    c.save(); cam(c, t, lerp(860, 1060, u), 540, 1.0 + .06 * focus); S.day_city(c, t, city, 'gray', smoke=1.0)
     for k, (x, d, colr) in enumerate([(200, 1, '#7A2A2A'), (700, -1, '#C9C9C9'), (1250, 1, '#2E4A6E'), (1750, -1, '#5A5F3A')]):
-        S.parked_car(c, x, 1010 + (k % 2) * 40, d, colr, .95, door_open=k % 2 == 0, broken=True)
-    for i in range(30):   # debris + paper
-        r = random.Random(i); x = r.uniform(0, W); y = r.uniform(930, 1060); c.drawRect(skia.Rect(x, y, x + r.uniform(10, 30), y + 6), fill('#8A8478' if i % 3 else '#E8E2D0', 200))
+        S.parked_car(c, x, S.ROAD_Y - (k % 2) * 14, d, colr, 1.4, door_open=k % 2 == 0, broken=True)
+    for i in range(30):   # debris + paper on the pavement
+        r = random.Random(i); x = r.uniform(0, W); y = r.uniform(950, 1010); c.drawRect(skia.Rect(x, y, x + r.uniform(10, 30), y + 6), fill('#8A8478' if i % 3 else '#E8E2D0', 200))
     if focus >= 3:
-        rr = random.Random(5)
+        rr = random.Random(5); ppl = []
         for i in range(10):
-            sp = rr.uniform(.6, 1.1) * (1 if rr.random() < .5 else -1); x = (rr.uniform(0, W) + t * 100 * sp) % (W + 400) - 200
-            S.person(c, x, 960 + rr.uniform(0, 80), .3, 900 + i, t, walk=abs(sp), d=1 if sp > 0 else -1, bag=True)
+            sp = rr.uniform(.6, 1.1) * (1 if rr.random() < .5 else -1); x = (rr.uniform(0, W) + t * 100 * sp) % (W + 400) - 200; ppl.append((S.WALK_Y - 30 + rr.uniform(0, 60), x, sp, i))
+        for y, x, sp, i in sorted(ppl): S.person(c, x, y, .36, 900 + i, t, walk=abs(sp), d=1 if sp > 0 else -1, bag=True)
     c.restore(); grade(c, 'gray', .85); vignette(c)
 
 
 def sh_walk_gray(c, t, u, lt, expr='determined', map_=False):
     x = lerp(400, 1500, u)
-    c.save(); cam(c, t, x + 150, 620, 1.35); S.day_city(c, t, city, 'gray', smoke=.6)
-    S.parked_car(c, 900, 1050, -1, '#7A2A2A', .9, door_open=True, broken=True)
-    hero(c, x, 960, t=t, **S.hero_walk(t, 1.0, expr=expr, dirt=.4)); c.restore(); grade(c, 'gray', .8); vignette(c)
+    c.save(); cam(c, t, lerp(860, 1060, u), 540, 1.0); S.day_city(c, t, city, 'gray', smoke=.6)
+    S.parked_car(c, 900, S.ROAD_Y, -1, '#7A2A2A', 1.4, door_open=True, broken=True)
+    hero(c, x, S.WALK_Y, s=.42, t=t, **S.hero_walk(t, 1.0, expr=expr, dirt=.4)); c.restore(); grade(c, 'gray', .8); vignette(c)
 
 
 def sh_sign(c, t, u, lt):
-    c.save(); cam(c, t, 960, 500, 1.6, z1=1.75, u=u); S.day_city(c, t, city, 'gray')
-    c.drawLine(1100, 1000, 1100, 300, stroke(14, '#2A2C30')); s = skia.Rect(860, 300, 1340, 420); c.drawRect(s, fill('#1F5A9A')); c.drawRect(s, stroke(8))
-    S.text(c, 'EMERGENCY SHELTER', 1080, 350, 40, '#FFFFFF'); S.text(c, '2 KM  ->', 1080, 400, 40, '#FFFFFF')
-    hero(c, 700, 1000, t=t, view='q', dir=1, expr='focused', look=(.6, -.8), dirt=.4); c.restore(); grade(c, 'gray', .7); vignette(c)
+    c.save(); cam(c, t, 960, 560, 1.0, z1=1.1, u=u); S.day_city(c, t, city, 'gray')
+    c.drawLine(1100, S.WALK_Y - 40, 1100, 380, stroke(14, '#2A2C30')); s = skia.Rect(860, 380, 1340, 500); c.drawRect(s, fill('#1F5A9A')); c.drawRect(s, stroke(8))
+    S.text(c, 'EMERGENCY SHELTER', 1080, 430, 40, '#FFFFFF'); S.text(c, '2 KM  ->', 1080, 480, 40, '#FFFFFF')
+    hero(c, 760, S.WALK_Y, s=.46, t=t, view='q', dir=1, expr='focused', look=(.6, -.8), dirt=.4); c.restore(); grade(c, 'gray', .7); vignette(c)
 
 
 def sh_hear(c, t, u, lt):
-    c.save(); cam(c, t, 1000, 560, 2.0, z1=2.2, u=u); S.day_city(c, t, city, 'gray', smoke=.5)
-    turn = K(lt, .4, .4); hero(c, 1000, 960, t=t, view='side' if turn < .5 else 'q', dir=1 if turn < .5 else -1, expr='surprised' if turn > .5 else 'determined', look=(-1, 0), dirt=.4)
+    c.save(); cam(c, t, 1000, 640, 1.5, z1=1.65, u=u); S.day_city(c, t, city, 'gray', smoke=.5)
+    turn = K(lt, .4, .4); hero(c, 1000, S.WALK_Y, s=.46, t=t, view='side' if turn < .5 else 'q', dir=1 if turn < .5 else -1, expr='surprised' if turn > .5 else 'determined', look=(-1, 0), dirt=.4)
     c.restore(); grade(c, 'gray', .7); vignette(c)
 
 
 def sh_fallen(c, t, u, lt):
-    c.save(); cam(c, t, 960, 880, 1.6, z1=1.8, u=u); S.day_city(c, t, city, 'gray', smoke=.5)
-    S.parked_car(c, 1500, 1020, -1, '#C9C9C9', .9, broken=True)
-    C.draw(c, 900, 1010, .5, dict(view='side', dir=1, rot=-78, pal=S.FALLEN, pack=False, expr='pain', hands=(None, (180, -160 + 30 * math.sin(t * 3)))))
+    c.save(); cam(c, t, 960, 700, 1.3, z1=1.45, u=u); S.day_city(c, t, city, 'gray', smoke=.5)
+    S.parked_car(c, 1450, S.ROAD_Y, -1, '#C9C9C9', 1.4, broken=True)
+    C.draw(c, 1060, S.WALK_Y, .38, dict(view='side', dir=1, rot=-78, pal=S.FALLEN, pack=False, expr='pain', hands=(None, (180, -160 + 30 * math.sin(t * 3)))))
     c.restore(); grade(c, 'gray', .75); vignette(c)
 
 
@@ -445,26 +450,26 @@ def sh_hesitate(c, t, u, lt):
 
 
 def sh_turn_back(c, t, u, lt):
-    c.save(); cam(c, t, 960, 780, 1.5); S.day_city(c, t, city, 'gray', smoke=.5)
-    C.draw(c, 820, 1010, .5, dict(view='side', dir=1, rot=-78, pal=S.FALLEN, pack=False, expr='pain'))
-    x = lerp(1300, 900, ease(u)); hero(c, x, 990, t=t, **S.hero_walk(t, 1.1, dir=-1, expr='determined', dirt=.4)); c.restore(); grade(c, 'gray', .75); vignette(c)
+    c.save(); cam(c, t, 960, 600, 1.1); S.day_city(c, t, city, 'gray', smoke=.5)
+    C.draw(c, 760, S.WALK_Y, .36, dict(view='side', dir=1, rot=-78, pal=S.FALLEN, pack=False, expr='pain'))
+    x = lerp(1400, 1000, ease(u)); hero(c, x, S.WALK_Y, s=.44, t=t, **S.hero_walk(t, 1.1, dir=-1, expr='determined', dirt=.4)); c.restore(); grade(c, 'gray', .75); vignette(c)
 
 
 def sh_help_up(c, t, u, lt):
     k = ease(K(lt, .3, 2.2))
-    c.save(); cam(c, t, 900, 620, 1.6, z1=1.7, u=u); S.day_city(c, t, city, 'gray', smoke=.5)
-    C.draw(c, 760, 1000, .55, dict(view='q', dir=1, rot=lerp(-60, 0, k), sit=lerp(260, 0, k) if k < 1 else 0, pal=S.FALLEN, pack=False, expr='pain', hands=(None, (140, -200 * k))))
-    hero(c, 1000, 1000, s=.6, t=t, view='q', dir=-1, expr='determined', hands=((-200, lerp(120, -60, k)), (-160, lerp(140, -40, k))), dirt=.4)
+    c.save(); cam(c, t, 900, 700, 1.3, z1=1.4, u=u); S.day_city(c, t, city, 'gray', smoke=.5)
+    C.draw(c, 800, S.WALK_Y, .44, dict(view='q', dir=1, rot=lerp(-60, 0, k), sit=lerp(260, 0, k) if k < 1 else 0, pal=S.FALLEN, pack=False, expr='pain', hands=(None, (140, -200 * k))))
+    hero(c, 1000, S.WALK_Y, s=.46, t=t, view='q', dir=-1, expr='determined', hands=((-200, lerp(140, 0, k)), (-160, lerp(160, 20, k))), dirt=.4)
     c.restore(); grade(c, 'gray', .75); vignette(c)
 
 
 def sh_together(c, t, u, lt, mood='gray'):
-    x = lerp(300, 1300, u)
-    c.save(); cam(c, t, x + 200, 620, 1.3); S.day_city(c, t, city, mood, smoke=.4)
+    x = lerp(300, 1400, u)
+    c.save(); cam(c, t, lerp(860, 1060, u), 560, 1.05); S.day_city(c, t, city, mood, smoke=.4)
     lg, bob, sw = C.walk_frame(t * 4.2, .6)
-    C.draw(c, x - 120, 980, .6, dict(view='side', dir=1, pal=S.FALLEN, pack=False, legs=lg, bob=bob * .6, expr='pain', hands=((160, -60), None), lean=6))
+    C.draw(c, x - 90, S.WALK_Y, .44, dict(view='side', dir=1, pal=S.FALLEN, pack=False, legs=lg, bob=bob * .6, expr='pain', hands=((160, -60), None), lean=6))
     lg2, bob2, sw2 = C.walk_frame(t * 4.2 + 1.5, .6)
-    hero(c, x + 40, 980, t=t, view='side', dir=1, legs=lg2, bob=bob2 * .6, expr='determined', hands=((-170, -40), None), dirt=.6)
+    hero(c, x + 30, S.WALK_Y + 6, s=.44, t=t, view='side', dir=1, legs=lg2, bob=bob2 * .6, expr='determined', hands=((-170, -40), None), dirt=.6)
     c.restore(); grade(c, mood, .7); vignette(c)
 
 

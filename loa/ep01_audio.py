@@ -102,8 +102,7 @@ def build(voice_path, out):
     for i, f_ in enumerate((660, 880, 660)): fx.append((tone(.35, f_), at(191.6) + .3 + i * .45))
     t_ = S.T(8.0); fx.append((np.sin(2 * np.pi * 60 * t_) * .3 + S.lowpass(S.noise(len(t_), 60), 200), at(272.5)))
     for x, t0 in fx: tracks.append((x, t0, .14, 0))
-    tracks.append((v, V, 1.0, 0))
-    S.mix_to_wav(out, tracks, d)
+    return S.mix_ducked(out, tracks, v, V, d)
 
 
 if __name__ == '__main__':

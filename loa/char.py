@@ -70,6 +70,14 @@ def head(c, view, d, expr, look, blink, tilt=0.0):
     c.drawPath(skia.Op(cr, cl, skia.kDifference_PathOp) or cr, fill(SHADE)); c.restore()
     c.drawCircle(0, 0, HEAD_R, stroke(LW))
     if view != 'back': face(c, view, d, expr, look, blink)
+    else:
+        c.save(); hp = skia.Path(); hp.addCircle(0, 0, HEAD_R); c.clipPath(hp, doAntiAlias=True)
+        c.drawCircle(0, 0, HEAD_R + 10, fill(SHADE, 120))                       # back of the head is in shadow
+        c.drawArc(skia.Rect(-60, -40, 60, 80), 20, 140, False, stroke(5, '#9A9AA0'))  # nape line
+        c.restore(); c.drawCircle(0, 0, HEAD_R, stroke(LW))
+        for sx in (-1, 1):   # ears seen from behind
+            e = skia.RRect.MakeRectXY(skia.Rect(sx * HEAD_R - 14 - (8 if sx < 0 else -8), -20, sx * HEAD_R + 14 - (8 if sx < 0 else -8), 30), 12, 12)
+            c.drawRRect(e, fill(WHITE)); c.drawRRect(e, stroke(LW * .8))
     c.restore()
 
 
@@ -183,6 +191,10 @@ def draw_prop(c, kind, x, y, d):
         r = skia.RRect.MakeRectXY(skia.Rect(-70, -100, 70, 0), 10, 10); c.drawRRect(r, fill('#4A3A2A')); c.drawRRect(r, stroke(6))
         c.drawCircle(-30, -50, 26, fill('#2A2A2A')); c.drawCircle(-30, -50, 26, stroke(5)); c.drawRect(skia.Rect(12, -78, 56, -58), fill('#C9B37A'))
         c.drawLine(50, -100, 90, -170, stroke(5))
+    elif kind == 'bag':   # shopping bag hanging from the hand
+        bp = skia.Path(); bp.moveTo(-70, 40); bp.lineTo(-80, 200); bp.lineTo(80, 200); bp.lineTo(70, 40); bp.close(); c.drawPath(bp, fill('#D8CDB4')); c.drawPath(bp, stroke(6))
+        c.drawLine(-30, 40, -10, 0, stroke(6)); c.drawLine(30, 40, 10, 0, stroke(6))
+        c.drawRect(skia.Rect(-50, 20, -14, 60), fill('#2F7FC1')); c.drawRect(skia.Rect(10, 26, 46, 60), fill('#B33A2E'))
     elif kind == 'can':
         r = skia.Rect(-26, -70, 26, 4); c.drawRect(r, fill('#B8B8BC')); c.drawRect(skia.Rect(-26, -54, 26, -16), fill('#B33A2E')); c.drawRect(r, stroke(6))
     c.restore()

@@ -59,12 +59,21 @@ def day_city(c, t, city, mood='day', street_y=900, cars=True, smoke=0.0):
     if smoke > 0:
         for k, sx in enumerate((300, 1250, 1700)):
             smoke_column(c, sx, 600 + k * 30, t + k * 3, smoke * (1 - .3 * k))
-    c.drawRect(skia.Rect(-W, street_y, 2 * W, 2 * H), fill('#4A4C50' if mood != 'dusk' else '#3A3236'))
-    c.drawRect(skia.Rect(-W, street_y, 2 * W, street_y + 30), fill('#7A7A78' if mood != 'dusk' else '#5A4E50'))
-    for i in range(-10, 30): c.drawRect(skia.Rect(i * 160 + 20, street_y + 120, i * 160 + 100, street_y + 128), fill('#C8C8B0', 140))
+    # road behind (cars), curb, then the pavement in front where people walk
+    ROAD0, CURB, WALK = street_y - 80, street_y + 30, street_y + 46
+    dusk = mood == 'dusk'
     for i in range(-2, 9):
-        lx = i * 300 + 60; c.drawLine(lx, street_y, lx, street_y - 330, stroke(9, '#33363C')); c.drawLine(lx, street_y - 330, lx + 60, street_y - 340, stroke(7, '#33363C'))
-        c.drawRect(skia.Rect(lx + 50, street_y - 344, lx + 96, street_y - 330), fill('#44484E'))
+        lx = i * 300 + 60; c.drawLine(lx, ROAD0, lx, ROAD0 - 330, stroke(9, '#33363C')); c.drawLine(lx, ROAD0 - 330, lx + 60, ROAD0 - 340, stroke(7, '#33363C'))
+        c.drawRect(skia.Rect(lx + 50, ROAD0 - 344, lx + 96, ROAD0 - 330), fill('#44484E'))
+    c.drawRect(skia.Rect(-W, ROAD0 - 14, 2 * W, ROAD0), fill('#6E6E6C' if not dusk else '#4E4448'))
+    c.drawRect(skia.Rect(-W, ROAD0, 2 * W, CURB), fill('#3E4044' if not dusk else '#302A2E'))
+    for i in range(-10, 30): c.drawRect(skia.Rect(i * 160 + 20, (ROAD0 + CURB) / 2 - 3, i * 160 + 100, (ROAD0 + CURB) / 2 + 3), fill('#C8C8B0', 120))
+    c.drawRect(skia.Rect(-W, CURB, 2 * W, WALK), fill('#8A8A86' if not dusk else '#5E5458'))
+    c.drawRect(skia.Rect(-W, WALK, 2 * W, 2 * H), fill('#6E6C68' if not dusk else '#4A4044'))
+    for i in range(-10, 40): c.drawLine(i * 120, WALK, i * 120 - 40, 1100, stroke(2, '#5E5C58' if not dusk else '#3E363A'))
+
+
+ROAD_Y, WALK_Y = 905, 1000   # where cars sit (behind) and where people's feet go (in front), for street_y=900
 
 
 def smoke_column(c, x, y, t, k=1.0, colr='#3A3634'):
