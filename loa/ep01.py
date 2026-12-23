@@ -54,7 +54,10 @@ def sh_call(c, t, u, lt):
 def sh_nothing(c, t, u, lt):
     c.save(); cam(c, t, 1000, 960 - 872 * HERO_S + 60, 3.0, z1=3.3, u=u); S.living(c, t, city, 'night'); c.restore(); grade(c, 'night', .8)
     c.save(); cam(c, t, 1000, 960 - 872 * HERO_S + 60, 3.0, z1=3.3, u=u)
-    lower = ease(K(lt, .2, .8)); hero(c, 1000, 960, t=t, view='front', hands=(None, (-60, lerp(-250, -60, lower))), prop=('phone', 1), expr='worried', look=(0, .6 * lower)); c.restore()
+    lower = ease(K(lt, .15, .7))
+    # the phone comes down from his ear to chest height and he looks down at the dead screen
+    hx, hy = lerp(-25, -110, lower), lerp(-120, 170, lower)
+    hero(c, 1000, 960, t=t, view='front', hands=(None, (hx, hy)), prop=('phone', 1), expr='worried', look=(-.15 * lower, .75 * lower)); c.restore()
     grade(c, 'night', .2); vignette(c)
 
 
