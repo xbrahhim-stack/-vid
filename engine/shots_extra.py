@@ -244,6 +244,7 @@ class ImageShot(Shot):
     def build_bg(self, c): self.info = SETS["void"](c, {"color": self.spec.get("color", "#EBDDBB"), "floor": False})
 
     def world(self, c, t):
+        if self.spec.get("frame") == "archive": return self._archive(c, t)
         self.draw_bg(c); u = K(t, self.t0, max(.5, self.t1 - self.t0)); style = self.spec.get("frame", "polaroid"); pad = 70 if style == "polaroid" else 14 if style == "ink" else 0
         bx0, by0, bx1, by1 = (300, 70, 1620, 770) if self.cap or style == "polaroid" else (160, 70, 1760, 1010)
         if NARROW:
@@ -266,6 +267,37 @@ class ImageShot(Shot):
         if self.cap:
             a = K(t, self.t0 + .5, .35); label(c, self.cap, 960, by1 + pad + 18 if style == "polaroid" else by1 + 60, fit_size(self.cap, 76, 1300 if not NARROW else self.cw - 50, FONT_HAND), INK, font=FONT_HAND, align='center', skew=0, alpha=a)
         c.restore()
+
+    def _archive(self, c, t):
+        """4.29: a real archive photograph: the picture dimmed behind, the photo framed in the middle with a slow push-in,
+        then what happened (with its date) and where the photo comes from, under it ("caption", "credit")."""
+        c.drawRect(skia.Rect(-W, -H, 2 * W, 2 * H), fp('#0A0A0C')); u = K(t, self.t0, max(.5, self.t1 - self.t0)); L = skia.SamplingOptions(skia.FilterMode.kLinear)
+        a_in = ease(K(t, self.t0, .5))
+        if self.img:
+            iw, ih = self.img.width(), self.img.height(); sc = max(W / iw, H / ih) * 1.08
+            c.drawImageRect(self.img, skia.Rect(960 - iw * sc / 2, 540 - ih * sc / 2, 960 + iw * sc / 2, 540 + ih * sc / 2), L, skia.Paint(Alpha=int(70 * a_in)))
+        bx0, by0, bx1, by1 = 200, 56, 1720, 836
+        if self.img:   # the frame follows the photo's own shape (no crop of a tall picture)
+            r = iw / ih; bw, bh = bx1 - bx0, by1 - by0
+            if r < bw / bh: nw = bh * r; bx0, bx1 = 960 - nw / 2, 960 + nw / 2
+            else: nh = bw / r; by0, by1 = 446 - nh / 2, 446 + nh / 2
+        k = lerp(.94, 1.0, ease_out(K(t, self.t0, .6)))
+        c.save(); c.translate(960, 446); c.scale(k, k); c.translate(-960, -446)
+        for i, a_ in enumerate((60, 40, 24)): c.drawRect(skia.Rect(bx0 - 14 + 10 + i * 6, by0 - 14 + 12 + i * 6, bx1 + 14 + 10 + i * 6, by1 + 14 + 12 + i * 6), fp((0, 0, 0), int(a_ * a_in)))
+        c.drawRect(skia.Rect(bx0 - 14, by0 - 14, bx1 + 14, by1 + 14), fp('#EFE6CF', int(255 * a_in)))
+        c.save(); c.clipRect(skia.Rect(bx0, by0, bx1, by1))
+        if self.img:
+            z = lerp(1.0, float(self.spec.get("zoom", 1.12)), ease(u)); sc = max((bx1 - bx0) / iw, (by1 - by0) / ih) * z
+            px, py = (float(v) * u * 60 for v in self.spec.get("pan", [0, 0]))
+            cx, cy = (bx0 + bx1) / 2 + px, (by0 + by1) / 2 + py
+            c.drawImageRect(self.img, skia.Rect(cx - iw * sc / 2, cy - ih * sc / 2, cx + iw * sc / 2, cy + ih * sc / 2), L, skia.Paint(Alpha=int(255 * a_in)))
+        c.restore(); c.restore()
+        c.drawRect(skia.Rect(0, 860, W, H), sp(linear(0, 860, 0, 900, [skia.Color(10, 10, 12, 0), skia.Color(10, 10, 12, 235)])))
+        if self.cap:
+            a = K(t, self.t0 + .45, .4); label(c, self.cap, 960, 948, fit_size(self.cap, 62, 1700), '#FFFFFF', align='center', skew=0, alpha=a)
+        src = self.spec.get("credit")
+        if src:
+            a = K(t, self.t0 + .75, .4); label(c, src, 960, 1022, fit_size(src, 34, 1500), '#B9B1A1', align='center', skew=0, alpha=a)
 
     def default_zoom(self): return 1.02
 
