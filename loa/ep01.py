@@ -532,15 +532,9 @@ def shelter_people(c, t):
         S.person(c, x0 + 15, 812, .29, seed, t, view='side', d=1, expr='tired', rot=90, blink=1.0)
         bl = skia.Path(); bl.moveTo(x0 + 10, 778 - br); bl.quadTo(x0 + 100, 764 - br, x0 + 175, 780 - br); bl.lineTo(x0 + 180, 826); bl.lineTo(x0 + 8, 826); bl.close()
         c.drawPath(bl, fill(['#6B4A3A', '#3F5F6A', '#7A6A3A'][seed % 3])); c.drawPath(bl, stroke(5))
-    sleeper(0, 2101); sleeper(3, 2104); sleeper(5, 2106)
-    # sitting on cots: one hunched with head down, one with a cup, one holding a child-sized bag
-    S.person(c, cot_x(1) + 90, 858, .4, 2102, t, view='front', expr='tired', sit=230, hands=((40, 230), (-40, 230)))
-    S.person(c, cot_x(1) + 220, 858, .4, 2108, t, view='q', d=-1, expr='sad', sit=230, prop=('bottle', 1), hands=((30, 230), (-50, 150)))
-    S.person(c, cot_x(4) + 150, 858, .4, 2105, t, view='q', d=1, expr='worried', sit=230, hands=((90, 180), (40, 230)))
-    # two people standing and talking between the cots
-    gest = math.sin(t * 2.2)
-    S.person(c, 1480, 900, .44, 2110, t, view='q', d=1, expr='worried', look=(.6, 0))
-    S.person(c, 1640, 900, .44, 2111, t, view='q', d=-1, expr='calm')
+    sleeper(1, 2101); sleeper(5, 2106)
+    # one person sitting on the edge of a cot: hips on the cot top (y 820), feet flat on the floor
+    S.person(c, cot_x(4) + 150, 905, .4, 2105, t, view='front', expr='tired', sit=270, hands=((40, 250), (-40, 250)))
     # a worker handing out water further back
     C.draw(c, 1880, 880, .42, dict(view='q', dir=-1, pal=S.WORKER, pack=False, feat=dict(vest=1), expr='calm', prop=('bottle', 1), hands=((20, 284), (-170, 40)), blink=blink(t, 3)))
 
