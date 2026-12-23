@@ -188,6 +188,11 @@ def draw_prop(c, kind, x, y, d):
     elif kind == 'phone':
         r = skia.RRect.MakeRectXY(skia.Rect(-26, -96, 26, 4), 8, 8); c.drawRRect(r, fill('#202024')); c.drawRRect(r, stroke(6))
         c.drawRect(skia.Rect(-19, -86, 19, -8), fill('#9FB8D6'))
+    elif kind == 'phone_back':   # the phone seen from behind: screen turned towards his face or ear
+        r = skia.RRect.MakeRectXY(skia.Rect(-26, -96, 26, 4), 9, 9); c.drawRRect(r, fill('#2A2B31')); c.drawRRect(r, stroke(6))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(-17, -86, 3, -62), 6, 6), fill('#17181C'))
+        c.drawCircle(-11, -79, 4, fill('#4A5060')); c.drawCircle(-3, -69, 4, fill('#4A5060'))
+        c.drawLine(24, -88, 24, -6, stroke(3, '#8FA6C8', 150))   # screen light leaking at the edge
     elif kind == 'radio':
         r = skia.RRect.MakeRectXY(skia.Rect(-70, -100, 70, 0), 10, 10); c.drawRRect(r, fill('#4A3A2A')); c.drawRRect(r, stroke(6))
         c.drawCircle(-30, -50, 26, fill('#2A2A2A')); c.drawCircle(-30, -50, 26, stroke(5)); c.drawRect(skia.Rect(12, -78, 56, -58), fill('#C9B37A'))

@@ -47,19 +47,21 @@ def hero(c, x, y, s=HERO_S, **kw):
 # ---------------------------------------------------------------- shot library (each: f(c, t, u, lt))
 def sh_call(c, t, u, lt):
     c.save(); cam(c, t, 980, 560, 1.5, z1=1.65, u=u); S.living(c, t, city, 'night'); c.restore(); grade(c, 'night', .8)
-    c.save(); cam(c, t, 980, 560, 1.5, z1=1.65, u=u); hero(c, 1000, 960, t=t, view='q', dir=-1, hands=(None, (40, -150)), prop=('phone', 1), expr='worried', look=(-.5, 0))
+    c.save(); cam(c, t, 980, 560, 1.5, z1=1.65, u=u); hero(c, 1000, 960, t=t, view='q', dir=-1, hands=(None, (40, -150)), prop=('phone_back', 1), expr='worried', look=(-.5, 0))
     c.drawCircle(1040, 960 - 870 * HERO_S, 130, blur(fill('#9FC3FF', 50), 40)); c.restore(); grade(c, 'night', .2)
 
 
 def sh_nothing(c, t, u, lt):
-    c.save(); cam(c, t, 1000, 960 - 872 * HERO_S + 60, 3.0, z1=3.3, u=u); S.living(c, t, city, 'night'); c.restore(); grade(c, 'night', .8)
-    c.save(); cam(c, t, 1000, 960 - 872 * HERO_S + 60, 3.0, z1=3.3, u=u)
+    fy = 960 - 872 * HERO_S
+    c.save(); cam(c, t, 1000, fy + 60, 3.0, z1=3.3, u=u); S.living(c, t, city, 'night'); c.restore(); grade(c, 'night', .8)
+    c.save(); cam(c, t, 1000, fy + 60, 3.0, z1=3.3, u=u)
     lower = ease(K(lt, .15, .7))
-    # the phone comes down from his ear to chest height and he looks down at the dead screen
-    hx, hy = lerp(-25, -110, lower), lerp(-120, 170, lower)
-    hero(c, 1000, 960, t=t, view='front', hands=(None, (hx, hy)), prop=('phone', 1), expr='worried', look=(-.15 * lower, .75 * lower)); c.restore()
-    grade(c, 'night', .2); vignette(c)
-
+    # phone at his ear (screen against the ear), then brought down in front of him with the screen facing his face
+    hx, hy = lerp(-4, -95, lower), lerp(-110, 95, lower)
+    hero(c, 1000, 960, t=t, view='front', hands=(None, (hx, hy)), prop=('phone_back', 1), expr='worried', look=(-.1 * lower, .7 * lower))
+    if lower > .05:   # cold glow of the screen on his face
+        g = rgrad(1000 - 10, fy + 70, 150, [('#BFD6FF', int(90 * lower)), ('#BFD6FF', 0)]); g.setBlendMode(skia.BlendMode.kScreen); c.drawCircle(1000 - 10, fy + 70, 150, g)
+    c.restore(); grade(c, 'night', .2); vignette(c)
 
 def sh_news(c, t, u, lt):
     c.drawRect(skia.Rect(0, 0, W, H), fill('#0B0F1A')); c.drawCircle(980, 560, 700, rgrad(980, 560, 700, [('#3D5A8A', 90), ('#3D5A8A', 0)]))
