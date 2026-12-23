@@ -4,6 +4,7 @@ import numpy as np, skia
 from . import char as C
 from . import sets as S
 from . import ep01_open as OPEN
+from . import subscribe as SUB
 from .world import W, H, Camera, City, apartment, night_grade, vignette, grain, dust, K, ease, lerp, lgrad, rgrad, blur
 from .char import fill, stroke, col
 
@@ -636,6 +637,7 @@ SHOTS = [
     (280.4, sh_arrive), (281.4, sh_inside), (284.2, sh_sit), (285.6, sh_dirty), (289.6, sh_alive), (292.1, sh_window_dark),
     (298.2, sh_survived), (301.3, sh_pullback), (304.3, sh_question), (314.2, sh_end),
 ]
+SUB_AT = (52.2, 118.6, 238.7)   # output times of the three subscribe reminders (top-left, over quiet backgrounds)
 DAY_CARDS = [(105.3, 'DAY 2', 48.0), (188.8, 'DAY 3', 24.0)]
 
 
@@ -657,6 +659,7 @@ def frame(c, t):
     # the running countdown in the corner
     if 34.5 - V <= vt < 298.2 + Q and not any(0 <= vt - (at + Q) < 2.2 for at, _, _ in DAY_CARDS):
         S.countdown(c, t, hours_left(vt), a=200)
+    SUB.draw(c, t, SUB_AT)
     grain(c, t, .8)
     c.drawRect(skia.Rect(0, 0, W, 60), fill('#000000')); c.drawRect(skia.Rect(0, H - 60, W, H), fill('#000000'))
     fo = K(t, DUR - 1.5, 1.5)
