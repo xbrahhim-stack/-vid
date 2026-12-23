@@ -103,12 +103,16 @@ def s_traffic(c, t, a, b):
 
 
 def s_street(c, t, a, b):
+    from . import sets as SS
     u = ease(K(t, a, b - a)); cam = Camera(lerp(700, 1250, u), 760, 1.35); c.save(); cam.apply(c, t)
-    city.sky(c, t, 1); city.buildings(c, t, 1); city.buildings(c, t, 2); city.street(c, t, y0=900)
-    # pedestrians with phone lights
-    for k, px in enumerate((560, 980, 1500)):
-        C.draw(c, px + 10 * math.sin(t + k), 1000 + k * 10, .26, dict(view='q', dir=(-1) ** k, hands=(None, (30, -170)), prop=('phone', 1), expr='worried', blink=blink(t, k)))
-        c.drawCircle(px - 30 * (-1) ** k, 1000 - 250 * .26 - 120, 60, blur(fill('#CFE0FF', 90), 20))
+    city.sky(c, t, 1); city.buildings(c, t, 1); city.buildings(c, t, 2); city.street(c, t, y0=830)
+    # pavement in front of the road: people stand here, never between the cars
+    c.drawRect(skia.Rect(-W, 1010, 2 * W, 1026), fill('#2E3138')); c.drawRect(skia.Rect(-W, 1026, 2 * W, 2 * H), fill('#1E2026'))
+    for i in range(-10, 40): c.drawLine(i * 120, 1026, i * 120 - 40, 1300, stroke(2, '#17191E'))
+    for k, px in enumerate((560, 980, 1500)):   # neighbours looking at dead phones (not the hero: their own clothes)
+        x = px + 10 * math.sin(t + k); y = 1075 + k * 6; d = (-1) ** k
+        SS.person(c, x, y, .27, 40 + k * 7, t, view='q', d=d, expr='worried', prop=('phone', 1), hands=(None, (30, -170)))
+        c.drawCircle(x + d * 60, y - 1000 * .27 * .62, 60, blur(fill('#CFE0FF', 80), 20))
     c.restore(); night_grade(c, .65); vignette(c)
 
 
