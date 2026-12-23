@@ -473,27 +473,60 @@ def sh_together(c, t, u, lt, mood='gray'):
     c.restore(); grade(c, mood, .7); vignette(c)
 
 
+DOOR_X, DOOR_Y, LINE_Y = 960, 820, 838
+
+
+def shelter_queue(c, t, n=7, speed=70.0, gap=180.0, s=.3, seed=1000, start=-260.0, until=None):
+    """An orderly single-file line walking to the shelter door; each person turns and goes in."""
+    ppl = []
+    for i in range(n):
+        x = start + (t * speed) % gap + (n - 1 - i) * gap - gap   # evenly spaced, all moving right
+        if until is not None and x > until: continue
+        if x < DOOR_X - 60:
+            ppl.append((LINE_Y, lambda x=x, i=i: S.person(c, x, LINE_Y, s, seed + i, t, walk=.55, d=1, bag=True, expr='tired')))
+        else:   # through the door: back view, stepping in and fading into the light
+            k = min(1.0, (x - (DOOR_X - 60)) / 110.0)
+            if k >= 1: continue
+            def f(k=k, i=i):
+                c.saveLayerAlpha(None, int(255 * (1 - k)))
+                S.person(c, DOOR_X, LINE_Y - 22 * k, s * (1 - .12 * k), seed + i, t, view='back', walk=0, bag=True)
+                c.restore()
+            ppl.append((LINE_Y - 1, f))
+    return ppl
+
+
+def stanchions(c):
+    for x in range(160, 860, 140):
+        c.drawLine(x, LINE_Y + 40, x, LINE_Y - 30, stroke(8, '#2A2A2E')); c.drawCircle(x, LINE_Y - 32, 8, fill('#C9A23A'))
+        if x + 140 < 860: p = skia.Path(); p.moveTo(x, LINE_Y - 30); p.quadTo(x + 70, LINE_Y - 8, x + 140, LINE_Y - 30); c.drawPath(p, stroke(6, '#B22A22'))
+        c.drawOval(skia.Rect(x - 24, LINE_Y + 34, x + 24, LINE_Y + 46), fill('#2A2A2E'))
+
+
+def workers(c, t, s=.32):
+    C.draw(c, 1250, LINE_Y + 10, s, dict(view='front', pal=S.WORKER, pack=False, feat=dict(vest=1), expr='calm', prop=('flashlight', 0), hands=((-30, 160), None), blink=blink(t, 0)))
+    C.draw(c, 1140, LINE_Y - 4, s, dict(view='q', dir=-1, pal=S.WORKER, pack=False, feat=dict(vest=1), expr='calm', hands=(None, (-240, 40 + 20 * math.sin(t * 2 + 1))), blink=blink(t, 1)))
+
+
 def sh_shelter_wide(c, t, u, lt):
-    c.save(); cam(c, t, 960, 560, 1.25, z1=1.0, u=u); S.shelter_ext(c, t)
-    r = random.Random(33)
-    for i in range(8):
-        x = 300 + i * 120 + 40 * math.sin(t * .5 + i); S.person(c, (x + t * 40) % 1400 + 200, 900, .32, 1000 + i, t, walk=.6, d=1, bag=True)
-    for k, wx in enumerate((800, 1120)):
-        C.draw(c, wx, 860, .34, dict(view='front', pal=S.WORKER, pack=False, feat=dict(vest=1), expr='calm', hands=(None, (180, -200)) if k else ((-180, -200), None), blink=blink(t, k)))
+    c.save(); cam(c, t, 960, 600, 1.3, z1=1.08, u=u); S.shelter_ext(c, t)
+    for _, f in sorted(shelter_queue(c, t), key=lambda q: q[0]): f()
+    workers(c, t); stanchions(c)
     c.restore(); grade(c, 'dusk', .5); vignette(c)
 
 
 def sh_arrive(c, t, u, lt):
-    c.save(); cam(c, t, 960, 650, 1.6, z1=1.7, u=u); S.shelter_ext(c, t)
-    C.draw(c, 1150, 900, .5, dict(view='q', dir=-1, pal=S.WORKER, pack=False, feat=dict(vest=1), expr='calm', hands=(None, (-220, -160))))
-    x = lerp(600, 820, ease(u)); lg, bob, sw = C.walk_frame(t * 4.0, .5)
-    C.draw(c, x - 130, 920, .5, dict(view='side', dir=1, pal=S.FALLEN, pack=False, legs=lg, expr='pain', hands=((150, -60), None)))
-    hero(c, x, 920, s=.5, t=t, view='side', dir=1, legs=lg, expr='hopeful', dirt=.7); c.restore(); grade(c, 'dusk', .45); vignette(c)
+    c.save(); cam(c, t, 900, 640, 1.55, z1=1.65, u=u); S.shelter_ext(c, t)
+    for _, f in sorted(shelter_queue(c, t, n=3, s=.32, seed=1100, start=380.0), key=lambda q: q[0]): f()
+    workers(c, t, .34)
+    x = lerp(330, 560, ease(u)); lg, bob, sw = C.walk_frame(t * 4.0, .5)
+    C.draw(c, x - 110, LINE_Y + 4, .34, dict(view='side', dir=1, pal=S.FALLEN, pack=False, legs=lg, expr='pain', hands=((150, -60), None)))
+    hero(c, x, LINE_Y + 8, s=.34, t=t, view='side', dir=1, legs=lg, expr='hopeful', dirt=.7, hands=((-160, -40), None))
+    stanchions(c); c.restore(); grade(c, 'dusk', .45); vignette(c)
 
 
 def sh_inside(c, t, u, lt):
     c.save(); cam(c, t, 960, 600, 1.3, z1=1.42, u=u); S.shelter_int(c, t)
-    for i, x in enumerate((200, 560, 1500)): S.person(c, x, 840, .45, 2000 + i, t, view='front', expr='tired')
+    for i, x in enumerate((150, 870, 1590)): S.person(c, x, 860, .42, 2000 + i, t, view='front', expr='tired', sit=230, hands=((40, 230), (-40, 230)))
     x = lerp(700, 1000, ease(u)); lg, bob, sw = C.walk_frame(t * 3.4, .5)
     hero(c, x, 960, t=t, view='side', dir=1, legs=lg if u < .98 else None, expr='hopeful', dirt=.8); c.restore(); grade(c, 'warm', .6); vignette(c, .9)
 

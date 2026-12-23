@@ -15,10 +15,10 @@ FALLEN = dict(OLIVE='#7A3B2E', OLIVE_D='#5E2C22', OLIVE_L='#8A4636', TROUSER='#3
 WORKER = dict(OLIVE='#2F3F5A', OLIVE_D='#24324A', OLIVE_L='#3A4C6A', TROUSER='#2A3346', TROUSER_D='#1F2636', SHOE='#1E1E1E', SHOE_D='#111111')
 
 
-def person(c, x, y, s, seed, t, walk=0.0, view=None, d=1, expr='worried', bag=False, prop=None, hands=None):
+def person(c, x, y, s, seed, t, walk=0.0, view=None, d=1, expr='worried', bag=False, prop=None, hands=None, sit=0):
     r = random.Random(seed); pal = dict(r.choice(PALS)); pal.update(TROUSER=r.choice(['#2A2A2D', '#34404E', '#3B3A44', '#4A3E32']), SHOE=r.choice(['#2E2E2E', '#5B3F27', '#3A3A44']))
     pose = dict(view=view or ('side' if walk else 'q'), dir=d, pal=pal, pack=bag, expr=expr, feat=dict(glasses=r.random() < .2, stubble=r.random() < .2),
-                blink=1.0 if (t + seed) % 3.3 < .12 else 0.0, prop=prop, hands=hands)
+                blink=1.0 if (t + seed) % 3.3 < .12 else 0.0, prop=prop, hands=hands, sit=sit)
     if walk:
         lg, bob, sw = C.walk_frame(t * 7 * walk + seed); pose.update(legs=lg, bob=bob, swing=sw)
     C.draw(c, x, y, s, pose)
@@ -376,9 +376,11 @@ def shelter_ext(c, t, mood='dusk', workers=True, crowd=True):
     c.drawRect(skia.Rect(-W, 760, 2 * W, 2 * H), fill('#4A4440'))
     b = skia.Rect(420, 330, 1500, 820); c.drawRect(b, fill('#8A8478')); c.drawRect(b, stroke(8))
     rf = skia.Path(); rf.moveTo(400, 340); rf.quadTo(960, 200, 1520, 340); rf.close(); shape(c, rf, '#6A645A', 8)
-    for i in range(8): c.drawRect(skia.Rect(470 + i * 130, 420, 540 + i * 130, 500), fill('#FFD48A', 230)); c.drawRect(skia.Rect(470 + i * 130, 420, 540 + i * 130, 500), stroke(5))
-    dr = skia.Rect(860, 600, 1060, 820); c.drawRect(dr, fill('#FFDFA0')); c.drawRect(dr, stroke(8)); c.drawRect(skia.Rect(760, 560, 1160, 830), blur(fill('#FFD48A', 70), 40))
-    sign = skia.Rect(760, 520, 1160, 580); c.drawRect(sign, fill('#1F5A9A')); c.drawRect(sign, stroke(6)); text(c, 'EMERGENCY SHELTER', 960, 564, 34, '#FFFFFF')
+    for i in range(8):
+        if 730 < 470 + i * 130 < 1180: continue   # the sign sits in the middle bay
+        c.drawRect(skia.Rect(470 + i * 130, 420, 540 + i * 130, 500), fill('#FFD48A', 230)); c.drawRect(skia.Rect(470 + i * 130, 420, 540 + i * 130, 500), stroke(5))
+    dr = skia.Rect(850, 500, 1070, 820); c.drawRect(dr, fill('#FFDFA0')); c.drawRect(dr, stroke(8)); c.drawRect(skia.Rect(760, 470, 1160, 830), blur(fill('#FFD48A', 70), 40))
+    sign = skia.Rect(690, 400, 1230, 470); c.drawRect(sign, fill('#1F5A9A')); c.drawRect(sign, stroke(6)); text(c, 'EMERGENCY SHELTER', 960, 448, 38, '#FFFFFF')
     for fx in (380, 1540):   # floodlights on generator power
         c.drawLine(fx, 820, fx, 380, stroke(10, '#2A2A2E')); c.drawRect(skia.Rect(fx - 40, 360, fx + 40, 400), fill('#3A3A40')); c.drawRect(skia.Rect(fx - 40, 360, fx + 40, 400), stroke(5))
         p = skia.Path(); p.moveTo(fx - 30, 396); p.lineTo(fx + 30, 396); p.lineTo(fx + (300 if fx < 960 else -300) + 200, 900); p.lineTo(fx + (300 if fx < 960 else -300) - 200, 900); p.close()
