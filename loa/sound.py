@@ -135,10 +135,15 @@ def mix_ducked(path, tracks, voice, v_start, d, under_db=-16.0, idle_db=-9.0):
     target = np.where(speak, np.maximum(ve, ref * .5) * 10 ** (under_db / 20), ref * 10 ** (idle_db / 20))
     target = _smooth(target, .03, .5)
     g = np.minimum(1.0, target / be); g = _smooth(g, .02, .4)
+    import os, wave
     L, R = L * g + vb, R * g + vb
     m = max(np.abs(L).max(), np.abs(R).max(), 1e-6)
-    if m > .98: L, R = L / m * .98, R / m * .98
-    import wave
+    sc = .98 / m if m > .98 else 1.0
+    L, R = L * sc, R * sc
+    if os.environ.get('LOA_BG'):   # optional stem: the same mix without the narration (same gains), for Shorts end cards
+        bl, br = (L - vb * sc), (R - vb * sc)
+        bd = (np.stack([bl, br], 1) * 32767).astype(np.int16)
+        with wave.open(os.environ['LOA_BG'], 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(bd.tobytes())
     data = (np.stack([L, R], 1) * 32767).astype(np.int16)
     with wave.open(path, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(data.tobytes())
     return g
