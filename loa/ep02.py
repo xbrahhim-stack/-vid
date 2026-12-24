@@ -591,7 +591,7 @@ def kneel(c, t, x=960, y=1060, expr='tired', feat=COLD, **kw): hero(c, x, y, t=t
 def g03(c, t, u, lt): k = E(t, 177.55, .4); hearth_view(c, t, .55 + .35 * E(t, 177.95, .4), lambda c: kneel(c, t, hands=((20, 130), (-10, lerp(60, 130, k)))), log_k=k, z=1 + .05 * u)
 
 
-def g04(c, t, u, lt): INS(c, t, u, (880, 650, 1.4, 720, 800, 2.1), dict(ICE, wood=3), lambda c: hero(c, 930, 985, t=t, view='q', dir=-1, feat=COLD, shiver=1, expr='worried', look=(-.7, 1)))
+def g04(c, t, u, lt): INS(c, t, u, (900, 548, 1.04, 850, 548, 1.14), dict(ICE, wood=3), lambda c: hero(c, 930, 985, t=t, view='q', dir=-1, feat=COLD, shiver=1, expr='worried', look=(-.7, 1)))
 
 
 def g05(c, t, u, lt):

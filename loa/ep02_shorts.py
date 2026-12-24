@@ -29,7 +29,7 @@ B.SHORTS = {
             segs=[(270.5, 272.5), (282.55, 286.95), (290.9, 294.3), (298.35, 307.95), (314.75, 319.85), (320.5, 323.15), (329.5, 330.45), (347.1, 350.1), (352.2, 352.8), (350.2, 353.7, tail3)], mix_end=352.8),
 }
 # where the subject is in each shot: source x at the centre of the tall frame (a pair pans), source y, zoom
-FR = dict(a05=960, a09=970, a10=((990, 1215), 540, 1.0), a11=960, f01=((740, 800), 540, 1.0), f02=960, g04=(965, 540, 1.0), g05=930, h01=((1010, 1000), 540, 1.0), h02=960, h03=(960, 540, 1.0), h06=((900, 980), 540, 1.0),
+FR = dict(a05=960, a09=970, a10=((990, 1215), 540, 1.0), a11=960, f01=((735, 765), 540, 1.0), f02=960, g04=(850, 540, 1.0), g05=930, h01=((1010, 1000), 540, 1.0), h02=960, h03=(960, 540, 1.0), h06=((900, 980), 540, 1.0),
           k01=960, k02=960, k05=((960, 860), 540, 1.0), k07=((640, 690), 540, 1.0), k08=1010, k09=960, k10=((800, 780), 540, 1.0), k11=1030, k12=((980, 1190), 540, 1.0), l03=((960, 1090), 540, 1.0), l04=((760, 1080), 540, 1.0), l05=960, l08=960, l14=((960, 960), 540, 1.0), l15=(850, 540, 1.0))
 
 
@@ -43,8 +43,15 @@ def scene(c, n, t, si=0):
 def words(): return [[w, max(s, e - .42), e] for w, s, e in json.load(open(os.path.join(os.path.dirname(__file__), 'ep02_words.json')))]
 
 
-_title = B.draw_title
-B.E = SimpleNamespace(V=0.0, hours_left=E.hours_left); B.scene = scene; B.words = words; B.draw_title = lambda c, txt, a: txt and _title(c, txt, a)
+def title(c, text, a):     # one sentence per line, small enough to stay above every face
+    if not text or a <= 0: return
+    ls = [x.strip() + e for x, e in zip(text.replace('?', '.').rstrip('.').split('.'), ('.', text[-1]))]; f = skia.Font(B.BLACK, 70); f.setSize(70 * min(1, 960 / max(f.measureText(x) for x in ls)))
+    for i, x in enumerate(ls):
+        X = 540 - f.measureText(x) / 2; Y = 180 + i * 74; c.drawString(x, X, Y + 5, f, B.blur(fill('#000000', int(160 * a)), 10)); c.drawString(x, X, Y, f, stroke(11, '#000000', int(230 * a))); c.drawString(x, X, Y, f, fill('#F2EEDF', int(255 * a)))
+    c.drawRect(skia.Rect(480, 284, 600, 291), fill('#C9DB5C', int(255 * a)))
+
+
+B.E = SimpleNamespace(V=0.0, hours_left=E.hours_left); B.scene = scene; B.words = words; B.draw_title = title
 
 
 class Composer(B.Composer):
