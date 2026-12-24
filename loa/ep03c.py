@@ -32,16 +32,16 @@ def s94(c, t, u, lt):
     OUT(c, t, u, ((-12.5, L + 1.6, 33, -25.0, L + 2.0, 15, 1450), (-11.0, L + 2.4, 31, -22.5, L + 2.2, 15, 1500)), 'dark', bridge=0, show_roof=True, far=None, mid=tr, after=lambda c, k: ([puff(c, *k.P(-21 + 1.1 * i % 3, 23.6 + 1.1 * i, 14.8)[:2], K(t, h + .1 * i, 2.4), 2.2, 9, i) for i in range(6)], splash(c, *k.P(-22, L, 16.5)[:2], K(t, h, 1.0), 3.0, 28), [c.drawLine(*k.P(-21.4, 25, 15.6)[:2], k.P(-21.4, 25, 15.6)[0] + 190 * math.cos(a), k.P(-21.4, 25, 15.6)[1] + 170 * math.sin(a), plus(stroke(6, '#FFD27A', 230))) for a in (-2.4, -1.9, -1.2, -.6, .2) if h < t < h + .16]), rn=.55, wind=.5, shake=30 * p, roll=4 * p, chop=1.6)
 
 
-def wave_wall(c, k, t, X, h, z=(-4, 30), base=3.4, n=30, side=1):
+def wave_wall(c, k, t, X, h, z=(-4, 30), base=3.4, n=30, side=1, wood=7):
     """A standing wall of brown water at X moving to the right, crest h metres above the flood."""
     if h <= .05: return
     L = level(t); zs = [lerp(z[0], z[1], i / n) for i in range(n + 1)]; f = lambda q: math.sin(math.pi * min(1, max(0, (q - z[0]) / (z[1] - z[0])))) ** .45; top = [k.P(X + .5 * S1(t, 3, q), L + h * f(q) * (1 + .09 * S1(t, 5, q * .9)), q) for q in zs]; bot = [k.P(X - base * -side, L - .1, q) for q in zs]
     if min(p[2] for p in top + bot) < .4: return
-    y0, y1 = min(p[1] for p in top), max(p[1] for p in bot); g = _poly([p[:2] for p in top] + [p[:2] for p in bot[::-1]]); c.drawPath(g, lgrad(0, y0, 0, y1, ['#8E9078', '#5F624A', '#3C3F30'])); c.drawPath(g, stroke(8))
+    y0, y1 = min(p[1] for p in top), max(p[1] for p in bot); g = _poly([p[:2] for p in top] + [p[:2] for p in bot[::-1]]); c.drawPath(g, lgrad(0, y0, 0, y1, ['#8E9078', '#5F624A', '#3C3F30'])); wood and c.drawPath(g, stroke(8))
     for r_, (a, b) in enumerate(zip(top, bot)):
         w = max(4, .16 * k.f / a[2])
         for j in range(2): q = (t * .9 + r_ * .37 + j * .5) % 1; c.drawLine(lerp(a[0], b[0], q * .75), lerp(a[1], b[1], q * .75), lerp(a[0], b[0], q * .75 + .22), lerp(a[1], b[1], q * .75 + .22), stroke(w, ('#A9AC92', '#2E3126', '#D5D8C6')[(r_ + j) % 3], 150))
-        if r_ % 7 == 3: c.save(); c.translate(lerp(a[0], b[0], .35), lerp(a[1], b[1], .35)); c.rotate(50 * S1(t, 2, r_)); s = k.f / a[2] / 100; c.scale(s, s); c.drawRect(skia.Rect(-90, -12, 90, 12), fill('#7A5B3C')); c.drawRect(skia.Rect(-90, -12, 90, 12), stroke(6)); c.restore()
+        if wood and r_ % wood == 3: c.save(); c.translate(lerp(a[0], b[0], .35), lerp(a[1], b[1], .35)); c.rotate(50 * S1(t, 2, r_)); s = k.f / a[2] / 100; c.scale(s, s); c.drawRect(skia.Rect(-90, -12, 90, 12), fill('#7A5B3C')); c.drawRect(skia.Rect(-90, -12, 90, 12), stroke(6)); c.restore()
     for layer, (dk, dy, rr) in enumerate((('#B9BEAC', .55, .5), ('#F1F3E8', .12, .42))):     # broken foam lip: a darker row behind a bright one, no two lumps alike
         for i in range(3 * n):
             q = i / 3; m = int(q); f_ = q - m; a, b = top[m], top[m + 1]; s = k.f / lerp(a[2], b[2], f_) * min(1, h / 1.6); x, y = lerp(a[0], b[0], f_), lerp(a[1], b[1], f_); v = abs(S1(i, 2.399 + layer)); c.drawCircle(x + .2 * s * S1(t, 5, i), y + (dy + .25 * v + .08 * S1(t, 8, i * 1.7)) * s, rr * (.35 + .75 * v) * s, fill(dk))
@@ -141,7 +141,7 @@ def s106(c, t, u, lt):
 def on_ladder(t, h, **kw):
     """Climbing: h counts rungs; hands and boots go up in turn. Seen from behind, on the front of the ladder."""
     i = math.floor(h); q = ease(h - i); s = 1 if i % 2 else -1; e = lambda k: q if k == s else 0; o = lambda k: 0 if k == s else 1
-    ha = tuple((-k * 56, -205 + 70 * (1 - q) * (k == s) - 40 * (k == s) + 60 * q * (k != s)) for k in (-1, 1)); lg = tuple((0, -k * 6, (110 * (1 - q) if k != s else 40 * math.sin(math.pi * q)) + 20) for k in (-1, 1))
+    ha = tuple((k * 88, -175 + 70 * (1 - q) * (k == s) - 40 * (k == s) + 60 * q * (k != s)) for k in (-1, 1)); lg = tuple((0, -k * 6, (110 * (1 - q) if k != s else 40 * math.sin(math.pi * q)) + 20) for k in (-1, 1))
     return dict(view='back', hands=ha, legs=lg, shadow=0, **kw)
 
 
@@ -436,8 +436,18 @@ def TOP(c, t, u, k, m, act=(), heli_k=None, blank=1.0, wv=0.0, **kw):
         if wv <= 0: return
     def far_w(c, cam):
         if wv <= 0 or math.cos(cam.yaw) < 0: return
-        L = level(t); z0 = lerp(560, 205, wv); q = [(x, L + 10 + 1.6 * S1(t, 1.6, x * .02), z0 + 16 * S1(x, .013)) for x in np.arange(-420, 760, 14)]; P = [cam.P(*p) for p in q]; B_ = [cam.P(p[0], L, p[2] - 6) for p in q]; hy = cam.horizon()
-        top = _poly([(p[0], p[1]) for p in P] + [(W + 900, hy - 2), (-900, hy - 2)]); c.drawPath(top, fill(mix(mood(m)[4], '#6E7466', .3))); g = _poly([p[:2] for p in P] + [p[:2] for p in B_[::-1]]); c.drawPath(g, fill('#565A48')); c.drawPath(g, stroke(3)); s = cam.f / P[len(P) // 2][2]; [c.drawCircle(p[0] + a * 3.5 * s, p[1] + (1.0 + 1.5 * abs(S1(i + a, 2.4))) * s, (3.2 + 2.6 * abs(S1((i * 4 + a), 2.399)) + .5 * S1(t, 5, i + a)) * s, fill('#F1F3E8')) for i, p in enumerate(P) for a in (0, 1, 2, 3)]
+        L = level(t); z0 = lerp(560, 205, wv); X_ = np.arange(-420, 760, 7); n1 = lambda x: .5 * S1(x, .021, 1) + .3 * S1(x, .057, 2 + t * .5) + .2 * S1(x, .131, t)
+        H_ = [15.0 + 4.6 * n1(x) for x in X_]; P = [cam.P(x, L + h, z0 + 16 * S1(x, .013)) for x, h in zip(X_, H_)]; B_ = [cam.P(x, L, z0 + 16 * S1(x, .013) - 14) for x in X_]; hy = cam.horizon(); s = cam.f / P[len(P) // 2][2]
+        c.drawPath(_poly([(p[0], p[1]) for p in P] + [(W + 900, hy - 2), (-900, hy - 2)]), fill(mix(mood(m)[4], '#6E7466', .3)))
+        for i, p in enumerate(P):      # spray thrown up behind the crest
+            v = abs(S1(i, 2.399)); v > .55 and c.drawCircle(p[0], p[1] - 2.0 * s * v, (2.2 + 3.6 * v + .8 * S1(t, 3, i)) * s, fill('#D9DDD2', 60))
+        g = _poly([p[:2] for p in P] + [p[:2] for p in B_[::-1]]); y0, y1 = min(p[1] for p in P), max(p[1] for p in B_); c.drawPath(g, lgrad(0, y0, 0, y1, ['#83866F', '#54583F', '#34372B'])); c.drawPath(g, stroke(max(3, .5 * s)))
+        for i, (p, b) in enumerate(zip(P, B_)):
+            q = .3 + .5 * abs(S1(i, 1.3)); i % 2 and c.drawLine(p[0], p[1] + 1.2 * s, lerp(p[0], b[0], q), lerp(p[1], b[1], q), stroke(max(2, .7 * s), '#B9BEA6' if i % 4 == 1 else '#2B2E24', 150))
+        for lay, (dk, dy, rr) in enumerate((('#AEB4A2', 4.2, 4.2), ('#F1F3E8', .8, 3.6))):
+            for i in range(2 * len(P) - 2): a, b = P[i // 2], P[i // 2 + 1]; f_ = (i % 2) / 2; v = abs(S1(i, 2.399 + lay)); c.drawCircle(lerp(a[0], b[0], f_) + .8 * s * S1(t, 4, i), lerp(a[1], b[1], f_) + (dy + 2.2 * v + .5 * S1(t, 5, i * 1.7)) * s, rr * (.45 + .75 * v) * s, fill(dk))
+        for lay in (0, 1):
+            for i in range(2 * len(B_) - 2): a, b = B_[i // 2], B_[i // 2 + 1]; v = abs(S1(i, 1.9 + lay)); c.drawCircle((a[0] + b[0]) / 2 if i % 2 else a[0], a[1] + (.6 - lay) * s, (1.2 + 1.6 * v) * s, fill(('#9BA08E', '#D3D7C8')[lay]))
     mid_ = None; OUT(c, t, u, k, m, show_roof=False, tw=True, act=[(0, lambda c, cam: pad(c, cam, t, [(z, (lambda f: lambda c: f(c, cam))(f)) for z, f in act], heli_k, blank))], back=None, **dict(dict(rn=0, wind=.3, sun=None), **kw, waves=far_w, skip=lambda b: 108 < b.z0 < 330 and 95 < b.x1 and b.x0 < 330 and b.h > 31))
 
 

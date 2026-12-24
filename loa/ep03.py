@@ -51,8 +51,9 @@ def fade(c, a, cl='#000000'):
 def s2(c, t, u, lt):
     k = E(t, 4.75, .55); s = E(t, 5.25, .7)
     def act(c):
-        if s < .06: c.save(); H2(c, 520, 812 - 12 * k, t, view='front', rot=-90 + 14 * k, expr='tired' if t < 4.75 else 'focused', blink=1 if t < 4.6 else 0, hands=((-30, 200), (60, 150)), legs=((0, 0, 0), (0, 0, 0)), head_tilt=12 * k); c.restore()
-        else: H2(c, lerp(470, 330, s), lerp(850, 962, s), t, view='q', dir=1, rot=-46 * (1 - s), sit=lerp(60, 165, s), expr='surprised' if s > .7 else 'focused', blink=0, look=(.8, -.4), wh=((60, 190), (lerp(-40, -90, s), 215)))
+        pl = skia.RRect.MakeRectXY(skia.Rect(-20, 706, 150, 768), 26, 26); c.drawRRect(pl, fill('#C9D2CE')); c.drawRRect(pl, stroke(8))
+        if s < .06: H2(c, 535, 724 - 6 * k, t, view='side', dir=1, rot=-86 + 9 * k, expr='tired' if t < 4.75 else 'focused', blink=1 if t < 4.6 else 0, shadow=0, hands=((60, 190), (75, 175)), legs=((0, 0, 0), (0, 0, 0)))
+        else: H2(c, lerp(480, 330, s), lerp(790, 962, s), t, shadow=0, view='q', dir=1, rot=-70 * (1 - s), sit=lerp(60, 165, s), expr='surprised' if s > .7 else 'focused', blink=0, look=(.8, -.4), wh=((60, 190), (lerp(-40, -90, s), 215)))
     ROOM(c, t, u, (330, 690, 1.45, 400, 600, 1.6), act, lamps=[(300, 600, 700, '#B9CCD6', .35)])
     c.save(); C2(c, t, u, (330, 690, 1.45, 400, 600, 1.6)); [c.drawLine(-400 + i * 90 + (t * 60) % 90, 60, -460 + i * 90 + (t * 60) % 90, 560, stroke(8, '#1C2A34', 22)) for i in range(20)]; c.restore()
 
@@ -80,7 +81,7 @@ def s4(c, t, u, lt):
     pick = E(t, 7.95, .3) * (1 - E(t, 8.25, .3)); g = K(t, 8.3, 1.05); x = lerp(660, 940, ease(g)); h = E(t, 9.3, .4)
     def act(c):
         w = walk(t * 7.6, .8) if 0 < g < 1 else {}
-        H2(c, x, 985, t, view='back', dir=1, **{**w, **dict(hands=((-60 - 40 * pick, 150 - 40 * pick), None) if pick > .1 else (None, (lerp(20, 70, h), lerp(270, -110, h))) if h > 0 else None)}, bob=w.get('bob', 0))
+        H2(c, x, 985, t, view='back', dir=1, **{'bob': 0, **w, **dict(hands=((-60 - 40 * pick, 150 - 40 * pick), None) if pick > .1 else (None, (lerp(20, 70, h), lerp(270, -110, h))) if h > 0 else None)})
     ROOM(c, t, u, (800, 600, 1.35, 1010, 480, 2.0), act, phone=t < 8.2, curtain=.6, power=.9)
 
 
@@ -287,7 +288,7 @@ def refl(c, t, a):
 def s19(c, t, u, lt):
     o = E(t, 59.55, .5); p = E(t, 60.4, .5); fl = 1.0 if S1(t, 23) + S1(t, 37) > -.6 else .25; X = -20
     def act(c):
-        q = skia.Rect(-20, 240, 260, 900); c.drawRect(q, fill('#E9C98A')); c.save(); c.clipRect(skia.Rect(-20, 200, 460, 990)); H2(c, lerp(70, 190, p), 965, t, view='q', dir=1, lean=10 * p, expr='worried', look=(.9, 0), blink=0, wh=(None, (lerp(-10, -90, p), 200))); c.restore(); dw = 280 * (1 - .82 * o); d = _poly([(-20, 240), (-20 + dw, 240 - 22 * o), (-20 + dw, 900 + 26 * o), (-20, 900)]); shape(c, d, '#80583A', 8); c.drawRect(q, stroke(12)); bagprop(c, 330, lerp(780, 962, E(t, 60.0, .25)), .95) if t > 59.95 else None
+        q = skia.Rect(-20, 240, 260, 900); c.drawRect(q, fill('#E9C98A')); c.drawRect(q, stroke(12)); c.save(); c.clipRect(skia.Rect(-20, 200, 460, 990)); H2(c, lerp(70, 190, p), 965, t, view='q', dir=1, lean=10 * p, expr='worried', look=(.9, 0), blink=0, wh=(None, (lerp(-10, -90, p), 200))); c.restore(); dw = 280 * (1 - .82 * o); d = _poly([(-20, 240), (-20 + dw, 240 - 22 * o), (-20 + dw, 900 + 26 * o), (-20, 900)]); shape(c, d, '#80583A', 8); bagprop(c, 330, lerp(780, 962, E(t, 60.0, .25)), .95) if t > 59.95 else None
         x = 700 + 300 * (lt * .5 % 1) + 20 * S1(t, 5); c.save(); c.translate(x, 940); c.rotate(8 * S1(t, 6)); c.drawRect(skia.Rect(-34, -6, 34, 6), fill('#F0EEE2')); c.drawRect(skia.Rect(-34, -6, 34, 6), stroke(4)); c.restore()
     CORR(c, t, u, (560, 560, .95, 420, 560, 1.25), act, flick=fl)
 
@@ -378,8 +379,8 @@ def s29(c, t, u, lt):
 def s30(c, t, u, lt):
     L = level(t); f = lerp(-46, 44, u); lit = lambda b, j, q: (j == -1 and (b.x0 + q * (b.x1 - b.x0)) > f) or (j > 0 and F.daylight(b, j, q) and (b.x0 + b.x1) / 2 > f - 14)
     def wv(c, k): 
-        for i in range(26): X = f - 1 + 1.4 * S1(t, 4, i); z = 17 + i * .6; p = k.P(X, L + .55 + .3 * S1(t, 7, i), z); s = k.f / p[2]; c.drawCircle(p[0], p[1], (1.5 + .5 * S1(t, 3, i)) * s, fill('#EEF0E6'))
-        quad(c, k, [(f - 60, L + .5, 16.5), (f, L + .7, 16.5), (f, L + .7, 31.8), (f - 60, L + .5, 31.8)], fill('#7D7D62', 150))
+        from .ep03c import wave_wall
+        quad(c, k, [(f - 60, L + .4, 15.5), (f - 2.6, L + .5, 15.5), (f - 2.6, L + .5, 32.2), (f - 60, L + .4, 32.2)], fill('#7D7D62', 120)); wave_wall(c, k, t, f, 1.7, (13.6, 32.4), 1.5, 34, 1, 0)
     def trees(c, k): [tree(c, k, x, 29.8, L, t, 30 * E(t, 83.94 + (x + 46) / 90 * 2.7 - .1, .5)) for x in (-24, -8, 8, 24)]
     def aw(c, k):
         for x in (-16, 0, 16):
@@ -473,13 +474,23 @@ def s42(c, t, u, lt):
     h = wt(42, 'broken') - .1; k = K(t, h, .8); sh = 24 * PULSE(t, h, .5) * (t > h); c.save(); c.translate(W / 2 + sh * S1(t, 41), H / 2 + sh * S1(t, 47)); z = 1.05 + .12 * u; c.scale(z, z); c.translate(-W / 2, -H / 2)
     q = lambda x, y, d: (960 + x / d, 470 + y / d); fl = lambda p, cl: (c.drawPath(_poly(p), fill(cl)), c.drawPath(_poly(p), stroke(9)))     # one-point corridor
     A, B_ = .85, 5.0; fl([q(-900, 640, A), q(900, 640, A), q(900, 640, B_), q(-900, 640, B_)], '#5A5348'); fl([q(-900, -560, A), q(900, -560, A), q(900, -560, B_), q(-900, -560, B_)], '#8E9488'); fl([q(-900, -560, A), q(-900, 640, A), q(-900, 640, B_), q(-900, -560, B_)], '#7D8A80'); fl([q(900, -560, A), q(900, 640, A), q(900, 640, B_), q(900, -560, B_)], '#6E7A72'); fl([q(-900, -560, B_), q(900, -560, B_), q(900, 640, B_), q(-900, 640, B_)], '#4B5650')
+    jets = []
     for d in (1.05, 1.6, 2.5):
         a, b = d, d * 1.32; w = [q(-900, -300, a), q(-900, 180, a), q(-900, 180, b), q(-900, -300, b)]; fl(w, '#C9D6D6' if k == 0 else '#6E7358')
-        if k > 0: r = random.Random(int(d * 10)); mx, my = w[0][0], (w[0][1] + w[1][1]) / 2; [c.drawLine(mx, my + (i - 8) * 22 / d, mx + (260 + 1500 * k * r.uniform(.6, 1.1)) / d * .9, my + (i - 8) * 22 / d + (700 * k * k + r.uniform(-60, 60)) / d, stroke(46 / d, '#E9ECDF' if i % 3 else '#8C8E72', 235)) for i in range(17)]
+        if k > 0: jets.append((d, w))
         w = [q(900, -330, a), q(900, 640, a), q(900, 640, b), q(900, -330, b)]; f = E(t, h + .35 + .1 * d, .4); d < 2 and f > 0 and fl(w, '#22282A'); 
         if d < 2: g = 1100 * f; ww = [(x - g * (1 if i in (0, 1) else .8) / d, y + 260 * f / d) for i, (x, y) in enumerate(w)]; fl(ww, '#80583A')
     y0 = lerp(900, 610, ease(k)); p = skia.Path(); p.moveTo(-300, 1500); [p.lineTo(x, y0 + 26 * S1(t, 8, x * .011) + 14 * S1(t, 13, x * .03)) for x in range(-300, 2300, 40)]; p.lineTo(2300, 1500); p.close()
-    if k > 0: c.drawPath(p, lgrad(0, y0, 0, 1100, ['#A9AB90', '#5D5F47'])); c.drawPath(p, stroke(10)); [c.drawCircle(i * 130, y0 + 26 * S1(t, 8, i * 1.43), 50 + 22 * S1(t, 11, i), fill('#F1F3E8')) for i in range(17)]
+    for d, w in jets[::-1]:      # each broken window throws one curved sheet of water into the corridor
+        g_ = ease(min(1, k * 1.8)); (xa, ta), (_, ba) = w[0], w[1]; xb, tb = w[3][0], w[3][1]; Lx = (420 + 620 * g_) / d * g_; yl = lerp(ba, y0 + 20 + 60 / d, g_)
+        cv = lambda f: ((lerp(xb, xa, f), lerp(tb, ba, f)), (lerp(xb, xa, f) + Lx * (.75 - .25 * f), lerp(tb, ba, f) + 10 / d), (lerp(xb, xa, f) + Lx * (1.05 - .45 * f), max(yl, lerp(tb, ba, f) + 30 / d)))
+        A0, A1, A2 = cv(0); E0, E1, E2 = cv(1); sh_ = skia.Path(); sh_.moveTo(*A0); sh_.quadTo(*A1, *A2); sh_.lineTo(*E2); sh_.quadTo(*E1, *E0); sh_.close(); c.drawPath(sh_, lgrad(0, ta, 0, yl, ['#E4E8DA', '#A3A78C'])); c.drawPath(sh_, stroke(9 / d ** .5))
+        for i in range(1, 7): G0, G1, G2 = cv(i / 7); l_ = skia.Path(); l_.moveTo(*G0); l_.quadTo(*G1, *G2); q_ = stroke((16 if i % 2 else 9) / d, '#F6F7EE' if i % 2 else '#7F8369', 200); q_.setPathEffect(skia.DashPathEffect.Make([170 / d, 60 / d], -t * 1500 / d + i * 70)); c.drawPath(l_, q_)
+        for i in range(11): v = abs(S1(i, 2.399)); c.drawCircle(lerp(E2[0], A2[0], i / 10) + 14 * S1(t, 9, i), yl - 26 * v / d + 8 * S1(t, 12, i * 2), (26 + 40 * v) / d ** .7, fill('#F4F6EC'))
+    if k > 0:
+        c.drawPath(p, lgrad(0, y0, 0, 1100, ['#A9AB90', '#5D5F47'])); c.drawPath(p, stroke(10))
+        for ly, cl in ((20, '#BFC4B0'), (0, '#F1F3E8')):
+            for i in range(-2, 60): v = abs(S1(i, 2.399 + ly)); x_ = i * 34 + 16 * S1(t, 5, i); c.drawCircle(x_, y0 + ly + 26 * S1(t, 8, x_ * .011) + 14 * S1(t, 13, x_ * .03) + 8 * v, 12 + 32 * v * v + 4 * S1(t, 9, i), fill(cl))
     r = random.Random(7)
     if 0 < K(t, h, 1.3) < 1: g = K(t, h, 1.3); [(c.save(), c.translate(60 + 1900 * g * r.uniform(.3, 1), r.uniform(150, 700) + 500 * g * g), c.rotate(r.uniform(-400, 400) * g), shape(c, _poly([(-34, 20), (4, -40), (36, 18)]), '#E3F0F0', 6), c.restore()) for _ in range(22)]
     c.restore(); light(c, '#7E928C', [(200, 420, 1100, '#DDE8E6', .8)], (-50, -50, W + 50, H + 50)); vignette(c, 1.0)
@@ -532,7 +543,7 @@ def s47(c, t, u, lt):
     def act(c): H2(c, x, DY + 22, t, view='side', dir=1, lean=ln, expr='determined' if t > h - .3 else 'focused', legs=((0, -90 * go - 30, 0), (0, 60 * go + 20, 30 * (1 - go) * (t < h))), wh=((-30, 210), (40, 190)), bob=0)
     if i == 2 and h - .1 < t < h + .22:    # the last blow, from outside: the door jumps towards us
         m = mood('storm'); c.drawRect(skia.Rect(0, 0, W, H), fill('#8C887C')); c.save(); c.translate(960 + 20 * p * S1(t, 50), 560); z = 1.25 + .1 * p; c.scale(z, z); c.translate(-DX - 150, -DY + 310); steel_door(c, DX, DY, t, 1.6 * p, p); c.restore(); light(c, m[5], (), (-50, -50, W + 50, H + 50)); [puff(c, 960 + 200 * q, 400, K(t, h, .5), 1.4, 7, 4 + q, '#8A5A3A') for q in (-1, 1)]; rain(c, t, .8, .8); vignette(c); return
-    landing(c, t, 0, k, act, bulge=b, shake=p, lamps=[(1080, 640, 620, '#FFF0CC', .75), (DX + 100, 650, 700, '#DCE8E8', .3 + .25 * i + .4 * p)], after=lambda c: (swing_torch(c, t, x + 20, DY - 330, 1.6), [puff(c, DX + 40, DY - 250 - 130 * q, K(t, h, .55), .8, 7, q + 3 * i, '#8A5A3A') for q in range(3)]), rot=(-1, 3, -4)[i] + 1.5 * p, sh=24 * p, slit=.6 + .5 * i)
+    landing(c, t, 0, k, act, bulge=b, shake=p, lamps=[(1080, 640, 620, '#FFF0CC', .75), (DX + 100, 650, 700, '#DCE8E8', .3 + .25 * i + .4 * p)], after=lambda c: (swing_torch(c, t, x + 20, DY - 330, 1.6), [puff(c, DX + 40, DY - 120 - 90 * q, K(t, h, .55), .42, 7, q + 3 * i, '#8A5A3A') for q in range(3)]), rot=(-1, 3, -4)[i] + 1.5 * p, sh=24 * p, slit=.6 + .5 * i)
 
 
 @shot(48)
@@ -540,7 +551,7 @@ def s48(c, t, u, lt):
     o = E(t, 121.6, .16); g = E(t, 121.65, 1.0); x = lerp(1000, 1330, g); wh_ = PULSE(t, 121.6, .5) if t > 121.6 else 0
     def act(c):
         if o > 0: c.drawRect(skia.Rect(DX, DY - 620, DX + 300, DY), lgrad(0, DY - 620, 0, DY, ['#D5DEDE', '#F2F6F4'])); d = _poly([(DX + 300, DY - 620), (DX + 300 + 130 * o, DY - 650), (DX + 300 + 130 * o, DY + 30), (DX + 300, DY)]); shape(c, d, '#7C878B', 9)
-        H2(c, x, DY + 22, t, view='side', dir=1, lean=20, expr='pain', wh=((110, -110), (120, -90)), **{k: v for k, v in walk(t * 10, 1.2).items() if k != 'swing'})
+        H2(c, x, DY + 22, t, view='side', dir=1, lean=20, expr='pain', wh=((135, -185), (150, -160)), **{k: v for k, v in walk(t * 10, 1.2).items() if k != 'swing'})
     landing(c, t, u, (1080, 600, 1.25, 1240, 560, 1.7), act, open_=1.0 if o > 0 else 0, lamps=[(DX + 150, 640, 1300, '#F4FAFA', o), (x - 100, 700, 500, '#FFF0CC', .5)], sh=12 * wh_, tint='#E4E6DE', after=lambda c: o > 0 and (glow(c, DX + 150, 640, 900, '#EAF4F4', 150 * o), [c.drawLine(DX + 40 + (i * 97 - t * 2400) % 900 - 600 + 0, DY - 600 + (i * 71) % 560, DX - 30 + (i * 97 - t * 2400) % 900 - 600, DY - 570 + (i * 71) % 560, stroke(5, '#E4F0F2', 170)) for i in range(26)])); flash(c, .75 * PULSE(t, 121.6, .14) * (t > 121.6))
 
 

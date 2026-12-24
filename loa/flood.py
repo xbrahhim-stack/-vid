@@ -499,9 +499,9 @@ def bridge_draw(c, cam, t, L, k=1.0, x1=23.0):
 def extrude(c, cam, ctr, prof, hw, yaw, tilt, cl, side=None, glass=()):
     """A side profile (x, y) in metres, clockwise from the nose, pulled across the width: rounder than a box. glass: profile edges that are windows."""
     a, b = math.radians(yaw), math.radians(tilt); Ry = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]); Rz = np.array([[math.cos(b), -math.sin(b), 0], [math.sin(b), math.cos(b), 0], [0, 0, 1]]); R = Ry @ Rz; o = np.array(ctr, float)
-    w = lambda x, y, z: o + R @ np.array([x, y, z]); d = cam.dist(*o); ln = stroke(max(1.6, min(9, .045 * cam.f / max(.5, d)))); n = len(prof); F_ = []
+    w = lambda x, y, z: o + R @ np.array([x, y, z]); d = cam.dist(*o); ln = stroke(max(1.6, min(9, .045 * cam.f / max(.5, d)))); n = len(prof); F_ = []; turn = 1 if sum(prof[i][0] * prof[(i + 1) % n][1] - prof[(i + 1) % n][0] * prof[i][1] for i in range(n)) > 0 else -1
     for i in range(n):
-        (x0, y0), (x1, y1) = prof[i], prof[(i + 1) % n]; nx, ny = -(y1 - y0), x1 - x0; m = R @ np.array([nx, ny, 0]); q = [w(x0, y0, -hw), w(x1, y1, -hw), w(x1, y1, hw), w(x0, y0, hw)]; mid = sum(q) / 4
+        (x0, y0), (x1, y1) = prof[i], prof[(i + 1) % n]; nx, ny = turn * (y1 - y0), -turn * (x1 - x0); m = R @ np.array([nx, ny, 0]); q = [w(x0, y0, -hw), w(x1, y1, -hw), w(x1, y1, hw), w(x0, y0, hw)]; mid = sum(q) / 4
         if m @ (cam.p - mid) > 0: F_.append((-np.linalg.norm(mid - cam.p), q, '#2F3F4A' if i in glass else shade(cl, .82 + .36 * max(0, ny) / (math.hypot(nx, ny) + 1e-6))))
     for _, q, h in sorted(F_, key=lambda e: e[0]): quad(c, cam, q, fill(h), ln)
     sd = -1 if (R @ np.array([0, 0, -1.])) @ (cam.p - o) > 0 else 1; cam.on(c, w(0, 0, sd * hw), R @ np.array([1., 0, 0]), R @ np.array([0, 1., 0])); p = _poly(prof); c.drawPath(p, fill(cl)); c.save(); c.clipPath(p, doAntiAlias=True); side and side(c); c.restore(); c.drawPath(p, stroke(max(.045, 1.6 * d / cam.f))); c.restore(); return w

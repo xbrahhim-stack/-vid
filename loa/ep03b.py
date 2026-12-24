@@ -118,7 +118,7 @@ def s59(c, t, u, lt):
 
 @shot(60)
 def s60(c, t, u, lt):
-    h = E(t, 153.9, .5); OUT(c, t, u, ((1.2, 25.9, 1.0, 14, 25.6, 9, 1050), (3.2, 26.8, 1.4, 24, 27.2, 8, 1200)), 'storm', act=[hero_at(t, 4.8, ROOF, 2.8, view='back' if h < .5 else 'q', dir=1, expr='focused', look=(.8, -.5), head_tilt=-6 * h)], sky_speed=4, shake=1.5, rn=.65, wind=.7)
+    h = E(t, 153.9, .5); OUT(c, t, u, ((1.2, 25.9, 1.0, 14, 25.6, 9, 1050), (1.9, 26.6, .7, 20, 26.6, 9, 1200)), 'storm', act=[hero_at(t, 4.8, ROOF, 2.8, view='back' if h < .5 else 'q', dir=1, expr='focused', look=(.8, -.5), head_tilt=-6 * h)], sky_speed=4, shake=1.5, rn=.65, wind=.7)
 
 
 BRM = lambda **q: dict(dict(tilt=0.0, shake=.35, sag=.12), **q)
@@ -231,7 +231,7 @@ def s71(c, t, u, lt):
     fall = E(t, 178.35, .75); sl = E(t, 178.9, .75); g1 = t > 179.5; br = BRM(shake=.9, sag=.35, tilt=tilt71(t)); x = lerp(16.6, 18.2, sl); dy = bridge_y(x, .35, tilt71(t)); sw = 10 * S1(t - 179.5, 2.6) * PULSE(t, 179.6, 2.5) if g1 else 0
     if t < 179.0: kw = dict(over=None); act = []; br = on_bridge(t, x, br, dy=.1 * fall, view='side', dir=1, rot=74 * fall, lean=8, expr='scared', wh=((60, -200 * fall + 60), (30, -230 * fall + 70)), legs=((0, -50, 0), (0, 40, 30)))
     else:
-        d = E(t, 179.0, .5); two = E(t, 180.4, .3); hang = lambda c, k: man(c, k, x - .05, lerp(dy + .2, dy - .98, d), BZ - .62, t, view='q', dir=1, rot=lerp(60, 4 + sw, d), expr='scared' if t < 180.3 else 'pain', blink=0, shadow=0, hands=((lerp(-190, -140, two), lerp(-60, -250, two)), (150, -245)), legs=((0, -70 + 30 * S1(t, 4), 60), (0, 40 + 30 * S1(t, 4, 1), 10))); act = [((x, BZ - .8), hang)]
+        d = E(t, 179.0, .5); two = E(t, 180.4, .3); hang = lambda c, k: man(c, k, x - .05, lerp(dy + .2, dy - .98, d), BZ - .62, t, view='side' if d < .5 else 'back', dir=1, rot=lerp(60, 4 + sw, d), expr='scared' if t < 180.3 else 'pain', blink=0, shadow=0, hands=((lerp(-190, -140, two), lerp(-60, -250, two)), (150, -245)), legs=((0, -70 + 30 * S1(t, 4), 60), (0, 40 + 30 * S1(t, 4, 1), 10))); act = [((x, BZ - .8), hang)]
     OUT(c, t, u, ((16.0, 26.2, -1.6, 17.0, 25.0, 5, 1250), (17.4, 25.2, -.9, 18.1, 24.2, 5, 1450)), ('storm', 'dark', .5), bridge=br, act=act, rn=.85, wind=.8, shake=6 + 14 * PULSE(t, 179.5, .2) * (t > 179.5), roll=3)
 
 
@@ -257,7 +257,7 @@ def s72(c, t, u, lt):
 def s73(c, t, u, lt):
     p1 = E(t, 183.5, .6); p2 = E(t, 184.3, .5); tl = tilt71(t); br = BRM(shake=.7, sag=.35, tilt=tl); x = 18.1; dy = bridge_y(x, .35, tl); up = .55 * p1 + .45 * p2; kn = t > 184.75
     if kn: b2 = on_bridge(t, x - .15 * E(t, 184.8, .5), br, view='side', dir=-1, expr='pain', **{k: v for k, v in crawl(1).items() if k != 'view'}); act = []
-    else: b2 = br; act = [((x, BZ - .8), lambda c, k: man(c, k, x, lerp(dy - .98, dy - .32, up), BZ - .62, t, view='q', dir=1, rot=4 + 10 * p2, lean=14 * p2, expr='pain', blink=0, shadow=0, hands=((-145, lerp(-248, -20, up)), (150, lerp(-245, -10, up))), legs=((0, -40, 40), (0, 40 + 80 * p2, 20 + 260 * p2))))]
+    else: b2 = br; act = [((x, BZ - .8), lambda c, k: man(c, k, x, lerp(dy - .98, dy - .32, up), BZ - .62, t, view='back', dir=1, rot=4 + 10 * p2, lean=14 * p2, expr='pain', blink=0, shadow=0, hands=((-145, lerp(-248, -20, up)), (150, lerp(-245, -10, up))), legs=((0, -40, 40), (0, 40 + 80 * p2, 20 + 260 * p2))))]
     k = ((17.4, 25.3, 1.6, 18.1, 24.55, 5, 1300), (17.0, 25.2, .4, 17.9, 24.5, 5, 1150)); OUT(c, t, u, k, 'storm', bridge=b2, act=act, rn=.75, wind=.7, shake=4 + 9 * PULSE(t, 184.42, .3) * (t > 184.42), after=lambda c, q: [splash(c, *q.P(x + .8 + .3 * i, dy - .3 - 6 * K(t, 184.42, .7) ** 2, BZ)[:2], 0, 1) or (184.42 < t < 185.2 and c.drawCircle(*[float(v) for v in q.P(x + .8 + .3 * i, dy - .2 - 9 * (t - 184.42) ** 2, BZ - .5)[:2]], 7, fill('#A8553A'))) for i in range(4)])
 
 
@@ -309,7 +309,7 @@ def s78(c, t, u, lt):
     def held(c):
         if not sh: c.save(); c.translate(-214, -640); c.rotate(rr_); thing(c, 'can', 0, 58, .8, .8); c.drawOval(skia.Rect(-30, -78, 30, -56), fill('#1A1C1E')); c.restore(); c.drawCircle(-196, -640, 30, fill(C.WHITE)); c.drawCircle(-196, -640, 30, stroke(8))
         else: c.save(); c.translate(204 + jg, -650); c.rotate(jg + 6); thing(c, 'bottle', 0, 100, .85, .25 + .03 * S1(t, 26)); c.restore(); c.drawCircle(196 + jg, -640, 30, fill(C.WHITE)); c.drawCircle(196 + jg, -640, 30, stroke(8))
-    H2(c, 960, 1420, t, s=1.35, view='front', expr='worried', look=(-.5 if not sh else .5, .7), blink=blinkf(t), hands=((-112, 86) if not sh else (20, 240), (112 + jg, 86) if sh else (-20, 240)), over=held)
+    H2(c, 960, 1420, t, s=1.35, view='front', expr='worried', look=(-.5 if not sh else .5, .7), blink=blinkf(t), hands=((-112, 86) if not sh else None, (112 + jg, 86) if sh else None), over=held)
     a = K(t, 196.45, .9)
     if sh: c.save(); c.translate(lerp(620, 2100, a), 930); c.rotate(90 + 900 * a); thing(c, 'can', 0, 50, 1.0, .8); c.restore()
     p = skia.Path(); p.setFillType(skia.PathFillType.kEvenOdd); p.addRect(skia.Rect(-10, -10, W + 10, H + 10)); p.addOval(skia.Rect(170, -330, 1750, 1000)); c.drawPath(p, fill('#17181B')); c.drawOval(skia.Rect(170, -330, 1750, 1000), stroke(40, '#0A0B0C')); c.drawOval(skia.Rect(200, -300, 1720, 970), stroke(9, '#4A4D52')); light(c, m[5], (), (-50, -50, W + 50, H + 50)); rain(c, t, .5, .5); vignette(c, 1.1)
@@ -335,7 +335,7 @@ def s81(c, t, u, lt):
     OUT(c, t, 0, (x - .8 + .6 * g, 25.7, -2.6, x - .7, 25.2, 4, 1050), 'noon', act=[hero_at(t, x, y, z, view='side', dir=-1, lean=22 - 26 * stp, expr='determined', wh=((-110, 80), (-60, 150)) if 0 < jp < 1 else None, **(dict(walk(t * 14, 1.5)) if not 0 < jp < 1 else dict(legs=((0, 150, 90), (0, -150, 80)))))], bridge=0, shake=5, after=lambda c, k: splash(c, *k.P(x + .5, ROOF, z)[:2], (t * 4.4) % 1, .8, 9, int(t * 4.4)), front=False, **ND)
 
 
-def torch_wave(t, a=36, sp=7.2): q = math.radians(-90 + a * S1(t, sp)); return 285 * math.cos(q), 285 * math.sin(q)
+def torch_wave(t, a=36, sp=7.2): q = math.radians(-54 + min(a, 26) * S1(t, sp)); return 285 * math.cos(q), 285 * math.sin(q)
 
 
 @shot(82)
@@ -370,8 +370,8 @@ def s85(c, t, u, lt):
     h = 211.5; g = E(t, h, .7); far_ = K(t, h, 2.0); hp = (6 + 34 * ease(far_), 41 + 3 * far_, 70 + 8 * far_)
     def hl(c, k): x, y, d = k.P(*hp); s = k.f / d; (heli_front(c, x, y, s, t, 26 * g + 4 * S1(t, 9)) if t < h + .5 else heli(c, x, y, s, t, d=1, bank=20 - 8 * far_)); a = 100 - 60 * g; beam(c, x, y - .5 * s, a, 700, 200, .7 * (1 - .5 * far_))
     def ad(c, k):
-        q = K(t, 211.7, 1.3); X, Y = -13 + 40 * q, 22 + 9 * math.sin(3 * q); p = k.P(X, Y, 30); s = k.f / p[2]
-        if q < 1: c.save(); c.translate(p[0], p[1]); c.rotate(-8 + 420 * q * (q > .1)); c.scale(s / 100, s / 100); r = skia.Rect(-260, -130, 260, 130); c.drawRect(r, fill('#C24A36')); c.drawRect(r, stroke(16)); S.text(c, 'SALE', 0, 50, 150, '#FFF3D8'); c.restore()
+        q = K(t, 211.7, 1.3); X, Y = -34 + 62 * q, 22 + 9 * math.sin(3 * q); p = k.P(X, Y, 30); s = k.f / p[2]
+        if 0 < q < 1: c.save(); c.translate(p[0], p[1]); c.rotate(-8 + 420 * q * (q > .1)); c.scale(s / 100, s / 100); r = skia.Rect(-260, -130, 260, 130); c.drawRect(r, fill('#C24A36')); c.drawRect(r, stroke(16)); S.text(c, 'SALE', 0, 50, 150, '#FFF3D8'); c.restore()
     OUT(c, t, u, ((-5.1, 25.8, 8.4, -1.6, 31, 40, 1000), (-5.1, 25.8, 8.4, 3.5, 31, 40, 1000)), 'noon', act=[hero_at(t, EX, ROOF, EZ, view='back', lean=-6 * g, hands=((-40 - 60 * g, 200), (lerp(60, 120, g), lerp(200, -40 + 40 * u, g))))], after=lambda c, k: (hl(c, k), ad(c, k)), bridge=0, rn=.6 + .5 * g, wind=.4 + 1.1 * g, spr=.8 * g, shake=14 * g * (1 - .5 * u), roll=5 * g + 2 * S1(t, 3) * g, lamps=[lambda k: (960, 700, 900, '#FFE9B8', .6 * (1 - g))])
 
 
