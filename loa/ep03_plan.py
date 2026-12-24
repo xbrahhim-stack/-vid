@@ -8,7 +8,7 @@ FIX = {'twelve': '12'}
 # height of the flood above the street, metres, at the hero's block. ROOF etc. are fixed heights of the set
 ROOF, WALL, PLAT, AC, HUT, TANK0, TANK1, NEXT = 24.0, 24.45, 25.2, 25.5, 26.8, 27.0, 29.5, 25.2
 LEVEL = [(0, .8), (12.7, 1.0), (35.7, 1.25), (68.3, 1.4), (74.6, 1.9), (79.2, 2.6), (83.9, 3.4), (90.4, 4.1), (106.7, 4.8), (122.9, 6.6), (153.7, 9.2), (188.5, 10.4), (191.5, 10.4), (193.1, 20.2), (219.3, 22.9), (240.5, 23.5), (247.4, 23.9),
-         (247.8, 24.2), (251.9, 24.25), (255.8, 24.5), (259.5, 24.6), (262.7, 24.85), (267.1, 25.0), (273.0, 25.2), (278.0, 25.35), (282.0, 25.7), (289.7, 26.0), (318.1, 26.6), (323.0, 26.7), (342.6, 26.7), (348.2, 27.4), (357.5, 27.6)]
+         (247.8, 24.2), (251.9, 24.25), (255.8, 24.5), (259.5, 24.6), (262.7, 24.85), (267.1, 25.0), (273.0, 25.2), (278.0, 25.35), (282.0, 25.7), (289.7, 26.0), (318.1, 26.6), (323.0, 26.7), (344.8, 26.7), (348.2, 27.4), (357.5, 27.6)]
 CREST = {98: 26.0}   # the only wave over the roof: its top passes, the water under it stays
 
 def level(t):
@@ -16,12 +16,17 @@ def level(t):
         if a <= t <= b: return x + (y - x) * (t - a) / (b - a)
     return LEVEL[-1][1]
 
-def where(h):
+def where(h, n=0):
     if h < 1.35: return 'الشارع'
     if h < 3: return 'الدور الأرضي'
     if h < ROOF: return f'الدور {int(h // 3) + 1}' + (f'، تحت السطح بـ{ROOF - h:.1f} م' if h > 22 else '')
     s = f'فوق السطح بـ{h - ROOF:.2f} م، '
-    return s + (f'تحت المنصة بـ{PLAT - h:.2f} م' if h < PLAT - .02 else 'على حافة المنصة' if h < PLAT + .02 else f'فوق المنصة بـ{h - PLAT:.2f} م، والبطل فوقها بـ{TANK1 - h:.1f} م' if h < 26.65 else 'أرجل الخزان غرقانة')
+    if h < PLAT - .02: return s + f'تحت المنصة بـ{PLAT - h:.2f} م'
+    if h < PLAT + .02: return s + 'على حافة المنصة'
+    if h < AC: return s + f'فوق المنصة بـ{h - PLAT:.2f} م'
+    cm = lambda x: f'{x * 100:.0f} سم' if x < .995 else f'{x:.1f} م'
+    s = (f'سقف غرفة الدرج فوق الموية بـ{cm(HUT - h)}' if h < HUT else 'سقف غرفة الدرج تحت الموية') + '، ' + (f'وباقي من أرجل الخزان فوق الموية {cm(TANK0 - h)}' if h < TANK0 else f'وقاعدة الخزان تحت الموية بـ{cm(h - TANK0)}')
+    return s + (f'، والبطل فوق الموية بـ{TANK1 - h:.1f} م' if 109 <= n <= 119 else '')
 
 def check_water(shots):
     v = [(level(s['f0'] / FPS), level(s['f1'] / FPS)) for s in shots]; flat = [x for p in v for x in p]
@@ -31,6 +36,18 @@ def check_water(shots):
     for n, f in feet.items(): d = at(n)[1] - f; assert d < .65, (n, 'too deep', d); print(f'shot {n}: water {at(n)[0]:.2f}-{at(n)[1]:.2f} m, feet at {f:.2f}, depth {max(0, d):.2f}')
     assert at(97)[1] < ROOF + .25 and at(108)[1] > AC and at(122)[1] < HUT and at(123)[1] < TANK0, 'set heights'
     print('water never drops:', f'{flat[0]:.2f} -> {flat[-1]:.2f} m over {len(shots)} shots')
+
+# shots where each thing may be named; anything else is a continuity slip
+PROPS = {'الكشاف': [13, *range(34, 51), *range(80, 100)], 'الجوال': [8, 10, 11, 57, 58, 59, 79, *range(113, 117)], 'البطانية': range(123, 131), 'بطانية': range(123, 131), 'المشبك': [63, *range(118, 122)]}
+OTHERS = {('بطانية', 55)}      # a family on another roof
+
+def check_props(shots):
+    for w, ok in PROPS.items():
+        seen = [i + 1 for i, s in enumerate(shots) if any(re.search(r'(?<![ء-ي])[وبف]*' + w + r'(?![ء-ي])', v) for v in s['v'])]; bad = [n for n in seen if n not in ok and (w, n) not in OTHERS]; print(w, seen, 'WRONG' if bad else 'ok', bad or '')
+    for n in range(75, 131):
+        for v in shots[n - 1]['v']:
+            if 'الجسر' in v: assert 'المكسور' in v or 'مكسور' in v or 'ما يبان من الجسر' in v, (n, v)
+    t = [int(m[1]) * 60 + float(m[2]) for v in shots[118]['v'] for m in re.finditer(r'(\d):(\d\d\.\d)', clock(v))]; assert max(t) < shots[118]['f1'] / FPS, t; print('harness beats in 119', sorted(set(t)), 'shot ends', round(shots[118]['f1'] / FPS, 2))
 
 def load():
     seqs = []; shots = []
@@ -64,7 +81,7 @@ def rich(s): return re.sub(r"[A-Za-z][A-Za-z0-9 ,.'%]*[A-Za-z]|\d[\d:.%]*", lamb
 
 def water_txt(n, s):
     a, b = level(s['f0'] / FPS), level(s['f1'] / FPS)
-    return (f'{a:.1f} إلى {b:.1f} م. ' if b - a > .04 else f'{b:.1f} م. ') + where(b) + (f'. قمة الموجة {CREST[n]:.1f} م، تعدي وما ينزل المنسوب بعدها' if n in CREST else '')
+    return (f'{a:.1f} إلى {b:.1f} م. ' if b - a > .04 else f'{b:.1f} م. ') + where(b, n) + (f'. قمة الموجة {CREST[n]:.1f} م، تعدي وما ينزل المنسوب بعدها' if n in CREST else '')
 
 PRI = {}
 for name, a, b in [('الهروب للسطح', 40, 50), ('انهيار الجسر', 64, 75), ('الهليكوبتر الأولى تروح', 80, 87), ('الموجة تضرب السطح', 93, 104), ('طلوع الخزان', 105, 110), ('الإنقاذ الأخير', 111, 122)]:
@@ -86,6 +103,6 @@ def page():
 if __name__ == '__main__':
     seqs, shots = load(); bad, d = check(shots)
     print(len(seqs), 'sequences', len(shots), 'shots; frames', sum(d), '=', round(sum(d) / FPS, 3), 's; audio', AUDIO, '; min/avg/max', *(round(x / FPS, 2) for x in (min(d), sum(d) / len(d), max(d))), '; >6s', [(i + 1, round(x / FPS, 1)) for i, x in enumerate(d) if x > 180])
-    check_water(shots)
+    check_water(shots); check_props(shots)
     print('mismatches', len(bad), *bad, sep='\n')
     if len(sys.argv) > 1: open(sys.argv[1], 'w', encoding='utf-8').write(page())
