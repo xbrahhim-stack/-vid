@@ -16,17 +16,20 @@ def level(t):
         if a <= t <= b: return x + (y - x) * (t - a) / (b - a)
     return LEVEL[-1][1]
 
+def cm(x): return f'{x * 100:.0f} سم' if x < .995 else f'{x:.2f} م'
+
+def lv(f): return round(level(f / FPS), 2)      # the one value (whole centimetres) that every printed height comes from
+
 def where(h, n=0):
     if h < 1.35: return 'الشارع'
     if h < 3: return 'الدور الأرضي'
-    if h < ROOF: return f'الدور {int(h // 3) + 1}' + (f'، تحت السطح بـ{ROOF - h:.1f} م' if h > 22 else '')
-    s = f'فوق السطح بـ{h - ROOF:.2f} م، '
-    if h < PLAT - .02: return s + f'تحت المنصة بـ{PLAT - h:.2f} م'
-    if h < PLAT + .02: return s + 'على حافة المنصة'
-    if h < AC: return s + f'فوق المنصة بـ{h - PLAT:.2f} م'
-    cm = lambda x: f'{x * 100:.0f} سم' if x < .995 else f'{x:.1f} م'
-    s = (f'سقف غرفة الدرج فوق الموية بـ{cm(HUT - h)}' if h < HUT else 'سقف غرفة الدرج تحت الموية') + '، ' + (f'وباقي من أرجل الخزان فوق الموية {cm(TANK0 - h)}' if h < TANK0 else f'وقاعدة الخزان تحت الموية بـ{cm(h - TANK0)}')
-    return s + (f'، والبطل فوق الموية بـ{TANK1 - h:.1f} م' if 109 <= n <= 119 else '')
+    if h < ROOF: return f'الدور {int(h // 3) + 1}' + (f'، تحت السطح بـ{cm(ROOF - h)}' if h > 22 else '')
+    s = f'فوق السطح بـ{cm(h - ROOF)}، '
+    if h < PLAT: return s + f'تحت المنصة بـ{cm(PLAT - h)}'
+    if h == PLAT: return s + 'على حافة المنصة'
+    if h < AC: return s + f'فوق المنصة بـ{cm(h - PLAT)}'
+    s = (f'سقف غرفة الدرج فوق الموية بـ{cm(HUT - h)}' if h < HUT else f'سقف غرفة الدرج تحت الموية بـ{cm(h - HUT)}') + '، ' + (f'وباقي من أرجل الخزان فوق الموية {cm(TANK0 - h)}' if h < TANK0 else f'وقاعدة الخزان تحت الموية بـ{cm(h - TANK0)}')
+    return s + (f'، والبطل فوق الموية بـ{cm(TANK1 - h)}' if 109 <= n <= 119 else '')
 
 def check_water(shots):
     v = [(level(s['f0'] / FPS), level(s['f1'] / FPS)) for s in shots]; flat = [x for p in v for x in p]
@@ -38,12 +41,13 @@ def check_water(shots):
     print('water never drops:', f'{flat[0]:.2f} -> {flat[-1]:.2f} m over {len(shots)} shots')
 
 # shots where each thing may be named; anything else is a continuity slip
-PROPS = {'الكشاف': [13, *range(34, 51), *range(80, 100)], 'الجوال': [8, 10, 11, 57, 58, 59, 79, *range(113, 117)], 'البطانية': range(123, 131), 'بطانية': range(123, 131), 'المشبك': [63, *range(118, 122)]}
+PROPS = {'الكشاف': [13, *range(34, 51), *range(80, 100)], 'الجوال': [2, 4, 8, 10, 11, 57, 58, 59, 79, *range(113, 117)], 'البطانية': range(123, 131), 'بطانية': range(123, 131), 'المشبك': [63, *range(118, 122)]}
 OTHERS = {('بطانية', 55)}      # a family on another roof
 
 def check_props(shots):
     for w, ok in PROPS.items():
         seen = [i + 1 for i, s in enumerate(shots) if any(re.search(r'(?<![ء-ي])[وبف]*' + w + r'(?![ء-ي])', v) for v in s['v'])]; bad = [n for n in seen if n not in ok and (w, n) not in OTHERS]; print(w, seen, 'WRONG' if bad else 'ok', bad or '')
+    for n in PROPS['الجوال']: assert any('غلاف' in v for v in shots[n - 1]['v']), ('phone without its sleeve', n)
     for n in range(75, 131):
         for v in shots[n - 1]['v']:
             if 'الجسر' in v: assert 'المكسور' in v or 'مكسور' in v or 'ما يبان من الجسر' in v, (n, v)
@@ -76,16 +80,49 @@ def check(shots):
 
 def ts(f): t = f / FPS; return f'{int(t // 60)}:{t % 60:05.2f}'
 AR = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
-def clock(s): return re.sub(r'\b(\d{2,3}\.\d)\b(?! م)', lambda m: f'{int(float(m[1]) // 60)}:{float(m[1]) % 60:04.1f}', s)   # seconds inside a shot -> m:ss
+def clock(s): return re.sub(r'(?<![\d.:])(\d{2,3}\.\d)(?!\d)(?! م)', lambda m: f'{int(float(m[1]) // 60)}:{float(m[1]) % 60:04.1f}', s)   # seconds inside a shot -> m:ss
 def rich(s): return re.sub(r"[A-Za-z][A-Za-z0-9 ,.'%]*[A-Za-z]|\d[\d:.%]*", lambda m: f'<bdi dir="ltr">{m[0]}</bdi>', html.escape(s.translate(AR), quote=False))
 
 def water_txt(n, s):
-    a, b = level(s['f0'] / FPS), level(s['f1'] / FPS)
-    return (f'{a:.1f} إلى {b:.1f} م. ' if b - a > .04 else f'{b:.1f} م. ') + where(b, n) + (f'. قمة الموجة {CREST[n]:.1f} م، تعدي وما ينزل المنسوب بعدها' if n in CREST else '')
+    a, b = lv(s['f0']), lv(s['f1'])
+    return (f'من {a:.2f} إلى {b:.2f} م. بنهاية اللقطة: ' if b > a else f'ثابت على {b:.2f} م. ') + where(b, n) + (f'. قمة الموجة {CREST[n]:.1f} م، تعدي وما ينزل المنسوب بعدها' if n in CREST else '')
 
 PRI = {}
 for name, a, b in [('الهروب للسطح', 40, 50), ('انهيار الجسر', 64, 75), ('الهليكوبتر الأولى تروح', 80, 87), ('الموجة تضرب السطح', 93, 104), ('طلوع الخزان', 105, 110), ('الإنقاذ الأخير', 111, 122)]:
     for n in range(a, b + 1): PRI[n] = name
+
+T = lambda s: f'{int((s + 1e-6) // 60)}:{int((s + 1e-6) % 60):02d}'
+def rows(r): return ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in t) + '</tr>' for t in r)
+def met(x): return f'<span class="n">{x:.2f} م</span>'
+
+def tables(shots):
+    hit = lambda h: next(i for i in range(NF + 1) if level(i / FPS) >= h - 1e-9) / FPS
+    ht = [('حافة السطح', ROOF, 'مع الموجة'), ('الجدار القصير', WALL, ''), ('المنصة', PLAT, 'وهو يتركها للسلم'), ('سطح العمارة الثانية', NEXT, 'الجسر بينهم انكسر قبلها 3:07'), ('التكييف', AC, ''), ('سقف غرفة الدرج', HUT, 'مع الموجة الثانية'), ('قاعدة الخزان، وهي أعلى الأرجل', TANK0, 'بعد ما نقذوه')]
+    H = rows([(a, met(h), T(hit(h)) + (f'، {x}' if x else '')) for a, h, x in ht] + [('فوق الخزان', met(TANK1), 'ما توصله أبدا'), ('سطوح الناجين وبرج النهاية', 'أعلى من 30 م', 'ما توصلها')])
+    rt = [(246.5, 'ورا التكييف، يمينه', ROOF), (248.0, 'متمسك بالماسورة', ROOF), (254.4, 'يزحف للشنطة', ROOF), (256.5, 'واقف على السطح', ROOF), (259.5, 'يخوض للمنصة ويطلعها', ROOF), (267.1, 'على المنصة', PLAT), (273.0, 'يخطي من المنصة للسلم', PLAT), (282.5, 'فوق الخزان', TANK1), (318.0, 'فوق الخزان، قبل الرفع', TANK1)]
+    R = []
+    for t, a, f in rt:
+        h = lv(t * FPS); R.append((T(t), a, met(h), f'على رجوله {cm(h - f)}' if h > f else 'بمستوى رجوله' if h == f else f'تحت رجوله بـ{cm(f - h)}'))
+    G = []
+    for n in range(111, 131):
+        a, b = lv(shots[n - 1]['f0']), lv(shots[n - 1]['f1']); g = lambda top, h: ('فوق الموية ' if top >= h else 'تحت الموية ') + cm(abs(top - h))
+        assert round((TANK0 - b) - (HUT - b), 2) == .20 and b >= a; G.append((f'#{n}', met(a), met(b), g(HUT, b), g(TANK0, b)))
+    assert lv(shots[121]['f1']) == 26.70 and hit(HUT) < hit(TANK0)
+    W = json.load(open(os.path.join(D, 'ep03_words.json'))); k = 0; Z = []
+    for n, s in enumerate(shots, 1):
+        Z.append(f'<tr class="nx"><td>#{n}</td><td>{ts(s["f0"])}</td><td>{ts(s["f1"])}</td><td>{(s["f1"] - s["f0"]) / FPS:.2f}</td><td>{int(W[k][1] // 60)}:{W[k][1] % 60:05.2f}</td></tr><tr><td colspan="5" dir="ltr" lang="en">{html.escape(s["nar"])}</td></tr>'); k += len(norm(s['nar']))
+    assert k == len(W)
+    return dict(HT=H, ROUTE=rows(R), GAPS=rows(G), TIMES=''.join(Z))
+
+def check_page(P, shots):
+    """the tables on the page say the same as the shots"""
+    assert '@@' not in P
+    txt = re.sub('<[^>]+>', '', P); raw = [m[0] for m in re.finditer(r'(?<![\d.:,])[1-3]\d\d\.\d(?!\d)', txt)]; assert not raw, ('seconds left unconverted', raw)
+    beats = re.findall(r'<tr><td>(\d:\d\d\.\d)</td><td>#(\d+)</td>', P); last = 0
+    for t, n in beats:
+        x = int(t[0]) * 60 + float(t[2:]); s = shots[int(n) - 1]; assert s['f0'] / FPS - .06 <= x < s['f1'] / FPS and x >= last, (t, n); last = x
+        if abs(x - s['f0'] / FPS) > .06: assert any(t in clock(v) for v in s['v']), ('time in the table but not in the shot', t, n)
+    print('rescue table:', len(beats), 'beats, all inside their shots and named there')
 
 def page():
     seqs, shots = load(); o = []; rows = ''
@@ -98,7 +135,9 @@ def page():
                      + ''.join(f'<dt>{n}</dt><dd>{rich(v)}</dd>' for n, v in zip(KEYS, [clock(s['v'][0]), water_txt(i + 1, s)] + [clock(x) for x in s['v'][1:]])) + '</dl></article>')
         o.append('</section>')
     rows += f'<tr class="sum"><td>المجموع</td><td><bdi dir="ltr">0:00.00 – {ts(NF)}</bdi></td><td>{NF / FPS:.2f}</td><td>{len(shots)}</td></tr>'
-    return open(os.path.join(D, 'ep03_page.html'), encoding='utf-8').read().replace('@@N@@', str(len(shots))).replace('@@SUM@@', rows).replace('@@SHOTS@@', ''.join(o))
+    P = open(os.path.join(D, 'ep03_page.html'), encoding='utf-8').read().replace('@@N@@', str(len(shots))).replace('@@SUM@@', rows).replace('@@SHOTS@@', ''.join(o))
+    for a, b in tables(shots).items(): assert f'@@{a}@@' in P, a; P = P.replace(f'@@{a}@@', b)
+    check_page(P, shots); return P
 
 if __name__ == '__main__':
     seqs, shots = load(); bad, d = check(shots)
