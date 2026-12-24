@@ -436,7 +436,7 @@ def _draw(c, x, y, s, P, v, d):
     else:
         leg_i(0, False); leg_i(1, False)
     lean = P['lean'] + (3.0 if v == 'side' and P['legs'] and not sit else 0.0)
-    c.save(); c.translate(0, by); c.rotate(lean * d)
+    c.save(); c.translate(0, by); c.rotate(lean * d, 0, HIP_Y) if V2 else c.rotate(lean * d)     # the torso bends at the hips, so it never leaves the legs
     sw = P['swing']
     shL = (-128 if v != 'side' else -10 * d, SHOULDER_Y + 40); shR = (128 if v != 'side' else 10 * d, SHOULDER_Y + 40)
     if v == 'q': shL = (shL[0] + 26 * d, shL[1]); shR = (shR[0] + 26 * d, shR[1])

@@ -38,6 +38,9 @@ def hero(c, x, y=GY, t=0.0, feat=IN, shiver=0.0, s=HS, **kw):
     x += shiver * (2.4 * S1(t, 61) + 1.6 * S1(t, 83, 1)); C.draw(c, x, y, s, d)
 
 
+def reach(deg): return 470 * HS * math.sin(math.radians(deg))      # how far a lean used to carry the upper body; for things that must meet it
+
+
 def walk(ph, stride=1.0): l, b, s = C.walk_frame(ph, stride); return dict(legs=l, bob=b, swing=s)
 
 
@@ -339,7 +342,7 @@ def shield(t): return (150, -70 + 8 * S1(t, 8))
 
 def b10(c, t, u, lt):
     x = lerp(620, 760, E(t, 67.0, 2.2)); go = t < 69.3; gu = PULSE(t, 68.5, .9) if t > 68.5 else 0
-    def act(c): hero(c, x, 985, t=t, view='side', dir=1, feat=JACK, wind=.8 + .2 * gu, lean=7 + 7 * u, expr='pain', shiver=.4 * (t > 69.2), hands=(None, shield(t)), **walk(t * 6 if go else 1.0, .8 if go else .3)); breath(c, x + 90, 465, -1, t, .9)
+    def act(c): hero(c, x, 985, t=t, view='side', dir=1, feat=JACK, wind=.8 + .2 * gu, lean=7 + 7 * u, expr='pain', shiver=.4 * (t > 69.2), hands=(None, shield(t)), **walk(t * 6 if go else 1.0, .8 if go else .3)); breath(c, x + 90 - reach(10 + 7 * u), 465, -1, t, .9)
     EXT(c, t, u, (820, 520, 1.0, 860, 520, 1.22), 'dusk', .7, cab=dict(bury=.05, door=.0 if t > 68.6 else .8, x=960), act=act, sk=.9, wind=.85, gust=.6, shake=5, rot=1.5, near=False)
 
 
@@ -349,7 +352,7 @@ def footprints(c, x0, x1, y=990):
 
 
 def b11(c, t, u, lt):
-    x = 760 + 230 * u; EXT(c, t, 0, (x + 160, 600, 1.15), 'dusk', .8, cx=-300 * u, back=lambda c: footprints(c, 0, x - 20), act=lambda c: (hero(c, x, 1000, t=t, view='side', dir=1, feat=JACK, wind=1, lean=17, expr='pain', hands=(None, shield(t)), crouch=34, **walk(t * 6.6, 1.1)), F.woodpile(c, 1500 - 60 * u, 985, 0, .8), breath(c, x + 120, 520, -1, t, .8), c.drawPath(_poly([(x - 230, 1010), (x - 60, 960, x + 60, 978), (x + 180, 960, x + 330, 1012)]), fill('#E7ECF4'))), sk=.95, wind=.9, gust=.7, shake=4, near=False)
+    x = 760 + 230 * u; EXT(c, t, 0, (x + 160, 600, 1.15), 'dusk', .8, cx=-300 * u, back=lambda c: footprints(c, 0, x - 20), act=lambda c: (hero(c, x, 1000, t=t, view='side', dir=1, feat=JACK, wind=1, lean=17, expr='pain', hands=(None, shield(t)), crouch=34, **walk(t * 6.6, 1.1)), F.woodpile(c, 1500 - 60 * u, 985, 0, .8), breath(c, x + 120 - reach(20), 520, -1, t, .8), c.drawPath(_poly([(x - 230, 1010), (x - 60, 960, x + 60, 978), (x + 180, 960, x + 330, 1012)]), fill('#E7ECF4'))), sk=.95, wind=.9, gust=.7, shake=4, near=False)
 
 
 def b12(c, t, u, lt):
@@ -394,7 +397,7 @@ def b16(c, t, u, lt):
 def b17(c, t, u, lt):
     sl = E(t, 92.35, .16); ln = E(t, 92.9, .5); rl = E(t, 94.1, .7)
     def act(c):
-        if t < 92.9: hero(c, 1500 + 60 * sl, t=t, view='side', dir=1, feat=JACK, wind=.6 * (1 - sl), lean=16, expr='determined', hands=(None, (180, 40)))
+        if t < 92.9: hero(c, 1500 + reach(16) + 60 * sl, t=t, view='side', dir=1, feat=JACK, wind=.6 * (1 - sl), lean=16, expr='determined', hands=(None, (180, 40)))
         else: hero(c, 1690 - 20 * ln, t=t, view='q', dir=-1, feat=JACK, expr='scared' if t < 94.1 else 'relief', head_tilt=-6 * ln, blink=1 if 94.3 < t < 95.0 else 0, bob=16 * S1(t, 6.4), hands=((-10, 262), (30, 270))); breath(c, 1650, 455, -1, t, 1, 1.0)
     INS(c, t, 0, (lerp(1620, 1650, ln), lerp(560, 520, ln), lerp(1.3, 1.9, ln) - .15 * rl), dict(DAY, coat=False, door=.9 * (1 - sl), door_out=storm_out, swing=.7, door_snow=.35), act, shake=16 * PULSE(t, 92.5, .2) if t > 92.5 else 2)
     if t < 92.5: snow(c, t, .8, .9, seed=7)
@@ -447,7 +450,7 @@ def d04(c, t, u, lt):
 
 
 def d_radio(c, t, u, expr, v, arcs=1, feat=IN, st=EVE, shiver=0, k=(1090, 560, 1.75, 1100, 550, 1.95), clean=False, lean=0, look=(-.7, .7), on=True):
-    INS(c, t, u, k, st, lambda c: (table(c), thing(c, 'radio', 985, 776, .8, v if on else -v), hero(c, 1230, t=t, view='q', dir=-1, feat=feat, shiver=shiver, hands=((-120 - lean * 3, 96), None), expr=expr, look=look, lean=lean, head_tilt=-lean * .6)), after=lambda c: arcs and static_arcs(c, t, 960, 700, .8, clean=clean))
+    INS(c, t, u, k, st, lambda c: (table(c), thing(c, 'radio', 985, 776, .8, v if on else -v), hero(c, 1230 - reach(lean), t=t, view='q', dir=-1, feat=feat, shiver=shiver, hands=((-120 - lean * 3, 96), None), expr=expr, look=look, lean=lean, head_tilt=-lean * .6)), after=lambda c: arcs and static_arcs(c, t, 960, 700, .8, clean=clean))
 
 
 def d05(c, t, u, lt):
@@ -456,7 +459,7 @@ def d05(c, t, u, lt):
     else: d_radio(c, t, u, 'focused', v, lean=9)
 
 
-def d06(c, t, u, lt): INS(c, t, E(t, 111.75, .5), (1190, 480, 1.9, 1200, 440, 3.2), EVE, lambda c: (table(c), thing(c, 'radio', 985, 776, .8, .87), hero(c, 1230, t=t, view='q', dir=-1, hands=((-140, 96), None), expr='surprised' if t > 111.8 else 'focused', look=(-.8, .3), lean=8 - 6 * E(t, 111.7, .3), blink=0)))
+def d06(c, t, u, lt): INS(c, t, E(t, 111.75, .5), (1190, 480, 1.9, 1200, 440, 3.2), EVE, lambda c: (table(c), thing(c, 'radio', 985, 776, .8, .87), hero(c, 1230 - reach(8 - 6 * E(t, 111.7, .3)), t=t, view='q', dir=-1, hands=((-140, 96), None), expr='surprised' if t > 111.8 else 'focused', look=(-.8, .3), lean=8 - 6 * E(t, 111.7, .3), blink=0)))
 
 
 def d07(c, t, u, lt):
@@ -542,8 +545,8 @@ def f02(c, t, u, lt): INS(c, t, u, (1500, 440, 2.6, 1500, 435, 3.0), STORM, lamb
 
 def dig(c, t, x, rate=1.15, deep=0.0):
     q = (t * rate) % 1; k = ease(q / .55) if q < .55 else 1 - ease((q - .55) / .45); C.FEAT['shovel_ang'] = 0
-    hero(c, x, 1000, t=t, view='side', dir=-1, feat=dict(JACK, shovel_ang=lerp(38, -14, k)), wind=.6, lean=lerp(24, 4, k), crouch=lerp(70, 20, k), legs=((0, -70, 0), (0, 80, 0)), hands=((-lerp(120, 190, k), lerp(230, 110, k)), (-lerp(30, 110, k), lerp(180, 120, k))), prop=('shovel', 0), expr='determined')
-    puff(c, x - 260, 830, (q - .5) / .5 if q > .5 else 0, 14, 1.4, int(t * rate)); breath(c, x - 90, 510, 1, t, .9, 1.4)
+    x -= 80; hero(c, x, 1000, t=t, view='side', dir=-1, feat=dict(JACK, shovel_ang=lerp(38, -14, k)), wind=.6, lean=lerp(24, 4, k), crouch=lerp(70, 20, k), legs=((0, -70, 0), (0, 80, 0)), hands=((-lerp(120, 190, k), lerp(230, 110, k)), (-lerp(30, 110, k), lerp(180, 120, k))), prop=('shovel', 0), expr='determined')
+    puff(c, x - 180, 830, (q - .5) / .5 if q > .5 else 0, 14, 1.4, int(t * rate)); breath(c, x - 90 - 248 * math.sin(math.radians(lerp(24, 4, k))), 540, -1, t, .9, 1.2)
 
 
 def fsnow(c, h, x=600): shape(c, _poly([(x - 560, 1040), (x - 360, 990 - h * .5, x - 210, 960 - h), (x - 40, 940 - h * 1.05, x + 110, 965 - h * .8), (x + 260, 990 - h * .3, x + 420, 1040)]), '#E9EFF7', 7)
@@ -559,9 +562,9 @@ def f04(c, t, u, lt):
 def f05(c, t, u, lt):
     sh = E(t, 168.75, .35); sl = E(t, 169.5, .8)
     def act(c):
-        if t < 169.3: hero(c, 1560 + 40 * sh, t=t, view='side', dir=1, feat=JACK, lean=22, expr='pain', hands=((170, 20), (185, 60)), legs=((0, -120, 0), (0, 10, 0)))
+        if t < 169.3: hero(c, 1560 + reach(25) + 40 * sh, t=t, view='side', dir=1, feat=JACK, lean=22, expr='pain', hands=((170, 20), (185, 60)), legs=((0, -120, 0), (0, 10, 0)))
         else: hero(c, 1690, t=t, view='q', dir=-1, feat=JACK, crouch=250 * sl, legs=((0, 130 * sl, 0), (0, 170 * sl, 0)), expr='exhausted', bob=12 * S1(t, 6.5), hands=((-70, 200), (20, 230)))
-        breath(c, 1640, 460 + 150 * sl, -1, t, .9, 1.5)
+        t > 169.6 and breath(c, 1640, 460 + 150 * sl, -1, t, .9, 1.5)
     INS(c, t, 0, (1640, 560 + 130 * sl, 1.45), dict(STORM, coat=False, shovel=False, door=.7 * (1 - sh), door_out=storm_out, door_snow=.9), act, lamps=DOORL, shake=3 + (18 * PULSE(t, 169.05, .2) if t > 169.05 else 0)); fade(c, K(t, 171.0, .4))
 
 
@@ -571,7 +574,7 @@ def g01(c, t, u, lt): INS(c, t, u, (980, 465, 2.4, 1010, 490, 3.2), dict(ICE, fr
 
 def g02(c, t, u, lt):
     if t < 175.7: INS(c, t, u, (560, 640, 1.5, 700, 500, 2.6), dict(ICE, temp=lerp(.4, .16, K(t, 174.4, 1.5))))
-    else: INS(c, t, u, (560, 700, 1.7, 540, 690, 1.85), dict(ICE, wood=3), lambda c: (hero(c, 700, 985, t=t, view='side', dir=-1, feat=COLD, shiver=1.4, crouch=255, legs=((0, 150, 0), (0, 110, 0)), hands=((-130, 100), (-110, 90)), expr='tired', lean=8), breath(c, 610, 640, -1, t, 1)))
+    else: INS(c, t, u, (560, 700, 1.7, 540, 690, 1.85), dict(ICE, wood=3), lambda c: (hero(c, 700 - reach(11), 985, t=t, view='side', dir=-1, feat=COLD, shiver=1.4, crouch=255, legs=((0, 150, 0), (0, 110, 0)), hands=((-130, 100), (-110, 90)), expr='tired', lean=8), breath(c, 610, 640, -1, t, 1)))
 
 
 def hearth_view(c, t, k, act, z=1.0, log_k=None, amb='#4C567C', logs=1):
@@ -615,7 +618,7 @@ def g07(c, t, u, lt):
 
 def g08(c, t, u, lt):
     dead = E(t, 196.1, .7); fl = 1 if t < 195.6 or S1(t, 37) > 0 else 0
-    if t < 194.9: d_radio(c, t, u, 'hopeful', .87, feat=COLD, st=ICE, shiver=.5, clean=True, lean=16, k=(1120, 600, 2.0, 1090, 560, 2.7), look=(-.8, .9))
+    if t < 194.9: d_radio(c, t, u, 'hopeful', .87, feat=COLD, st=ICE, shiver=.5, clean=True, lean=16, k=(1110, 560, 1.85, 1080, 540, 2.2), look=(-.8, .9))
     else: radio_close(c, t, u, .87, fl and dead < 1, (1070, 720), warm=.45, cold=.9, z=1.1, trem=4); static_arcs(c, t, 660, 640, .8 * (1 - dead))
 
 
@@ -766,7 +769,7 @@ def k02(c, t, u, lt): INS(c, t, u, (900, 436, 3.3, 900, 436, 3.45), DARK, lambda
 
 
 def k03(c, t, u, lt):
-    if t < 275.2: x = lerp(700, 900, K(t, 273.5, 1.7)); INS(c, t, u, (820, 540, 1.4, 900, 500, 1.7), DARK, lambda c: (hero(c, x, t=t, view='side', dir=1, feat=FULL, lean=7, expr='focused', hands=(None, (150, 40)), **walk(t * 6, .7)), breath(c, x + 80, 450, 1, t, .8)))
+    if t < 275.2: x = lerp(700, 900, K(t, 273.5, 1.7)); INS(c, t, u, (820, 540, 1.4, 900, 500, 1.7), DARK, lambda c: (hero(c, x, t=t, view='side', dir=1, feat=FULL, lean=7, expr='focused', hands=(None, (150, 40)), **walk(t * 6, .7)), breath(c, x + 80 - reach(10), 450, 1, t, .8)))
     else:   # from outside: a circle opens in the frost and his face appears
         w = E(t, 275.5, 1.6); c.drawRect(skia.Rect(0, 0, W, H), fill('#101A30')); cx, cy = 960 + 70 * S1(t, 8) * (t < 277.2), 520 + 40 * S1(t, 11) * (t < 277.2); c.save(); INS(c, t, 0, (960, 450, 2.1), dict(DARK, winglow=.9), lambda c: hero(c, 960, t=t, feat=FULL, expr='focused' if t < 277.2 else 'hopeful', look=(.5 * S1(t, 1.6), 0))); c.restore()
         c.saveLayer(None, None); c.drawRect(skia.Rect(0, 0, W, H), lgrad(0, 0, W, H, ['#8FA6CC', '#6C83AE'])); r = random.Random(5)
@@ -830,7 +833,7 @@ def k11(c, t, u, lt):   # from outside, looking at him as the door gives way
 
 
 def k12(c, t, u, lt):
-    x = lerp(900, 1130, u); EXT(c, t, u, (1000, 620, 1.6, 1060, 640, 1.7), 'night', .8, cab=dict(back=True, bury=.0, door=.9, roof=1, window=0, smoke=0), act=lambda c: (hero(c, x, 1000, t=t, view='side', dir=1, feat=FULL, pack=True, wind=.7, lean=26 - 14 * u, crouch=90 - 50 * u, expr='pain', legs=((0, -110 + 40 * u, 0), (0, 70, 20 * abs(S1(t, 5)))), hands=((170, 90), (190, 150)), shiver=.4), fsnow(c, 120, 960), puff(c, x + 60, 930, (t * 1.6) % 1, 9, .8, int(t * 1.6))), amb='#7C8BB6', after=lambda c: breath(c, x + 100, 520, 1, t, 1, 1.2), sk=1, wind=.8, gust=.5, shake=3, near=False)
+    x = lerp(900, 1130, u); EXT(c, t, u, (1000, 620, 1.6, 1060, 640, 1.7), 'night', .8, cab=dict(back=True, bury=.0, door=.9, roof=1, window=0, smoke=0), act=lambda c: (hero(c, x, 1000, t=t, view='side', dir=1, feat=FULL, pack=True, wind=.7, lean=26 - 14 * u, crouch=90 - 50 * u, expr='pain', legs=((0, -110 + 40 * u, 0), (0, 70, 20 * abs(S1(t, 5)))), hands=((170, 90), (190, 150)), shiver=.4), fsnow(c, 120, 960), puff(c, x + 60, 930, (t * 1.6) % 1, 9, .8, int(t * 1.6))), amb='#7C8BB6', after=lambda c: breath(c, x + 145 - 45 * u, 540 - 20 * u, 1, t, 1, 1.2), sk=1, wind=.8, gust=.5, shake=3, near=False)
 
 
 # ================================================================== L. the rescue
@@ -840,7 +843,7 @@ NIGHT = dict(mood='night', amb='#7685B2', near=False)
 def deep(c, x, y=1000, h=80): c.drawPath(_poly([(x - 900, y + 60), (x - 300, y - h, x - 70, y - h * .7), (x, y - h * .4, x + 90, y - h * .8), (x + 400, y - h * 1.1, x + 1100, y + 60), (x + 1100, y + 500), (x - 900, y + 500)]), lgrad(0, y - h, 0, y + 260, ['#8E9EC4', '#5E6E94'])); c.drawPath(_poly([(x - 900, y + 60), (x - 300, y - h, x - 70, y - h * .7), (x, y - h * .4, x + 90, y - h * .8), (x + 400, y - h * 1.1, x + 1100, y + 60)], False), stroke(5, '#B9C7E4'))
 
 
-def l01(c, t, u, lt): x = 820 + 120 * u; EXT(c, t, u, (900, 760, 1.6, 980, 730, 1.45), bend=.8, act=lambda c: (hero(c, x, 1050, t=t, view='side', dir=1, feat=FULL, pack=True, wind=1, lean=16, crouch=30, expr='pain', **walk(t * 4.2, 1.0)), deep(c, x, 905, 80), puff(c, x + 60, 850, (t * 1.35) % 1, 10, .9, int(t * 1.35))), sk=1, wind=.9, gust=.8, shake=3, **NIGHT)
+def l01(c, t, u, lt): x = 820 + 120 * u; EXT(c, t, u, (880, 722, 1.5, 950, 716, 1.42), bend=.8, act=lambda c: (hero(c, x, 1050, t=t, view='side', dir=1, feat=FULL, pack=True, wind=1, lean=16, crouch=30, expr='pain', **walk(t * 4.2, 1.0)), deep(c, x, 905, 80), puff(c, x + 60, 850, (t * 1.35) % 1, 10, .9, int(t * 1.35))), sk=1, wind=.9, gust=.8, shake=3, **NIGHT)
 
 
 def wave_pose(t, k=1.0, f=6.5): s = S1(t, f); return ((-150 + 60 * s * k, -225 + 20 * abs(s)), (150 + 60 * s * k, -225 + 20 * abs(s)))
@@ -914,7 +917,7 @@ def l13(c, t, u, lt):
         if f < .98: hero(c, 860, y - 10 * f, t=t, view='side', dir=1, feat=FULL, pack=True, wind=.6, rot=r, expr='exhausted', blink=1 if k > .2 else .5, crouch=60 * (1 - f), legs=((0, -30, 0), (0, 30, 0)), hands=((90, 160), (120, 170)))
         else: hero(c, 860, y - 10, t=t, view='side', dir=1, feat=FULL, pack=True, wind=.3, rot=84, expr='exhausted', blink=1, hands=((90, 160), (120, 170)), bob=0)
         deep(c, 1100, 1090, 60); puff(c, 1240, 1000, K(t, 345.35, .8), 20, 1.6)
-    EXT(c, t, 0, (1040, lerp(700, 860, f), 1.35 + .35 * f), bend=.4, act=act, after=lambda c: (glow(c, 1700, 760, 700, '#FFE9BE', 130), c.save(), c.translate(lerp(1000, 1330, k), lerp(620, 1010, f)), c.rotate(200 * k), thing(c, 'flashlight', 0, 0, .8), c.restore()), rot=-7 * f, sk=.8, wind=.4, **NIGHT); whiteout(c, E(t, 345.8, .75))
+    EXT(c, t, 0, (1040, lerp(700, 860, f), 1.35 + .35 * f), bend=.4, act=act, after=lambda c: (glow(c, 1700, 760, 700, '#FFE9BE', 130), c.save(), c.translate(lerp(985, 1330, k), lerp(764, 1066, f)), c.rotate(200 * k), thing(c, 'flashlight', 0, 0, .8), c.restore()), rot=-7 * f, sk=.8, wind=.4, **NIGHT); whiteout(c, E(t, 345.8, .75))
 
 
 def blanketed(c, x, y, t, s=.62, k=1.0, **kw):
