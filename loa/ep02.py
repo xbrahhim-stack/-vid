@@ -150,7 +150,7 @@ def radar(c, t, u, cx=0, cy=0, R=620):
         for i in range(40): a = arm * 1.571 + i * .1; q = 26 + i * 11; (p.moveTo if i == 0 else p.lineTo)(q * math.cos(a), q * math.sin(a))
         c.drawPath(p, blur(stroke(46, '#FFFFFF', 130), 14))
     c.drawCircle(0, 0, 26, fill('#16304A')); c.restore()
-    q = (t * 1.2) % 1; c.drawCircle(150, 90, 24 + 90 * q, stroke(7, '#FF4A3A', int(230 * (1 - q)))); c.drawCircle(150, 90, 20, fill('#FF4A3A')); c.drawCircle(150, 90, 20, stroke(6, '#FFFFFF')); S.text(c, 'YOU ARE HERE', 150, 156, 34, '#FFFFFF')
+    q = (t * 1.2) % 1; c.drawCircle(150, 90, 24 + 90 * q, stroke(7, '#FF4A3A', int(230 * (1 - q)))); c.drawCircle(150, 90, 20, fill('#FF4A3A')); c.drawCircle(150, 90, 20, stroke(6, '#FFFFFF')); S.text(c, 'YOU ARE HERE', 150, 46 if VERTICAL else 156, 34, '#FFFFFF')
 
 
 def stormwall(c, t, k, cl='#DDE5EF'):
