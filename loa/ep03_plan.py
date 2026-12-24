@@ -59,6 +59,7 @@ def check(shots):
 
 def ts(f): t = f / FPS; return f'{int(t // 60)}:{t % 60:05.2f}'
 AR = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+def clock(s): return re.sub(r'\b(\d{2,3}\.\d)\b(?! م)', lambda m: f'{int(float(m[1]) // 60)}:{float(m[1]) % 60:04.1f}', s)   # seconds inside a shot -> m:ss
 def rich(s): return re.sub(r"[A-Za-z][A-Za-z0-9 ,.'%]*[A-Za-z]|\d[\d:.%]*", lambda m: f'<bdi dir="ltr">{m[0]}</bdi>', html.escape(s.translate(AR), quote=False))
 
 def water_txt(n, s):
@@ -77,7 +78,7 @@ def page():
         o.append(f'<section id="q{k + 1}"><h3>{k + 1}. {rich(q["title"])}</h3><p class="env"><b>المكان:</b> {rich(q["place"])}<br><b>العاصفة والموية:</b> {rich(q["storm"])}<br><b>العداد:</b> {rich(q["clock"])}</p>')
         for i, s in S:
             o.append(f'<article><div class="hd"><b>#{i + 1}</b><bdi dir="ltr">{ts(s["f0"])} – {ts(s["f1"])}</bdi><span>{(s["f1"] - s["f0"]) / FPS:.2f} ث</span>' + (f'<em>أولوية: {PRI[i + 1]}</em>' if i + 1 in PRI else '') + f'</div><p class="nar" dir="ltr" lang="en">{html.escape(s["nar"])}</p><dl>'
-                     + ''.join(f'<dt>{n}</dt><dd>{rich(v)}</dd>' for n, v in zip(KEYS, [s['v'][0], water_txt(i + 1, s)] + s['v'][1:])) + '</dl></article>')
+                     + ''.join(f'<dt>{n}</dt><dd>{rich(v)}</dd>' for n, v in zip(KEYS, [clock(s['v'][0]), water_txt(i + 1, s)] + [clock(x) for x in s['v'][1:]])) + '</dl></article>')
         o.append('</section>')
     rows += f'<tr class="sum"><td>المجموع</td><td><bdi dir="ltr">0:00.00 – {ts(NF)}</bdi></td><td>{NF / FPS:.2f}</td><td>{len(shots)}</td></tr>'
     return open(os.path.join(D, 'ep03_page.html'), encoding='utf-8').read().replace('@@N@@', str(len(shots))).replace('@@SUM@@', rows).replace('@@SHOTS@@', ''.join(o))
