@@ -22,6 +22,7 @@ SHOE = '#5B3F27'; SHOE_D = '#47301D'; SOLE = '#2B2019'
 WHITE = '#FFFFFF'; SHADE = '#D9D9DB'; LINE = '#141416'
 LW = 8.0
 FEAT = {}
+V2 = False        # Episode 02 onwards: arms grow out of the shoulders (no seam), natural elbows. Episode 01 keeps its approved poses.
 DEFAULT_PAL = None
 
 HEAD_Y = -872; HEAD_R = 122
@@ -62,14 +63,51 @@ def ik(sx, sy, tx, ty, a, b, bend):
 
 
 # ------------------------------------------------------------------ parts
+JACKET = '#34373E'; JACKET_D = '#25272D'; JACKET_L = '#454952'
+SCARF = '#8E3B30'; SCARF_D = '#6E2B23'; GLOVE = '#3C3F47'
+
+
+def _poly(pts, close=True):
+    p = skia.Path(); p.moveTo(*pts[0]); [p.quadTo(*q) if len(q) == 4 else p.lineTo(*q) for q in pts[1:]]
+    if close: p.close()
+    return p
+
+
+def hood_back(c, view, d):
+    """The raised hood behind the face (dark lining visible around the head), as on the channel picture."""
+    k = {'front': 0, 'q': .55, 'side': 1.0, 'back': 0}[view] * d; m = lambda x: x - k * 22
+    out = _poly([(m(-96), 150), (m(-150), 96), (m(-166), 10, m(-150), -70), (m(-118), -140, m(-30), -166), (m(10), -176, m(60), -160),
+                 (m(130), -132, m(150), -62), (m(164), 14, m(146), 96), (m(92), 150)])
+    shape(c, out, OLIVE); c.save(); c.clipPath(out, doAntiAlias=True)
+    c.drawPath(_poly([(m(-170), 160), (m(-170), -30), (m(-120), -110, m(-96), -60), (m(-130), 40, m(-70), 160)]), fill(OLIVE_D, 190))
+    c.drawPath(_poly([(m(-60), -170), (m(20), -186, m(110), -140), (m(40), -160, m(-60), -170)]), fill(OLIVE_L)); c.restore(); c.drawPath(out, stroke(LW))
+    if view != 'back':   # dark opening
+        o = k * 16; c.drawOval(skia.Rect(o - 128, -128, o + 128, 146), fill('#0E0F0B'))
+
+
+def hood_front(c, view, d):
+    """Shadow the hood throws on the forehead, and its front rim."""
+    if view == 'back': return
+    k = {'front': 0, 'q': .55, 'side': 1.0}[view] * d; hp = skia.Path(); hp.addCircle(0, 0, HEAD_R)
+    lit = skia.Path(); lit.addOval(skia.Rect(k * 34 - 116, -92, k * 34 + 116, 190))
+    c.save(); c.clipPath(hp, doAntiAlias=True); c.drawPath(skia.Op(hp, lit, skia.kDifference_PathOp), fill('#0E0F0B')); 
+    sh = skia.Path(); sh.addOval(skia.Rect(k * 34 - 108, -76, k * 34 + 112, 196)); band = skia.Op(lit, sh, skia.kDifference_PathOp)
+    c.drawPath(band, fill('#8C8C94', 120)); c.restore()
+
+
 def head(c, view, d, expr, look, blink, tilt=0.0):
     c.save(); c.translate(0, HEAD_Y); c.rotate(tilt)
+    hood = FEAT.get('hood')
+    if hood and view == 'back': hood_back(c, view, d); c.drawLine(0, -168, 0, 60, stroke(5, OLIVE_D)); c.restore(); return
+    if hood: hood_back(c, view, d)
     c.drawCircle(0, 0, HEAD_R, fill(WHITE))
     sh = skia.Path(); sh.addCircle(0, 0, HEAD_R); cl = skia.Path(); cl.addCircle(-d * 26 + 10, -26, HEAD_R * 1.02)
     c.save(); c.clipPath(sh, doAntiAlias=True); cr = skia.Path(); cr.addCircle(0, 0, HEAD_R + 10)
     c.drawPath(skia.Op(cr, cl, skia.kDifference_PathOp) or cr, fill(SHADE)); c.restore()
     c.drawCircle(0, 0, HEAD_R, stroke(LW))
-    if view != 'back': face(c, view, d, expr, look, blink)
+    if view != 'back':
+        face(c, view, d, expr, look, blink)
+        if hood: hood_front(c, view, d)
     else:
         c.save(); hp = skia.Path(); hp.addCircle(0, 0, HEAD_R); c.clipPath(hp, doAntiAlias=True)
         c.drawCircle(0, 0, HEAD_R + 10, fill(SHADE, 120))                       # back of the head is in shadow
@@ -157,21 +195,67 @@ def leg(c, hip, foot, d, view, lift, far):
     shoe(c, fx, fy, d, view, lift)
 
 
+def elbow_v2(sx, sy, tx, ty, d, view):
+    """Of the two possible elbows take the anatomical one: pointing down, and backwards (side) or outwards (front)."""
+    best = None
+    for b in (1, -1):
+        el, wr = ik(sx, sy, tx, ty, UPPER, LOWER, b); ex, ey = el[0] - sx, el[1] - sy
+        sc = ey + (.55 * ex * (1 if sx > 0 else -1) if view in ('front', 'back') else -.5 * d * ex)
+        if best is None or sc > best[0]: best = (sc, el, wr)
+    return best[1], best[2]
+
+
+def shoulder_blend(c, sh, el, h, view, far):
+    """Remove the outline where the sleeve leaves the body so the shoulder is one continuous piece of cloth."""
+    if far: return
+    sx, sy = sh; a = math.atan2(el[1] - sy, el[0] - sx); ex, ey = sx + math.cos(a) * 26, sy + math.sin(a) * 26
+    inx = 0 if view == 'side' else (-6 if sx > 0 else 6)
+    p = skia.Paint(AntiAlias=True, Color=col(h), Style=skia.Paint.kStroke_Style, StrokeWidth=65); p.setStrokeCap(skia.Paint.kRound_Cap); p.setStrokeJoin(skia.Paint.kRound_Join)
+    c.save(); cl = skia.Path(); cl.addRect(skia.Rect(-400, SHOULDER_Y + (4 if view in ('side', 'q') else -2), 400, 0))
+    if ey > sy: c.clipPath(cl)
+    if view == 'side' or view == 'q':
+        c.drawCircle(sx, sy + 4, 41, fill(h)); c.drawLine(sx, sy, ex, ey, p)
+    else: c.drawPath(_poly([(sx + inx, sy + 2), (sx, sy + 2), (ex, ey)], False), p)
+    c.restore()
+
+
+def carried_logs(c, view, d, n):
+    """Firewood resting on both forearms, held against the chest."""
+    if view == 'side':     # the logs lie across the arms: we see their cut ends, stacked
+        spots = [(92, 0), (146, 0), (200, 0), (118, -47), (172, -47), (145, -94), (92, -94)][:n]
+        for (x, y) in spots:
+            x *= d; y += -556; c.drawCircle(x, y, 28, fill('#7A5434')); c.drawCircle(x, y, 28, stroke(7)); c.drawCircle(x, y, 20, fill('#D9B27C')); c.drawCircle(x, y, 11, stroke(3, '#A87C48')); c.drawCircle(x, y, 3, fill('#A87C48'))
+    else:
+        for i in range(n): log(c, 10 * d + (-14, 12, 0, 18, -8, 6)[i % 6], -548 - i * 43, 330, (0, 2, -2, 1, -1, 2)[i % 6])
+
+
 def arm(c, sh, hand, d, view, far, prop=None, elbow=None):
     sx, sy = sh; tx, ty = hand
     # elbows bend backwards (towards the back of the body), so the forearm always angles forward
     if elbow is not None: el, wr = (sx + elbow[0], sy + elbow[1]), (tx, ty)   # explicitly placed elbow (e.g. phone at the ear)
+    elif V2: el, wr = elbow_v2(sx, sy, tx, ty, d, view)
     else: el, wr = ik(sx, sy, tx, ty, UPPER, LOWER, ((1 if sx < 0 else -1) * .25) if view in ('front', 'back') else d)
     h = OLIVE_D if far else OLIVE
+    if FEAT.get('jacket'): h = JACKET_D if far else JACKET
     tube(c, [sh, el, wr], 66, h)
+    if V2: shoulder_blend(c, sh, el, h, view, far)
     # cuff
     ang = math.atan2(wr[1] - el[1], wr[0] - el[0]); cx, cy = wr[0] - math.cos(ang) * 14, wr[1] - math.sin(ang) * 14
     c.save(); c.translate(cx, cy); c.rotate(math.degrees(ang)); r = skia.RRect.MakeRectXY(skia.Rect(-14, -37, 12, 37), 10, 10)
     c.drawRRect(r, fill(OLIVE_D)); c.drawRRect(r, stroke(LW * .8)); c.restore()
     hx, hy = wr[0] + math.cos(ang) * 22, wr[1] + math.sin(ang) * 22
     if prop: draw_prop(c, prop, hx, hy, d)
-    c.drawCircle(hx, hy, 34, fill(WHITE)); c.drawCircle(hx, hy, 34, stroke(LW))
+    c.drawCircle(hx, hy, 34, fill(GLOVE if FEAT.get('gloves') else WHITE)); c.drawCircle(hx, hy, 34, stroke(LW))
     return hx, hy
+
+
+def log(c, x, y, w=230, rot=0, r=24):
+    """A split piece of firewood, seen from the side with one cut end."""
+    c.save(); c.translate(x, y); c.rotate(rot)
+    rr = skia.RRect.MakeRectXY(skia.Rect(-w / 2, -r, w / 2, r), 12, 12); c.drawRRect(rr, fill('#7A5434')); c.drawRRect(rr, stroke(6))
+    c.drawLine(-w * .36, -r * .3, w * .1, -r * .3, stroke(4, '#5A3B23')); c.drawLine(-w * .1, r * .35, w * .28, r * .35, stroke(4, '#5A3B23'))
+    c.drawOval(skia.Rect(w / 2 - 16, -r, w / 2 + 14, r), fill('#D9B27C')); c.drawOval(skia.Rect(w / 2 - 16, -r, w / 2 + 14, r), stroke(5))
+    c.drawOval(skia.Rect(w / 2 - 7, -r * .5, w / 2 + 6, r * .5), stroke(3, '#A87C48')); c.restore()
 
 
 def draw_prop(c, kind, x, y, d):
@@ -201,6 +285,12 @@ def draw_prop(c, kind, x, y, d):
         bp = skia.Path(); bp.moveTo(-70, 40); bp.lineTo(-80, 200); bp.lineTo(80, 200); bp.lineTo(70, 40); bp.close(); c.drawPath(bp, fill('#D8CDB4')); c.drawPath(bp, stroke(6))
         c.drawLine(-30, 40, -10, 0, stroke(6)); c.drawLine(30, 40, 10, 0, stroke(6))
         c.drawRect(skia.Rect(-50, 20, -14, 60), fill('#2F7FC1')); c.drawRect(skia.Rect(10, 26, 46, 60), fill('#B33A2E'))
+    elif kind in ('log', 'logs'):
+        n = 1 if kind == 'log' else max(1, int(FEAT.get('nlogs', 4)))
+        for i in range(n): log(c, 10 * d + (i % 2) * 26 * d, -14 - i * 42, 230, (i % 3 - 1) * 5)
+    elif kind == 'shovel':
+        c.rotate(FEAT.get('shovel_ang', 30) * d); c.drawLine(-190 * d, 0, 210 * d, 0, stroke(24, LINE)); c.drawLine(-190 * d, 0, 210 * d, 0, stroke(13, '#8A6238'))
+        c.drawLine(-190 * d, -34, -190 * d, 34, stroke(20, LINE)); bl = _poly([(200 * d, -52), (300 * d, -60), (350 * d, 0), (300 * d, 60), (200 * d, 52)]); shape(c, bl, '#8D949C', 7)
     elif kind == 'can':
         r = skia.Rect(-26, -70, 26, 4); c.drawRect(r, fill('#B8B8BC')); c.drawRect(skia.Rect(-26, -54, 26, -16), fill('#B33A2E')); c.drawRect(r, stroke(6))
     c.restore()
@@ -261,11 +351,41 @@ def backpack_front(c, view, d):
         r = skia.RRect.MakeRectXY(skia.Rect(-100, -740, 100, -470), 46, 46); c.drawRRect(r, fill(PACK)); c.drawRRect(r, stroke(LW))
         pk = skia.RRect.MakeRectXY(skia.Rect(-70, -610, 70, -490), 22, 22); c.drawRRect(pk, fill(PACK_D)); c.drawRRect(pk, stroke(6))
         c.drawLine(-60, -570, 60, -570, stroke(5, '#3A3A40'))
+    elif V2:
+        k = .9 if view == 'q' else 1.0; off = 10 * d if view == 'q' else 0
+        for sx in (-1, 1):
+            p = skia.Path(); p.moveTo(sx * 60 * k + off, SHOULDER_Y - 6); p.quadTo(sx * 80 * k + off, SHOULDER_Y + 70, sx * 72 * k + off, SHOULDER_Y + 230)
+            c.drawPath(p, stroke(32, LINE)); c.drawPath(p, stroke(20, PACK))
     else:   # straps over the shoulders
         k = .9 if view == 'q' else 1.0; off = 10 * d if view == 'q' else 0
         for sx in (-1, 1):
             p = skia.Path(); p.moveTo(sx * 84 * k + off, SHOULDER_Y - 6); p.quadTo(sx * 104 * k + off, SHOULDER_Y + 80, sx * 100 * k + off, SHOULDER_Y + 210)
             c.drawPath(p, stroke(32, LINE)); c.drawPath(p, stroke(20, PACK))
+
+
+def jacket(c, view, d, t=0.0, wind=0.0):
+    k = {'front': 1.0, 'q': .9, 'side': .62, 'back': 1.0}[view]; off = {'front': 0, 'q': 10 * d, 'side': 4 * d, 'back': 0}[view]
+    top, bot = SHOULDER_Y - 2, HEM_Y + 34; fl = lambda q: wind * (16 + 10 * math.sin(t * 13 + q))
+    if view == 'back':
+        shape(c, _poly([(-108, top + 24), (-96, top - 6, -60, top - 6), (60, top - 6), (96, top - 6, 108, top + 24), (116 + fl(0), bot), (-116 + fl(1), bot)]), JACKET); return
+    if view == 'side':   # open at the front: covers the back two thirds of the body
+        p = _poly([(-74 * d, top + 18), (-60 * d, top - 8), (20 * d, top - 8), (30 * d, top + 120), ((24 + fl(0) * .8) * d, bot), ((-78 - fl(1)) * d, bot)]); shape(c, p, JACKET)
+        c.drawLine((14 + fl(0) * .5) * d, bot - 90, 18 * d, top + 60, stroke(4, JACKET_L)); return
+    for sx in (-1, 1):
+        w_in = 46 if sx == d or view == 'front' else 34
+        p = _poly([(off + sx * 60 * k, top - 8), (off + sx * 112 * k, top - 4, off + sx * 116 * k, top + 34), (off + sx * 116 * k + fl(sx), bot),
+                   (off + sx * w_in * k + fl(sx + 2) * 1.2, bot + 4), (off + sx * (w_in - 2) * k, top + 90)]); shape(c, p, JACKET)
+        c.drawPath(_poly([(off + sx * 60 * k, top - 8), (off + sx * (w_in - 6) * k, top + 92), (off + sx * 92 * k, top + 60)]), fill(JACKET_L)); c.drawPath(_poly([(off + sx * 60 * k, top - 8), (off + sx * (w_in - 6) * k, top + 92), (off + sx * 92 * k, top + 60)]), stroke(5))
+        c.drawLine(off + sx * 72 * k, bot - 90, off + sx * 100 * k, bot - 96, stroke(5, JACKET_D))
+
+
+def scarf(c, view, d, t=0.0, wind=0.0):
+    k = {'front': 1.0, 'q': .95, 'side': .7, 'back': 1.0}[view]; o = {'front': 0, 'q': 8 * d, 'side': 6 * d, 'back': 0}[view]; y = SHOULDER_Y
+    tx = -d * (60 + 190 * wind); fl = 26 * math.sin(t * 9) * (.2 + wind)
+    tail = _poly([(o - d * 30, y + 6), (o + tx * .5, y + 60 * (1 - wind) + fl, o + tx, y + 170 * (1 - wind) - 20 * wind - fl), (o + tx + 8, y + 170 * (1 - wind) + 34 - fl), (o + tx * .5, y + 60 * (1 - wind) + 46 + fl, o + d * 6, y + 40)])
+    shape(c, tail, SCARF_D, 6)
+    r = skia.RRect.MakeRectXY(skia.Rect(o - 92 * k, y - 38, o + 92 * k, y + 26), 32, 32); c.drawRRect(r, fill(SCARF)); c.drawRRect(r, stroke(LW))
+    for q in (-46, 0, 46): c.drawLine(o + q * k - 8, y - 26, o + q * k + 8, y + 14, stroke(4, SCARF_D))
 
 
 def vest(c, view, d):
@@ -301,7 +421,7 @@ def _draw(c, x, y, s, P, v, d):
     c.drawOval(skia.Rect(-150, -14, 150, 14), fill('#000000', 60))
     hip_x = {'front': 46, 'q': 40, 'side': 14, 'back': 46}[v]
     legs = P['legs'] or ((0, 0, 0), (0, 0, 0))
-    by = -P['bob']
+    by = -P['bob'] + P.get('crouch', 0.0)
     sit = P.get('sit', 0)
     if sit:   # sitting: the body drops onto a seat, knees forward
         by += sit; ff = 150 if v in ('side', 'q') else 0
@@ -320,13 +440,20 @@ def _draw(c, x, y, s, P, v, d):
     sw = P['swing']
     shL = (-128 if v != 'side' else -10 * d, SHOULDER_Y + 40); shR = (128 if v != 'side' else 10 * d, SHOULDER_Y + 40)
     if v == 'q': shL = (shL[0] + 26 * d, shL[1]); shR = (shR[0] + 26 * d, shR[1])
+    if V2:
+        if v in ('front', 'back'): shL, shR = (-94, SHOULDER_Y + 32), (94, SHOULDER_Y + 32)
+        elif v == 'q':     # the near arm sits on the body, the far one comes out from behind the chest
+            near, far = (-62 * d, SHOULDER_Y + 34), (92 * d, SHOULDER_Y + 40); shL, shR = (far, near) if d > 0 else (near, far)
+        else: shL, shR = [((-6 if (i == (0 if d < 0 else 1)) else 22) * d, SHOULDER_Y + 38) for i in (0, 1)]
     hands = P['hands']
     prop = P['prop']
     far_i = 0 if d > 0 else 1   # the arm on the far side
     elbows = P.get('elbows') or (None, None)
     if P.get('phone_ear'):
         # phone held to the ear: hand at the jaw, phone up against the ear, elbow down and out from the body
-        if v == 'front': ni, hand, elb = 1, (-10, -54), (62, 86)
+        if v == 'front' and V2: ni, hand, elb = 1, (34, -58), (92, 74)
+        elif v == 'q' and V2: ni, hand, elb = 1 - far_i, (8 * d, -62), (-52 * d, 84)
+        elif v == 'front': ni, hand, elb = 1, (-10, -54), (62, 86)
         else: ni, hand, elb = 1 - far_i, (-44 * d, -54), (60 * d, 86)
         hl = [None, None]; hl[ni] = hand; el_ = [None, None]; el_[ni] = elb
         hands, elbows, prop = tuple(hl), tuple(el_), (P.get('phone_kind', 'phone_back'), ni)
@@ -335,9 +462,18 @@ def _draw(c, x, y, s, P, v, d):
         hands = (hands[1], hands[0])
         elbows = (elbows[1], elbows[0])
         if prop and prop[1] == far_i: prop = (prop[0], 1 - far_i)
+    carry = P.get('carry', 0)
+    if carry:   # forearms level under the wood, elbows at the sides
+        prop = None; ni_ = 1 - far_i
+        if v == 'side': hh = {ni_: (212 * d, 176), far_i: (196 * d, 168)}
+        elif v == 'q': hh = {ni_: (176 * d, 182), far_i: (-40 * d, 176)}
+        else: hh = {0: (24, 186), 1: (-24, 186)}
+        hands = (hh[0], hh[1]); elbows = (None, None)
     def hand_t(i, sh):
         if hands and hands[i] is not None: return sh[0] + hands[i][0], sh[1] + hands[i][1]
         side = -1 if i == 0 else 1
+        if V2 and v in ('front', 'back'): return sh[0] + side * 40, sh[1] + 278
+        if V2 and v == 'q': return sh[0] + (-20 * d if i != far_i else 14 * d) + sw * (1 if i else -1) * 60 * d, sh[1] + 278
         if v == 'side': return sh[0] + ((sw * (1 if i else -1)) * 90 + 18) * d, sh[1] + 278
         return sh[0] + side * 8 + (sw * (1 if i else -1) * 40 * d if v == 'q' else 0), sh[1] + 284 - abs(sw) * 10
     if v in ('side', 'q'):
@@ -346,11 +482,22 @@ def _draw(c, x, y, s, P, v, d):
     if FEAT['pack']: backpack_back(c, v, d)
     torso(c, v, d, P['dirt'])
     if FEAT.get('vest'): vest(c, v, d)
+    if FEAT.get('jacket'): jacket(c, v, d, P.get('t', 0.0), P.get('wind', 0.0))
     if FEAT['pack']: backpack_front(c, v, d)
+    if FEAT.get('scarf') and v == 'back': scarf(c, v, d, P.get('t', 0.0), P.get('wind', 0.0))
     head(c, v, d, P['expr'], P['look'], P['blink'], P['head_tilt'])
+    if FEAT.get('scarf') and v != 'back': scarf(c, v, d, P.get('t', 0.0), P.get('wind', 0.0))
+    if carry: carried_logs(c, v, d, carry)
     if v in ('side', 'q'):
         sh_near = shR if far_i == 0 else shL; ni = 1 - far_i
         arm(c, sh_near, hand_t(ni, sh_near), d, v, False, prop[0] if prop and prop[1] == ni else None, elbows[ni])
     else:
+        if V2 and FEAT['pack'] and v == 'front':
+            for i, sh in ((0, shL), (1, shR)): arm(c, sh, hand_t(i, sh), d, v, False, prop[0] if prop and prop[1] == i else None, elbows[i])
+            if not hands: c.save(); c.clipRect(skia.Rect(-76, SHOULDER_Y - 8, 76, SHOULDER_Y + 80)); backpack_front(c, v, d); c.restore()
+            c.restore(); c.restore(); return
+        if V2 and v == 'back' and FEAT['pack']:
+            for i, sh in ((0, shL), (1, shR)): arm(c, sh, hand_t(i, sh), d, v, False, prop[0] if prop and prop[1] == i else None, elbows[i])
+            backpack_front(c, v, d); c.restore(); c.restore(); return
         for i, sh in ((0, shL), (1, shR)): arm(c, sh, hand_t(i, sh), d, v, False, prop[0] if prop and prop[1] == i else None, elbows[i])
     c.restore(); c.restore()

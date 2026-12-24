@@ -1,7 +1,7 @@
 """LAST ONE ALIVE - Episode 02 production timeline (audio time, seconds). Source of truth for the shot list.
 python3 -m loa.ep02_plan out.html  -> review page (Arabic)"""
 import html, sys
-END_AUDIO = 385.04; TAIL = 3.0
+END_AUDIO = 385.04; TAIL = 0.0   # the picture ends exactly with the narration file; the fade is inside the last shot
 # scene: (title, place/light, countdown, [shot...]) ; shot: (start, narration, action, camera, sound, transition)
 S = [
 ("الافتتاحية: العاصفة جاية", "غابة متجمدة وكوخ خشب معزول، آخر ضوء قبل الليل، ثلج يزيد", "بدون عداد", [
@@ -146,7 +146,7 @@ S = [
  (370.8, "It was thinking you had more time than you actually did.", "رجعة سريعة: الجوال، الحطب، آخر حطبة، وعداد 24:00", "أربع قطعات سريعة", "دقات ساعة", ""),
  (374.4, "Would you survive 24 hours in a deadly blizzard?", "يناظر الكاميرا مباشرة", "تقرب على عيونه", "سكون", ""),
  (377.7, "Subscribe to Last One Alive.", "زر الاشتراك مرة وحدة بصورة القناة", "الشخصية يمين والزر يسار", "", ""),
- (381.6, "Every disaster has one survivor.", "واقف لحاله على قمة ثلج، وتحتها الجملة واسم القناة", "واسعة ثابتة، نفس نهاية الحلقة الأولى", "ضربة أخيرة", "تلاشي للأسود"),
+ (381.6, "Every disaster has one survivor.", "واقف لحاله على قمة ثلج، وتحتها الجملة واسم القناة", "واسعة ثابتة، نفس نهاية الحلقة الأولى", "ضربة أخيرة", "تلاشي للأسود داخل آخر ثانية"),
 ]),
 ]
 SHORTS = [
@@ -211,7 +211,7 @@ li{margin:8px 0}.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse
 .pub{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:14px;font:15px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
 </style></head><body><main>
 <h1>خطة الحلقة الثانية</h1><p class="nar" dir="ltr" lang="en">The Blizzard Is Coming. You Have 24 Hours to Survive.</p>
-<p>@@N@@ لقطة على 6:25 من الصوت، وبعدها 3 ثواني تلاشي. الصوت ينحط كما هو بدون أي قص أو تغيير. توقيت كل لقطة ماخوذ من الكلام نفسه.</p>
+<p>@@N@@ لقطة على 6:25.04، نفس طول ملف الصوت بالضبط، والتلاشي داخل آخر لقطة. الصوت ينحط كما هو بدون أي قص أو تغيير. توقيت كل لقطة ماخوذ من الكلام نفسه.</p>
 <h2>قرارات أحتاج رأيك فيها</h2><ol>
 <li><b>الجاكيت:</b> الكلام يقول إنه يلبس جاكيت (1:04) ويلبس كل طبقة دافية (4:15). اقتراحي: الهودي الزيتي يبقى باين دايم، وفوقه جاكيت غامق مفتوح والقبعة مرفوعة مثل صورة القناة. بعد 16 ساعة يزيد وشاح وقفازات.</li>
 <li><b>جمل الافتتاح للشورت الثاني والثالث:</b> ما هي موجودة بالتسجيل، وطلبت ما ينعاد توليد الصوت. اقتراحي: تنكتب كبيرة على الشاشة أول 3 ثواني والتعليق الأصلي شغال تحتها.</li>
