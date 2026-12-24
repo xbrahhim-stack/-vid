@@ -2,8 +2,35 @@
 python3 -m loa.ep03_plan [out.html]  -> checks every shot against the recording, then writes the review page"""
 import html, json, os, re, sys
 D = os.path.dirname(__file__); FPS = 30; AUDIO = 357.46; NF = 10724   # nearest whole frame above the audio end
-KEYS = ['المشهد', 'حركة البطل', 'التعبير', 'حركة البيئة', 'الكاميرا', 'الإضاءة واللون', 'المؤثرات', 'الموسيقى', 'الانتقال']
+KEYS = ['المشهد', 'منسوب الموية', 'حركة البطل', 'التعبير', 'حركة البيئة', 'الكاميرا', 'الإضاءة واللون', 'المؤثرات', 'الموسيقى', 'الانتقال']
 FIX = {'twelve': '12'}
+
+# height of the flood above the street, metres, at the hero's block. ROOF etc. are fixed heights of the set
+ROOF, WALL, PLAT, AC, HUT, TANK0, TANK1, NEXT = 24.0, 24.45, 25.2, 25.5, 26.8, 27.0, 29.5, 25.2
+LEVEL = [(0, .8), (12.7, 1.0), (35.7, 1.25), (68.3, 1.4), (74.6, 1.9), (79.2, 2.6), (83.9, 3.4), (90.4, 4.1), (106.7, 4.8), (122.9, 6.6), (153.7, 9.2), (188.5, 10.4), (191.5, 10.4), (193.1, 20.2), (219.3, 22.9), (240.5, 23.5), (247.4, 23.9),
+         (247.8, 24.2), (251.9, 24.25), (255.8, 24.5), (259.5, 24.6), (262.7, 24.85), (267.1, 25.0), (273.0, 25.2), (278.0, 25.35), (282.0, 25.7), (289.7, 26.0), (318.1, 26.6), (323.0, 26.7), (342.6, 26.7), (348.2, 27.4), (357.5, 27.6)]
+CREST = {98: 26.0}   # the only wave over the roof: its top passes, the water under it stays
+
+def level(t):
+    for (a, x), (b, y) in zip(LEVEL, LEVEL[1:]):
+        if a <= t <= b: return x + (y - x) * (t - a) / (b - a)
+    return LEVEL[-1][1]
+
+def where(h):
+    if h < 1.35: return 'الشارع'
+    if h < 3: return 'الدور الأرضي'
+    if h < ROOF: return f'الدور {int(h // 3) + 1}' + (f'، تحت السطح بـ{ROOF - h:.1f} م' if h > 22 else '')
+    s = f'فوق السطح بـ{h - ROOF:.2f} م، '
+    return s + (f'تحت المنصة بـ{PLAT - h:.2f} م' if h < PLAT - .02 else 'على حافة المنصة' if h < PLAT + .02 else f'فوق المنصة بـ{h - PLAT:.2f} م، والبطل فوقها بـ{TANK1 - h:.1f} م' if h < 26.65 else 'أرجل الخزان غرقانة')
+
+def check_water(shots):
+    v = [(level(s['f0'] / FPS), level(s['f1'] / FPS)) for s in shots]; flat = [x for p in v for x in p]
+    assert all(b >= a - 1e-9 for a, b in zip(flat, flat[1:])), 'the water drops'
+    at = lambda n: v[n - 1]
+    feet = {101: ROOF, 102: ROOF, 104: PLAT, 105: PLAT, 106: PLAT, 109: TANK1, 118: TANK1, 119: TANK1}    # where the hero stands
+    for n, f in feet.items(): d = at(n)[1] - f; assert d < .65, (n, 'too deep', d); print(f'shot {n}: water {at(n)[0]:.2f}-{at(n)[1]:.2f} m, feet at {f:.2f}, depth {max(0, d):.2f}')
+    assert at(97)[1] < ROOF + .25 and at(108)[1] > AC and at(122)[1] < HUT and at(123)[1] < TANK0, 'set heights'
+    print('water never drops:', f'{flat[0]:.2f} -> {flat[-1]:.2f} m over {len(shots)} shots')
 
 def load():
     seqs = []; shots = []
@@ -34,6 +61,14 @@ def ts(f): t = f / FPS; return f'{int(t // 60)}:{t % 60:05.2f}'
 AR = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 def rich(s): return re.sub(r"[A-Za-z][A-Za-z0-9 ,.'%]*[A-Za-z]|\d[\d:.%]*", lambda m: f'<bdi dir="ltr">{m[0]}</bdi>', html.escape(s.translate(AR), quote=False))
 
+def water_txt(n, s):
+    a, b = level(s['f0'] / FPS), level(s['f1'] / FPS)
+    return (f'{a:.1f} إلى {b:.1f} م. ' if b - a > .04 else f'{b:.1f} م. ') + where(b) + (f'. قمة الموجة {CREST[n]:.1f} م، تعدي وما ينزل المنسوب بعدها' if n in CREST else '')
+
+PRI = {}
+for name, a, b in [('الهروب للسطح', 40, 50), ('انهيار الجسر', 64, 75), ('الهليكوبتر الأولى تروح', 80, 87), ('الموجة تضرب السطح', 93, 104), ('طلوع الخزان', 105, 110), ('الإنقاذ الأخير', 111, 122)]:
+    for n in range(a, b + 1): PRI[n] = name
+
 def page():
     seqs, shots = load(); o = []; rows = ''
     for k, q in enumerate(seqs):
@@ -41,8 +76,8 @@ def page():
         rows += f'<tr><td><a href="#q{k + 1}">{k + 1}. {rich(q["title"])}</a></td><td><bdi dir="ltr">{ts(a)} – {ts(b)}</bdi></td><td>{(b - a) / FPS:.2f}</td><td>{len(S)}</td></tr>'
         o.append(f'<section id="q{k + 1}"><h3>{k + 1}. {rich(q["title"])}</h3><p class="env"><b>المكان:</b> {rich(q["place"])}<br><b>العاصفة والموية:</b> {rich(q["storm"])}<br><b>العداد:</b> {rich(q["clock"])}</p>')
         for i, s in S:
-            o.append(f'<article><div class="hd"><b>#{i + 1}</b><bdi dir="ltr">{ts(s["f0"])} – {ts(s["f1"])}</bdi><span>{(s["f1"] - s["f0"]) / FPS:.2f} ث</span></div><p class="nar" dir="ltr" lang="en">{html.escape(s["nar"])}</p><dl>'
-                     + ''.join(f'<dt>{n}</dt><dd>{rich(v)}</dd>' for n, v in zip(KEYS, s['v'])) + '</dl></article>')
+            o.append(f'<article><div class="hd"><b>#{i + 1}</b><bdi dir="ltr">{ts(s["f0"])} – {ts(s["f1"])}</bdi><span>{(s["f1"] - s["f0"]) / FPS:.2f} ث</span>' + (f'<em>أولوية: {PRI[i + 1]}</em>' if i + 1 in PRI else '') + f'</div><p class="nar" dir="ltr" lang="en">{html.escape(s["nar"])}</p><dl>'
+                     + ''.join(f'<dt>{n}</dt><dd>{rich(v)}</dd>' for n, v in zip(KEYS, [s['v'][0], water_txt(i + 1, s)] + s['v'][1:])) + '</dl></article>')
         o.append('</section>')
     rows += f'<tr class="sum"><td>المجموع</td><td><bdi dir="ltr">0:00.00 – {ts(NF)}</bdi></td><td>{NF / FPS:.2f}</td><td>{len(shots)}</td></tr>'
     return open(os.path.join(D, 'ep03_page.html'), encoding='utf-8').read().replace('@@N@@', str(len(shots))).replace('@@SUM@@', rows).replace('@@SHOTS@@', ''.join(o))
@@ -50,5 +85,6 @@ def page():
 if __name__ == '__main__':
     seqs, shots = load(); bad, d = check(shots)
     print(len(seqs), 'sequences', len(shots), 'shots; frames', sum(d), '=', round(sum(d) / FPS, 3), 's; audio', AUDIO, '; min/avg/max', *(round(x / FPS, 2) for x in (min(d), sum(d) / len(d), max(d))), '; >6s', [(i + 1, round(x / FPS, 1)) for i, x in enumerate(d) if x > 180])
+    check_water(shots)
     print('mismatches', len(bad), *bad, sep='\n')
     if len(sys.argv) > 1: open(sys.argv[1], 'w', encoding='utf-8').write(page())
