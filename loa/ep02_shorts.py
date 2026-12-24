@@ -69,6 +69,19 @@ class Composer(B.Composer):
 B.Composer = Composer
 
 
+def audio(n, out, mix_p, bg_p, xf=.05):
+    """Every piece starts exactly on the first frame of its picture; the previous one rings on for 50 ms under it."""
+    import numpy as np
+    from .ep02_audio import rd, wr
+    mix, bg = rd(mix_p), rd(bg_p); sr = 48000; fr = B.local_frames(n); N = len(fr); o = np.zeros((N * sr // 30, 2)); m = int(xf * sr); r = np.linspace(0, 1, m)[:, None]
+    for k, sg in enumerate(B.SHORTS[n]['segs']):
+        ix = [i for i, f in enumerate(fr) if f[1] == k]; a, b = ix[0] * sr // 30, (ix[-1] + 1) * sr // 30; src = bg if len(sg) > 2 else mix; s0 = int(round(fr[ix[0]][0] * sr)); L = b - a + (m if b < len(o) else 0)
+        x = src[s0:s0 + L].copy(); x[:m] *= r
+        if b < len(o): x[-m:] *= 1 - r
+        o[a:a + L] += x
+    fo = int(1.2 * sr); o[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5; g = .89 / np.abs(o).max(); wr(out, o * g); print('length %.3f gain %.2f' % (len(o) / sr, g))
+
+
 def info():
     for n, sh in B.SHORTS.items():
         acc = 0.0; print(sh['file'])
@@ -80,4 +93,4 @@ if __name__ == '__main__':
     if a[1] == 'info': info()
     elif a[1] == 'stills': B.render_stills(int(a[2]), a[3], [float(x) for x in a[4].split(',')])
     elif a[1] == 'video': B.render_video(int(a[2]), a[3], *(int(x) for x in a[4:6]))
-    else: B.render_audio(int(a[2]), a[3], a[4], a[5])
+    else: audio(int(a[2]), a[3], a[4], a[5])
