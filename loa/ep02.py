@@ -902,10 +902,10 @@ def l10(c, t, u, lt):
 
 def l11(c, t, u, lt):
     a, b = E(t, 338.5, .8), E(t, 340.3, .7); x = 800 + 105 * a + 105 * b; f1, f2 = 750 + 235 * a, 850 + 235 * b; st = lambda k: 46 * math.sin(math.pi * k)
-    EXT(c, t, u, (900, 850, 1.75, 1000, 850, 1.75), bend=.5, back=lambda c: footprints(c, 100, 720, 1046), act=lambda c: (hero(c, x, 1050, t=t, view='side', dir=1, feat=FULL, pack=True, wind=.6, lean=10, crouch=40, expr='exhausted', legs=((0, (f1 - x) / HS, st(a)), (0, (f2 - x) / HS, st(b)))), puff(c, f1 + 20, 1050, K(t, 339.25, .5), 10, .6), puff(c, f2 + 20, 1050, K(t, 340.95, .5), 10, .6)), lamps=[(1500, 800, 1200, '#FFE9BE', .8)], sk=.8, wind=.6, **NIGHT)
+    EXT(c, t, u, (900, 680, 1.28, 985, 680, 1.32), bend=.5, back=lambda c: footprints(c, 100, 720, 1046), act=lambda c: (hero(c, x, 1050, t=t, view='side', dir=1, feat=FULL, pack=True, wind=.6, lean=10, crouch=40, expr='exhausted', legs=((0, (f1 - x) / HS, st(a)), (0, (f2 - x) / HS, st(b)))), puff(c, f1 + 20, 1050, K(t, 339.25, .5), 10, .6), puff(c, f2 + 20, 1050, K(t, 340.95, .5), 10, .6)), lamps=[(1500, 800, 1200, '#FFE9BE', .8)], sk=.8, wind=.6, **NIGHT)
 
 
-def l12(c, t, u, lt): EXT(c, t, u, (960, 860, 1.8, 960, 520, 2.3), bend=.5, act=lambda c: (hero(c, 960, 1050, t=t, view='q', dir=1, feat=FULL, pack=True, wind=.6, shiver=1.6, crouch=30 + 46 * abs(S1(t, 3)), legs=((0, -40, 0), (0, 40, 0)), expr='exhausted', blink=.6 + .4 * S1(t, 3)), deep(c, 960, 1030, 50)), lamps=[(1500, 700, 1100, '#FFE9BE', .75)], after=lambda c: breath(c, 1010, 520, 1, t, 1, 2.0), sk=.8, wind=.6, **NIGHT)
+def l12(c, t, u, lt): EXT(c, t, u, (960, 670, 1.32, 960, 540, 2.0), bend=.5, act=lambda c: (hero(c, 960, 1050, t=t, view='q', dir=1, feat=FULL, pack=True, wind=.6, shiver=1.6, crouch=30 + 46 * abs(S1(t, 3)), legs=((0, -40, 0), (0, 40, 0)), expr='exhausted', blink=.6 + .4 * S1(t, 3)), deep(c, 960, 1030, 50)), lamps=[(1500, 700, 1100, '#FFE9BE', .75)], after=lambda c: breath(c, 1010, 520, 1, t, 1, 2.0), sk=.8, wind=.6, **NIGHT)
 
 
 def l13(c, t, u, lt):
