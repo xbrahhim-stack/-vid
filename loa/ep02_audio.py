@@ -47,9 +47,9 @@ def creak(d=1.2, f=130, seed=2):
     t = T(d); ph = np.cumsum(f * (1 + .5 * np.sin(t * 4 + seed)) / SR); x = ((ph % 1) < .12).astype(float) - .12; return bp(x, 250, 1800) * S.env(len(t), .15, .3) * 3
 
 
-def fire_bed(d, seed=4):
-    r = np.random.default_rng(seed); n = int(d * SR); x = S.lowpass(S.noise(n, seed), 240) * .5; pops = (r.random(n) > .99985) * r.uniform(1, 5, n); k = S.noise(int(.02 * SR), 6) * np.exp(-np.arange(int(.02 * SR)) / SR * 260)
-    return x + np.convolve(pops, k)[:n] * 1.4
+def fire_bed(d, seed=4):   # a low soft flame; about one muffled pop every two seconds
+    r = np.random.default_rng(seed); n = int(d * SR); x = S.lowpass(S.noise(n, seed), 240) * .5; pops = np.zeros(n); q = r.integers(0, n, int(d * .5)); pops[q] = r.uniform(.5, 1.1, len(q)); m = int(.05 * SR); k = S.lowpass(S.noise(m, 6), 900) * np.exp(-np.arange(m) / SR * 110)
+    return x + np.convolve(pops, k)[:n]
 
 
 def snowstep(seed=0): n = int(.26 * SR); t = np.arange(n) / SR; return bp(S.noise(n, seed), 500, 4200) * np.exp(-((t - .08) / .07) ** 2) * 1.5
@@ -85,7 +85,7 @@ def ticks(d, per=1.0): out = np.zeros(int(d * SR)); [S.place(out, tone(.05, 1500
 
 def pulse(d, bpm=104, f=55):   # low ticking ostinato for the busy scenes
     out = np.zeros(int(d * SR)); b = 60 / bpm / 2
-    for i, k in enumerate(np.arange(0, d - .3, b)): t = T(.28); S.place(out, np.sin(2 * np.pi * f * (1 if i % 8 < 6 else 1.189) * t) * np.exp(-t * 15) + S.highpass(nz(.28, 2), 5000) * np.exp(-t * 90) * .12, k, 1.0 if i % 4 == 0 else .6)
+    for i, k in enumerate(np.arange(0, d - .3, b)): t = T(.28); S.place(out, np.sin(2 * np.pi * f * (1 if i % 8 < 6 else 1.189) * t) * np.exp(-t * 15), k, 1.0 if i % 4 == 0 else .6)
     return out
 
 
@@ -108,7 +108,9 @@ def build(vp, out):
     for t0, d, f in ((9.4, 4, 420), (68, 4, 380), (80.6, 4, 520), (129.4, 5, 460), (137.1, 4, 620), (163.6, 4, 480), (203.4, 3, 360), (295, 4, 560), (309, 4, 430), (326, 3, 390)): add(howl(d, f, int(t0)), t0, .1, .3 if int(t0) % 2 else -.3)
     for t0 in (81.4, 84.2, 129.3, 142.2, 165.5, 303.0): add(whoosh(1.8, int(t0)), t0, .35)
     # ---- fire, while it burns
-    fk = curve([(0, .3), (41, .5), (95.4, .9), (113.2, .6), (130, .4), (171, .45), (177.5, 1), (186, .4), (205, .3), (227.4, .3), (230.7, .8), (239, .5), (241.7, 1.2), (244.6, .2), (245, 0), (385, 0)]); add(fire_bed(D) * fk, 0, .22, -.35)
+    fk = np.zeros(int(D * SR))      # heard only while the fire itself is in the picture
+    for a, b, g in ((42.6, 45.4, .4), (95.4, 99.7, .8), (174.4, 182.0, .7), (217.2, 221.1, .35), (230.7, 233.2, .6), (239.3, 244.8, .9)): e = np.arange(len(fk)) / SR; fk += g * np.clip((e - a + .3) / .6, 0, 1) * np.clip((b + .3 - e) / .6, 0, 1)
+    add(fire_bed(D) * fk, 0, .22, -.35)
     # ---- score
     for a, b, root, g, rise in ((0, 42, 55, .13, .6), (43, 95, 49, .09, .3), (95, 128, 46.25, .08, .2), (128, 171, 43.65, .13, .8), (171, 205, 41.2, .1, .3), (205, 245, 38.9, .12, .7), (245, 270, 36.7, .06, 0), (270, 303, 41.2, .11, .9), (303, 346, 43.65, .1, .8)):
         add(seg(S.drone(b - a, root, rise=rise, seed=int(root)), 0, 0, 1.5, 1.5), a, g)
