@@ -578,7 +578,7 @@ def hearth_view(c, t, k, act, z=1.0, log_k=None, amb='#4C567C', logs=1):
     """Camera inside the fireplace looking out at him through the flames."""
     c.save(); c.translate(960, 560); c.scale(z, z); c.translate(-960, -560); INS(c, t, 0, (960, 520, 1.5), dict(ICE, fire=0, amb='#6A749A', lamp=.35), act, lamps=[(960, 900, 900, '#FF9A4A', .95 * k)], vig=.5)
     c.drawRect(skia.Rect(-200, 960, W + 200, H + 200), fill('#1C1512')); [log(c, 640 + i * 420, 975 + (i % 2) * 14, 560, (-4, 5)[i % 2], 58) for i in range(logs)]
-    if log_k is not None: q = log_k; log(c, lerp(985, 960, q), lerp(610, 905, q) - 90 * math.sin(math.pi * q), lerp(210, 560, q), lerp(-16, 3, q), lerp(22, 58, q))
+    if log_k is not None: q = log_k; log(c, 960, lerp(832, 905, q) - 40 * math.sin(math.pi * q), lerp(250, 560, q), lerp(-3, 3, q), lerp(27, 58, q)); [(c.drawCircle(x, 818, 28, fill('#C6C2DA')), c.drawCircle(x, 818, 28, stroke(8))) for x in (908, 1014) if q < .12]
     for x in (520, 960, 1400): F.fire(c, x, 1010, k * (1 if x == 960 else .75), t + x, 2.6)
     if log_k is not None and log_k > .95: [c.drawCircle(960 + 420 * S1(i * 2.3, 1), 900 - 700 * ((t * 1.3 + i * .13) % 1), 5, fill('#FFD06A', 220)) for i in range(26)]
     for x0, x1 in ((-60, 90), (W - 90, W + 60)): r = skia.Rect(x0, -60, x1, H + 60); c.drawRect(r, fill('#3A3434')); c.drawRect(r, stroke(14))
@@ -588,7 +588,7 @@ def hearth_view(c, t, k, act, z=1.0, log_k=None, amb='#4C567C', logs=1):
 def kneel(c, t, x=960, y=1060, expr='tired', feat=COLD, **kw): hero(c, x, y, t=t, view='front', feat=feat, expr=expr, **kw)
 
 
-def g03(c, t, u, lt): k = E(t, 177.55, .4); hearth_view(c, t, .55 + .35 * E(t, 177.95, .4), lambda c: kneel(c, t, hands=((20, 130), (-10, lerp(60, 130, k)))), log_k=k, z=1 + .05 * u)
+def g03(c, t, u, lt): k = E(t, 177.55, .4); hearth_view(c, t, .55 + .35 * E(t, 177.95, .4), lambda c: kneel(c, t, hands=((20, 120), (-10, 120))), log_k=k, z=1 + .05 * u)
 
 
 def g04(c, t, u, lt): INS(c, t, u, (900, 548, 1.04, 850, 548, 1.14), dict(ICE, wood=3), lambda c: hero(c, 930, 985, t=t, view='q', dir=-1, feat=COLD, shiver=1, expr='worried', look=(-.7, 1)))
@@ -700,14 +700,14 @@ def i02(c, t, u, lt):
 
 def i03(c, t, u, lt):
     c.save(); z = 1 + .1 * u; c.translate(960, 760); c.scale(z, z); c.translate(-960, -760); bokeh(c, t, .35, cold=.6); c.drawRect(skia.Rect(-200, 700, W + 200, H + 200), lgrad(0, 700, 0, H, ['#6A4A2F', '#3E2A1A'])); c.drawLine(-200, 700, W + 200, 700, stroke(8)); [c.drawLine(960 + (i - 6) * 170, 700, 960 + (i - 6) * 420, H + 200, stroke(5, '#33221A')) for i in range(13)]
-    p = blur(fill('#000000', 150), 16); c.drawPath(_poly([(760, 900), (1180, 900), (1900, 1000), (1560, 1040)]), p); log(c, 960, 850, 620, -3, 78); c.restore(); close_light(c, t, .95, '#8C99C0', extra=[(960, 820, 700, '#FFB070', .5)]); vignette(c, 1.3)
+    p = blur(fill('#000000', 150), 16); c.drawPath(_poly([(760, 900), (1180, 900), (1900, 1000), (1560, 1040)]), p); log(c, 960, 915 if VERTICAL else 850, 440 if VERTICAL else 620, -3, 60 if VERTICAL else 78); c.restore(); close_light(c, t, .95, '#8C99C0', extra=[(960, 820, 700, '#FFB070', .5)]); vignette(c, 1.3)
 
 
 def i04(c, t, u, lt):
     look = (-.9, .7) if t < 236.2 else (.9, .3) if t < 237.4 else (-.6, .8)
     if t < 237.9: INS(c, t, u, (960, 436, 3.3, 960, 432, 3.9), dict(R2, fire=.25), lambda c: hero(c, 960, t=t, feat=COLD, expr='worried', look=look, blink=0, shiver=.5), lamps=[(1300, 520, 500, '#FF9A4A', .7)], vig=1.3)
     else:   # the hand reaches, closes, and pulls back
-        k = E(t, 237.9, .4) - E(t, 238.5, .5); bokeh(c, t, .35, cold=.6); c.drawRect(skia.Rect(0, 700, W, H), lgrad(0, 700, 0, H, ['#6A4A2F', '#3E2A1A'])); log(c, 820, 860, 520, -3, 64); bighand(c, lerp(1500, 1130, k), lerp(560, 760, k), -26, 3.6, tremble=5, t=t); close_light(c, t, .5, '#6A78A2'); vignette(c, 1.3)
+        k = E(t, 237.9, .4) - E(t, 238.5, .5); bokeh(c, t, .35, cold=.6); c.drawRect(skia.Rect(0, 700, W, H), lgrad(0, 700, 0, H, ['#6A4A2F', '#3E2A1A'])); log(c, 920 if VERTICAL else 820, 915 if VERTICAL else 860, 420 if VERTICAL else 520, -3, 60 if VERTICAL else 64); bighand(c, lerp(1500, 1060 if VERTICAL else 1130, k), lerp(600, 830, k) if VERTICAL else lerp(560, 760, k), -26, 3.6, tremble=5, t=t); close_light(c, t, .5, '#6A78A2'); vignette(c, 1.3)
 
 
 def i05(c, t, u, lt): k = E(t, 239.9, .8); hearth_view(c, t, lerp(.16, .3, K(t, 240.8, .6)), lambda c: kneel(c, t, expr='sad', look=(0, 1), shiver=.5, hands=((20, 120), (-10, 120))), log_k=k * .999, z=1.03, logs=0)
