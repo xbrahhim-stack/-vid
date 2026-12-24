@@ -418,7 +418,7 @@ def draw(c, x, y, s, pose=None):
 def _draw(c, x, y, s, P, v, d):
     c.save(); c.translate(x, y); c.rotate(P.get('rot', 0.0)); c.scale(s, s)
     # ground shadow
-    c.drawOval(skia.Rect(-150, -14, 150, 14), fill('#000000', 60))
+    P.get('shadow', 1) and c.drawOval(skia.Rect(-150, -14, 150, 14), fill('#000000', 60))
     hip_x = {'front': 46, 'q': 40, 'side': 14, 'back': 46}[v]
     legs = P['legs'] or ((0, 0, 0), (0, 0, 0))
     by = -P['bob'] + P.get('crouch', 0.0)
