@@ -147,4 +147,21 @@ def build(vp, out):
     return S.mix_ducked(out, tr, v, 0.0, D, under_db=-20.0, idle_db=-10.0)
 
 
-if __name__ == '__main__': build(sys.argv[1], sys.argv[2])
+def rd(p): w = wave.open(p); return np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(float) / 32768
+
+
+def wr(p, x):
+    with wave.open(p, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
+def finish(vp, mix_p, bg_p, out, bg_out, ceil=.30, gain=1.0):
+    """Rebuild the mix from the untouched narration plus a peak-limited background, with one constant gain for everything."""
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    v = voice(vp); m, b = rd(mix_p), rd(bg_p); d = (m - b).mean(1)[:len(v)]; k = (d @ v) / (v @ v); b = b / k      # undo the common scale
+    pk = maximum_filter1d(np.abs(b).max(1), int(.02 * SR)); g = uniform_filter1d(np.minimum(1, ceil / np.maximum(pk, 1e-6)), int(.01 * SR)); b = b * g[:, None]
+    x = b.copy(); x[:len(v)] += v[:, None]; q = min(gain, .89 / np.abs(x).max()); print('constant gain %.3f, voice peak %.3f' % (q, np.abs(v).max())); wr(out, x * q); wr(bg_out, b * q)
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'finish': finish(*sys.argv[2:7])
+    else: build(sys.argv[1], sys.argv[2])

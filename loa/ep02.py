@@ -243,10 +243,13 @@ def a11(c, t, u, lt):
     INS(c, t, u, (960, 436, 3.4, 960, 430, 4.2), DAY, lambda c: hero(c, 960, t=t, expr='scared' if lt > 1.6 else 'worried', look=look, blink=0), after=lambda c: glow(c, 960, 640, 230, '#FF4A3A', 70 + 40 * S1(t, 8)), vig=1.2)
 
 
+VERTICAL = False      # the Shorts draw their own tall version of the big countdown
+
+
 def a12(c, t, u, lt):
     EXT(c, t, u, (960, 470, .85, 960, 520, 1.0), 'dusk', .7, cab=dict(s=.5, bury=.08), back=lambda c: stormwall(c, t, .8 + .2 * u), after=lambda c: stormwall(c, t, .55 * E(lt, 2.4, 2.6)), sk=.95, wind=.8, gust=.5 + .4 * u)
     a = E(t, 37.3, .35) * (1 - K(t, 41.1, .4)); fade(c, .5 * a); pop = 1 + .25 * (1 - E(t, 37.3, .3)) + .012 * (t - 37.3)
-    if a > 0:
+    if a > 0 and not VERTICAL:
         c.save(); c.translate(960, 560); c.scale(pop, pop); c.translate(-960, -560); S.countdown(c, t, 24.0 - max(0, t - 39.0) / 3600, y=590, size=210, a=int(255 * a), big=True)
         S.text(c, 'THE BLIZZARD IS COMING', 960, 380, 64, '#EDE8DA', int(255 * a)); S.text(c, 'SURVIVE', 960, 690, 44, '#FF6A5A', int(255 * a * K(t, 38.4, .3))); c.restore()
     fade(c, K(t, 41.2, .35))
