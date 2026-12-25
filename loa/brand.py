@@ -1,16 +1,17 @@
 """What every full LAST ONE ALIVE episode carries, whatever its story:
 1. English subtitles of the narration at the bottom, in the look of the channel (same lettering as the Shorts: heavy capitals, black edge, the spoken word lit in lime).
 2. The like/subscribe button three times: twice inside the episode in two different places, and once at the end on the word "Subscribe".
-Neither may cover a character, a sign or the clock; check with a contact sheet before rendering.
+3. The channel picture as a small see-through mark in the top left corner, from the first frame to the last (also in the Shorts).
+None of them may cover a character, a sign or the clock; check with a contact sheet before rendering.
 
     CAP = brand.Captions([(word as written, start, end), ...]);  CAP.draw(c, t)
-    brand.button(c, t, [(start, x, y, speed), ...])"""
+    brand.mark(c);  brand.button(c, t, [(start, x, y, speed), ...])"""
 import io, math, os, zipfile
 import numpy as np, skia
 from PIL import Image
 
 LIME = '#C9DB5C'; FONT = None; SIZE = 54; Y = 988; MAXW = 1500; LETTERS = 40
-_fr = None
+_fr = None; _logo = None
 
 
 def _font():
@@ -80,3 +81,11 @@ def button(c, t, plan):
     for s, x, y, v in plan:
         i = int((t - s) * 30 * v + 1e-6)
         if t >= s and 0 <= i < len(frames()): c.drawImage(frames()[i], x, y)
+
+
+def mark(c, x=36, y=78, d=92, a=.5):
+    """The channel picture, small and half see-through, top left. In an episode it sits just under the black bar."""
+    global _logo
+    if a <= 0: return
+    if _logo is None: _logo = skia.Image.fromarray(np.ascontiguousarray(np.asarray(Image.open(os.path.join(os.path.dirname(__file__), 'logo.png')).convert('RGBA').resize((d * 2, d * 2), Image.LANCZOS))), colorType=skia.kRGBA_8888_ColorType)
+    p = skia.Paint(AntiAlias=True); p.setAlphaf(a); c.drawImageRect(_logo, skia.Rect.MakeXYWH(x, y, d, d), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), p)

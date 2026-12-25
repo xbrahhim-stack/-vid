@@ -21,7 +21,7 @@ SC = 2.0                                     # source render scale: a 607x1080-u
 BLOCK_Y = 270                                # square scene block 1080x1080 at y 270..1350
 SRC_Y0 = 60                                  # visible source area (inside the letterbox): y 60..1020
 LIME = '#C9DB5C'
-PIC = '/root/.claude/uploads/ebf8105e-1571-5596-b67e-ce21b277b982/97ed42ce-image.png'
+PIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.png')
 TRANSCRIPT = '/tmp/claude-0/s/417563996474/scratchpad/loa/transcript.json'
 
 

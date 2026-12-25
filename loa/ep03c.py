@@ -500,6 +500,6 @@ def s130(c, t, u, lt):
     a = E(t, wt(130, 'every') + .15, .5); w = 1060; c.drawRect(skia.Rect(960 - 700, 190, 960 + 700, 420), rgrad(960, 300, 760, [('#0A0D0C', int(170 * a)), ('#0A0D0C', 0)])); S.text(c, 'LAST ONE ALIVE', 960, 345, 132, '#0C0F0D', int(200 * a)); S.text(c, 'LAST ONE ALIVE', 954, 338, 132, '#DCE86A', int(255 * a)); c.drawRect(skia.Rect(960 - w / 2 * a, 376, 960 + w / 2 * a, 384), fill('#8FA33C', int(255 * a)))
 
 
-BUTTON = [(122.95, 60, 60, 1.08), (224.1, 1310, 110, 1.0), (350.2, 1190, 330, 1.35)]     # start, x, y, speed: on the roof, before the boat, on the word Subscribe
+BUTTON = [(122.95, 36, 130, 1.08), (224.1, 1310, 110, 1.0), (350.2, 1190, 330, 1.35)]     # start, x, y, speed: on the roof, before the boat, on the word Subscribe
 def overlay(c, t):
-    if not os.environ.get('LOA_CLEAN'): brand.button(c, t, BUTTON), CAP.draw(c, t)
+    if not os.environ.get('LOA_CLEAN'): brand.mark(c), brand.button(c, t, BUTTON), CAP.draw(c, t)
